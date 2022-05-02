@@ -1,0 +1,8 @@
+spring:
+  profiles:
+    active: dev
+  application:
+    name: auto4doc
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
