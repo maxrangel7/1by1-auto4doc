@@ -25,6 +25,13 @@ dist/
 
 # JetBrains IDE
 .idea/
+.classpath
+.project
+.settings
+
+### Gradle ###
+.gradle
+build/
 
 # Unit test reports
 TEST*.xml
