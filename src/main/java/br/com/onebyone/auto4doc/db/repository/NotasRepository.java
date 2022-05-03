@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface NotasRepository extends JpaRepository<NotaFiscalEntity, Long> {
+public interface NotasRepository extends JpaRepository<NotaFiscalEntity, Long>, NotaFiscalRepositoryQuery {
 
     List<NotaFiscalEntity>findByTomador(String cnpjTomador);
 }
