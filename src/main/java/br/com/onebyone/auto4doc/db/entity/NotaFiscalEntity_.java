@@ -1,0 +1,28 @@
+package br.com.onebyone.auto4doc.db.entity;
+
+
+
+import javax.annotation.processing.Generated;
+import javax.persistence.metamodel.SingularAttribute;
+import javax.persistence.metamodel.StaticMetamodel;
+import java.time.LocalDate;
+
+@Generated(value = "org.hibernate.jpamodelgen.JPAMetaModelEntityProcessor")
+@StaticMetamodel(NotaFiscalEntity.class)
+public class NotaFiscalEntity_ {
+    public static volatile SingularAttribute<NotaFiscalEntity, Long> idNota;
+    public static volatile SingularAttribute<NotaFiscalEntity, String> prestador;
+    public static volatile SingularAttribute<NotaFiscalEntity, String> tomador;
+    public static volatile SingularAttribute<NotaFiscalEntity, Long> numeroNota;
+    public static volatile SingularAttribute<NotaFiscalEntity, String> serie;
+    public static volatile SingularAttribute<NotaFiscalEntity, Double> valor;
+    public static volatile SingularAttribute<NotaFiscalEntity, Double> deducao;
+    public static volatile SingularAttribute<NotaFiscalEntity, Double> valorServico;
+    public static volatile SingularAttribute<NotaFiscalEntity, LocalDate> dhEmissao;
+    public static volatile SingularAttribute<NotaFiscalEntity, String> formaPagamento;
+    public static volatile SingularAttribute<NotaFiscalEntity, String> descricao;
+    public static volatile SingularAttribute<NotaFiscalEntity, Double> codigoServico;
+    public static volatile SingularAttribute<NotaFiscalEntity, String> cancelada;
+    public static volatile SingularAttribute<NotaFiscalEntity, String> codigoVerificacao;
+
+}
