@@ -5,5 +5,5 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface NotaFiscalRepositoryQuery{
-    public Page<NotaFiscalEntity> tomador(NotaFiscalFilter notaFiscalFilter, Pageable pageable);
+    Page<NotaFiscalEntity> tomador(NotaFiscalFilter notaFiscalFilter, Pageable pageable );
 }
