@@ -1,0 +1,13 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Template para criar o bucket para o projeto Auto4Doc
+
+Resources:
+  #S3 Bucket to store the pdf files
+  FILES-BUCKET:
+    Type: AWS::S3::Bucket
+
+Outputs:
+  TemplateVersion:
+    Description: The version of the template used by Create Cluster Wizard
+    Value: '2.0.0'
