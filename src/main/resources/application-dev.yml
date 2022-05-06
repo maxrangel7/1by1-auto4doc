@@ -8,3 +8,9 @@ spring:
     hibernate.ddl-auto: none
     generate-ddl: false
     show-sql: true
+
+cloud:
+  aws:
+    s3:
+      endpoint: http://localhost:4566
+      files-bucketname: //1by1-auto4doc-files-bucket-9a7cc545
