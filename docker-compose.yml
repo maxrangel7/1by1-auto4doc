@@ -1,0 +1,24 @@
+---
+version: '2.1'
+
+services:
+  localstack:
+    container_name: "${LOCALSTACK_DOCKER_NAME-localstack_auto4doc}"
+    # versao da imagem localstack homologada 0.12.14
+    image: localstack/localstack:0.12.14
+    network_mode: bridge
+    ports:
+      - "4566:4566"
+      - "4571:4571"
+      - "5005:5005"
+    environment:
+      - SERVICES=${SERVICES-cloudformation,s3 }
+      - DEBUG=${DEBUG- }
+      - DATA_DIR=${DATA_DIR-/tmp/localstack/data}
+      - LAMBDA_EXECUTOR=${LAMBDA_EXECUTOR-local}
+      - KINESIS_ERROR_PROBABILITY=${KINESIS_ERROR_PROBABILITY- }
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - HOST_TMP_FOLDER=${TMPDIR}
+    volumes:
+      - "${TMPDIR:-/tmp/localstack}:/tmp/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
