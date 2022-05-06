@@ -12,6 +12,9 @@ repositories {
 }
 
 dependencies {
+
+    implementation "io.awspring.cloud:spring-cloud-starter-aws-messaging:${awsCloudVersion}"
+
     implementation "org.springframework.boot:spring-boot-starter-web:${springBootVersion}"
     implementation("org.springframework.boot:spring-boot-starter-web-services:${springBootVersion}") {
         exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
