@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
+import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.NotasRepository;
 import br.com.onebyone.auto4doc.db.repository.SearchCriteria;
 
@@ -29,9 +30,15 @@ import javax.persistence.criteria.Root;
 
 import java.io.*;
 
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+
+import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.*;
+import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.dhEmissao;
 
 import static org.springframework.data.jpa.repository.query.QueryUtils.toOrders;
 
@@ -55,12 +62,9 @@ public class NotaService {
         this.amazonS3 = amazonS3;
     }
 
-    public boolean salvaPdfnoS3(MultipartFile[] pdfNota, String recibo) throws IOException {
+    public boolean salvaPdfnoS3(MultipartFile[] pdfNota, String recibo){
 
-        System.out.println(pdfNota.length);
         Arrays.stream(pdfNota).forEach(e -> {
-            System.out.println(e.getSize());
-            System.out.println(e.getOriginalFilename());
             try{
                 byte[] pdfByte = e.getBytes();
                 File file = new File(e.getOriginalFilename());
@@ -76,13 +80,13 @@ public class NotaService {
         return true;
     }
 
-    public Page<NotaFiscalEntity> findAll(List<SearchCriteria> params, Pageable page) {
+    public Page<NotaFiscalEntity> findAll(NotaFiscalFilter notaFiscalFilter, Pageable page) {
 
         CriteriaBuilder builder = manager.getCriteriaBuilder();
         CriteriaQuery<NotaFiscalEntity> criteria = builder.createQuery(NotaFiscalEntity.class);
         Root<NotaFiscalEntity> root = criteria.from(NotaFiscalEntity.class);
 
-        Predicate predicate = this.predicateRootBuilder(builder, params, root);
+        Predicate[] predicates = createConstraints(notaFiscalFilter, builder, root);
 
         Sort sort = page.isPaged() ? page.getSort() : Sort.unsorted();
 
@@ -90,12 +94,15 @@ public class NotaService {
             criteria.orderBy(toOrders(sort, root, builder));
 
         criteria.distinct(true);
-        criteria.where(predicate);
+
+        //criteria.select(root);
+
+        criteria.where(predicates);
 
         TypedQuery<NotaFiscalEntity> query = manager.createQuery(criteria);
 
         if(page == null)
-            return new PageImpl<NotaFiscalEntity>(query.getResultList());
+            return new PageImpl<>(query.getResultList());
         else {
             Long total = (long) query.getResultList().size();
 
@@ -107,78 +114,63 @@ public class NotaService {
 
             List<NotaFiscalEntity> content = total > page.getOffset() ? query.getResultList() : Collections.<NotaFiscalEntity> emptyList();
 
-            return new PageImpl<NotaFiscalEntity>(content, page, total);
+            return new PageImpl<>(content, page, total);
         }
 
     }
 
-    public Predicate predicateRootBuilder(CriteriaBuilder builder, List<SearchCriteria> params, Root<NotaFiscalEntity> root) {
-        Predicate predicate = builder.conjunction();
+    private Predicate[] createConstraints(NotaFiscalFilter notaFiscalFilter, CriteriaBuilder builder, Root<NotaFiscalEntity> root) {
+        List<Predicate> predicates = new ArrayList<>();
 
-        for (SearchCriteria param : params) {
-            switch(param.getOperation().toLowerCase()) {
-                case ">":
-                    predicate = builder.and(predicate,
-                            builder.greaterThan(root.get(param.getKey()),
-                                    param.getValue().toString()));
-                    break;
-                case ">:":
-                    predicate = builder.and(predicate,
-                            builder.greaterThanOrEqualTo(root.get(param.getKey()),
-                                    param.getValue().toString()));
-                    break;
-                case "<":
-                    predicate = builder.and(predicate,
-                            builder.lessThan(root.get(param.getKey()),
-                                    param.getValue().toString()));
-                    break;
-                case "<:":
-                    predicate = builder.and(predicate,
-                            builder.lessThanOrEqualTo(root.get(param.getKey()),
-                                    param.getValue().toString()));
-                    break;
-                case ":":
-                    if (root.get(param.getKey()).getJavaType() == String.class) {
-                        predicate = builder.and(predicate,
-                                builder.like(root.get(param.getKey()),
-                                        "%" + param.getValue() + "%"));
-                    } else {
-                        predicate = builder.and(predicate,
-                                builder.equal(root.get(param.getKey()), param.getValue()));
-                    }
-                    break;
-                case "!:":
-                    if (root.get(param.getKey()).getJavaType() == String.class) {
-                        predicate = builder.and(predicate,
-                                builder.notLike(root.get(param.getKey()),
-                                        "%" + param.getValue() + "%"));
-                    } else {
-                        predicate = builder.and(predicate,
-                                builder.notEqual(root.get(param.getKey()), param.getValue()));
-                    }
-                    break;
-            }
+        if (notaFiscalFilter.getTomador() != null) {
+            predicates.add(builder.equal(root.get(tomador), notaFiscalFilter.getTomador()));
         }
-        return predicate;
+        if (notaFiscalFilter.getPrestador() != null) {
+            predicates.add(builder.equal(root.get(prestador), notaFiscalFilter.getPrestador()));
+        }
+        if (notaFiscalFilter.getNumeroNotaInicio() != null) {
+            predicates.add(builder.greaterThanOrEqualTo(root.get(numeroNota), notaFiscalFilter.getNumeroNotaInicio()));
+        }
+        if (notaFiscalFilter.getNumeroNotaFim() != null) {
+            predicates.add(builder.lessThanOrEqualTo(root.get(numeroNota), notaFiscalFilter.getNumeroNotaFim()));
+        }
+        if (notaFiscalFilter.getDataInicio() != null) {
+            predicates.add(builder.greaterThanOrEqualTo(root.get(dhEmissao).as(LocalDate.class), notaFiscalFilter.getDataInicio()));
+        }
+        if (notaFiscalFilter.getDataFim() != null) {
+            predicates.add(builder.lessThanOrEqualTo(root.get(dhEmissao).as(LocalDate.class), notaFiscalFilter.getDataFim()));
+        }
+
+        return predicates.toArray(new Predicate[predicates.size()]);
     }
 
-    public File exportarAll(List<SearchCriteria> params){
+    public File exportarAll(NotaFiscalFilter notaFiscalFilter){
         CriteriaBuilder builder = manager.getCriteriaBuilder();
         CriteriaQuery<NotaFiscalEntity> criteria = builder.createQuery(NotaFiscalEntity.class);
         Root<NotaFiscalEntity> root = criteria.from(NotaFiscalEntity.class);
 
-        Predicate predicate = this.predicateRootBuilder(builder, params, root);
+        Predicate[] predicates = createConstraints(notaFiscalFilter, builder, root);
 
         criteria.distinct(true);
-        criteria.where(predicate);
+        criteria.where(predicates);
 
         TypedQuery<NotaFiscalEntity> query = manager.createQuery(criteria);
 
         List<NotaFiscalEntity> notas = query.getResultList();
 
-        File file  = new CriaExcel().criaFile(notas);
+        return new CriaExcel().criaFile(notas);
 
-        return file;
+    }
 
+    public String salvarNota(NotaFiscalEntity notaFiscalEntity){
+        String response;
+        try{
+            notasRepository.save(notaFiscalEntity);
+            response = "Nota salva com sucesso!";
+        }catch (Exception ex){
+            LOGGER.error(ex.getMessage());
+            return ex.getMessage();
+        }
+        return response;
     }
 }
