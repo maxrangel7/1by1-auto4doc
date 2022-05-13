@@ -1,12 +1,11 @@
 package br.com.onebyone.auto4doc.db.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.time.LocalDate;
 
 @Entity
@@ -14,8 +13,9 @@ import java.time.LocalDate;
 public class NotaFiscalEntity {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_Nota")
-    @JsonProperty("idNota")
+    @JsonIgnore
     private Long idNota;
 
     @Column(name = "cnpj_cpf_prestador")
