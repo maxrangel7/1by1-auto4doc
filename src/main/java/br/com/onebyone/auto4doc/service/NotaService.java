@@ -3,13 +3,15 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.NotasRepository;
-import br.com.onebyone.auto4doc.db.repository.SearchCriteria;
 
 import br.com.onebyone.auto4doc.util.CriaExcel;
 import com.amazonaws.services.s3.AmazonS3;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.amazonaws.services.s3.model.AmazonS3Exception;
+import com.amazonaws.services.s3.model.S3Object;
+import com.amazonaws.services.s3.model.S3ObjectInputStream;
+import com.amazonaws.util.IOUtils;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,18 +32,20 @@ import javax.persistence.criteria.Root;
 
 import java.io.*;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.*;
 import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.dhEmissao;
 
 import static org.springframework.data.jpa.repository.query.QueryUtils.toOrders;
 
+@Slf4j
 @Service
 public class NotaService {
 
@@ -56,13 +60,15 @@ public class NotaService {
     @Value("${cloud.aws.s3.files-bucketname}")
     private String bucketname;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(NotaService.class);
+    static final int TAMANHO_BUFFER = 4096; // 4kb
+
+//    private static final Logger LOGGER = LoggerFactory.getLogger(NotaService.class);
 
     public NotaService(AmazonS3 amazonS3) {
         this.amazonS3 = amazonS3;
     }
 
-    public boolean salvaPdfnoS3(MultipartFile[] pdfNota, String recibo){
+    public boolean salvaPdfnoS3(MultipartFile[] pdfNota){
 
         Arrays.stream(pdfNota).forEach(e -> {
             try{
@@ -73,8 +79,8 @@ public class NotaService {
                 out.close();
                 amazonS3.putObject(bucketname, e.getOriginalFilename(), file);
                 file.delete();
-            } catch (Exception ex){
-                LOGGER.info(ex.getMessage());
+            } catch (NullPointerException | IOException ex){
+                log.info(ex.getMessage());
             }
         });
         return true;
@@ -104,7 +110,7 @@ public class NotaService {
         if(page == null)
             return new PageImpl<>(query.getResultList());
         else {
-            Long total = (long) query.getResultList().size();
+            int total = query.getResultList().size();
 
             // Sets the offset position in the result set to start pagination
             query.setFirstResult((int) page.getOffset());
@@ -112,7 +118,7 @@ public class NotaService {
             // Sets the maximum number of entities that should be included in the page
             query.setMaxResults(page.getPageSize());
 
-            List<NotaFiscalEntity> content = total > page.getOffset() ? query.getResultList() : Collections.<NotaFiscalEntity> emptyList();
+            List<NotaFiscalEntity> content = total > page.getOffset() ? query.getResultList() : Collections.emptyList();
 
             return new PageImpl<>(content, page, total);
         }
@@ -141,7 +147,7 @@ public class NotaService {
             predicates.add(builder.lessThanOrEqualTo(root.get(dhEmissao).as(LocalDate.class), notaFiscalFilter.getDataFim()));
         }
 
-        return predicates.toArray(new Predicate[predicates.size()]);
+        return predicates.toArray(new Predicate[0]);
     }
 
     public File exportarAll(NotaFiscalFilter notaFiscalFilter){
@@ -168,9 +174,71 @@ public class NotaService {
             notasRepository.save(notaFiscalEntity);
             response = "Nota salva com sucesso!";
         }catch (Exception ex){
-            LOGGER.error(ex.getMessage());
+            log.error(ex.getMessage());
             return ex.getMessage();
         }
         return response;
+    }
+
+    public File downloads(List<String> notaFiscal){
+        if(notaFiscal.size() == 1) {
+            String filename = notaFiscal.get(0);
+            File file = new File(filename);
+            try {
+                S3Object s3Object = amazonS3.getObject(bucketname, filename);
+                S3ObjectInputStream inputStream = s3Object.getObjectContent();
+                byte[] content = IOUtils.toByteArray(inputStream);
+                FileOutputStream fout = new FileOutputStream(file);
+                fout.write(content);
+                fout.close();
+                return file;
+            } catch (AmazonS3Exception | IOException e) {
+                log.error(e.getMessage());
+            }
+        }else {
+
+            FileOutputStream destino;
+            ZipOutputStream saida;
+            File file = new File("PDFs.zip");
+            try {
+                destino = new FileOutputStream(file);
+                saida = new ZipOutputStream(new BufferedOutputStream(destino));
+
+                for(String arq : notaFiscal){
+                    add(arq, saida);
+                }
+
+                saida.close();
+                return file;
+
+            } catch (AmazonS3Exception | IOException e) {
+                log.error(e.getMessage());
+            }
+
+        }
+        return null;
+    }
+
+    public void add(String arquivo, ZipOutputStream saida) throws IOException {
+        int cont;
+        byte[] dados = new byte[TAMANHO_BUFFER];
+
+        File file = new File(arquivo);
+        S3Object s3Object = amazonS3.getObject(bucketname, arquivo);
+        S3ObjectInputStream inputStream = s3Object.getObjectContent();
+        byte[] content = IOUtils.toByteArray(inputStream);
+        FileOutputStream fout = new FileOutputStream(file);
+        fout.write(content);
+        fout.close();
+
+        BufferedInputStream origem = new BufferedInputStream(new FileInputStream(file), TAMANHO_BUFFER);
+        ZipEntry entry = new ZipEntry(file.getName());
+        saida.putNextEntry(entry);
+
+        while ((cont = origem.read(dados, 0, TAMANHO_BUFFER)) != -1) {
+            saida.write(dados, 0, cont);
+        }
+
+        origem.close();
     }
 }
