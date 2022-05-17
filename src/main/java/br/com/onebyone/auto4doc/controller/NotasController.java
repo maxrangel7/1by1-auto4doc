@@ -2,9 +2,7 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
-import br.com.onebyone.auto4doc.db.repository.NotasRepository;
 import br.com.onebyone.auto4doc.service.NotaService;
-import br.com.onebyone.auto4doc.util.NumeroRecibo;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -22,10 +20,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import java.util.List;
 import java.util.Optional;
 
 @Api(value = "API REST Auto4Doc")
@@ -36,9 +36,6 @@ public class NotasController {
 
     @Autowired
     private NotaService notaService;
-
-    @Autowired
-    private NotasRepository notasRepository;
 
     @ApiOperation(value = "Consultar notas")
     @GetMapping("/notas")
@@ -56,9 +53,9 @@ public class NotasController {
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("notas/pdfs")
     public ResponseEntity<String> upload(@RequestParam("files") MultipartFile[] pdfNota){
-        String numeroRecibo = new NumeroRecibo().next();
-        boolean b = notaService.salvaPdfnoS3(pdfNota, numeroRecibo);
-        return  b? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso! Recibo de entrega: "+numeroRecibo) : ResponseEntity.notFound().build();
+        //String numeroRecibo = new NumeroRecibo().next();
+        boolean b = notaService.salvaPdfnoS3(pdfNota);
+        return  b? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
 
     @ApiOperation(value = "Cadastra uma nota")
@@ -73,9 +70,18 @@ public class NotasController {
 
     @ApiOperation(value = "Retorna arquivos pdfs da lista de notas")
     @GetMapping("notas/pdfs")
-    public String download(NotaFiscalFilter notaFiscalFilter){
-
-        return null;
+    public ResponseEntity <ByteArrayResource> downloads(@RequestParam List<String> notaFiscal){
+        File file = notaService.downloads(notaFiscal);
+        try {
+            Path path = Paths.get(file.getAbsolutePath());
+            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+            return ResponseEntity.ok()
+                    .contentType(MediaType.valueOf("application/zip"))
+                    .header(HttpHeaders.CONTENT_DISPOSITION,"attachment:filename=\""+file.getName()+"\"")
+                    .body(resource);
+        } catch (IOException|NullPointerException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
@@ -90,7 +96,6 @@ public class NotasController {
                     .header(HttpHeaders.CONTENT_DISPOSITION,"attachment:filename=\""+file.getName()+"\"")
                     .body(resource);
         } catch (IOException e) {
-            e.printStackTrace();
             return ResponseEntity.notFound().build();
         }
 
