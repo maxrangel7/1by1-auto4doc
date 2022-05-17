@@ -2,18 +2,19 @@ package br.com.onebyone.auto4doc.util;
 
 import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
 import java.util.List;
 
+@Slf4j
 public class CriaExcel{
 
     private static final String fileName = "novo.xls";
@@ -51,7 +52,7 @@ public class CriaExcel{
         codigoServico.setCellValue("Codigo do Servico");
         Cell cancelada =row.createCell(cellnum++);
         cancelada.setCellValue("Cancelada");
-        Cell codigoVerificacao =row.createCell(cellnum++);
+        Cell codigoVerificacao =row.createCell(cellnum);
         codigoVerificacao.setCellValue("Codigo de Verificacao");
 
         rownum = 1;
@@ -76,7 +77,6 @@ public class CriaExcel{
             valorServico.setCellValue(notaFiscal.getValorServico());
             dhEmissao =row.createCell(cellnum++);
             dhEmissao.setCellValue(notaFiscal.getDhEmissao().toString());
-                    //.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
             formaPagamento =row.createCell(cellnum++);
             formaPagamento.setCellValue(notaFiscal.getFormaPagamento());
             descricao =row.createCell(cellnum++);
@@ -85,7 +85,7 @@ public class CriaExcel{
             codigoServico.setCellValue(notaFiscal.getCodigoServico());
             cancelada =row.createCell(cellnum++);
             cancelada.setCellValue(notaFiscal.getCancelada());
-            codigoVerificacao =row.createCell(cellnum++);
+            codigoVerificacao =row.createCell(cellnum);
             codigoVerificacao.setCellValue(notaFiscal.getCodigoVerificacao());
 
         }
@@ -95,16 +95,10 @@ public class CriaExcel{
             FileOutputStream out = new FileOutputStream(file);
             workbook.write(out);
             out.close();
-            System.out.println("Arquivo Excel criado com sucesso!");
             return file;
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-            System.out.println("Arquivo não encontrado!");
         } catch (IOException e) {
-            e.printStackTrace();
-            System.out.println("Erro na edição do arquivo!");
+            log.error(e.getMessage());
         }
         return null;
     }
-
 }
