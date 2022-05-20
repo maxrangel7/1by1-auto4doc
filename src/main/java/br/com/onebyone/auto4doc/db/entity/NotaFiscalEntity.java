@@ -1,13 +1,14 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
 import java.time.LocalDate;
 
+@Data
 @Entity
 @Table(name = "notas")
 public class NotaFiscalEntity {
@@ -18,13 +19,17 @@ public class NotaFiscalEntity {
     @JsonIgnore
     private Long idNota;
 
-    @Column(name = "cnpj_cpf_prestador")
+    @Column(name = "cnpjcpf_emp")
+    @JsonProperty("cnpjCpfEmp")
+    private String empresa;
+
+    @Column(name = "cnpjcpf_est")
+    @JsonProperty("cnpjCpfEst")
+    private String estabelecimento;
+
+    @Column(name = "cnpjcpf_prest")
     @JsonProperty("cnpjCpfPrestador")
     private String prestador;
-
-    @Column(name = "cnpj_cpf_tomador")
-    @JsonProperty("cnpjCpfTomador")
-    private String tomador;
 
     @Column(name = "numero_nota")
     @JsonProperty("numeroNota")
@@ -33,10 +38,6 @@ public class NotaFiscalEntity {
     @Column(name = "serie")
     @JsonProperty("serie")
     private String serie;
-
-    @Column(name = "valor")
-    @JsonProperty("valor")
-    private double valor;
 
     @Column(name = "deducao")
     @JsonProperty("deducao")
@@ -51,10 +52,6 @@ public class NotaFiscalEntity {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate dhEmissao;
 
-    @Column(name = "forma_pagamento")
-    @JsonProperty("formaPagamento")
-    private String formaPagamento;
-
     @Column(name = "descricao")
     @JsonProperty("descricao")
     private String descricao;
@@ -67,145 +64,52 @@ public class NotaFiscalEntity {
     @JsonProperty("cancelada")
     private String cancelada;
 
+    @Column(name = "iss_retido")
+    @JsonProperty("issretido")
+    private String issRetido;
+
+    @Column(name = "aliq_iss")
+    @JsonProperty("aliqiss")
+    private double aliqIss;
+
+    @Column(name = "valor_iss")
+    @JsonProperty("valoriss")
+    private double valorIss;
+
+    @Column(name = "valor_pis")
+    @JsonProperty("valorpis")
+    private double valorPis;
+
+    @Column(name = "valor_cofins")
+    @JsonProperty("valorcofins")
+    private double valorCofins;
+
+    @Column(name = "valor_csll")
+    @JsonProperty("valorcsll")
+    private double valorCsll;
+
+    @Column(name = "valor_irrf")
+    @JsonProperty("valorirrf")
+    private double valorIrrf;
+
+    @Column(name = "valor_inss")
+    @JsonProperty("valorinss")
+    private double valorInss;
+
+    @Column(name = "serie_rps")
+    @JsonProperty("serieRps")
+    private String serieRps;
+
+    @Column(name = "rps")
+    @JsonProperty("rps")
+    private int rps;
+
     @Column(name = "codigo_verificacao")
     @JsonProperty("codigoVerificacao")
     private String codigoVerificacao;
 
-    public Long getIdNota() {
-        return idNota;
-    }
-
-    public void setIdNota(Long idNota) {
-        this.idNota = idNota;
-    }
-
-    public String getPrestador() {
-        return prestador;
-    }
-
-    public void setPrestador(String prestador) {
-        this.prestador = prestador;
-    }
-
-    public String getTomador() {
-        return tomador;
-    }
-
-    public void setTomador(String tomador) {
-        this.tomador = tomador;
-    }
-
-    public Long getNumeroNota() {
-        return numeroNota;
-    }
-
-    public void setNumeroNota(Long numeroNota) {
-        this.numeroNota = numeroNota;
-    }
-
-    public String getSerie() {
-        return serie;
-    }
-
-    public void setSerie(String serie) {
-        this.serie = serie;
-    }
-
-    public double getValor() {
-        return valor;
-    }
-
-    public void setValor(double valor) {
-        this.valor = valor;
-    }
-
-    public double getDeducao() {
-        return deducao;
-    }
-
-    public void setDeducao(double deducao) {
-        this.deducao = deducao;
-    }
-
-    public double getValorServico() {
-        return valorServico;
-    }
-
-    public void setValorServico(double valorServico) {
-        this.valorServico = valorServico;
-    }
-
-    public LocalDate getDhEmissao() {
-        return dhEmissao;
-    }
-
-    public void setDhEmissao(LocalDate dhEmissao) {
-        this.dhEmissao = dhEmissao;
-    }
-
-    public String getFormaPagamento() {
-        return formaPagamento;
-    }
-
-    public void setFormaPagamento(String formaPagamento) {
-        this.formaPagamento = formaPagamento;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
-
-    public double getCodigoServico() {
-        return codigoServico;
-    }
-
-    public void setCodigoServico(double codigoServico) {
-        this.codigoServico = codigoServico;
-    }
-
-    public String getCancelada() {
-        return cancelada;
-    }
-
-    public void setCancelada(String cancelada) {
-        this.cancelada = cancelada;
-    }
-
-    public String getCodigoVerificacao() {
-        return codigoVerificacao;
-    }
-
-    public void setCodigoVerificacao(String codigoVerificacao) {
-        this.codigoVerificacao = codigoVerificacao;
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((idNota == null) ? 0 : idNota.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj)
-            return true;
-        if (obj == null)
-            return false;
-        if (getClass() != obj.getClass())
-            return false;
-        NotaFiscalEntity other = (NotaFiscalEntity) obj;
-        if (idNota == null) {
-            if (other.idNota != null)
-                return false;
-        } else if (!idNota.equals(other.idNota))
-            return false;
-        return true;
-    }
+    @Column(name = "nome_pdf")
+    @JsonProperty("nomePdf")
+    private String arquivoPDF;
 
 }
