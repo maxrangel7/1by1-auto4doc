@@ -1,4 +1,4 @@
-CREATE TABLE auto4doc.Notas (
+CREATE TABLE IF NOT EXISTS auto4doc.Notas (
   id_Nota INT NOT NULL AUTO_INCREMENT,
   cnpj_cpf_prestador VARCHAR(14) NULL,
   cnpj_cpf_tomador VARCHAR(14) NULL,
