@@ -41,7 +41,6 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.*;
-import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.dhEmissao;
 
 import static org.springframework.data.jpa.repository.query.QueryUtils.toOrders;
 
@@ -61,8 +60,6 @@ public class NotaService {
     private String bucketname;
 
     static final int TAMANHO_BUFFER = 4096; // 4kb
-
-//    private static final Logger LOGGER = LoggerFactory.getLogger(NotaService.class);
 
     public NotaService(AmazonS3 amazonS3) {
         this.amazonS3 = amazonS3;
@@ -129,7 +126,7 @@ public class NotaService {
         List<Predicate> predicates = new ArrayList<>();
 
         if (notaFiscalFilter.getTomador() != null) {
-            predicates.add(builder.equal(root.get(tomador), notaFiscalFilter.getTomador()));
+            predicates.add(builder.equal(root.get(estabelecimento), notaFiscalFilter.getTomador()));
         }
         if (notaFiscalFilter.getPrestador() != null) {
             predicates.add(builder.equal(root.get(prestador), notaFiscalFilter.getPrestador()));
