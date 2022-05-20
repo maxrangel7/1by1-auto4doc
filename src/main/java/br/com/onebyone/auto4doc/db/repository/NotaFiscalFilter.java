@@ -1,30 +1,22 @@
 package br.com.onebyone.auto4doc.db.repository;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
 public class NotaFiscalFilter {
 
-    //@JsonProperty("tomador")
     private String tomador;
 
-    //@JsonProperty("prestador")
     private String prestador;
 
-    //@JsonProperty("numeroNotaInicio")
     private Long numeroNotaInicio;
 
-    //@JsonProperty("numeroNotaFim")
     private Long numeroNotaFim;
 
-    //@JsonProperty("dataInicio")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate dataInicio;
 
-    //@JsonProperty("dataFim")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate dataFim;
 
