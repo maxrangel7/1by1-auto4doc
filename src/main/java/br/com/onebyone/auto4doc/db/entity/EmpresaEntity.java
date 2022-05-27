@@ -1,0 +1,28 @@
+package br.com.onebyone.auto4doc.db.entity;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.Data;
+
+import javax.persistence.*;
+import java.util.List;
+
+@Data
+@Entity
+@Table(name = "empresas")
+public class EmpresaEntity {
+
+    @Id
+    @Column(name = "cnpjcpf_emp")
+    private String cnpjCpfEmp;
+
+    @Column(name = "nome")
+    private String nome;
+
+    @OneToMany
+    @JsonIgnore
+    private List<EstabelecimentoEntity> estabelecimentos;
+
+    @OneToMany
+    @JsonIgnore
+    private List<PrestadorEntity> prestadores;
+}

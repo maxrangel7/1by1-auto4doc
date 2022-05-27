@@ -1,0 +1,18 @@
+package br.com.onebyone.auto4doc.db.entity;
+
+import lombok.Data;
+
+import javax.persistence.*;
+import java.io.Serializable;
+
+@Data
+@Entity
+@Table(name = "estabelecimentos")
+public class EstabelecimentoEntity implements Serializable {
+    @Id
+    @Column(name = "cnpjcpf_est")
+    private String cnpjCpfEst;
+
+    private String nome;
+
+}
