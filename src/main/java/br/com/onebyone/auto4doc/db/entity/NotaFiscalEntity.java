@@ -6,12 +6,13 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.time.LocalDate;
 
 @Data
 @Entity
 @Table(name = "notas")
-public class NotaFiscalEntity {
+public class NotaFiscalEntity implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,17 +20,23 @@ public class NotaFiscalEntity {
     @JsonIgnore
     private Long idNota;
 
-    @Column(name = "cnpjcpf_emp")
+    //@Column(name = "cnpjcpf_emp")
     @JsonProperty("cnpjCpfEmp")
-    private String empresa;
+    @ManyToOne
+    @JoinColumn(name = "cnpjcpf_emp")
+    private EmpresaEntity empresa;
 
-    @Column(name = "cnpjcpf_est")
     @JsonProperty("cnpjCpfEst")
-    private String estabelecimento;
+    @ManyToOne
+    @JoinColumn(name = "cnpjcpf_emp", insertable=false ,updatable = false)
+    @JoinColumn(name = "cnpjcpf_est", insertable=false ,updatable = false)
+    private EmpresaEstabelecimentoEntity empresaEstabelecimento;
 
-    @Column(name = "cnpjcpf_prest")
     @JsonProperty("cnpjCpfPrestador")
-    private String prestador;
+    @ManyToOne
+    @JoinColumn(name = "cnpjcpf_emp", insertable=false ,updatable = false)
+    @JoinColumn(name = "cnpjcpf_prest", insertable=false ,updatable = false)
+    private EmpresaPrestadorEntity empresaPrestador;
 
     @Column(name = "numero_nota")
     @JsonProperty("numeroNota")
