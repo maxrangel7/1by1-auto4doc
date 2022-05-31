@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
+import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.NotasRepository;
 
@@ -25,10 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
+import javax.persistence.criteria.*;
 
 import java.io.*;
 
@@ -88,6 +85,8 @@ public class NotaService {
         CriteriaBuilder builder = manager.getCriteriaBuilder();
         CriteriaQuery<NotaFiscalEntity> criteria = builder.createQuery(NotaFiscalEntity.class);
         Root<NotaFiscalEntity> root = criteria.from(NotaFiscalEntity.class);
+        //Join<NotaFiscalEntity, EstabelecimentoEntity> notaEstabelecimento = root.join(cnpjCpfEst);
+        //root.fetch(estabelecimento, JoinType.LEFT);
 
         Predicate[] predicates = createConstraints(notaFiscalFilter, builder, root);
 
@@ -122,35 +121,39 @@ public class NotaService {
 
     }
 
-    private Predicate[] createConstraints(NotaFiscalFilter notaFiscalFilter, CriteriaBuilder builder, Root<NotaFiscalEntity> root) {
+    private Predicate[] createConstraints(NotaFiscalFilter notaFiscalFilter, CriteriaBuilder builder,  Root root ) {
         List<Predicate> predicates = new ArrayList<>();
 
+        if (notaFiscalFilter.getEmpresa() != null) {
+            predicates.add(builder.equal(root.get(empresa).get(EmpresaEntity_.cnpjCpfEmp), notaFiscalFilter.getEmpresa()));
+        }
         if (notaFiscalFilter.getTomador() != null) {
-            predicates.add(builder.equal(root.get(estabelecimento), notaFiscalFilter.getTomador()));
+            predicates.add(builder.equal(root.get(estabelecimento).get(EstabelecimentoEntity_.cnpjCpfEst), notaFiscalFilter.getTomador()));
         }
         if (notaFiscalFilter.getPrestador() != null) {
-            predicates.add(builder.equal(root.get(prestador), notaFiscalFilter.getPrestador()));
+            predicates.add(builder.equal(root.get(prestador).get(PrestadorEntity_.cnpjCpfPrest), notaFiscalFilter.getPrestador()));
         }
         if (notaFiscalFilter.getNumeroNotaInicio() != null) {
-            predicates.add(builder.greaterThanOrEqualTo(root.get(numeroNota), notaFiscalFilter.getNumeroNotaInicio()));
+            predicates.add(builder.greaterThanOrEqualTo(root.get(numeroNota.getName()), notaFiscalFilter.getNumeroNotaInicio()));
         }
         if (notaFiscalFilter.getNumeroNotaFim() != null) {
-            predicates.add(builder.lessThanOrEqualTo(root.get(numeroNota), notaFiscalFilter.getNumeroNotaFim()));
+            predicates.add(builder.lessThanOrEqualTo(root.get(numeroNota.getName()), notaFiscalFilter.getNumeroNotaFim()));
         }
         if (notaFiscalFilter.getDataInicio() != null) {
-            predicates.add(builder.greaterThanOrEqualTo(root.get(dhEmissao).as(LocalDate.class), notaFiscalFilter.getDataInicio()));
+            predicates.add(builder.greaterThanOrEqualTo(root.get(dhEmissao.getName()).as(LocalDate.class), notaFiscalFilter.getDataInicio()));
         }
         if (notaFiscalFilter.getDataFim() != null) {
-            predicates.add(builder.lessThanOrEqualTo(root.get(dhEmissao).as(LocalDate.class), notaFiscalFilter.getDataFim()));
+            predicates.add(builder.lessThanOrEqualTo(root.get(dhEmissao.getName()).as(LocalDate.class), notaFiscalFilter.getDataFim()));
         }
 
-        return predicates.toArray(new Predicate[0]);
+        return predicates.toArray(new Predicate[predicates.size()]);
     }
 
     public File exportarAll(NotaFiscalFilter notaFiscalFilter){
         CriteriaBuilder builder = manager.getCriteriaBuilder();
         CriteriaQuery<NotaFiscalEntity> criteria = builder.createQuery(NotaFiscalEntity.class);
         Root<NotaFiscalEntity> root = criteria.from(NotaFiscalEntity.class);
+        //Join<NotaFiscalEntity, EstabelecimentoEntity> notaEstabelecimento = root.join(cnpjCpfEst);
 
         Predicate[] predicates = createConstraints(notaFiscalFilter, builder, root);
 
