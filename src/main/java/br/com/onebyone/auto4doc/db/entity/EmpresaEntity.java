@@ -25,4 +25,8 @@ public class EmpresaEntity {
     @OneToMany
     @JsonIgnore
     private List<PrestadorEntity> prestadores;
+
+    @OneToMany
+    @JsonIgnore
+    private List<NotaFiscalEntity> notas;
 }
