@@ -42,18 +42,11 @@ public class NotasController {
     public ResponseEntity<Page<NotaFiscalEntity>> search(NotaFiscalFilter notaFiscalFilter, Pageable page){
         Optional<Page<NotaFiscalEntity>> lancamento = Optional.ofNullable(notaService.findAll(notaFiscalFilter, page));
         return lancamento.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
-
-           /*@RequestParam(value = "page", required = false, defaultValue = "0") Integer page,				  // zero-based page index
-             @RequestParam(value = "size", required = false, defaultValue = "10") Integer size,				  // the size of the page to be returned
-             @RequestParam(value = "direction", required = false, defaultValue = "asc") String direction,	  // direction must not be {@literal null}
-             @RequestParam(value = "orderBy", required = false, defaultValue = "dhEmissao") String orderBy)*/  // properties must not be {@literal null}
-            //return notaService.findAll(paramsFiltro, PageRequest.of(page, size, Sort.Direction.fromString(direction), orderBy));
     }
 
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("notas/pdfs")
     public ResponseEntity<String> upload(@RequestParam("files") MultipartFile[] pdfNota){
-        //String numeroRecibo = new NumeroRecibo().next();
         boolean b = notaService.salvaPdfnoS3(pdfNota);
         return  b? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
