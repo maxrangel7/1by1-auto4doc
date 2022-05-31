@@ -1,7 +1,5 @@
 package br.com.onebyone.auto4doc.db.entity;
 
-
-
 import javax.annotation.processing.Generated;
 import javax.persistence.metamodel.SingularAttribute;
 import javax.persistence.metamodel.StaticMetamodel;
@@ -11,9 +9,9 @@ import java.time.LocalDate;
 @StaticMetamodel(NotaFiscalEntity.class)
 public class NotaFiscalEntity_ {
     public static volatile SingularAttribute<NotaFiscalEntity, Long> idNota;
-    public static volatile SingularAttribute<NotaFiscalEntity, String> empresa;
-    public static volatile SingularAttribute<NotaFiscalEntity, String> estabelecimento;
-    public static volatile SingularAttribute<NotaFiscalEntity, String> prestador;
+    public static volatile SingularAttribute<NotaFiscalEntity, EmpresaEntity> empresa;
+    public static volatile SingularAttribute<NotaFiscalEntity, EstabelecimentoEntity> estabelecimento;
+    public static volatile SingularAttribute<NotaFiscalEntity, PrestadorEntity> prestador;
     public static volatile SingularAttribute<NotaFiscalEntity, Long> numeroNota;
     public static volatile SingularAttribute<NotaFiscalEntity, String> serie;
     public static volatile SingularAttribute<NotaFiscalEntity, Double> deducao;
