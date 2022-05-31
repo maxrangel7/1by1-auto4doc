@@ -80,11 +80,11 @@ public class CriaExcel{
             idNota = row.createCell(cellnum++);
             idNota.setCellValue(notaFiscal.getIdNota());
             empresa = row.createCell(cellnum++);
-            empresa.setCellValue(notaFiscal.getEmpresaEstabelecimento().getId().getEmpresa().getCnpjCpfEmp());
+            empresa.setCellValue(notaFiscal.getEmpresa().getCnpjCpfEmp());
             estabelecimento = row.createCell(cellnum++);
-            estabelecimento.setCellValue(notaFiscal.getEmpresaEstabelecimento().getId().getEstabelecimento().getCnpjCpfEst());
+            estabelecimento.setCellValue(notaFiscal.getEstabelecimento().getCnpjCpfEst());
             prestador = row.createCell(cellnum++);
-            prestador.setCellValue(notaFiscal.getEmpresaPrestador().getId().getPrestador().getCnpjCpfPrest());
+            prestador.setCellValue(notaFiscal.getPrestador().getCnpjCpfPrest());
             numeroNota = row.createCell(cellnum++);
             numeroNota.setCellValue(notaFiscal.getNumeroNota());
             serie = row.createCell(cellnum++);
