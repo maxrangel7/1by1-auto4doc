@@ -5,6 +5,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import javax.persistence.*;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -19,14 +20,14 @@ public class Usuario implements UserDetails {
     private String email;
     private String senha;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "cnpjcpf_emp")
     private EmpresaEntity empresa;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    /*@JoinTable(name = "usuario_permissao", joinColumns = @JoinColumn(name = "id_usuario")
-            , inverseJoinColumns = @JoinColumn(name = "id_permissao"))*/
-    private List<Permissao> permissoes;
+    @JoinTable(name = "usuarios_permissoes", joinColumns = @JoinColumn(name = "id_usuario")
+            , inverseJoinColumns = @JoinColumn(name = "id_permissao"))
+    private List<Permissao> permissoes = new ArrayList();
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

@@ -1,10 +1,11 @@
 package br.com.onebyone.auto4doc.db.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
-import javax.persistence.*;
-import java.util.List;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
 @Data
 @Entity
@@ -18,7 +19,7 @@ public class EmpresaEntity {
     @Column(name = "nome")
     private String nome;
 
-    @OneToMany
+    /*@OneToMany
     @JsonIgnore
     private List<EstabelecimentoEntity> estabelecimentos;
 
@@ -30,9 +31,9 @@ public class EmpresaEntity {
     @JsonIgnore
     private List<PrestadorEntity> prestadores;
 
-    @OneToMany
+    /*@OneToMany
     @JsonIgnore
-    private List<Usuario> usuarios;
+    private List<Usuario> usuarios;*/
 
 
 }

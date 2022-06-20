@@ -1,7 +1,6 @@
 package br.com.onebyone.auto4doc.config.security;
 
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
-import br.com.onebyone.auto4doc.service.UsuarioDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

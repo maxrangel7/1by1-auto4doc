@@ -28,7 +28,7 @@ public class TokenService {
                 .setSubject(logado.getId().toString())
                 .setIssuedAt(hj)
                 .setExpiration(expiracao)
-                .signWith(SignatureAlgorithm.ES256, secret)
+                .signWith(SignatureAlgorithm.HS256, secret)
                 .compact();
     }
 
@@ -44,6 +44,6 @@ public class TokenService {
 
     public Long getIdUsuario(String token) {
             Claims body = Jwts.parser().setSigningKey(this.secret).parseClaimsJws(token).getBody();
-            return Long.valueOf(body.getSubject());
+            return Long.parseLong(body.getSubject());
     }
 }
