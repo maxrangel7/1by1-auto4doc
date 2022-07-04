@@ -8,6 +8,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -41,22 +42,19 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.authorizeRequests()
-                /*.antMatchers("/swagger-ui/index.html").permitAll()
-                .antMatchers("/swagger-ui/index.html#/*").permitAll()*/
                 .antMatchers(HttpMethod.POST, "/api/auth").permitAll()
-                /*.antMatchers(HttpMethod.GET, "/api/notas").permitAll()
-                .antMatchers(HttpMethod.POST, "/api/notas/pdfs").permitAll()
-                .antMatchers(HttpMethod.PUT, "/api/notas").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/notas/pdfs").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/notas/excel").permitAll()*/
                 .anyRequest().authenticated()
                 .and().csrf().disable()
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and().addFilterBefore(new AutenticacaoViaTokenFilter(tokenService, usuarioRepository), UsernamePasswordAuthenticationFilter.class);
-
     }
 
-   /* public static void main(String[] args) {
+    @Override
+    public void configure(WebSecurity web) throws Exception {
+        web.ignoring().antMatchers("/**.html", "/v2/api-docs", "/webjars/**","/configuration/**", "/swagger-resources/**", "/swagger-ui/**");
+    }
+
+    /* public static void main(String[] args) {
         System.out.println(new BCryptPasswordEncoder().encode("123truco"));
     }*/
 }
