@@ -1,16 +1,16 @@
-CREATE TABLE IF NOT EXISTS auto4doc.Notas (
-  id_Nota INT NOT NULL AUTO_INCREMENT,
-  cnpj_cpf_prestador VARCHAR(14) NULL,
-  cnpj_cpf_tomador VARCHAR(14) NULL,
+CREATE TABLE IF NOT EXISTS auto4doc.nfse_tab (
+  id_nota INT NOT NULL AUTO_INCREMENT,
+  prestador VARCHAR(14) NULL,
+  tomador VARCHAR(14) NULL,
   numero_nota INT NULL,
   serie VARCHAR(5) NULL,
-  valor DOUBLE NULL,
+  vlr_nota DOUBLE NULL,
   deducao DOUBLE NULL,
-  valor_servico DOUBLE NULL,
+  vlr_servico DOUBLE NULL,
   dh_emissao DATETIME NULL,
   forma_pagamento VARCHAR(25) NULL,
   descricao VARCHAR(255) NULL,
-  codigo_servico DOUBLE NULL,
+  codigo_servico VARCHAR(5) NULL,
   cancelada VARCHAR(1) NULL,
   codigo_verificacao VARCHAR(45) NULL,
   PRIMARY KEY (id_Nota))
