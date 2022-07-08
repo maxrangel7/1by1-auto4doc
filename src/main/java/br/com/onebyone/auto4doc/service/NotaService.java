@@ -85,8 +85,6 @@ public class NotaService {
         CriteriaBuilder builder = manager.getCriteriaBuilder();
         CriteriaQuery<NotaFiscalEntity> criteria = builder.createQuery(NotaFiscalEntity.class);
         Root<NotaFiscalEntity> root = criteria.from(NotaFiscalEntity.class);
-        //Join<NotaFiscalEntity, EstabelecimentoEntity> notaEstabelecimento = root.join(cnpjCpfEst);
-        //root.fetch(estabelecimento, JoinType.LEFT);
 
         Predicate[] predicates = createConstraints(notaFiscalFilter, builder, root);
 
@@ -96,8 +94,6 @@ public class NotaService {
             criteria.orderBy(toOrders(sort, root, builder));
 
         criteria.distinct(true);
-
-        //criteria.select(root);
 
         criteria.where(predicates);
 
@@ -124,9 +120,9 @@ public class NotaService {
     private Predicate[] createConstraints(NotaFiscalFilter notaFiscalFilter, CriteriaBuilder builder,  Root root ) {
         List<Predicate> predicates = new ArrayList<>();
 
-        if (notaFiscalFilter.getEmpresa() != null) {
+        /*if (notaFiscalFilter.getEmpresa() != null) {
             predicates.add(builder.equal(root.get(empresa).get(EmpresaEntity_.cnpjCpfEmp), notaFiscalFilter.getEmpresa()));
-        }
+        }*/
         if (notaFiscalFilter.getTomador() != null) {
             predicates.add(builder.equal(root.get(estabelecimento).get(EstabelecimentoEntity_.cnpjCpfEst), notaFiscalFilter.getTomador()));
         }
@@ -153,7 +149,6 @@ public class NotaService {
         CriteriaBuilder builder = manager.getCriteriaBuilder();
         CriteriaQuery<NotaFiscalEntity> criteria = builder.createQuery(NotaFiscalEntity.class);
         Root<NotaFiscalEntity> root = criteria.from(NotaFiscalEntity.class);
-        //Join<NotaFiscalEntity, EstabelecimentoEntity> notaEstabelecimento = root.join(cnpjCpfEst);
 
         Predicate[] predicates = createConstraints(notaFiscalFilter, builder, root);
 

@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @Data
 public class NotaFiscalFilter {
 
-    private String empresa;
+    //private String empresa;
 
     private String tomador;
 
