@@ -9,7 +9,7 @@ import java.util.List;
 
 @Data
 @Entity
-@Table(name = "prestadores")
+@Table(name = "prestadores_tab")
 public class PrestadorEntity implements Serializable {
     @Id
     @Column(name = "cnpjcpf_prest")

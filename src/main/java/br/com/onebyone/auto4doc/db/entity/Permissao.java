@@ -9,10 +9,10 @@ import javax.persistence.Table;
 
 @Data
 @Entity
-@Table(name = "permissoes")
+@Table(name = "permissoes_tab")
 public class Permissao implements GrantedAuthority {
     @Id
-    private Long id;
+    private Long id_permissao;
     private String descricao;
 
     @Override

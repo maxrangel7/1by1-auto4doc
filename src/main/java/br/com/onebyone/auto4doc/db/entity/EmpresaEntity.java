@@ -9,7 +9,7 @@ import javax.persistence.Table;
 
 @Data
 @Entity
-@Table(name = "empresas")
+@Table(name = "empresas_tab")
 public class EmpresaEntity {
 
     @Id

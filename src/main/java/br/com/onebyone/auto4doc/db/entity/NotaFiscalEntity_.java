@@ -9,11 +9,11 @@ import java.time.LocalDate;
 @StaticMetamodel(NotaFiscalEntity.class)
 public class NotaFiscalEntity_ {
     public static volatile SingularAttribute<NotaFiscalEntity, Long> idNota;
-    public static volatile SingularAttribute<NotaFiscalEntity, EmpresaEntity> empresa;
     public static volatile SingularAttribute<NotaFiscalEntity, EstabelecimentoEntity> estabelecimento;
     public static volatile SingularAttribute<NotaFiscalEntity, PrestadorEntity> prestador;
     public static volatile SingularAttribute<NotaFiscalEntity, Long> numeroNota;
     public static volatile SingularAttribute<NotaFiscalEntity, String> serie;
+    public static volatile SingularAttribute<NotaFiscalEntity, Double> valorNota;
     public static volatile SingularAttribute<NotaFiscalEntity, Double> deducao;
     public static volatile SingularAttribute<NotaFiscalEntity, Double> valorServico;
     public static volatile SingularAttribute<NotaFiscalEntity, LocalDate> dhEmissao;

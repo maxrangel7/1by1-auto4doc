@@ -11,28 +11,28 @@ import java.time.LocalDate;
 
 @Data
 @Entity
-@Table(name = "notas")
+@Table(name = "nfse_tab")
 public class NotaFiscalEntity implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_Nota")
+    @Column(name = "id_nota")
     @JsonIgnore
     private Long idNota;
 
-    @JsonProperty("cnpjCpfEmp")
+    /*@JsonProperty("cnpjCpfEmp")
     @ManyToOne
     @JoinColumn(name = "cnpjcpf_emp")
-    private EmpresaEntity empresa;
+    private EmpresaEntity empresa*/;
 
     @JsonProperty("cnpjCpfEst")
     @ManyToOne
-    @JoinColumn(name = "cnpjcpf_est")
+    @JoinColumn(name = "tomador")
     private EstabelecimentoEntity estabelecimento;
 
     @JsonProperty("cnpjCpfPrestador")
     @ManyToOne
-    @JoinColumn(name = "cnpjcpf_prest")
+    @JoinColumn(name = "prestador")
     private PrestadorEntity prestador;
 
     @Column(name = "numero_nota")
@@ -43,11 +43,15 @@ public class NotaFiscalEntity implements Serializable {
     @JsonProperty("serie")
     private String serie;
 
+    @Column(name = "vlr_nota")
+    @JsonProperty("valorNota")
+    private double valorNota;
+
     @Column(name = "deducao")
     @JsonProperty("deducao")
     private double deducao;
 
-    @Column(name = "valor_servico")
+    @Column(name = "vlr_servico")
     @JsonProperty("valorServico")
     private double valorServico;
 
@@ -76,27 +80,27 @@ public class NotaFiscalEntity implements Serializable {
     @JsonProperty("aliqiss")
     private double aliqIss;
 
-    @Column(name = "valor_iss")
+    @Column(name = "vlr_iss")
     @JsonProperty("valoriss")
     private double valorIss;
 
-    @Column(name = "valor_pis")
+    @Column(name = "vlr_pis")
     @JsonProperty("valorpis")
     private double valorPis;
 
-    @Column(name = "valor_cofins")
+    @Column(name = "vlr_cofins")
     @JsonProperty("valorcofins")
     private double valorCofins;
 
-    @Column(name = "valor_csll")
+    @Column(name = "vlr_csll")
     @JsonProperty("valorcsll")
     private double valorCsll;
 
-    @Column(name = "valor_irrf")
+    @Column(name = "vlr_irrf")
     @JsonProperty("valorirrf")
     private double valorIrrf;
 
-    @Column(name = "valor_inss")
+    @Column(name = "vlr_inss")
     @JsonProperty("valorinss")
     private double valorInss;
 
