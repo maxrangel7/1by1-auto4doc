@@ -42,7 +42,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.authorizeRequests()
-                .antMatchers(HttpMethod.POST, "/api/auth").permitAll()
+                .antMatchers(HttpMethod.POST, "/auto4doc/api/auth/token").permitAll()
+                .antMatchers( "/**.html").permitAll()
+                .antMatchers( "/v2/api-docs").permitAll()
+                .antMatchers( "/webjars/**").permitAll()
+                .antMatchers( "/configuration/**").permitAll()
+                .antMatchers( "/swagger-resources/**").permitAll()
+                .antMatchers( "/swagger-ui/**").permitAll()
                 .anyRequest().authenticated()
                 .and().csrf().disable()
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -51,10 +57,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     public void configure(WebSecurity web) throws Exception {
-        web.ignoring().antMatchers("/**.html", "/v2/api-docs", "/webjars/**","/configuration/**", "/swagger-resources/**", "/swagger-ui/**");
     }
 
-    /* public static void main(String[] args) {
-        System.out.println(new BCryptPasswordEncoder().encode("123truco"));
+/*     public static void main(String[] args) {
+        System.out.println(new BCryptPasswordEncoder().encode("6marreco"));
     }*/
 }
