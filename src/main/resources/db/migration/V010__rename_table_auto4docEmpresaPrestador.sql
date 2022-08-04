@@ -1,1 +1,0 @@
-RENAME TABLE empresa_prestador TO empresas_prestadores;
