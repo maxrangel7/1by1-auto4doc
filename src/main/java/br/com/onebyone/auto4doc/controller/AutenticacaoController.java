@@ -39,7 +39,7 @@ public class AutenticacaoController {
 
             Map<String, Object> map = new HashMap<>();
             map.put("permissao", permissao);
-            map.put("token", new Token(token, "Bearer"));
+            map.put("credencial", new Token(token, "Bearer"));
 
             return ResponseEntity.ok(map);
         }catch(AuthenticationException e){

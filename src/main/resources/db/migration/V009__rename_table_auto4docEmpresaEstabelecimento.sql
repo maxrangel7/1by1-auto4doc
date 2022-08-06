@@ -1,1 +1,0 @@
-RENAME TABLE empresa_estabelecimento TO empresas_estabelecimentos;

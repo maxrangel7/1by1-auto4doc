@@ -124,7 +124,7 @@ public class NotaService {
             predicates.add(builder.equal(root.get(empresa).get(EmpresaEntity_.cnpjCpfEmp), notaFiscalFilter.getEmpresa()));
         }*/
         if (notaFiscalFilter.getTomador() != null) {
-            predicates.add(builder.equal(root.get(estabelecimento).get(EstabelecimentoEntity_.cnpjCpfEst), notaFiscalFilter.getTomador()));
+            predicates.add(builder.equal(root.get(estabelecimento).get(EstabelecimentoEntity_.cpf_cnpj), notaFiscalFilter.getTomador()));
         }
         if (notaFiscalFilter.getPrestador() != null) {
             predicates.add(builder.equal(root.get(prestador).get(PrestadorEntity_.cnpjCpfPrest), notaFiscalFilter.getPrestador()));
