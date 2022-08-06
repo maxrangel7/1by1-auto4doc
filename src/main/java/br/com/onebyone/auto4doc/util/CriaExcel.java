@@ -82,7 +82,7 @@ public class CriaExcel{
             /*empresa = row.createCell(cellnum++);
             empresa.setCellValue(notaFiscal.getEmpresa().getCnpjCpfEmp());*/
             estabelecimento = row.createCell(cellnum++);
-            estabelecimento.setCellValue(notaFiscal.getEstabelecimento().getCnpjCpfEst());
+            estabelecimento.setCellValue(notaFiscal.getEstabelecimento().getCpf_cnpj());
             prestador = row.createCell(cellnum++);
             prestador.setCellValue(notaFiscal.getPrestador().getCnpjCpfPrest());
             numeroNota = row.createCell(cellnum++);

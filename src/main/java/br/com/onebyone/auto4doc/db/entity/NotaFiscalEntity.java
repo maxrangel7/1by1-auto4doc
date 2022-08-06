@@ -20,11 +20,6 @@ public class NotaFiscalEntity implements Serializable {
     @JsonIgnore
     private Long idNota;
 
-    /*@JsonProperty("cnpjCpfEmp")
-    @ManyToOne
-    @JoinColumn(name = "cnpjcpf_emp")
-    private EmpresaEntity empresa*/;
-
     @JsonProperty("cnpjCpfEst")
     @ManyToOne
     @JoinColumn(name = "tomador")

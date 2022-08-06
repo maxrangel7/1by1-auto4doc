@@ -26,7 +26,7 @@ public class UsuarioDetailsService implements UserDetailsService {
         if(usuarioOptional.isPresent()){
             return usuarioOptional.get();
         }
-        throw new UsernameNotFoundException("Usuário e/ou senha incorretos");
+        throw new UsernameNotFoundException("Usuário não cadastrado");
     }
 
     private Collection<? extends GrantedAuthority> getPermissoes(Usuario usuario) {

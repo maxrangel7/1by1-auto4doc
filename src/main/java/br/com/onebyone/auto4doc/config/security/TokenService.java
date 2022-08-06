@@ -30,7 +30,6 @@ public class TokenService {
         Date expiracao = new Date(hj.getTime() + Long.parseLong(expiration));
         Map<String, Object> map = new HashMap<>();
         map.put("permissao", permissao);
-        map.put("user", logado.getId());
         return Jwts.builder()
                 .setIssuer("Auto4Doc")
                 .setClaims(map)

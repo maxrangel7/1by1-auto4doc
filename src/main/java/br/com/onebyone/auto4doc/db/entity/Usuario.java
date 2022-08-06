@@ -52,10 +52,6 @@ public class Usuario extends AbstractPersistable<Long> implements UserDetails {
             , inverseJoinColumns = @JoinColumn(name = "id_permissao"))
     private List<Permissao> permissoes;
 
-    /*@OneToMany
-    @JoinColumn(name = "cnpjcpf_est")
-    private List<EstabelecimentoEntity> estabelecimentos;*/
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return this.permissoes;
