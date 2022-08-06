@@ -21,10 +21,10 @@ public class UsuarioController {
 
     @ApiOperation(value = "Cadastrar novo usuário no sistema")
     @PostMapping()
-    public ResponseEntity<Usuario> criarUsuario(){
+    public ResponseEntity<Usuario> criarUsuario(@RequestBody Usuario usuario){
         try {
-            Usuario usuario = usuarioService.criaUsuario(new Usuario());
-            return ResponseEntity.ok(usuario);
+            Usuario usuarioPersistido = usuarioService.criaUsuario(usuario);
+            return ResponseEntity.ok(usuarioPersistido);
         } catch (Exception e){
             return ResponseEntity.internalServerError().build();
         }
