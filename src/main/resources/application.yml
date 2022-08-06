@@ -6,7 +6,9 @@ cloud:
       use-default-aws-region-chain: true
     stack:
       auto: false
-
+server:
+  servlet:
+    context-path: /auto4doc/api
 spring:
   profiles:
     active: dev

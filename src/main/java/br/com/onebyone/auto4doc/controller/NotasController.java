@@ -31,28 +31,30 @@ import java.util.Optional;
 @Api(value = "API REST Auto4Doc")
 @CrossOrigin(origins = "*")
 @RestController
-@RequestMapping(value = "/api")
+@RequestMapping(value = "/notas")
 public class NotasController {
+    private final NotaService notaService;
 
-    @Autowired
-    private NotaService notaService;
+    NotasController(NotaService notaService){
+        this.notaService = notaService;
+    }
 
     @ApiOperation(value = "Consultar notas")
-    @GetMapping("/notas")
+    @GetMapping()
     public ResponseEntity<Page<NotaFiscalEntity>> search(NotaFiscalFilter notaFiscalFilter, Pageable page){
         Optional<Page<NotaFiscalEntity>> lancamento = Optional.ofNullable(notaService.findAll(notaFiscalFilter, page));
         return lancamento.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @ApiOperation(value = "Enviar notas para arquivo S3")
-    @PostMapping("notas/pdfs")
+    @PostMapping("/pdfs")
     public ResponseEntity<String> upload(@RequestParam("files") MultipartFile[] pdfNota){
         boolean b = notaService.salvaPdfnoS3(pdfNota);
         return  b? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
 
     @ApiOperation(value = "Cadastra uma nota")
-    @PutMapping("notas/")
+    @PutMapping()
     public ResponseEntity<String> incluir(@RequestBody NotaFiscalEntity notaFiscalEntity){
         String response= notaService.salvarNota(notaFiscalEntity);
         if(response.equalsIgnoreCase("Nota salva com sucesso!"))
@@ -62,15 +64,15 @@ public class NotasController {
         }
 
     @ApiOperation(value = "Retorna arquivos pdfs da lista de notas")
-    @GetMapping("notas/pdfs")
-    public ResponseEntity <ByteArrayResource> downloads(@RequestParam List<String> notaFiscal){
+    @GetMapping("/pdfs")
+    public ResponseEntity<ByteArrayResource> downloads(@RequestParam List<String> notaFiscal){
         File file = notaService.downloads(notaFiscal);
         try {
             Path path = Paths.get(file.getAbsolutePath());
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
             return ResponseEntity.ok()
                     .contentType(MediaType.valueOf("application/zip"))
-                    .header(HttpHeaders.CONTENT_DISPOSITION,"attachment:filename=\""+file.getName()+"\"")
+                    .header(HttpHeaders.CONTENT_DISPOSITION,String.format("attachment:filename=\"%s\"", file.getName()))
                     .body(resource);
         } catch (IOException|NullPointerException e) {
             return ResponseEntity.notFound().build();
@@ -78,8 +80,8 @@ public class NotasController {
     }
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
-    @GetMapping("notas/excel")
-    public ResponseEntity <ByteArrayResource>exportar(NotaFiscalFilter notaFiscalFilter){
+    @GetMapping("/excel")
+    public ResponseEntity<ByteArrayResource> exportar(NotaFiscalFilter notaFiscalFilter){
         File file = notaService.exportarAll(notaFiscalFilter);
         try {
             Path path = Paths.get(file.getAbsolutePath());
@@ -91,7 +93,5 @@ public class NotasController {
         } catch (IOException e) {
             return ResponseEntity.notFound().build();
         }
-
     }
-
 }

@@ -30,6 +30,6 @@ services:
       - mysql_data:/var/lib/mysql
     environment:
       - MYSQL_ROOT_PASSWORD=root
-      - MYSQL_DATABASE=auto4doc
+      - MYSQL_DATABASE=AUTO4DOC
 volumes:
   mysql_data:
