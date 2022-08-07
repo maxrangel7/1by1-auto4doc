@@ -16,7 +16,7 @@ public class NotaFiscalEntity implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_nota")
+    @Column(name = "id")
     @JsonIgnore
     private Long idNota;
 
@@ -30,7 +30,7 @@ public class NotaFiscalEntity implements Serializable {
     @JoinColumn(name = "prestador")
     private PrestadorEntity prestador;
 
-    @Column(name = "numero_nota")
+    @Column(name = "numero")
     @JsonProperty("numeroNota")
     private Long numeroNota;
 
@@ -38,32 +38,41 @@ public class NotaFiscalEntity implements Serializable {
     @JsonProperty("serie")
     private String serie;
 
-    @Column(name = "vlr_nota")
-    @JsonProperty("valorNota")
-    private double valorNota;
-
-    @Column(name = "deducao")
-    @JsonProperty("deducao")
-    private double deducao;
-
-    @Column(name = "vlr_servico")
-    @JsonProperty("valorServico")
-    private double valorServico;
-
     @Column(name = "dh_emissao")
     @JsonProperty("dhEmissao")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate dhEmissao;
 
+    @Column(name = "dh_recepcao")
+    @JsonProperty("dhRecepcao")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate dhRecepcao;
+
+    @Column(name = "vlr_deducao")
+    @JsonProperty("deducao")
+    private double valorDeducao;
+
+    @Column(name = "vlr_servico")
+    @JsonProperty("valorServico")
+    private double valorServico;
+
+    @Column(name = "vlr_nota")
+    @JsonProperty("valorNota")
+    private double valorNota;
+
     @Column(name = "descricao")
     @JsonProperty("descricao")
     private String descricao;
+
+    @Column(name = "forma_pagamento")
+    @JsonProperty("formaPagamento")
+    private String formaPagamento;
 
     @Column(name = "codigo_servico")
     @JsonProperty("codigoServico")
     private double codigoServico;
 
-    @Column(name = "cancelada")
+    @Column(name = "ind_cancelada")
     @JsonProperty("cancelada")
     private String cancelada;
 
@@ -99,20 +108,20 @@ public class NotaFiscalEntity implements Serializable {
     @JsonProperty("valorinss")
     private double valorInss;
 
-    @Column(name = "serie_rps")
-    @JsonProperty("serieRps")
-    private String serieRps;
+    @Column(name = "rps_serie")
+    @JsonProperty("rpsSerie")
+    private String rpsSerie;
 
-    @Column(name = "rps")
-    @JsonProperty("rps")
-    private int rps;
+    @Column(name = "rps_numero")
+    @JsonProperty("rpsNumero")
+    private int rpsNumero;
 
     @Column(name = "codigo_verificacao")
     @JsonProperty("codigoVerificacao")
     private String codigoVerificacao;
 
-    @Column(name = "nome_pdf")
-    @JsonProperty("nomePdf")
+    @Column(name = "caminho_pdf")
+    @JsonProperty("caminhoPdf")
     private String arquivoPDF;
 
 }

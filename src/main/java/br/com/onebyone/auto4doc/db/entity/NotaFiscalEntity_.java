@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @Generated(value = "org.hibernate.jpamodelgen.JPAMetaModelEntityProcessor")
 @StaticMetamodel(NotaFiscalEntity.class)
 public class NotaFiscalEntity_ {
-    public static volatile SingularAttribute<NotaFiscalEntity, Long> idNota;
+    public static volatile SingularAttribute<NotaFiscalEntity, Long> id;
     public static volatile SingularAttribute<NotaFiscalEntity, EstabelecimentoEntity> estabelecimento;
     public static volatile SingularAttribute<NotaFiscalEntity, PrestadorEntity> prestador;
     public static volatile SingularAttribute<NotaFiscalEntity, Long> numeroNota;

@@ -90,7 +90,7 @@ public class CriaExcel{
             serie = row.createCell(cellnum++);
             serie.setCellValue(notaFiscal.getSerie());
             deducao =row.createCell(cellnum++);
-            deducao.setCellValue(notaFiscal.getDeducao());
+            deducao.setCellValue(notaFiscal.getValorDeducao());
             valorServico =row.createCell(cellnum++);
             valorServico.setCellValue(notaFiscal.getValorServico());
             dhEmissao =row.createCell(cellnum++);
@@ -118,9 +118,9 @@ public class CriaExcel{
             valorInss =row.createCell(cellnum++);
             valorInss.setCellValue(notaFiscal.getValorInss());
             serieRps =row.createCell(cellnum++);
-            serieRps.setCellValue(notaFiscal.getSerieRps());
+            serieRps.setCellValue(notaFiscal.getRpsSerie());
             rps =row.createCell(cellnum++);
-            rps.setCellValue(notaFiscal.getRps());
+            rps.setCellValue(notaFiscal.getRpsNumero());
             codigoVerificacao =row.createCell(cellnum);
             codigoVerificacao.setCellValue(notaFiscal.getCodigoVerificacao());
 

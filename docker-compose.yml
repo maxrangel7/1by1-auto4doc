@@ -24,12 +24,13 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock"
   mysql:
     image: mysql:8
+    command: --lower_case_table_names=1
     ports:
       - 3306:3306
     volumes:
       - mysql_data:/var/lib/mysql
     environment:
       - MYSQL_ROOT_PASSWORD=root
-      - MYSQL_DATABASE=AUTO4DOC
+      - MYSQL_DATABASE=auto4doc
 volumes:
   mysql_data:

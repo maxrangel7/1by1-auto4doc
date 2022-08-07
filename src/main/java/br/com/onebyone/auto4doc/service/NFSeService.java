@@ -1,19 +1,12 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.*;
+import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity_;
+import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
+import br.com.onebyone.auto4doc.db.entity.PrestadorEntity_;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.NotasRepository;
-
 import br.com.onebyone.auto4doc.util.CriaExcel;
-import com.amazonaws.services.s3.AmazonS3;
-
-import com.amazonaws.services.s3.model.AmazonS3Exception;
-import com.amazonaws.services.s3.model.S3Object;
-import com.amazonaws.services.s3.model.S3ObjectInputStream;
-import com.amazonaws.util.IOUtils;
 import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -25,59 +18,36 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
-import javax.persistence.criteria.*;
-
-import java.io.*;
-
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
+import java.io.File;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.*;
-
 import static org.springframework.data.jpa.repository.query.QueryUtils.toOrders;
 
 @Slf4j
 @Service
-public class NotaService {
-
-    @Autowired
-    private NotasRepository notasRepository;
+public class NFSeService {
 
     @PersistenceContext
     private EntityManager manager;
 
-    private final AmazonS3 amazonS3;
-
     @Value("${cloud.aws.s3.files-bucketname}")
-    private String bucketname;
+    private String bucketName;
 
-    static final int TAMANHO_BUFFER = 4096; // 4kb
+    private final NotasRepository notasRepository;
 
-    public NotaService(AmazonS3 amazonS3) {
-        this.amazonS3 = amazonS3;
-    }
+    private final DocumentService documentService;
 
-    public boolean salvaPdfnoS3(MultipartFile[] pdfNota){
-
-        Arrays.stream(pdfNota).forEach(e -> {
-            try{
-                byte[] pdfByte = e.getBytes();
-                File file = new File(e.getOriginalFilename());
-                OutputStream out = new FileOutputStream(file);
-                out.write(pdfByte);
-                out.close();
-                amazonS3.putObject(bucketname, e.getOriginalFilename(), file);
-                file.delete();
-            } catch (NullPointerException | IOException ex){
-                log.info(ex.getMessage());
-            }
-        });
-        return true;
+    public NFSeService(NotasRepository notasRepository, DocumentService documentService) {
+        this.notasRepository = notasRepository;
+        this.documentService = documentService;
     }
 
     public Page<NotaFiscalEntity> findAll(NotaFiscalFilter notaFiscalFilter, Pageable page) {
@@ -99,7 +69,7 @@ public class NotaService {
 
         TypedQuery<NotaFiscalEntity> query = manager.createQuery(criteria);
 
-        if(page == null)
+        if (page == null)
             return new PageImpl<>(query.getResultList());
         else {
             int total = query.getResultList().size();
@@ -117,7 +87,7 @@ public class NotaService {
 
     }
 
-    private Predicate[] createConstraints(NotaFiscalFilter notaFiscalFilter, CriteriaBuilder builder,  Root root ) {
+    private Predicate[] createConstraints(NotaFiscalFilter notaFiscalFilter, CriteriaBuilder builder, Root root) {
         List<Predicate> predicates = new ArrayList<>();
 
         /*if (notaFiscalFilter.getEmpresa() != null) {
@@ -145,7 +115,7 @@ public class NotaService {
         return predicates.toArray(new Predicate[predicates.size()]);
     }
 
-    public File exportarAll(NotaFiscalFilter notaFiscalFilter){
+    public File exportAll(NotaFiscalFilter notaFiscalFilter) {
         CriteriaBuilder builder = manager.getCriteriaBuilder();
         CriteriaQuery<NotaFiscalEntity> criteria = builder.createQuery(NotaFiscalEntity.class);
         Root<NotaFiscalEntity> root = criteria.from(NotaFiscalEntity.class);
@@ -163,77 +133,23 @@ public class NotaService {
 
     }
 
-    public String salvarNota(NotaFiscalEntity notaFiscalEntity){
+    public String saveNFSe(NotaFiscalEntity notaFiscalEntity) {
         String response;
-        try{
+        try {
             notasRepository.save(notaFiscalEntity);
             response = "Nota salva com sucesso!";
-        }catch (Exception ex){
+        } catch (Exception ex) {
             log.error(ex.getMessage());
             return ex.getMessage();
         }
         return response;
     }
 
-    public File downloads(List<String> notaFiscal){
-        if(notaFiscal.size() == 1) {
-            String filename = notaFiscal.get(0);
-            File file = new File(filename);
-            try {
-                S3Object s3Object = amazonS3.getObject(bucketname, filename);
-                S3ObjectInputStream inputStream = s3Object.getObjectContent();
-                byte[] content = IOUtils.toByteArray(inputStream);
-                FileOutputStream fout = new FileOutputStream(file);
-                fout.write(content);
-                fout.close();
-                return file;
-            } catch (AmazonS3Exception | IOException e) {
-                log.error(e.getMessage());
-            }
-        }else {
-
-            FileOutputStream destino;
-            ZipOutputStream saida;
-            File file = new File("PDFs.zip");
-            try {
-                destino = new FileOutputStream(file);
-                saida = new ZipOutputStream(new BufferedOutputStream(destino));
-
-                for(String arq : notaFiscal){
-                    add(arq, saida);
-                }
-
-                saida.close();
-                return file;
-
-            } catch (AmazonS3Exception | IOException e) {
-                log.error(e.getMessage());
-            }
-
-        }
-        return null;
+    public boolean sendNFSeToS3(MultipartFile[] pdfNota) {
+        return this.documentService.sendFileToS3(pdfNota, bucketName);
     }
 
-    public void add(String arquivo, ZipOutputStream saida) throws IOException {
-        int cont;
-        byte[] dados = new byte[TAMANHO_BUFFER];
-
-        File file = new File(arquivo);
-        S3Object s3Object = amazonS3.getObject(bucketname, arquivo);
-        S3ObjectInputStream inputStream = s3Object.getObjectContent();
-        byte[] content = IOUtils.toByteArray(inputStream);
-        FileOutputStream fout = new FileOutputStream(file);
-        fout.write(content);
-        fout.close();
-
-        BufferedInputStream origem = new BufferedInputStream(new FileInputStream(file), TAMANHO_BUFFER);
-        ZipEntry entry = new ZipEntry(file.getName());
-        saida.putNextEntry(entry);
-
-        while ((cont = origem.read(dados, 0, TAMANHO_BUFFER)) != -1) {
-            saida.write(dados, 0, cont);
-        }
-
-        origem.close();
+    public File downloadNFSe(List<String> filesToDownload) {
+        return this.documentService.download(filesToDownload, bucketName);
     }
 }

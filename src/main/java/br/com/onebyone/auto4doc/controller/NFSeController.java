@@ -2,12 +2,11 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
-import br.com.onebyone.auto4doc.service.NotaService;
 
+import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,32 +30,32 @@ import java.util.Optional;
 @Api(value = "API REST Auto4Doc")
 @CrossOrigin(origins = "*")
 @RestController
-@RequestMapping(value = "/notas")
-public class NotasController {
-    private final NotaService notaService;
+@RequestMapping(value = "/nfse")
+public class NFSeController {
+    private final NFSeService nfseService;
 
-    NotasController(NotaService notaService){
-        this.notaService = notaService;
+    NFSeController(NFSeService nfseService){
+        this.nfseService = nfseService;
     }
 
     @ApiOperation(value = "Consultar notas")
     @GetMapping()
     public ResponseEntity<Page<NotaFiscalEntity>> search(NotaFiscalFilter notaFiscalFilter, Pageable page){
-        Optional<Page<NotaFiscalEntity>> lancamento = Optional.ofNullable(notaService.findAll(notaFiscalFilter, page));
+        Optional<Page<NotaFiscalEntity>> lancamento = Optional.ofNullable(nfseService.findAll(notaFiscalFilter, page));
         return lancamento.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("/pdfs")
     public ResponseEntity<String> upload(@RequestParam("files") MultipartFile[] pdfNota){
-        boolean b = notaService.salvaPdfnoS3(pdfNota);
+        boolean b = nfseService.sendNFSeToS3(pdfNota);
         return  b? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
 
     @ApiOperation(value = "Cadastra uma nota")
     @PutMapping()
     public ResponseEntity<String> incluir(@RequestBody NotaFiscalEntity notaFiscalEntity){
-        String response= notaService.salvarNota(notaFiscalEntity);
+        String response= nfseService.saveNFSe(notaFiscalEntity);
         if(response.equalsIgnoreCase("Nota salva com sucesso!"))
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
        else
@@ -66,7 +65,7 @@ public class NotasController {
     @ApiOperation(value = "Retorna arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")
     public ResponseEntity<ByteArrayResource> downloads(@RequestParam List<String> notaFiscal){
-        File file = notaService.downloads(notaFiscal);
+        File file = nfseService.downloadNFSe(notaFiscal);
         try {
             Path path = Paths.get(file.getAbsolutePath());
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
@@ -82,7 +81,7 @@ public class NotasController {
     @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportar(NotaFiscalFilter notaFiscalFilter){
-        File file = notaService.exportarAll(notaFiscalFilter);
+        File file = nfseService.exportAll(notaFiscalFilter);
         try {
             Path path = Paths.get(file.getAbsolutePath());
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
