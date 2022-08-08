@@ -10,5 +10,5 @@ import javax.persistence.metamodel.StaticMetamodel;
 public class PrestadorEntity_ {
     public static volatile SingularAttribute<PrestadorEntity, String> cnpjCpfPrest;
     public static volatile SingularAttribute<PrestadorEntity, String> nome;
-    public static volatile ListAttribute<PrestadorEntity, NotaFiscalEntity> notas;
+    public static volatile ListAttribute<PrestadorEntity, NFSeEntity> nfse;
 }

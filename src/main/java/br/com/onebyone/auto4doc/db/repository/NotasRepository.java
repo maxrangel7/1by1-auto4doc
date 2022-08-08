@@ -1,11 +1,11 @@
 package br.com.onebyone.auto4doc.db.repository;
 
-import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface NotasRepository extends JpaRepository<NotaFiscalEntity, Long>, JpaSpecificationExecutor<NotaFiscalEntity> {
+public interface NotasRepository extends JpaRepository<NFSeEntity, Long>, JpaSpecificationExecutor<NFSeEntity> {
 
 }

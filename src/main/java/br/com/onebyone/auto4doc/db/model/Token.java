@@ -2,8 +2,8 @@ package br.com.onebyone.auto4doc.db.model;
 
 public class Token {
 
-    private String token;
-    private String tipo;
+    private final String token;
+    private final String tipo;
 
     public Token(String token, String tipo) {
         this.token = token;

@@ -20,5 +20,5 @@ public class PrestadorEntity implements Serializable {
 
     @OneToMany
     @JsonIgnore
-    private List<NotaFiscalEntity> notas;
+    private List<NFSeEntity> nfse;
 }

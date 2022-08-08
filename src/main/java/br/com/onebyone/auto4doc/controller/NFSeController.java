@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.controller;
 
-import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 
 import br.com.onebyone.auto4doc.service.NFSeService;
@@ -40,8 +40,8 @@ public class NFSeController {
 
     @ApiOperation(value = "Consultar notas")
     @GetMapping()
-    public ResponseEntity<Page<NotaFiscalEntity>> search(NotaFiscalFilter notaFiscalFilter, Pageable page){
-        Optional<Page<NotaFiscalEntity>> lancamento = Optional.ofNullable(nfseService.findAll(notaFiscalFilter, page));
+    public ResponseEntity<Page<NFSeEntity>> search(NotaFiscalFilter notaFiscalFilter, Pageable page){
+        Optional<Page<NFSeEntity>> lancamento = Optional.ofNullable(nfseService.findAll(notaFiscalFilter, page));
         return lancamento.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -54,8 +54,8 @@ public class NFSeController {
 
     @ApiOperation(value = "Cadastra uma nota")
     @PutMapping()
-    public ResponseEntity<String> incluir(@RequestBody NotaFiscalEntity notaFiscalEntity){
-        String response= nfseService.saveNFSe(notaFiscalEntity);
+    public ResponseEntity<String> incluir(@RequestBody NFSeEntity NFSeEntity){
+        String response= nfseService.saveNFSe(NFSeEntity);
         if(response.equalsIgnoreCase("Nota salva com sucesso!"))
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
        else
@@ -80,9 +80,9 @@ public class NFSeController {
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/excel")
-    public ResponseEntity<ByteArrayResource> exportar(NotaFiscalFilter notaFiscalFilter){
-        File file = nfseService.exportAll(notaFiscalFilter);
+    public ResponseEntity<ByteArrayResource> export(NotaFiscalFilter notaFiscalFilter){
         try {
+            File file = nfseService.exportAll(notaFiscalFilter);
             Path path = Paths.get(file.getAbsolutePath());
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
             return ResponseEntity.ok()
@@ -91,6 +91,8 @@ public class NFSeController {
                     .body(resource);
         } catch (IOException e) {
             return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
         }
     }
 }

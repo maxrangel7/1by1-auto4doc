@@ -15,6 +15,7 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -34,14 +35,13 @@ public class DocumentService {
         Arrays.stream(fileToUpload).forEach(e -> {
             try{
                 byte[] pdfByte = e.getBytes();
-                File file = new File(e.getOriginalFilename());
+                File file = new File(Objects.requireNonNull(e.getOriginalFilename()));
                 OutputStream out = new FileOutputStream(file);
                 out.write(pdfByte);
                 out.close();
                 amazonS3.putObject(bucketName, e.getOriginalFilename(), file);
-                file.delete();
             } catch (NullPointerException | IOException ex){
-                log.info(ex.getMessage());
+                log.error(ex.getMessage());
             }
         });
         return true;

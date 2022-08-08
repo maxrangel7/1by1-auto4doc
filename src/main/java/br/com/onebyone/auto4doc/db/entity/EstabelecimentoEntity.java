@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.db.entity;
 
+import br.com.onebyone.auto4doc.util.SheetColumnName;
 import lombok.*;
 import org.hibernate.Hibernate;
 
@@ -19,6 +20,7 @@ import java.util.Objects;
 public class EstabelecimentoEntity implements Serializable {
     @Id
     @Column(name = "CPF_CNPJ")
+    @SheetColumnName(name = "Tomador")
     private String cpf_cnpj;
 
     private String nome;

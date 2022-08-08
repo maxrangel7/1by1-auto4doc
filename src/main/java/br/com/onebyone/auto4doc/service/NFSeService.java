@@ -1,11 +1,11 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity_;
-import br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity;
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity_;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.NotasRepository;
-import br.com.onebyone.auto4doc.util.CriaExcel;
+import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -23,9 +23,12 @@ import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 import java.io.File;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.*;
@@ -50,11 +53,11 @@ public class NFSeService {
         this.documentService = documentService;
     }
 
-    public Page<NotaFiscalEntity> findAll(NotaFiscalFilter notaFiscalFilter, Pageable page) {
+    public Page<NFSeEntity> findAll(NotaFiscalFilter notaFiscalFilter, Pageable page) {
 
         CriteriaBuilder builder = manager.getCriteriaBuilder();
-        CriteriaQuery<NotaFiscalEntity> criteria = builder.createQuery(NotaFiscalEntity.class);
-        Root<NotaFiscalEntity> root = criteria.from(NotaFiscalEntity.class);
+        CriteriaQuery<NFSeEntity> criteria = builder.createQuery(NFSeEntity.class);
+        Root<NFSeEntity> root = criteria.from(NFSeEntity.class);
 
         Predicate[] predicates = createConstraints(notaFiscalFilter, builder, root);
 
@@ -67,7 +70,7 @@ public class NFSeService {
 
         criteria.where(predicates);
 
-        TypedQuery<NotaFiscalEntity> query = manager.createQuery(criteria);
+        TypedQuery<NFSeEntity> query = manager.createQuery(criteria);
 
         if (page == null)
             return new PageImpl<>(query.getResultList());
@@ -80,7 +83,7 @@ public class NFSeService {
             // Sets the maximum number of entities that should be included in the page
             query.setMaxResults(page.getPageSize());
 
-            List<NotaFiscalEntity> content = total > page.getOffset() ? query.getResultList() : Collections.emptyList();
+            List<NFSeEntity> content = total > page.getOffset() ? query.getResultList() : Collections.emptyList();
 
             return new PageImpl<>(content, page, total);
         }
@@ -115,28 +118,30 @@ public class NFSeService {
         return predicates.toArray(new Predicate[predicates.size()]);
     }
 
-    public File exportAll(NotaFiscalFilter notaFiscalFilter) {
+    public File exportAll(NotaFiscalFilter notaFiscalFilter) throws Exception {
         CriteriaBuilder builder = manager.getCriteriaBuilder();
-        CriteriaQuery<NotaFiscalEntity> criteria = builder.createQuery(NotaFiscalEntity.class);
-        Root<NotaFiscalEntity> root = criteria.from(NotaFiscalEntity.class);
+        CriteriaQuery<NFSeEntity> criteria = builder.createQuery(NFSeEntity.class);
+        Root<NFSeEntity> root = criteria.from(NFSeEntity.class);
 
         Predicate[] predicates = createConstraints(notaFiscalFilter, builder, root);
 
         criteria.distinct(true);
         criteria.where(predicates);
 
-        TypedQuery<NotaFiscalEntity> query = manager.createQuery(criteria);
+        TypedQuery<NFSeEntity> query = manager.createQuery(criteria);
 
-        List<NotaFiscalEntity> notas = query.getResultList();
+        List<NFSeEntity> notas = query.getResultList();
+        DateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
+        String filename = String.format("NFSe_%s.xls",dateFormat.format(new Date()));
 
-        return new CriaExcel().criaFile(notas);
+        return new ExcelFileCreator().createFile(notas, filename);
 
     }
 
-    public String saveNFSe(NotaFiscalEntity notaFiscalEntity) {
+    public String saveNFSe(NFSeEntity NFSeEntity) {
         String response;
         try {
-            notasRepository.save(notaFiscalEntity);
+            notasRepository.save(NFSeEntity);
             response = "Nota salva com sucesso!";
         } catch (Exception ex) {
             log.error(ex.getMessage());
