@@ -3,7 +3,6 @@ version: '2.1'
 
 services:
   localstack:
-    container_name: "${LOCALSTACK_DOCKER_NAME-localstack_auto4doc}"
     # versao da imagem localstack homologada 0.12.14
     image: localstack/localstack:0.12.14
     network_mode: bridge
@@ -12,16 +11,32 @@ services:
       - "4571:4571"
       - "5005:5005"
     environment:
-      - SERVICES=${SERVICES-cloudformation,s3 }
-      - DEBUG=${DEBUG- }
-      - DATA_DIR=${DATA_DIR-/tmp/localstack/data}
-      - LAMBDA_EXECUTOR=${LAMBDA_EXECUTOR-local}
-      - KINESIS_ERROR_PROBABILITY=${KINESIS_ERROR_PROBABILITY- }
-      - DOCKER_HOST=unix:///var/run/docker.sock
-      - HOST_TMP_FOLDER=${TMPDIR}
+      - SERVICES=${SERVICES-cloudformation,s3,lambda}
+    networks:
+      - auto4doc
+
+  localstack_setup:
+    image: amazon/aws-cli
     volumes:
-      - "${TMPDIR:-/tmp/localstack}:/tmp/localstack"
-      - "/var/run/docker.sock:/var/run/docker.sock"
+      - type: bind
+        source: ./aws_auto4doc_stack_20220505.yml
+        target: /aws_auto4doc_stack_20220505.yml
+    environment:
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=access_key
+      - AWS_SECRET_ACCESS_KEY=access_key!
+    entrypoint: /bin/sh -c
+    command: >
+      "
+        sleep 30
+        aws --endpoint-url=http://localstack:4566 cloudformation deploy --template /aws_auto4doc_stack_20220505.yml --stack-name auth4doc
+        tail -f /dev/null
+      "
+    networks:
+      - auto4doc
+    depends_on:
+      - localstack
+
   mysql:
     image: mysql:8
     command: --lower_case_table_names=1
@@ -32,5 +47,11 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=auto4doc
+    networks:
+      - auto4doc
 volumes:
   mysql_data:
+  localstack_data:
+
+networks:
+  auto4doc:

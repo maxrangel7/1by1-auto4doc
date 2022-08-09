@@ -6,6 +6,8 @@ Resources:
   #S3 Bucket to store the pdf files
   FILES-BUCKET:
     Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 1by1-auto4doc-files-bucket-9a7cc545
 
 Outputs:
   TemplateVersion:
