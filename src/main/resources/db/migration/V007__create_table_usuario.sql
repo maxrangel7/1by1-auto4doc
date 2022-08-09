@@ -2,7 +2,7 @@
 -- Table `AUTO4DOC`.`USUARIO_TAB`
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`USUARIO_TAB` (
-  `ID` INT NOT NULL,
+  `ID` INT NOT NULL AUTO_INCREMENT,
   `EMAIL` VARCHAR(45) NULL,
   `NOME` VARCHAR(60) NULL,
   `SENHA` VARCHAR(60) NULL,

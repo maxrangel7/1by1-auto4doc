@@ -1,6 +1,9 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import io.jsonwebtoken.lang.Collections;
 import lombok.Data;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -19,45 +22,52 @@ import java.util.List;
 @Data
 @Entity
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "usuarios_tab")
-public class Usuario extends AbstractPersistable<Long> implements UserDetails {
+@Table(name = "usuario_tab")
+public class Usuario implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonIgnore
     private Long id;
     private String email;
     private String nome;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
     private String ativo;
-    private String notifica_email;
 
-    @Column(name = "created_by")
+    @Column(name = "notifica_email")
+    private String notificaEmail;
+
+    @Column(name = "criado_por")
     @CreatedBy
     private String createdBy;
 
-    @Column(name = "created_date")
+    @Column(name = "criado_em")
+    @Temporal(TemporalType.TIMESTAMP)
     @CreatedDate
     private Date createdDate;
 
-    @Column(name = "modified_by")
+    @Column(name = "modificado_por")
     @LastModifiedBy
     private String modifiedBy;
 
-    @Column(name = "modified_date")
+    @Column(name = "modificado_em")
+    @Temporal(TemporalType.TIMESTAMP)
     @LastModifiedDate
     private Date modifiedDate;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "usuarios_permissoes", joinColumns = @JoinColumn(name = "id_usuario")
-            , inverseJoinColumns = @JoinColumn(name = "id_permissao"))
-    private List<Permissao> permissoes;
+    @OneToOne()
+    @JoinColumn(name = "id_permissao", referencedColumnName = "id")
+    private Permissao permissao;
 
     @Override
+    @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return this.permissoes;
+        return Collections.arrayToList(this.permissao);
     }
 
     @Override
+    @JsonIgnore
     public String getPassword() {
         return this.senha;
     }

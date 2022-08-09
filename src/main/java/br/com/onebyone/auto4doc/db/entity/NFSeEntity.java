@@ -149,6 +149,7 @@ public class NFSeEntity implements Serializable {
 
     @Column(name = "caminho_pdf")
     @JsonProperty("caminhoPdf")
+    @SheetColumnName(name = "Link do Arquivo")
     private String arquivoPDF;
 
 }

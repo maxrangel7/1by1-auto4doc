@@ -4,6 +4,8 @@ import br.com.onebyone.auto4doc.db.entity.Usuario;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,6 +27,28 @@ public class UsuarioController {
         try {
             Usuario usuarioPersistido = usuarioService.criaUsuario(usuario);
             return ResponseEntity.ok(usuarioPersistido);
+        } catch (Exception e){
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @ApiOperation(value = "Listar usuários do sistemas")
+    @GetMapping()
+    public ResponseEntity<Page<Usuario>> listaUsuarios(@RequestParam(value = "filter", required = false) String filter, Pageable pageable){
+        try {
+            Page<Usuario> usuarios = usuarioService.listaUsuarios(filter, pageable);
+            return ResponseEntity.ok(usuarios);
+        } catch (Exception e){
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @ApiOperation(value = "Apagar usuario do sistema")
+    @DeleteMapping()
+    public ResponseEntity<Void> apagaUsuario(@RequestParam(value = "email") String email){
+        try {
+            usuarioService.apagaUsuario(email);
+            return ResponseEntity.ok().build();
         } catch (Exception e){
             return ResponseEntity.internalServerError().build();
         }
