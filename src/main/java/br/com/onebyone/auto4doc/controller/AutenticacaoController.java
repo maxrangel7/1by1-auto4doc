@@ -20,7 +20,7 @@ import java.util.Map;
 @Api(value = "API REST Auto4Doc")
 @CrossOrigin(origins = "*")
 @RestController
-@RequestMapping(value = "auto4doc/api")
+@RequestMapping(value = "/auth")
 public class AutenticacaoController {
 
     @Autowired
@@ -29,7 +29,7 @@ public class AutenticacaoController {
     @Autowired
     private TokenService tokenService;
 
-    @PostMapping("/auth/token")
+    @PostMapping("/token")
     public ResponseEntity<Map> autenticar(@RequestBody Login form){
         UsernamePasswordAuthenticationToken dadosLogin = form.converter();
         try {

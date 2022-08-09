@@ -4,12 +4,12 @@ package br.com.onebyone.auto4doc.db.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.jsonwebtoken.lang.Collections;
-import lombok.Data;
+import lombok.*;
+import org.hibernate.Hibernate;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.AbstractPersistable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,13 +18,16 @@ import javax.persistence.*;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
-@Data
-@Entity
+@Getter
+@Setter
+@ToString
+@RequiredArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
+@Entity
 @Table(name = "usuario_tab")
 public class Usuario implements UserDetails {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonIgnore
@@ -56,14 +59,19 @@ public class Usuario implements UserDetails {
     @LastModifiedDate
     private Date modifiedDate;
 
-    @OneToOne()
-    @JoinColumn(name = "id_permissao", referencedColumnName = "id")
-    private Permissao permissao;
+    @ManyToMany(cascade = { CascadeType.ALL })
+    @JoinTable(
+            name = "USUARIO_PERMISSAO_TAB",
+            joinColumns = { @JoinColumn(name = "USUARIO_ID") },
+            inverseJoinColumns = { @JoinColumn(name = "PERMISSAO_ID") }
+    )
+    @ToString.Exclude
+    private List<Permissao> permissao;
 
     @Override
     @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.arrayToList(this.permissao);
+        return this.permissao;
     }
 
     @Override
@@ -98,22 +106,15 @@ public class Usuario implements UserDetails {
     }
 
     @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((id == null) ? 0 : id.hashCode());
-        return result;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
+        Usuario usuario = (Usuario) o;
+        return id != null && Objects.equals(id, usuario.id);
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj)
-            return true;
-        if (getClass() != obj.getClass())
-            return false;
-        Usuario other = (Usuario) obj;
-        if (id == null) {
-            return other.id == null;
-        } else return id.equals(other.id);
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }
