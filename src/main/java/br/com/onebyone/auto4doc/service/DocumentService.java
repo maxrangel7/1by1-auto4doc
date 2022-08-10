@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.service;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.AmazonS3Exception;
+import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.services.s3.model.S3ObjectInputStream;
 import com.amazonaws.util.IOUtils;
@@ -12,7 +13,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.*;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -31,20 +31,20 @@ public class DocumentService {
         this.amazonS3 = amazonS3;
     }
 
-    public boolean sendFileToS3(MultipartFile[] fileToUpload, String bucketName){
-        Arrays.stream(fileToUpload).forEach(e -> {
-            try{
-                byte[] pdfByte = e.getBytes();
-                File file = new File(Objects.requireNonNull(e.getOriginalFilename()));
-                OutputStream out = new FileOutputStream(file);
-                out.write(pdfByte);
-                out.close();
-                amazonS3.putObject(bucketName, e.getOriginalFilename(), file);
-            } catch (NullPointerException | IOException ex){
-                log.error(ex.getMessage());
-            }
-        });
-        return true;
+    public PutObjectResult sendFileToS3(MultipartFile fileToUpload, String bucketName){
+        try{
+            byte[] pdfByte = fileToUpload.getBytes();
+            File file = new File(Objects.requireNonNull(fileToUpload.getOriginalFilename()));
+            OutputStream out = new FileOutputStream(file);
+            out.write(pdfByte);
+            out.close();
+            PutObjectResult result = amazonS3.putObject(bucketName, fileToUpload.getOriginalFilename(), file);
+            file.delete();
+            return result;
+        } catch (NullPointerException | IOException ex){
+            log.error(ex.getMessage());
+        }
+        return null;
     }
 
     public File download(List<String> filesToDownload, String bucketName){

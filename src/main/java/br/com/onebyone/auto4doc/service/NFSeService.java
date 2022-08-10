@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity_;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.NotasRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
+import com.amazonaws.services.s3.model.PutObjectResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -150,8 +151,14 @@ public class NFSeService {
         return response;
     }
 
-    public boolean sendNFSeToS3(MultipartFile[] pdfNota) {
-        return this.documentService.sendFileToS3(pdfNota, bucketName);
+    public boolean sendNFSeToS3(MultipartFile[] filesToUpload) {
+        for(MultipartFile file : filesToUpload) {
+            PutObjectResult result = this.documentService.sendFileToS3(file, bucketName);
+            if(result == null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public File downloadNFSe(List<String> filesToDownload) {
