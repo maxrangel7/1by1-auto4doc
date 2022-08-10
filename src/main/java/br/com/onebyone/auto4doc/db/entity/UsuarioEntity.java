@@ -29,7 +29,7 @@ import java.util.Objects;
 @EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "usuario_tab")
-public class Usuario implements UserDetails {
+public class UsuarioEntity implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonIgnore
@@ -68,7 +68,7 @@ public class Usuario implements UserDetails {
             inverseJoinColumns = { @JoinColumn(name = "PERMISSAO_ID") }
     )
     @ToString.Exclude
-    private List<Permissao> permissao;
+    private List<PermissaoEntity> permissao;
 
     @Override
     @JsonIgnore
@@ -111,7 +111,7 @@ public class Usuario implements UserDetails {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
-        Usuario usuario = (Usuario) o;
+        UsuarioEntity usuario = (UsuarioEntity) o;
         return id != null && Objects.equals(id, usuario.id);
     }
 

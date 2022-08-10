@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.util.SheetColumnName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import org.hibernate.Hibernate;
 
@@ -25,6 +26,7 @@ public class EstabelecimentoEntity implements Serializable {
 
     private String nome;
 
+    @JsonIgnore
     private String emp_id;
 
     @Override

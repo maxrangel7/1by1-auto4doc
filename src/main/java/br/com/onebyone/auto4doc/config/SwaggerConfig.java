@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.config;
 
-import br.com.onebyone.auto4doc.db.entity.Usuario;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import springfox.documentation.builders.PathSelectors;
@@ -27,7 +27,7 @@ public class SwaggerConfig {
                 .apis(RequestHandlerSelectors.basePackage("br.com.onebyone.auto4doc"))
                 .paths(PathSelectors.any())
                 .build()
-                .ignoredParameterTypes(Usuario.class)
+                .ignoredParameterTypes(UsuarioEntity.class)
                 .apiInfo(metaInfo());
     }
 

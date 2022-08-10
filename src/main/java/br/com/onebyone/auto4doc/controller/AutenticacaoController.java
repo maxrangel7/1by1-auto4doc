@@ -34,7 +34,7 @@ public class AutenticacaoController {
         UsernamePasswordAuthenticationToken dadosLogin = form.converter();
         try {
             Authentication authentication = authManager.authenticate(dadosLogin);
-            String permissao = tokenService.capturarPermissao(authentication);
+            String permissao = tokenService.getPermissoes(authentication);
             String token = tokenService.gerarToken(authentication);
 
             Map<String, Object> map = new HashMap<>();

@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.controller;
 
-import br.com.onebyone.auto4doc.db.entity.Usuario;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -23,9 +23,9 @@ public class UsuarioController {
 
     @ApiOperation(value = "Cadastrar novo usuário no sistema")
     @PostMapping()
-    public ResponseEntity<Usuario> criarUsuario(@RequestBody Usuario usuario){
+    public ResponseEntity<UsuarioEntity> criarUsuario(@RequestBody UsuarioEntity usuario){
         try {
-            Usuario usuarioPersistido = usuarioService.criaUsuario(usuario);
+            UsuarioEntity usuarioPersistido = usuarioService.criaUsuario(usuario);
             return ResponseEntity.ok(usuarioPersistido);
         } catch (Exception e){
             return ResponseEntity.internalServerError().build();
@@ -34,9 +34,9 @@ public class UsuarioController {
 
     @ApiOperation(value = "Listar usuários do sistemas")
     @GetMapping()
-    public ResponseEntity<Page<Usuario>> listaUsuarios(@RequestParam(value = "filter", required = false) String filter, Pageable pageable){
+    public ResponseEntity<Page<UsuarioEntity>> listaUsuarios(@RequestParam(value = "filter", required = false) String filter, Pageable pageable){
         try {
-            Page<Usuario> usuarios = usuarioService.listaUsuarios(filter, pageable);
+            Page<UsuarioEntity> usuarios = usuarioService.listaUsuarios(filter, pageable);
             return ResponseEntity.ok(usuarios);
         } catch (Exception e){
             return ResponseEntity.internalServerError().build();

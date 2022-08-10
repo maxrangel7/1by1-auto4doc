@@ -1,20 +1,38 @@
 package br.com.onebyone.auto4doc.db.entity;
 
-import lombok.Data;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import org.hibernate.Hibernate;
 
-import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import java.util.Objects;
 
-@Data
+@Getter
+@Setter
+@ToString
+@RequiredArgsConstructor
 @Entity
-@Table(name = "servicos")
+@Table(name = "SERVICO_TAB")
 public class ServicoEntity {
     @Id
-    @Column(name = "codigo_servico")
-    private String codigoServico;
+    private String codigo;
 
-    @Column(name = "descricao")
     private String descricao;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
+        ServicoEntity that = (ServicoEntity) o;
+        return codigo != null && Objects.equals(codigo, that.codigo);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

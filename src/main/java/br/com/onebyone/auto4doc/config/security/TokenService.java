@@ -1,7 +1,7 @@
 package br.com.onebyone.auto4doc.config.security;
 
-import br.com.onebyone.auto4doc.db.entity.Permissao;
-import br.com.onebyone.auto4doc.db.entity.Usuario;
+import br.com.onebyone.auto4doc.db.entity.PermissaoEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class TokenService {
@@ -23,13 +24,13 @@ public class TokenService {
     @Value("${jwt.secret}")
     private String secret;
 
-    public String gerarToken(Authentication authentication){
-        Usuario logado = (Usuario) authentication.getPrincipal();
-        String permissao = capturarPermissao(authentication);
+    public String gerarToken(Authentication authentication) {
+        UsuarioEntity logado = (UsuarioEntity) authentication.getPrincipal();
+        String permissoes = getPermissoes(authentication);
         Date hj = new Date();
         Date expiracao = new Date(hj.getTime() + Long.parseLong(expiration));
         Map<String, Object> map = new HashMap<>();
-        map.put("permissao", permissao);
+        map.put("permissoes", permissoes);
         return Jwts.builder()
                 .setIssuer("Auto4Doc")
                 .setClaims(map)
@@ -41,23 +42,24 @@ public class TokenService {
     }
 
     public boolean isTokenValid(String token) {
-        try{
+        try {
             Jwts.parser().setSigningKey(this.secret).parseClaimsJws(token);
             return true;
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             return false;
         }
     }
 
     public Long getIdUsuario(String token) {
-            Claims body = Jwts.parser().setSigningKey(this.secret).parseClaimsJws(token).getBody();
-            return Long.parseLong(body.getSubject());
+        Claims body = Jwts.parser().setSigningKey(this.secret).parseClaimsJws(token).getBody();
+        return Long.parseLong(body.getSubject());
     }
 
-    public String capturarPermissao(Authentication authentication){
-        Usuario usuario = (Usuario)authentication.getPrincipal();
-        List<Permissao> permissao = usuario.getPermissao();
-        return permissao.get(0).getDescricao();
+    public String getPermissoes(Authentication authentication) {
+        UsuarioEntity usuario = (UsuarioEntity) authentication.getPrincipal();
+        List<PermissaoEntity> permissaoList = usuario.getPermissao();
+        return permissaoList.stream()
+                .map(PermissaoEntity::getDescricao)
+                .collect(Collectors.joining("-", "{", "}"));
     }
 }

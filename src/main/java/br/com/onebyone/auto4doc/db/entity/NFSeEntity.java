@@ -24,13 +24,13 @@ public class NFSeEntity implements Serializable {
     @SheetColumnName(name = "Id da Nota")
     private Long idNota;
 
-    @JsonProperty("cnpjCpfEst")
+    @JsonProperty("tomador")
     @ManyToOne
     @JoinColumn(name = "tomador")
     @SheetColumnName(isChild = true)
     private EstabelecimentoEntity estabelecimento;
 
-    @JsonProperty("cnpjCpfPrestador")
+    @JsonProperty("prestador")
     @ManyToOne
     @JoinColumn(name = "prestador")
     private PrestadorEntity prestador;

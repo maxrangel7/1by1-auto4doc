@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.config.security;
 
-import br.com.onebyone.auto4doc.db.entity.Usuario;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -35,7 +35,7 @@ public class AutenticacaoViaTokenFilter extends OncePerRequestFilter {
 
     private void autenticarUsuario(String token) {
         Long idUsuario = tokenService.getIdUsuario(token);
-        Optional<Usuario> usuario = usuarioRepository.findById(idUsuario);
+        Optional<UsuarioEntity> usuario = usuarioRepository.findById(idUsuario);
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(usuario,null, usuario.get().getAuthorities());
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
