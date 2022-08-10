@@ -7,14 +7,14 @@
 	},
 	"item": [
 		{
-			"name": "buscaEmpresa",
+			"name": "buscarEmpresa",
 			"request": {
 				"auth": {
 					"type": "bearer",
 					"bearer": [
 						{
 							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwicGVybWlzc2FvIjoiQ0xJRU5URV9DT05TVUxUQSIsImV4cCI6MTY2MDA4Njg3NCwiaWF0IjoxNjYwMDg1MDc0fQ.ZSwTBgopq-cdWQt2k1-lwdSVXk9PZzlGelKFFf81ilI",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwicGVybWlzc2FvIjoiQ0xJRU5URV9DT05TVUxUQSIsImV4cCI6MTY2MDE0MDc4NSwiaWF0IjoxNjYwMTM4OTg1fQ.TwTYs7oa-4GydlgX0McSpLcNn9WjWcRUWzpOd-qN5vo",
 							"type": "string"
 						},
 						{
@@ -27,7 +27,7 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/auto4doc/api/empresas/17150107/?pageNumber=1&pageSize=10",
+					"raw": "http://localhost:8080/auto4doc/api/empresas/17150107",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -37,18 +37,7 @@
 						"auto4doc",
 						"api",
 						"empresas",
-						"17150107",
-						""
-					],
-					"query": [
-						{
-							"key": "pageNumber",
-							"value": "1"
-						},
-						{
-							"key": "pageSize",
-							"value": "10"
-						}
+						"17150107"
 					]
 				}
 			},
@@ -85,6 +74,96 @@
 						"token"
 					]
 				}
+			},
+			"response": []
+		},
+		{
+			"name": "buscarEmpresas",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwicGVybWlzc2FvIjoiQ0xJRU5URV9DT05TVUxUQSIsImV4cCI6MTY2MDE0MDc4NSwiaWF0IjoxNjYwMTM4OTg1fQ.TwTYs7oa-4GydlgX0McSpLcNn9WjWcRUWzpOd-qN5vo",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/auto4doc/api/empresas?pageNumber=1&pageSize=10",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"empresas"
+					],
+					"query": [
+						{
+							"key": "pageNumber",
+							"value": "1"
+						},
+						{
+							"key": "pageSize",
+							"value": "10"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "buscarNotas",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMTQ0NjUxLCJpYXQiOjE2NjAxNDI4NTF9.seuaaaFaXVTUzkUxaX23ybd3hyNFZuZnPZydKghcAAU",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/auto4doc/api/nfse",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"nfse"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "buscarEmpresasPorUsuario",
+			"request": {
+				"method": "GET",
+				"header": []
 			},
 			"response": []
 		}
