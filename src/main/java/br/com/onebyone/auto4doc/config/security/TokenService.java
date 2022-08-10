@@ -57,7 +57,7 @@ public class TokenService {
 
     public String capturarPermissao(Authentication authentication){
         Usuario usuario = (Usuario)authentication.getPrincipal();
-        Permissao permissao = usuario.getPermissao();
-        return permissao.getDescricao();
+        List<Permissao> permissao = usuario.getPermissao();
+        return permissao.get(0).getDescricao();
     }
 }
