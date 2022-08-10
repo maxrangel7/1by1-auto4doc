@@ -10,7 +10,7 @@ import javax.persistence.Table;
 
 @Data
 @Entity
-@Table(name = "permissao_tab")
+@Table(name = "PERMISSAO_TAB")
 public class Permissao implements GrantedAuthority {
     @Id
     private Long id;

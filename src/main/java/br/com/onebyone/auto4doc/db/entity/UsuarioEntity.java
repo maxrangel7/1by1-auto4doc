@@ -3,8 +3,10 @@ package br.com.onebyone.auto4doc.db.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.jsonwebtoken.lang.Collections;
-import lombok.*;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.Hibernate;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -59,7 +61,7 @@ public class Usuario implements UserDetails {
     @LastModifiedDate
     private Date modifiedDate;
 
-    @ManyToMany(cascade = { CascadeType.ALL })
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "USUARIO_PERMISSAO_TAB",
             joinColumns = { @JoinColumn(name = "USUARIO_ID") },
@@ -71,7 +73,7 @@ public class Usuario implements UserDetails {
     @Override
     @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return this.permissao;
+        return getPermissao();
     }
 
     @Override
