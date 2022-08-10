@@ -47,14 +47,14 @@ public class NFSeController {
 
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("/pdfs")
-    public ResponseEntity<String> upload(@RequestParam("files") MultipartFile[] pdfNota){
-        boolean b = nfseService.sendNFSeToS3(pdfNota);
+    public ResponseEntity<String> upload(@RequestParam("files") MultipartFile[] fileToUpload){
+        boolean b = nfseService.sendNFSeToS3(fileToUpload);
         return  b? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
 
     @ApiOperation(value = "Cadastra uma nota")
     @PutMapping()
-    public ResponseEntity<String> incluir(@RequestBody NFSeEntity NFSeEntity){
+    public ResponseEntity<String> insert(@RequestBody NFSeEntity NFSeEntity){
         String response= nfseService.saveNFSe(NFSeEntity);
         if(response.equalsIgnoreCase("Nota salva com sucesso!"))
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
