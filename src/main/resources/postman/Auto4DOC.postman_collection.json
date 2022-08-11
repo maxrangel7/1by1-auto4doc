@@ -7,43 +7,6 @@
 	},
 	"item": [
 		{
-			"name": "buscarEmpresa",
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
-						{
-							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwicGVybWlzc2FvIjoiQ0xJRU5URV9DT05TVUxUQSIsImV4cCI6MTY2MDE0MDc4NSwiaWF0IjoxNjYwMTM4OTg1fQ.TwTYs7oa-4GydlgX0McSpLcNn9WjWcRUWzpOd-qN5vo",
-							"type": "string"
-						},
-						{
-							"key": "password",
-							"value": "{{TOKEN}}",
-							"type": "string"
-						}
-					]
-				},
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://localhost:8080/auto4doc/api/empresas/17150107",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "8080",
-					"path": [
-						"auto4doc",
-						"api",
-						"empresas",
-						"17150107"
-					]
-				}
-			},
-			"response": []
-		},
-		{
 			"name": "autenticar",
 			"request": {
 				"auth": {
@@ -53,7 +16,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"email\": \"teste@teste1\",\r\n    \"senha\": \"6marreco\"\r\n}",
+					"raw": "{\r\n    \"email\": \"mpena@1by1.com.br\",\r\n    \"senha\": \"mpena\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -85,7 +48,7 @@
 					"bearer": [
 						{
 							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIiwicGVybWlzc2FvIjoiQ0xJRU5URV9DT05TVUxUQSIsImV4cCI6MTY2MDE0MDc4NSwiaWF0IjoxNjYwMTM4OTg1fQ.TwTYs7oa-4GydlgX0McSpLcNn9WjWcRUWzpOd-qN5vo",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQwOTkzLCJpYXQiOjE2NjAyMzkxOTN9.4dA1JHMN_VnLG31u8vbgZBw4APYOS7pR3kRHBXqAFhE",
 							"type": "string"
 						},
 						{
@@ -98,7 +61,7 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/auto4doc/api/empresas?pageNumber=1&pageSize=10",
+					"raw": "http://localhost:8080/auto4doc/api/empresas/17150107",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -107,17 +70,85 @@
 					"path": [
 						"auto4doc",
 						"api",
-						"empresas"
-					],
-					"query": [
+						"empresas",
+						"17150107"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "buscarEmpresasPorUsuario",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
 						{
-							"key": "pageNumber",
-							"value": "1"
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQzNDg1LCJpYXQiOjE2NjAyNDE2ODV9.22p_soBuOZdsIPN47yZHjb7gVM4Zu9_04SDWxmi013Q",
+							"type": "string"
 						},
 						{
-							"key": "pageSize",
-							"value": "10"
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
 						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/auto4doc/api/empresas/usuario/1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"empresas",
+						"usuario",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "buscarEstabelecimentosPorUsuario",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQzNDg1LCJpYXQiOjE2NjAyNDE2ODV9.22p_soBuOZdsIPN47yZHjb7gVM4Zu9_04SDWxmi013Qq",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/auto4doc/api/empresas/estabelecimentos/usuario/2",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"empresas",
+						"estabelecimentos",
+						"usuario",
+						"2"
 					]
 				}
 			},
@@ -160,7 +191,45 @@
 			"response": []
 		},
 		{
-			"name": "buscarEmpresasPorUsuario",
+			"name": "buscarEstabelecimentosPorEmpresa",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQzNDg1LCJpYXQiOjE2NjAyNDE2ODV9.22p_soBuOZdsIPN47yZHjb7gVM4Zu9_04SDWxmi013Qq",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/auto4doc/api/empresas/17150107/estabelecimentos",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"empresas",
+						"17150107",
+						"estabelecimentos"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "buscarEstabelecimentos",
 			"request": {
 				"method": "GET",
 				"header": []

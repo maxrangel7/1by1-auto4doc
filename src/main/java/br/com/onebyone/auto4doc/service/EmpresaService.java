@@ -21,16 +21,16 @@ public class EmpresaService {
         this.empresaPorUsuarioRepository = empresaPorUsuarioRepository;
     }
 
-    public List<EmpresaEntity> getAll(){
+    public List<EmpresaEntity> getAll() {
         return empresaRepository.findAll();
     }
 
-    public EmpresaEntity getByCodigo(String codigo){
+    public EmpresaEntity getById(String codigo) {
         Optional<EmpresaEntity> optionalEmpresa = empresaRepository.findById(codigo);
         return optionalEmpresa.orElse(null);
     }
 
-    public List<EmpresaPorUsuarioEntity> getEmpresasPorUsuario(Integer usuarioId) {
-        return empresaPorUsuarioRepository.findByUsuarioId(usuarioId);
+    public List<EmpresaPorUsuarioEntity> getEmpresasPorUsuario(Integer userId) {
+        return empresaPorUsuarioRepository.findByUserId(userId);
     }
 }

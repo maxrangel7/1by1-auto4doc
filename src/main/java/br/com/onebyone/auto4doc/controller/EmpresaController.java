@@ -30,11 +30,13 @@ public class EmpresaController {
 
     @GetMapping("/empresas/{codigo}")
     public ResponseEntity<EmpresaEntity> getByCodigo(@PathVariable String codigo) {
-        return new ResponseEntity<>(empresaService.getByCodigo(codigo), HttpStatus.OK);
+        EmpresaEntity result = empresaService.getById(codigo);
+        return new ResponseEntity<>(result, result != null ? HttpStatus.OK : HttpStatus.NO_CONTENT);
     }
 
     @GetMapping("/empresas/usuario/{usuario}")
     public ResponseEntity<List<EmpresaPorUsuarioEntity>> getEmpresasPorUsuario(@PathVariable String usuario) {
-        return new ResponseEntity<>(empresaService.getEmpresasPorUsuario(Integer.valueOf(usuario)), HttpStatus.OK);
+        List<EmpresaPorUsuarioEntity> result = empresaService.getEmpresasPorUsuario(Integer.valueOf(usuario));
+        return new ResponseEntity<>(result, (result == null || result.isEmpty()) ? HttpStatus.NO_CONTENT : HttpStatus.OK);
     }
 }

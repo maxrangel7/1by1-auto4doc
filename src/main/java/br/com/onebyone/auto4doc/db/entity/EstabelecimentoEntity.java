@@ -26,8 +26,8 @@ public class EstabelecimentoEntity implements Serializable {
 
     private String nome;
 
-    @JsonIgnore
-    private String emp_id;
+    @Column(name = "EMP_ID")
+    private String empresa;
 
     @Override
     public boolean equals(Object o) {

@@ -60,6 +60,6 @@ public class TokenService {
         List<PermissaoEntity> permissaoList = usuario.getPermissao();
         return permissaoList.stream()
                 .map(PermissaoEntity::getDescricao)
-                .collect(Collectors.joining("-", "{", "}"));
+                .collect(Collectors.joining(" | ", "{", "}"));
     }
 }
