@@ -24,12 +24,12 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/auto4doc/api/auth/token",
+					"raw": "http://localhost:8082/auto4doc/api/auth/token",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
-					"port": "8080",
+					"port": "8082",
 					"path": [
 						"auto4doc",
 						"api",
@@ -61,12 +61,12 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/auto4doc/api/empresas/17150107",
+					"raw": "http://localhost:8082/auto4doc/api/empresas/17150107",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
-					"port": "8080",
+					"port": "8082",
 					"path": [
 						"auto4doc",
 						"api",
@@ -98,18 +98,18 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/auto4doc/api/empresas/usuario/1",
+					"raw": "http://localhost:8082/auto4doc/api/empresas/usuario/3",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
-					"port": "8080",
+					"port": "8082",
 					"path": [
 						"auto4doc",
 						"api",
 						"empresas",
 						"usuario",
-						"1"
+						"3"
 					]
 				}
 			},
@@ -136,19 +136,19 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/auto4doc/api/empresas/estabelecimentos/usuario/2",
+					"raw": "http://localhost:8082/auto4doc/api/empresas/estabelecimentos/usuario/1",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
-					"port": "8080",
+					"port": "8082",
 					"path": [
 						"auto4doc",
 						"api",
 						"empresas",
 						"estabelecimentos",
 						"usuario",
-						"2"
+						"1"
 					]
 				}
 			},
@@ -175,12 +175,12 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/auto4doc/api/nfse",
+					"raw": "http://localhost:8082/auto4doc/api/nfse",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
-					"port": "8080",
+					"port": "8082",
 					"path": [
 						"auto4doc",
 						"api",
@@ -211,12 +211,12 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/auto4doc/api/empresas/17150107/estabelecimentos",
+					"raw": "http://localhost:8082/auto4doc/api/empresas/17150107/estabelecimentos",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
-					"port": "8080",
+					"port": "8082",
 					"path": [
 						"auto4doc",
 						"api",
@@ -231,8 +231,36 @@
 		{
 			"name": "buscarEstabelecimentos",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQzNDg1LCJpYXQiOjE2NjAyNDE2ODV9.22p_soBuOZdsIPN47yZHjb7gVM4Zu9_04SDWxmi013Qq",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
 				"method": "GET",
-				"header": []
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8082/auto4doc/api/estabelecimentos",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8082",
+					"path": [
+						"auto4doc",
+						"api",
+						"estabelecimentos"
+					]
+				}
 			},
 			"response": []
 		}
