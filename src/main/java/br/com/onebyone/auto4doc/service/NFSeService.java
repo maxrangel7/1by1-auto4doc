@@ -98,10 +98,10 @@ public class NFSeService {
             predicates.add(builder.equal(root.get(empresa).get(EmpresaEntity_.cnpjCpfEmp), notaFiscalFilter.getEmpresa()));
         }*/
         if (notaFiscalFilter.getTomador() != null) {
-            predicates.add(builder.equal(root.get(estabelecimento).get(EstabelecimentoEntity_.cpf_cnpj), notaFiscalFilter.getTomador()));
+            predicates.add(builder.equal(root.get(estabelecimento).get(EstabelecimentoEntity_.cpfCnpj), notaFiscalFilter.getTomador()));
         }
         if (notaFiscalFilter.getPrestador() != null) {
-            predicates.add(builder.equal(root.get(prestador).get(PrestadorEntity_.cnpjCpfPrest), notaFiscalFilter.getPrestador()));
+            predicates.add(builder.equal(root.get(prestador).get(PrestadorEntity_.cpfCnpj), notaFiscalFilter.getPrestador()));
         }
         if (notaFiscalFilter.getNumeroNotaInicio() != null) {
             predicates.add(builder.greaterThanOrEqualTo(root.get(numeroNota.getName()), notaFiscalFilter.getNumeroNotaInicio()));

@@ -7,7 +7,7 @@ import javax.persistence.metamodel.StaticMetamodel;
 @Generated(value = "org.hibernate.jpamodelgen.JPAMetaModelEntityProcessor")
 @StaticMetamodel(EstabelecimentoEntity.class)
 public class EstabelecimentoEntity_ {
-    public static volatile SingularAttribute<EstabelecimentoEntity, String> cpf_cnpj;
+    public static volatile SingularAttribute<EstabelecimentoEntity, String> cpfCnpj;
     public static volatile SingularAttribute<EstabelecimentoEntity, String> nome;
-    public static volatile SingularAttribute<EstabelecimentoEntity, String> emp_id;
+    public static volatile SingularAttribute<EstabelecimentoEntity, String> empresaId;
 }

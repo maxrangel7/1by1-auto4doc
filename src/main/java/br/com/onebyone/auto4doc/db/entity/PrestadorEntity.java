@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.db.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -22,7 +23,7 @@ import java.util.Objects;
 public class PrestadorEntity implements Serializable {
     @Id
     @Column(name = "CPF_CNPJ")
-    private String cpf_cnpj;
+    private String cpfCnpj;
 
     @Column(name = "NOME")
     private String nome;
@@ -30,13 +31,13 @@ public class PrestadorEntity implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         PrestadorEntity that = (PrestadorEntity) o;
-        return cpf_cnpj != null && Objects.equals(cpf_cnpj, that.cpf_cnpj);
+        return Objects.equals(cpfCnpj, that.cpfCnpj);
     }
 
     @Override
     public int hashCode() {
-        return getClass().hashCode();
+        return Objects.hash(cpfCnpj);
     }
 }

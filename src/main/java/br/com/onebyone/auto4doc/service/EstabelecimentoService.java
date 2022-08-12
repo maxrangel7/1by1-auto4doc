@@ -22,12 +22,10 @@ public class EstabelecimentoService {
 
     public List<EstabelecimentoEntity> getAll() { return estabelecimentoRepository.findAll(); }
 
-    public EstabelecimentoEntity getById(String codigo) {
-        return estabelecimentoRepository.getById(codigo);
-    }
+    public EstabelecimentoEntity findById(String codigo) { return estabelecimentoRepository.findById(codigo).get(); }
 
     public List<EstabelecimentoEntity> getEstabelecimentos(String codigoEmpresa) {
-        return estabelecimentoRepository.findByEmpresa(codigoEmpresa);
+        return estabelecimentoRepository.findByEmpresaId(codigoEmpresa);
     }
 
     public List<EstabelecimentoPorUsuarioEntity> getEstabelecimentosPorUsuario(Integer userId) {

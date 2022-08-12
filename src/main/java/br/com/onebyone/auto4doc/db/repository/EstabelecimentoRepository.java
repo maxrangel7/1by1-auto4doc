@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface EstabelecimentoRepository extends JpaRepository<EstabelecimentoEntity, String> {
-    List<EstabelecimentoEntity> findByEmpresa(String empresa);
+    List<EstabelecimentoEntity> findByEmpresaId(String empresa);
 }

@@ -48,13 +48,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 ));
     }
 
-    /*
-    @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        auth.userDetailsService(userDetailsService).passwordEncoder(new BCryptPasswordEncoder());
-    }
-    */
-
     @Override
     @Bean
     protected AuthenticationManager authenticationManager() throws Exception {
@@ -72,7 +65,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                     .and().addFilterBefore(new AutenticacaoViaTokenFilter(tokenService, usuarioRepository), UsernamePasswordAuthenticationFilter.class);
         } else {
             http.authorizeRequests()
-                .antMatchers(HttpMethod.POST, "/auto4doc/api/auth/token").permitAll()
+                .antMatchers( "/auth/**").permitAll()
+                    .antMatchers("/empresas/**").permitAll()
+                    .antMatchers("/estabelecimentos/**").permitAll()
+                    .antMatchers("/nfse").permitAll()
+                    .antMatchers("/usuario").permitAll()
                 .antMatchers( "/**.html").permitAll()
                 .antMatchers( "/v2/api-docs").permitAll()
                 .antMatchers( "/webjars/**").permitAll()
@@ -86,12 +83,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         }
     }
 
-
     @Override
     public void configure(WebSecurity web) throws Exception {
     }
-
-/*     public static void main(String[] args) {
-        System.out.println(new BCryptPasswordEncoder().encode("6marreco"));
-    }*/
 }
