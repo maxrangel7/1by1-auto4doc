@@ -18,8 +18,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Api(value = "API REST Auto4Doc")
-@CrossOrigin(origins = "*")
 @RestController
+@CrossOrigin(origins = "*")
 @RequestMapping(value = "/auth")
 public class AutenticacaoController {
 
