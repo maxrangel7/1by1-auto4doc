@@ -49,7 +49,7 @@ public class NFSeController {
     }
 
     @ApiOperation(value = "Cadastra uma nota")
-    @PutMapping()
+    @PostMapping()
     public ResponseEntity<String> insert(@RequestBody NFSeEntity NFSeEntity){
         String response= nfseService.saveNFSe(NFSeEntity);
         if(response.equalsIgnoreCase("Nota salva com sucesso!"))
