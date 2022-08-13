@@ -35,6 +35,12 @@ public class NFSeEntity implements Serializable {
     @JoinColumn(name = "prestador")
     private PrestadorEntity prestador;
 
+    @JsonProperty("codigoServico")
+    @ManyToOne
+    @JoinColumn(name = "codigo_servico", referencedColumnName = "codigo")
+    @SheetColumnName(isChild = true)
+    private ServicoEntity servico;
+
     @Column(name = "numero")
     @JsonProperty("numeroNota")
     @SheetColumnName(name = "Número da Nota")
@@ -81,11 +87,6 @@ public class NFSeEntity implements Serializable {
     @JsonProperty("formaPagamento")
     @SheetColumnName(name = "Forma de Pagamento")
     private String formaPagamento;
-
-    @Column(name = "codigo_servico")
-    @JsonProperty("codigoServico")
-    @SheetColumnName(name = "Código do Serviço")
-    private double codigoServico;
 
     @Column(name = "ind_cancelada")
     @JsonProperty("cancelada")

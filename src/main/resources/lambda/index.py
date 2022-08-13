@@ -17,7 +17,42 @@ def lambda_handler(event, context):
 #     response = s3.get_object(Bucket=bucket, Key=key)
 
     URL = "https://920a-143-255-227-72.sa.ngrok.io/auto4doc/api/document"
-    data = {'file': key}
+    data = {
+               "Número da Nota": "19234890",
+               "Data e Hora de Emissão": "20/04/2022 17:02:25",
+               "Código de Verificação": "GDZD-MK2M",
+               "CPF/CNPJ": "73.042.962/0001-87",
+               "Inscrição Municipal:": "2.212.901-4",
+               "Nome/Razão Social:": "THE WALT DISNEY COMPANY (BRASIL) LTDA",
+               "Endereço:": "AV DAS NACOES UNIDAS 12551/12559 12551: 12.555 E 12.559",
+               "AN": "BROOKLIN PAULISTA - CEP: 04578-903",
+               "Município:": "São Paulo",
+               "UF:SP": "",
+               "Nome/Razão": "Social: JOSELITO VIANA SOARES",
+               "CPF/CNPJ:": "085.675.338-64",
+               "Inscrição Municipal:": "",
+               "CEP:": "13140-060",
+               "Município:": "Paulínia",
+               "E-mail:": "",
+               "CPF/CNPJ: ----": "",
+               "ISS 2.90%:": "R$ 0.81",
+               "PIS 1.65%:": "R$ 0.46",
+               "COFINS 7.60%:": "R$ 2.12",
+               "Fonte: IBPT-Instituto Brasileiro de Planejamento Tributário.": "",
+               "INSS (R$)": "",
+               "IRRF (R$)": "-",
+               "CSLL (R$)": "-",
+               "COFINS (R$)": "-",
+               "PIS/PASEP (R$)": "-",
+               "Código do Serviço": "02963 - Disponibilização: sem cessão definitiva: de conteúdos de vídeo por meio da internet.",
+               "Base de Cálculo (R$)": "27,90",
+               "Alíquota (%)": "2,90%",
+               "Valor do ISS (R$)": "0,80",
+               "Crédito (R$)": "0,00",
+               "Município da Prestação do Serviço": "-",
+               "Número Inscrição da Obra": "",
+               "Valor Aproximado dos Tributos / Fonte": "-"
+           }
 
     requests.post(url = URL, json = data)
     #process using S3 object

@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.db.entity;
 
+import br.com.onebyone.auto4doc.util.SheetColumnName;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -19,6 +20,7 @@ import java.util.Objects;
 @Table(name = "SERVICO_TAB")
 public class ServicoEntity {
     @Id
+    @SheetColumnName(name = "Código do Serviço")
     private String codigo;
 
     private String descricao;

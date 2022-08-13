@@ -3,10 +3,13 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity_;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity_;
+import br.com.onebyone.auto4doc.db.entity.ServicoEntity;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.NotasRepository;
+import br.com.onebyone.auto4doc.db.repository.ServicoRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.amazonaws.services.s3.model.PutObjectResult;
+import com.fasterxml.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -27,10 +30,7 @@ import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.*;
 import static org.springframework.data.jpa.repository.query.QueryUtils.toOrders;
@@ -47,10 +47,13 @@ public class NFSeService {
 
     private final NotasRepository notasRepository;
 
+    private final ServicoRepository servicoRepository;
+
     private final DocumentService documentService;
 
-    public NFSeService(NotasRepository notasRepository, DocumentService documentService) {
+    public NFSeService(NotasRepository notasRepository, ServicoRepository servicoRepository, DocumentService documentService) {
         this.notasRepository = notasRepository;
+        this.servicoRepository = servicoRepository;
         this.documentService = documentService;
     }
 
@@ -139,16 +142,13 @@ public class NFSeService {
 
     }
 
-    public String saveNFSe(NFSeEntity NFSeEntity) {
-        String response;
+    public NFSeEntity saveNFSe(NFSeEntity NFSeEntity) {
         try {
-            notasRepository.save(NFSeEntity);
-            response = "Nota salva com sucesso!";
+            return notasRepository.save(NFSeEntity);
         } catch (Exception ex) {
             log.error(ex.getMessage());
-            return ex.getMessage();
+            return null;
         }
-        return response;
     }
 
     public boolean sendNFSeToS3(MultipartFile[] filesToUpload) {
@@ -163,5 +163,22 @@ public class NFSeService {
 
     public File downloadNFSe(List<String> filesToDownload) {
         return this.documentService.download(filesToDownload, bucketName);
+    }
+
+    public NFSeEntity createNFSeByUpload(JsonNode root) throws Exception {
+        NFSeEntity nfse = new NFSeEntity();
+        Iterator<Map.Entry<String, JsonNode>> elementsIterator = root.fields();
+        while(elementsIterator.hasNext()) {
+            Map.Entry<String, JsonNode> field = elementsIterator.next();
+            if(field.getKey().equals("Número da Nota")) {
+                nfse.setNumeroNota(root.get(field.getKey()).asLong());
+            }
+            if(field.getKey().equals("Código do Serviço")) {
+                String codigoServico = root.get(field.getKey()).asText().split(" ")[0];
+                ServicoEntity servico = servicoRepository.findById(codigoServico).orElseThrow(() -> new Exception("Serviço não encontrado"));
+                nfse.setServico(servico);
+            }
+        }
+        return saveNFSe(nfse);
     }
 }
