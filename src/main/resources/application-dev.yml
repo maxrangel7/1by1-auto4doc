@@ -9,6 +9,13 @@ spring:
     generate-ddl: false
     show-sql: true
 
+amazon:
+  dynamodb:
+    endpoint: http://localhost:4566
+  s3:
+    endpoint: http://localhost:4566
+    bucketname: //honda-asb-asbs3bucket-d0eac594/certificates
+
 cloud:
   aws:
     s3:
