@@ -1,9 +1,8 @@
 {
 	"info": {
-		"_postman_id": "a2c0c413-837a-40be-ad40-f6d4b784fbb8",
+		"_postman_id": "6ee694b5-301f-43f9-884f-de4d200fe373",
 		"name": "Auto4DOC",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "7036611"
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
 		{
@@ -259,6 +258,162 @@
 						"auto4doc",
 						"api",
 						"estabelecimentos"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "exportarExcel",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "localhost:8080/auto4doc/api/nfse/excel",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"nfse",
+						"excel"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "uploadNotasFiscais",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "files",
+							"type": "file",
+							"src": "/C:/Users/roner/Downloads/XP-NotaNegociacao-7881039-18-07-2022.pdf"
+						}
+					]
+				},
+				"url": {
+					"raw": "localhost:8080/auto4doc/api/nfse/pdfs",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"nfse",
+						"pdfs"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "buscarUsuarios",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "localhost:8080/auto4doc/api/usuario",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"usuario"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "inserirUsuario",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"id\": 5,\r\n            \"email\": \"teste2\",\r\n            \"nome\": \"teste2@1by1.com.br\",\r\n            \"ativo\": \"S\",\r\n            \"senha\": \"teste2\",\r\n            \"notificaEmail\": \"N\",\r\n            \"createdBy\": null,\r\n            \"createdDate\": null,\r\n            \"modifiedBy\": null,\r\n            \"modifiedDate\": null,\r\n            \"permissao\": {\r\n                \"id\": 2,\r\n                \"descricao\": \"DEFAULT\",\r\n                \"authority\": \"DEFAULT\"\r\n            }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8080/auto4doc/api/usuario",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"usuario"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "deleteUsuario",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "localhost:8080/auto4doc/api/usuario?email=teste1",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"usuario"
+					],
+					"query": [
+						{
+							"key": "email",
+							"value": "teste1"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "simularEnvioLambda",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"Número da Nota\": \"19234890\",\r\n    \"Data e Hora de Emissão\": \"20/04/2022 17:02:25\",\r\n    \"Código de Verificação\": \"GDZD-MK2M\",\r\n    \"CPF/CNPJ\": \"73.042.962/0001-87\",\r\n    \"Inscrição Municipal:\": \"2.212.901-4\",\r\n    \"Nome/Razão Social:\": \"THE WALT DISNEY COMPANY (BRASIL) LTDA\",\r\n    \"Endereço:\": \"AV DAS NACOES UNIDAS 12551/12559 12551: 12.555 E 12.559\",\r\n    \"AN\": \"BROOKLIN PAULISTA - CEP: 04578-903\",\r\n    \"Município:\": \"São Paulo\",\r\n    \"UF:SP\": \"\",\r\n    \"Nome/Razão\": \"Social: JOSELITO VIANA SOARES\",\r\n    \"CPF/CNPJ:\": \"085.675.338-64\",\r\n    \"Inscrição Municipal:\": \"\",\r\n    \"CEP:\": \"13140-060\",\r\n    \"Município:\": \"Paulínia\",\r\n    \"E-mail:\": \"\",\r\n    \"CPF/CNPJ: ----\": \"\",\r\n    \"ISS 2.90%:\": \"R$ 0.81\",\r\n    \"PIS 1.65%:\": \"R$ 0.46\",\r\n    \"COFINS 7.60%:\": \"R$ 2.12\",\r\n    \"Fonte: IBPT-Instituto Brasileiro de Planejamento Tributário.\": \"\",\r\n    \"INSS (R$)\": \"\",\r\n    \"IRRF (R$)\": \"-\",\r\n    \"CSLL (R$)\": \"-\",\r\n    \"COFINS (R$)\": \"-\",\r\n    \"PIS/PASEP (R$)\": \"-\",\r\n    \"Código do Serviço\": \"02963 - Disponibilização: sem cessão definitiva: de conteúdos de vídeo por meio da internet.\",\r\n    \"Base de Cálculo (R$)\": \"27,90\",\r\n    \"Alíquota (%)\": \"2,90%\",\r\n    \"Valor do ISS (R$)\": \"0,80\",\r\n    \"Crédito (R$)\": \"0,00\",\r\n    \"Município da Prestação do Serviço\": \"-\",\r\n    \"Número Inscrição da Obra\": \"\",\r\n    \"Valor Aproximado dos Tributos / Fonte\": \"-\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:8080/auto4doc/api/document",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"auto4doc",
+						"api",
+						"document"
 					]
 				}
 			},
