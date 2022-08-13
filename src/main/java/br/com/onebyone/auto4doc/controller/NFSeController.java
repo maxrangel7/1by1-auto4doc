@@ -50,13 +50,13 @@ public class NFSeController {
 
     @ApiOperation(value = "Cadastra uma nota")
     @PostMapping()
-    public ResponseEntity<String> insert(@RequestBody NFSeEntity NFSeEntity){
-        String response= nfseService.saveNFSe(NFSeEntity);
-        if(response.equalsIgnoreCase("Nota salva com sucesso!"))
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-       else
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    public ResponseEntity<NFSeEntity> insert(@RequestBody NFSeEntity NFSeEntity) {
+        NFSeEntity nfse = nfseService.saveNFSe(NFSeEntity);
+        if (nfse != null) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(nfse);
         }
+        return ResponseEntity.internalServerError().build();
+    }
 
     @ApiOperation(value = "Retorna arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")
