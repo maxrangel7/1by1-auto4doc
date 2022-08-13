@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @Api(value = "Empresas")
-@CrossOrigin(origins = "*")
 @RestController
+@CrossOrigin(origins = "*")
 public class EstabelecimentoController {
     private final EstabelecimentoService service;
 
@@ -30,7 +30,7 @@ public class EstabelecimentoController {
 
     @GetMapping("/estabelecimentos/{codigo}")
     public ResponseEntity<EstabelecimentoEntity> getByCodigo(@PathVariable String codigo) {
-        EstabelecimentoEntity result = service.getById(codigo);
+        EstabelecimentoEntity result = service.findById(codigo);
         return new ResponseEntity<>(result, result != null ? HttpStatus.OK : HttpStatus.NO_CONTENT);
     }
 

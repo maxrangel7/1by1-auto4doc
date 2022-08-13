@@ -5,6 +5,8 @@ import br.com.onebyone.auto4doc.db.entity.EmpresaPorUsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.EmpresaPorUsuarioRepository;
 import br.com.onebyone.auto4doc.db.repository.EmpresaRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,8 +23,8 @@ public class EmpresaService {
         this.empresaPorUsuarioRepository = empresaPorUsuarioRepository;
     }
 
-    public List<EmpresaEntity> getAll() {
-        return empresaRepository.findAll();
+    public Page<EmpresaEntity> getAll(Pageable page) {
+        return empresaRepository.findAll(page);
     }
 
     public EmpresaEntity getById(String codigo) {
@@ -30,7 +32,7 @@ public class EmpresaService {
         return optionalEmpresa.orElse(null);
     }
 
-    public List<EmpresaPorUsuarioEntity> getEmpresasPorUsuario(Integer userId) {
-        return empresaPorUsuarioRepository.findByUserId(userId);
+    public Page<EmpresaPorUsuarioEntity> getEmpresasPorUsuario(Integer userId, Pageable page) {
+        return empresaPorUsuarioRepository.findByUserId(userId, page);
     }
 }

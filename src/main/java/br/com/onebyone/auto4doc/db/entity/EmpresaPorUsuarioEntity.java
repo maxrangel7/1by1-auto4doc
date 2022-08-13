@@ -26,11 +26,11 @@ public class EmpresaPorUsuarioEntity implements Serializable {
     @Id
     private Integer id;
 
-    @Column(insertable = false, updatable = false)
-    private Integer emp_id;
+    @Column(name = "EMP_ID",insertable = false, updatable = false)
+    private Integer empId;
 
-    @Column(insertable = false, updatable = false)
-    private String emp_nome;
+    @Column(name = "EMP_NOME",insertable = false, updatable = false)
+    private String empNome;
 
     @JsonProperty("usuario")
     @Column(name = "USU_ID", insertable = false, updatable = false)

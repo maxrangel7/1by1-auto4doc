@@ -1,7 +1,9 @@
 package br.com.onebyone.auto4doc.db.entity;
 
-import lombok.*;
-import org.hibernate.Hibernate;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -18,7 +20,7 @@ import java.util.Objects;
 public class EmpresaEntity {
     @Id
     @Column(name = "CPF_CNPJ")
-    private String cpf_cnpj;
+    private String cpfCnpj;
 
     @Column(name = "NOME")
     private String nome;
@@ -26,13 +28,13 @@ public class EmpresaEntity {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         EmpresaEntity that = (EmpresaEntity) o;
-        return cpf_cnpj != null && Objects.equals(cpf_cnpj, that.cpf_cnpj);
+        return Objects.equals(cpfCnpj, that.cpfCnpj);
     }
 
     @Override
     public int hashCode() {
-        return getClass().hashCode();
+        return Objects.hash(cpfCnpj);
     }
 }

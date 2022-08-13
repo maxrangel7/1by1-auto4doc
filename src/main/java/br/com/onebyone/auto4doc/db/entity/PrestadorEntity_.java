@@ -8,7 +8,6 @@ import javax.persistence.metamodel.StaticMetamodel;
 @Generated(value = "org.hibernate.jpamodelgen.JPAMetaModelEntityProcessor")
 @StaticMetamodel(PrestadorEntity.class)
 public class PrestadorEntity_ {
-    public static volatile SingularAttribute<PrestadorEntity, String> cnpjCpfPrest;
+    public static volatile SingularAttribute<PrestadorEntity, String> cpfCnpj;
     public static volatile SingularAttribute<PrestadorEntity, String> nome;
-    public static volatile ListAttribute<PrestadorEntity, NFSeEntity> nfse;
 }
