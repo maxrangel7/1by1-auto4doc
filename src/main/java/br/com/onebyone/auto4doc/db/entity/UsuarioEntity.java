@@ -61,6 +61,9 @@ public class UsuarioEntity implements UserDetails {
     @LastModifiedDate
     private Date modifiedDate;
 
+    @Column(name = "ind_deletado")
+    private String isDeleted;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "USUARIO_PERMISSAO_TAB",

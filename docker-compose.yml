@@ -11,7 +11,7 @@ services:
       - "4571:4571"
       - "5005:5005"
     environment:
-      - SERVICES=${SERVICES-cloudformation,s3,lambda}
+      - SERVICES=${SERVICES-cloudformation,s3,lambda,dynamodb}
     networks:
       - auto4doc
 

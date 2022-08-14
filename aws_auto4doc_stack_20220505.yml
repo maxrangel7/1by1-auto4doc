@@ -13,46 +13,46 @@ Resources:
           - Event: 's3:ObjectCreated:*'
             Function: 'arn:aws:lambda:us-east-1:000000000000:function:MyLambdaFunction'
 
-    #Upload table
-    auto4doc_uploadDynamoDBTable:
-      Type: AWS::DynamoDB::Table
-      Properties:
-        AttributeDefinitions:
-          - AttributeName: id
-            AttributeType: S
-          - AttributeName: nomeArquivo
-            AttributeType: S
-          - AttributeName: dataEnvio
-            AttributeType: S
-          - AttributeName: situacao
-            AttributeType: S
-          - AttributeName: razaoSocial
-            AttributeType: S
-          - AttributeName: numeroNota
-            AttributeType: S
-          - AttributeName: serieNota
-            AttributeType: S
-          - AttributeName: dataEmissao
-            AttributeType: S
-          - AttributeName: usuario
-            AttributeType: S
-        KeySchema:
-          - AttributeName: id
-            KeyType: HASH
-        TableName: "auto4doc_upload"
-        ProvisionedThroughput:
-          ReadCapacityUnits: !Ref ReadCapacityUnits
-          WriteCapacityUnits: !Ref WriteCapacityUnits
-        GlobalSecondaryIndexes:
-          - IndexName: auto4doc_uploadUsuario-index
-            KeySchema:
-              - AttributeName: usuario
-                KeyType: HASH
-            Projection:
-              ProjectionType: KEYS_ONLY
-            ProvisionedThroughput:
-              ReadCapacityUnits: !Ref 'ReadCapacityUnits'
-              WriteCapacityUnits: !Ref 'WriteCapacityUnits'
+  #Upload table
+  auto4doc_uploadDynamoDBTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: nomeArquivo
+          AttributeType: S
+        - AttributeName: dataEnvio
+          AttributeType: S
+        - AttributeName: situacao
+          AttributeType: S
+        - AttributeName: razaoSocial
+          AttributeType: S
+        - AttributeName: numeroNota
+          AttributeType: S
+        - AttributeName: serieNota
+          AttributeType: S
+        - AttributeName: dataEmissao
+          AttributeType: S
+        - AttributeName: usuario
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      TableName: "auto4doc_upload"
+      ProvisionedThroughput:
+        ReadCapacityUnits: !Ref ReadCapacityUnits
+        WriteCapacityUnits: !Ref WriteCapacityUnits
+      GlobalSecondaryIndexes:
+        - IndexName: auto4doc_uploadUsuario-index
+          KeySchema:
+            - AttributeName: usuario
+              KeyType: HASH
+          Projection:
+            ProjectionType: KEYS_ONLY
+          ProvisionedThroughput:
+            ReadCapacityUnits: !Ref 'ReadCapacityUnits'
+            WriteCapacityUnits: !Ref 'WriteCapacityUnits'
 
 Outputs:
   auto4doc_uploadDynamoDBTableARN:
