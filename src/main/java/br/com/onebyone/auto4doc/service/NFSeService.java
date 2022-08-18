@@ -178,15 +178,11 @@ public class NFSeService {
         return this.documentService.download(filesToDownload, bucketName);
     }
 
-    public NFSeEntity createNFSeByUpload(JsonNode root) throws Exception {
-        String processId = null;
+    public NFSeEntity createNFSeByUpload(JsonNode root, String processId) throws Exception {
         NFSeEntity nfse = new NFSeEntity();
         Iterator<Map.Entry<String, JsonNode>> elementsIterator = root.fields();
         while (elementsIterator.hasNext()) {
             Map.Entry<String, JsonNode> field = elementsIterator.next();
-            if (field.getKey().equals("PID")) {
-                processId = root.get(field.getKey()).asText();
-            }
             if (field.getKey().equals("Número da Nota")) {
                 nfse.setNumeroNota(root.get(field.getKey()).asLong());
             }
@@ -196,7 +192,6 @@ public class NFSeService {
                 nfse.setServico(servico);
             }
         }
-        assert processId != null;
         UploadEntity uploadEntity = uploadRepository.findById(processId).orElse(new UploadEntity());
         uploadEntity.setSituacao("Processado");
         uploadRepository.save(uploadEntity);
