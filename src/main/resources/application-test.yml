@@ -1,3 +1,4 @@
+---
 server:
   port: 8080
 spring:
@@ -11,8 +12,12 @@ spring:
     generate-ddl: false
     show-sql: true
 
+amazon:
+  dynamodb:
+    endpoint: http://localhost:4566
+
 cloud:
   aws:
     s3:
       endpoint: http://localhost:4566
-      files-bucketname: //1by1-auto4doc-files-bucket-9a7cc545
+      bucketname: //1by1-auto4doc-files-bucket-9a7cc545

@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -45,8 +47,8 @@ public class NFSeController {
 
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("/pdfs")
-    public ResponseEntity<String> upload(@RequestParam("files") MultipartFile[] fileToUpload){
-        boolean b = nfseService.sendNFSeToS3(fileToUpload);
+    public ResponseEntity<String> upload(Authentication authentication, @RequestParam("files") MultipartFile[] fileToUpload){
+        boolean b = nfseService.sendNFSeToS3(authentication.getName(), fileToUpload);
         return  b? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
 
@@ -102,5 +104,10 @@ public class NFSeController {
         return new ResponseEntity<>(nfseService.porEstabelecimento(codigo), HttpStatus.OK);
     }
 
-
+    @ApiOperation(value = "Retorna situacao das notas enviadas pelo operador")
+    @GetMapping("/status")
+    public ResponseEntity<Page<UploadEntity>> listUploadStatus(Authentication authentication, Pageable pageable) {
+        Page<UploadEntity> result = nfseService.listUploadStatus(authentication.getName(), pageable);
+        return ResponseEntity.ok(result);
+    }
 }

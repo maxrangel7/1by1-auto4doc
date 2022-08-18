@@ -1,8 +1,8 @@
 -- -----------------------------------------------------
--- Table `AUTO4DOC`.`SERVICO_TAB`
+-- table `auto4doc`.`servico_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`SERVICO_TAB` (
-  `CODIGO` VARCHAR(15) NOT NULL,
-  `DESCRICAO` VARCHAR(240) NULL,
-  PRIMARY KEY (`CODIGO`))
-ENGINE = InnoDB;
+create table if not exists `auto4doc`.`servico_tab` (
+  `codigo` varchar(15) not null,
+  `descricao` varchar(240) null,
+  primary key (`codigo`))
+engine = innodb;

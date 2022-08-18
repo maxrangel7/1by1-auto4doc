@@ -19,7 +19,7 @@ import java.util.Objects;
 @ToString
 @RequiredArgsConstructor
 @Entity
-@Table(name = "PRESTADOR_TAB")
+@Table(name = "prestador_tab")
 public class PrestadorEntity implements Serializable {
     @Id
     @Column(name = "CPF_CNPJ")

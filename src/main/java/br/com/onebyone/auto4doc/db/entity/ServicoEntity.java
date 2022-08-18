@@ -17,7 +17,7 @@ import java.util.Objects;
 @ToString
 @RequiredArgsConstructor
 @Entity
-@Table(name = "SERVICO_TAB")
+@Table(name = "servico_tab")
 public class ServicoEntity {
     @Id
     @SheetColumnName(name = "Código do Serviço")

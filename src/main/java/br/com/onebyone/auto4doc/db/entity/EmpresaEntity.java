@@ -16,7 +16,7 @@ import java.util.Objects;
 @ToString
 @RequiredArgsConstructor
 @Entity
-@Table(name = "EMPRESA_TAB")
+@Table(name = "empresa_tab")
 public class EmpresaEntity {
     @Id
     @Column(name = "CPF_CNPJ")

@@ -3,12 +3,13 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.NotasRepository;
-import br.com.onebyone.auto4doc.db.repository.ServicoRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
+import br.com.onebyone.auto4doc.db.repository.dynamodb.UploadRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
+import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -44,17 +45,17 @@ public class NFSeService {
     private String bucketName;
 
     private final NotasRepository notasRepository;
-    private final ServicoRepository servicoRepository;
     private final SumarioRepository sumarioRepository;
-
     private final DocumentService documentService;
+    private final UploadRepository uploadRepository;
 
-    public NFSeService(NotasRepository notasRepository, ServicoRepository servicoRepository, SumarioRepository sumarioRepository, DocumentService documentService) {
+    public NFSeService(NotasRepository notasRepository, SumarioRepository sumarioRepository, DocumentService documentService, UploadRepository uploadRepository) {
         this.notasRepository = notasRepository;
-        this.servicoRepository = servicoRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
+        this.uploadRepository = uploadRepository;
     }
+
 
     public Page<NFSeEntity> findAll(NotaFiscalFilter notaFiscalFilter, Pageable page) {
 
@@ -93,12 +94,9 @@ public class NFSeService {
 
     }
 
-    private Predicate[] createConstraints(NotaFiscalFilter notaFiscalFilter, CriteriaBuilder builder, Root root) {
+    private Predicate[] createConstraints(NotaFiscalFilter notaFiscalFilter, CriteriaBuilder builder, Root<NFSeEntity> root) {
         List<Predicate> predicates = new ArrayList<>();
 
-        /*if (notaFiscalFilter.getEmpresa() != null) {
-            predicates.add(builder.equal(root.get(empresa).get(EmpresaEntity_.cnpjCpfEmp), notaFiscalFilter.getEmpresa()));
-        }*/
         if (notaFiscalFilter.getTomador() != null) {
             predicates.add(builder.equal(root.get(ESTABELECIMENTO), notaFiscalFilter.getTomador()));
         }
@@ -117,7 +115,6 @@ public class NFSeService {
         if (notaFiscalFilter.getDataFim() != null) {
             predicates.add(builder.lessThanOrEqualTo(root.get(DH_EMISSAO).as(LocalDate.class), notaFiscalFilter.getDataFim()));
         }
-
         return predicates.toArray(new Predicate[predicates.size()]);
     }
 
@@ -135,7 +132,7 @@ public class NFSeService {
 
         List<NFSeEntity> notas = query.getResultList();
         DateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
-        String filename = String.format("NFSe_%s.xls",dateFormat.format(new Date()));
+        String filename = String.format("NFSe_%s.xls", dateFormat.format(new Date()));
 
         return new ExcelFileCreator().createFile(notas, filename);
 
@@ -150,34 +147,52 @@ public class NFSeService {
         }
     }
 
-    public boolean sendNFSeToS3(MultipartFile[] filesToUpload) {
-        for(MultipartFile file : filesToUpload) {
-            PutObjectResult result = this.documentService.sendFileToS3(file, bucketName);
-            if(result == null) {
+    public boolean sendNFSeToS3(String user, MultipartFile[] filesToUpload) {
+        for (MultipartFile file : filesToUpload) {
+            UploadEntity upload = createBaseUploadEntity(user, file);
+            upload = uploadRepository.save(upload);
+            String filenameToSend = upload.getId().concat(".pdf");
+
+            PutObjectResult result = this.documentService.sendFileToS3(file, filenameToSend, bucketName);
+            if (result.getETag() == null) {
+                upload.setSituacao("Rejeitado");
                 return false;
             }
+
         }
         return true;
+    }
+
+    private UploadEntity createBaseUploadEntity(String user, MultipartFile file) {
+        UploadEntity upload = new UploadEntity();
+        upload.setUsuario(user);
+        upload.setDataEnvio(new DateTime().toString());
+        upload.setNomeArquivo(file.getOriginalFilename());
+        upload.setSituacao("Processando");
+        return upload;
     }
 
     public File downloadNFSe(List<String> filesToDownload) {
         return this.documentService.download(filesToDownload, bucketName);
     }
 
-    public NFSeEntity createNFSeByUpload(JsonNode root) throws Exception {
+    public NFSeEntity createNFSeByUpload(JsonNode root, String processId) {
         NFSeEntity nfse = new NFSeEntity();
         Iterator<Map.Entry<String, JsonNode>> elementsIterator = root.fields();
-        while(elementsIterator.hasNext()) {
+        while (elementsIterator.hasNext()) {
             Map.Entry<String, JsonNode> field = elementsIterator.next();
-            if(field.getKey().equals("Número da Nota")) {
+            if (field.getKey().equals("Número da Nota")) {
                 nfse.setNumeroNota(root.get(field.getKey()).asLong());
             }
-            if(field.getKey().equals("Código do Serviço")) {
+            if (field.getKey().equals("Código do Serviço")) {
                 String codigoServico = root.get(field.getKey()).asText().split(" ")[0];
                 //ServicoEntity servico = servicoRepository.findById(codigoServico).orElseThrow(() -> new Exception("Serviço não encontrado"));
                 nfse.setServico(codigoServico);
             }
         }
+        UploadEntity uploadEntity = uploadRepository.findById(processId).orElse(new UploadEntity());
+        uploadEntity.setSituacao("Processado");
+        uploadRepository.save(uploadEntity);
         return saveNFSe(nfse);
     }
 
@@ -185,4 +200,8 @@ public class NFSeService {
         return sumarioRepository.porEstabelecimento(codigoEstabelecimento);
     }
 
+
+    public Page<UploadEntity> listUploadStatus(String usuario, Pageable pageable) {
+        return uploadRepository.findByUsuario(usuario, pageable);
+    }
 }

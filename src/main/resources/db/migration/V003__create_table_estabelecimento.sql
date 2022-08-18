@@ -1,16 +1,16 @@
 -- -----------------------------------------------------
--- Table `AUTO4DOC`.`ESTABELECIMENTO_TAB`
+-- table `auto4doc`.`estabelecimento_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`ESTABELECIMENTO_TAB` (
-  `CPF_CNPJ` VARCHAR(14) NOT NULL,
-  `NOME` VARCHAR(120) NULL,
-  `EMP_ID` VARCHAR(8) NULL,
-  PRIMARY KEY (`CPF_CNPJ`),
-  CONSTRAINT `ESTABELECIMENTO_EMP_FK`
-    FOREIGN KEY (`EMP_ID`)
-    REFERENCES `AUTO4DOC`.`EMPRESA_TAB` (`CPF_CNPJ`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB;
+create table if not exists `auto4doc`.`estabelecimento_tab` (
+  `cpf_cnpj` varchar(14) not null,
+  `nome` varchar(120) null,
+  `emp_id` varchar(8) null,
+  primary key (`cpf_cnpj`),
+  constraint `estabelecimento_emp_fk`
+    foreign key (`emp_id`)
+    references `auto4doc`.`empresa_tab` (`cpf_cnpj`)
+    on delete no action
+    on update no action)
+engine = innodb;
 
-CREATE INDEX `ESTABELECIMENTO_EMP_FK_IDX` ON `AUTO4DOC`.`ESTABELECIMENTO_TAB` (`EMP_ID` ASC) INVISIBLE;
+create index `estabelecimento_emp_fk_idx` on `auto4doc`.`estabelecimento_tab` (`emp_id` asc) invisible;

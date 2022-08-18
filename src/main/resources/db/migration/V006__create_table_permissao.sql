@@ -1,8 +1,8 @@
 -- -----------------------------------------------------
--- Table `AUTO4DOC`.`PERMISSAO_TAB`
+-- table `auto4doc`.`permissao_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`PERMISSAO_TAB` (
-  `ID` INT NOT NULL,
-  `DESCRICAO` VARCHAR(45) NULL,
-  PRIMARY KEY (`ID`))
-ENGINE = InnoDB;
+create table if not exists `auto4doc`.`permissao_tab` (
+  `id` int not null,
+  `descricao` varchar(45) null,
+  primary key (`id`))
+engine = innodb;

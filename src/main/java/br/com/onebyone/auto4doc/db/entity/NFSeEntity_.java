@@ -1,0 +1,64 @@
+package br.com.onebyone.auto4doc.db.entity;
+
+import javax.annotation.processing.Generated;
+import javax.persistence.metamodel.SingularAttribute;
+import javax.persistence.metamodel.StaticMetamodel;
+import java.time.LocalDate;
+
+@Generated(value = "org.hibernate.jpamodelgen.JPAMetaModelEntityProcessor")
+@StaticMetamodel(NFSeEntity.class)
+public class NFSeEntity_ {
+    public static volatile SingularAttribute<NFSeEntity, Long> idNota;
+    public static volatile SingularAttribute<NFSeEntity, String> estabelecimento;
+    public static volatile SingularAttribute<NFSeEntity, String>  prestador;
+    public static volatile SingularAttribute<NFSeEntity, String> servico;
+    public static volatile SingularAttribute<NFSeEntity, Long> numeroNota;
+    public static volatile SingularAttribute<NFSeEntity, String> serie;
+    public static volatile SingularAttribute<NFSeEntity, LocalDate> dhEmissao;
+    public static volatile SingularAttribute<NFSeEntity, LocalDate> dhRecepcao;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorDeducao;
+    public static volatile SingularAttribute<NFSeEntity,Double> valorServico;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorNota;
+    public static volatile SingularAttribute<NFSeEntity, String> descricao;
+    public static volatile SingularAttribute<NFSeEntity, String> formaPagamento;
+    public static volatile SingularAttribute<NFSeEntity, String> cancelada;
+    public static volatile SingularAttribute<NFSeEntity, String> issRetido;
+    public static volatile SingularAttribute<NFSeEntity, Double> aliqIss;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorIss;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorPis;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorCofins;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorCsll;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorIrrf;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorInss;
+    public static volatile SingularAttribute<NFSeEntity, String> rpsSerie;
+    public static volatile SingularAttribute<NFSeEntity, Integer> rpsNumero;
+    public static volatile SingularAttribute<NFSeEntity, String> codigoVerificacao;
+    public static volatile SingularAttribute<NFSeEntity, String> arquivoPDF;
+
+    public static final String ID_NOTA = "idNota";
+    public static final String ESTABELECIMENTO = "estabelecimento";
+    public static final String PRESTADOR = "prestador";
+    public static final String SERVICO = "servico";
+    public static final String NUMERO_NOTA = "numeroNota";
+    public static final String SERIE = "serie";
+    public static final String DH_EMISSAO = "dhEmissao";
+    public static final String DH_RECEPCAO = "dhRecepcao";
+    public static final String VLR_DEDUCAO = "valorDeducao";
+    public static final String VLR_SERVICO = "valorServico";
+    public static final String VLR_NOTA = "valorNota";
+    public static final String DESCRICAO = "descricao";
+    public static final String FORMA_PAGAMENTO = "formaPagamento";
+    public static final String CANCELADA = "cancelada";
+    public static final String ISS_RETIDO = "issRetido";
+    public static final String ALIQ_ISS = "aliqIss";
+    public static final String VLR_ISS = "valorIss";
+    public static final String VLR_PIS = "valorPis";
+    public static final String VLR_COFINS = "valorCofins";
+    public static final String VLR_CSLL = "valorCsll";
+    public static final String VLR_IRRF = "valorIrrf";
+    public static final String VLR_INSS = "valorInss";
+    public static final String RPS_SERIE = "rpsSerie";
+    public static final String RPS_NUMERO = "rpsNumero";
+    public static final String CODIGO_VERIFICACAO = "codigoVerificacao";
+    public static final String ARQUIVO_PDF = "arquivoPDF";
+}

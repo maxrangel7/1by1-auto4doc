@@ -1,19 +1,19 @@
 -- -----------------------------------------------------
--- Table `AUTO4DOC`.`USUARIO_TAB`
+-- table `auto4doc`.`usuario_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`USUARIO_TAB` (
-  `ID` INT NOT NULL AUTO_INCREMENT,
-  `EMAIL` VARCHAR(45) NULL,
-  `NOME` VARCHAR(60) NULL,
-  `SENHA` VARCHAR(60) NULL,
-  `ATIVO` VARCHAR(1) NULL,
-  `NOTIFICA_EMAIL` VARCHAR(1) NULL,
-  `IND_DELETADO` VARCHAR(1) NULL,
-  `CRIADO_POR` INT NULL,
-  `CRIADO_EM` DATETIME NULL,
-  `MODIFICADO_POR` INT NULL,
-  `MODIFICADO_EM` DATETIME NULL,
-  PRIMARY KEY (`ID`))
-ENGINE = InnoDB;
+create table if not exists `auto4doc`.`usuario_tab` (
+  `id` int not null auto_increment,
+  `email` varchar(45) null,
+  `nome` varchar(60) null,
+  `senha` varchar(60) null,
+  `ativo` varchar(1) null,
+  `notifica_email` varchar(1) null,
+  `ind_deletado` varchar(1) null,
+  `criado_por` int null,
+  `criado_em` datetime null,
+  `modificado_por` int null,
+  `modificado_em` datetime null,
+  primary key (`id`))
+engine = innodb;
 
-CREATE UNIQUE INDEX `USUARIO_EMAIL_UK` ON `AUTO4DOC`.`USUARIO_TAB` (`EMAIL` ASC) INVISIBLE;
+create unique index `usuario_email_uk` on `auto4doc`.`usuario_tab` (`email` asc) invisible;

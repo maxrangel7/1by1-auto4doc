@@ -14,7 +14,7 @@ import java.util.Objects;
 @ToString
 @RequiredArgsConstructor
 @Entity
-@Table(name = "PERMISSAO_TAB")
+@Table(name = "permissao_tab")
 public class PermissaoEntity implements GrantedAuthority {
     @Id
     private Long id;

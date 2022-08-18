@@ -18,7 +18,7 @@ import java.io.Serializable;
 @ToString
 @RequiredArgsConstructor
 @Entity
-@Table(name = "USUARIO_ESTAB_VIEW")
+@Table(name = "usuario_estab_view")
 public class EstabelecimentoPorUsuarioEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -37,6 +37,12 @@ public class EstabelecimentoPorUsuarioEntity implements Serializable {
 
     @Column(name = "EST_NOME",insertable = false, updatable = false)
     private String estNome;
+
+    @Column(name = "EST_DIA",insertable = false, updatable = false)
+    private String estDia;
+
+    @Column(name = "EST_HORA",insertable = false, updatable = false)
+    private String estHora;
 
     @JsonProperty("usuario")
     @Column(name = "USU_ID", insertable = false, updatable = false)

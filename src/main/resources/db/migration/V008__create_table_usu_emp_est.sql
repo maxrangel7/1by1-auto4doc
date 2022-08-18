@@ -1,27 +1,27 @@
 -- -----------------------------------------------------
--- Table `AUTO4DOC`.`USU_EMP_EST_TAB`
+-- table `auto4doc`.`usu_emp_est_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`USU_EMP_EST_TAB` (
-  `ID` INT NOT NULL AUTO_INCREMENT,
-  `USU_ID` INT NOT NULL,
-  `EMP_ID` VARCHAR(8) NOT NULL,
-  `EST_ID` VARCHAR(14) NULL,
-  PRIMARY KEY (`ID`),
-  CONSTRAINT `USU_EMP_EST_USU_FK`
-    FOREIGN KEY (`USU_ID`)
-    REFERENCES `AUTO4DOC`.`USUARIO_TAB` (`ID`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `USU_EMP_EST_EMP_FK`
-    FOREIGN KEY (`EMP_ID`)
-    REFERENCES `AUTO4DOC`.`EMPRESA_TAB` (`CPF_CNPJ`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `USU_EMP_EST_EST_FK`
-    FOREIGN KEY (`EST_ID`)
-    REFERENCES `AUTO4DOC`.`ESTABELECIMENTO_TAB` (`CPF_CNPJ`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB;
+create table if not exists `auto4doc`.`usu_emp_est_tab` (
+  `id` int not null auto_increment,
+  `usu_id` int not null,
+  `emp_id` varchar(8) not null,
+  `est_id` varchar(14) null,
+  primary key (`id`),
+  constraint `usu_emp_est_usu_fk`
+    foreign key (`usu_id`)
+    references `auto4doc`.`usuario_tab` (`id`)
+    on delete no action
+    on update no action,
+  constraint `usu_emp_est_emp_fk`
+    foreign key (`emp_id`)
+    references `auto4doc`.`empresa_tab` (`cpf_cnpj`)
+    on delete no action
+    on update no action,
+  constraint `usu_emp_est_est_fk`
+    foreign key (`est_id`)
+    references `auto4doc`.`estabelecimento_tab` (`cpf_cnpj`)
+    on delete no action
+    on update no action)
+engine = innodb;
 
-CREATE UNIQUE INDEX `USU_EMP_EST_UK` ON `AUTO4DOC`.`USU_EMP_EST_TAB` (`USU_ID` ASC, `EMP_ID` ASC, `EST_ID` ASC) INVISIBLE;
+create unique index `usu_emp_est_uk` on `auto4doc`.`usu_emp_est_tab` (`usu_id` asc, `emp_id` asc, `est_id` asc) invisible;

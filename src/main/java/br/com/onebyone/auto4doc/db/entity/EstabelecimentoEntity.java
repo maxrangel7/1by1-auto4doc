@@ -19,7 +19,7 @@ import java.util.Objects;
 @ToString
 @RequiredArgsConstructor
 @Entity
-@Table(name = "ESTABELECIMENTO_TAB")
+@Table(name = "estabelecimento_tab")
 public class EstabelecimentoEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -32,6 +32,10 @@ public class EstabelecimentoEntity implements Serializable {
 
     @Column(name = "EMP_ID")
     private String empresaId;
+
+    private String dia;
+
+    private String hora;
 
     @Override
     public boolean equals(Object o) {

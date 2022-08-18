@@ -1,20 +1,20 @@
 -- -----------------------------------------------------
--- Table `AUTO4DOC`.`ESTAB_PRES_TAB`
+-- table `auto4doc`.`estab_pres_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`ESTAB_PRES_TAB` (
-  `EST_ID` VARCHAR(14) NOT NULL,
-  `PRES_ID` VARCHAR(14) NOT NULL,
-  PRIMARY KEY (`EST_ID`, `PRES_ID`),
-  CONSTRAINT `ESTAB_PRES_EST_FK`
-    FOREIGN KEY (`EST_ID`)
-    REFERENCES `AUTO4DOC`.`ESTABELECIMENTO_TAB` (`CPF_CNPJ`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `ESTAB_PRES_PRES_FK`
-    FOREIGN KEY (`PRES_ID`)
-    REFERENCES `AUTO4DOC`.`PRESTADOR_TAB` (`CPF_CNPJ`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB;
+create table if not exists `auto4doc`.`estab_pres_tab` (
+  `est_id` varchar(14) not null,
+  `pres_id` varchar(14) not null,
+  primary key (`est_id`, `pres_id`),
+  constraint `estab_pres_est_fk`
+    foreign key (`est_id`)
+    references `auto4doc`.`estabelecimento_tab` (`cpf_cnpj`)
+    on delete no action
+    on update no action,
+  constraint `estab_pres_pres_fk`
+    foreign key (`pres_id`)
+    references `auto4doc`.`prestador_tab` (`cpf_cnpj`)
+    on delete no action
+    on update no action)
+engine = innodb;
 
-CREATE INDEX `ESTAB_PRES_PRES_FK_IDX` ON `AUTO4DOC`.`ESTAB_PRES_TAB` (`PRES_ID` ASC) INVISIBLE;
+create index `estab_pres_pres_fk_idx` on `auto4doc`.`estab_pres_tab` (`pres_id` asc) invisible;

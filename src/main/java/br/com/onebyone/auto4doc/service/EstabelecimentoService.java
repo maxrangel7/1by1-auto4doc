@@ -5,9 +5,9 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.EstabelecimentoPorUsuarioRepository;
 import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Slf4j
 @Service
@@ -20,15 +20,29 @@ public class EstabelecimentoService {
         this.estabelecimentoRepository = estabelecimentoRepository;
     }
 
-    public List<EstabelecimentoEntity> getAll() { return estabelecimentoRepository.findAll(); }
+    public Page<EstabelecimentoEntity> getAll(Pageable page) {
+        return estabelecimentoRepository.findAll(page); }
 
-    public EstabelecimentoEntity findById(String codigo) { return estabelecimentoRepository.findById(codigo).get(); }
-
-    public List<EstabelecimentoEntity> getEstabelecimentos(String codigoEmpresa) {
-        return estabelecimentoRepository.findByEmpresaId(codigoEmpresa);
+    public EstabelecimentoEntity findById(String codigo) {
+        return estabelecimentoRepository.findById(codigo).orElse(null);
     }
 
-    public List<EstabelecimentoPorUsuarioEntity> getEstabelecimentosPorUsuario(Integer userId) {
-        return estabelecimentoPorUsuarioRepository.findByUserId(userId);
+    public Page<EstabelecimentoEntity> getEstabelecimentos(String codigoEmpresa, Pageable page) {
+        return estabelecimentoRepository.findByEmpresaId(codigoEmpresa, page);
+    }
+
+    public Page<EstabelecimentoPorUsuarioEntity> getEstabelecimentosPorUsuario(Integer userId, String empId, Pageable page) {
+        //return estabelecimentoPorUsuarioRepository.findByUserId(userId, page);
+        return estabelecimentoPorUsuarioRepository.findByUserIdAndEmpId(userId, empId, page);
+    }
+
+    public EstabelecimentoEntity update(String codigo, EstabelecimentoPorUsuarioEntity estabelecimento){
+        return estabelecimentoRepository.findById(codigo)
+                .map(record -> {
+                    record.setDia(estabelecimento.getEstDia());
+                    record.setHora(estabelecimento.getEstHora());
+
+                    return estabelecimentoRepository.save(record);
+                }).orElse(null);
     }
 }

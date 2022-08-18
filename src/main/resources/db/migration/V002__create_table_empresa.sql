@@ -1,8 +1,8 @@
 -- -----------------------------------------------------
--- Table `AUTO4DOC`.`EMPRESA_TAB`
+-- table `auto4doc`.`empresa_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`EMPRESA_TAB` (
-  `CPF_CNPJ` VARCHAR(8) NOT NULL,
-  `NOME` VARCHAR(120) NULL,
-  PRIMARY KEY (`CPF_CNPJ`))
-ENGINE = InnoDB;
+create table if not exists `auto4doc`.`empresa_tab` (
+  `cpf_cnpj` varchar(8) not null,
+  `nome` varchar(120) null,
+  primary key (`cpf_cnpj`))
+engine = innodb;

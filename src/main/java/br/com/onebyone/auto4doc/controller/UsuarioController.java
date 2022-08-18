@@ -9,10 +9,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@Api(value = "Usuários")
+@Api(value = "Usuarios")
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping(value = "/usuario")
+@RequestMapping(value = "/usuarios")
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
@@ -21,7 +21,7 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    @ApiOperation(value = "Cadastrar novo usuário no sistema")
+    @ApiOperation(value = "Cadastrar novo usuario no sistema")
     @PostMapping()
     public ResponseEntity<UsuarioEntity> criarUsuario(@RequestBody UsuarioEntity usuario){
         try {
@@ -32,7 +32,7 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Listar usuários do sistemas")
+    @ApiOperation(value = "Listar usuarios do sistemas")
     @GetMapping()
     public ResponseEntity<Page<UsuarioEntity>> listaUsuarios(@RequestParam(value = "filter", required = false) String filter, Pageable pageable){
         try {

@@ -13,7 +13,7 @@ import java.time.LocalDate;
 
 @Data
 @Entity
-@SheetName(name = "Nota Fiscal")
+@SheetName(name = "Nota Fiscal Servico")
 @Table(name = "nfse_tab")
 public class NFSeEntity implements Serializable {
 
@@ -25,21 +25,15 @@ public class NFSeEntity implements Serializable {
     private Long idNota;
 
     @JsonProperty("tomador")
-    @ManyToOne
-    @JoinColumn(name = "tomador")
-    @SheetColumnName(isChild = true)
-    private EstabelecimentoEntity estabelecimento;
+    @Column(name = "tomador")
+    private String estabelecimento;
 
     @JsonProperty("prestador")
-    @ManyToOne
-    @JoinColumn(name = "prestador")
-    private PrestadorEntity prestador;
+    private String prestador;
 
     @JsonProperty("codigoServico")
-    @ManyToOne
-    @JoinColumn(name = "codigo_servico", referencedColumnName = "codigo")
-    @SheetColumnName(isChild = true)
-    private ServicoEntity servico;
+    @Column(name = "codigo_Servico")
+    private String servico;
 
     @Column(name = "numero")
     @JsonProperty("numeroNota")

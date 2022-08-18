@@ -31,24 +31,27 @@ public class DocumentService {
         this.amazonS3 = amazonS3;
     }
 
-    public PutObjectResult sendFileToS3(MultipartFile fileToUpload, String bucketName){
-        try{
+    public PutObjectResult sendFileToS3(MultipartFile fileToUpload, String filename, String bucketName) {
+        File file = null;
+        try {
             byte[] pdfByte = fileToUpload.getBytes();
-            File file = new File(Objects.requireNonNull(fileToUpload.getOriginalFilename()));
+            file = new File(Objects.requireNonNull(filename));
             OutputStream out = new FileOutputStream(file);
             out.write(pdfByte);
             out.close();
-            PutObjectResult result = amazonS3.putObject(bucketName, fileToUpload.getOriginalFilename(), file);
-            file.delete();
-            return result;
-        } catch (NullPointerException | IOException ex){
+            return amazonS3.putObject(bucketName, filename, file);
+        } catch (Exception ex) {
             log.error(ex.getMessage());
+        } finally {
+            if (file != null) {
+                file.delete();
+            }
         }
         return null;
     }
 
-    public File download(List<String> filesToDownload, String bucketName){
-        if(filesToDownload.size() == 1) {
+    public File download(List<String> filesToDownload, String bucketName) {
+        if (filesToDownload.size() == 1) {
             String filename = filesToDownload.get(0);
             File file = new File(filename);
             try {
@@ -61,6 +64,8 @@ public class DocumentService {
                 return file;
             } catch (AmazonS3Exception | IOException e) {
                 log.error(e.getMessage());
+            } finally {
+                file.delete();
             }
         } else {
             FileOutputStream destino;
@@ -71,7 +76,7 @@ public class DocumentService {
                 destino = new FileOutputStream(file);
                 saida = new ZipOutputStream(new BufferedOutputStream(destino));
 
-                for(String arq : filesToDownload){
+                for (String arq : filesToDownload) {
                     add(arq, saida, bucketName);
                 }
 
@@ -80,6 +85,8 @@ public class DocumentService {
 
             } catch (AmazonS3Exception | IOException e) {
                 log.error(e.getMessage());
+            } finally {
+                file.delete();
             }
 
         }

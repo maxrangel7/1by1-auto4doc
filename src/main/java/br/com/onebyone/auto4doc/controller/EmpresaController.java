@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @Api(value = "Empresas")
 @RestController
 @CrossOrigin(origins = "*")
@@ -36,7 +34,7 @@ public class EmpresaController {
         return new ResponseEntity<>(result, result != null ? HttpStatus.OK : HttpStatus.NO_CONTENT);
     }
 
-    @GetMapping("/empresas/usuario/{usuario}")
+    @GetMapping("/empresas/usuarios/{usuario}")
     public ResponseEntity<Page<EmpresaPorUsuarioEntity>> getEmpresasPorUsuario(@PathVariable String usuario, Pageable page) {
         Page<EmpresaPorUsuarioEntity> result = empresaService.getEmpresasPorUsuario(Integer.valueOf(usuario), page);
         return new ResponseEntity<>(result, (result == null || result.isEmpty()) ? HttpStatus.NO_CONTENT : HttpStatus.OK);

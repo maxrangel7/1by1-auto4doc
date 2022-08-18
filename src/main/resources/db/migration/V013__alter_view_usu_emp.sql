@@ -1,14 +1,14 @@
 -- -----------------------------------------------------
--- View `AUTO4DOC`.`USUARIO_EMP_VIEW`
+-- view `auto4doc`.`usuario_emp_view`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `AUTO4DOC`.`USUARIO_EMP_VIEW`;
-USE `AUTO4DOC`;
-CREATE  OR REPLACE VIEW `USUARIO_EMP_VIEW` AS
-SELECT ROW_NUMBER() OVER () AS ID,  EMP_USU.*
-    FROM
-        (SELECT DISTINCT
-        (A.EMP_ID), B.NOME AS EMP_NOME, A.USU_ID AS USU_ID
-    FROM
-        USU_EMP_EST_TAB AS A
-            INNER JOIN
-        EMPRESA_TAB AS B ON A.EMP_ID = B.CPF_CNPJ) EMP_USU;
+drop table if exists `auto4doc`.`usuario_emp_view`;
+use `auto4doc`;
+create  or replace view `usuario_emp_view` as
+select row_number() over () as id,  emp_usu.*
+    from
+        (select distinct
+        (a.emp_id), b.nome as emp_nome, a.usu_id as usu_id
+    from
+        usu_emp_est_tab as a
+            inner join
+        empresa_tab as b on a.emp_id = b.cpf_cnpj) emp_usu;

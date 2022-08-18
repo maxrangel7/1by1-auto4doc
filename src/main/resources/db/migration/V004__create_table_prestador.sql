@@ -1,8 +1,8 @@
 -- -----------------------------------------------------
--- Table `AUTO4DOC`.`PRESTADOR_TAB`
+-- table `auto4doc`.`prestador_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`PRESTADOR_TAB` (
-  `CPF_CNPJ` VARCHAR(14) NOT NULL,
-  `NOME` VARCHAR(120) NULL,
-  PRIMARY KEY (`CPF_CNPJ`))
-ENGINE = InnoDB;
+create table if not exists `auto4doc`.`prestador_tab` (
+  `cpf_cnpj` varchar(14) not null,
+  `nome` varchar(120) null,
+  primary key (`cpf_cnpj`))
+engine = innodb;

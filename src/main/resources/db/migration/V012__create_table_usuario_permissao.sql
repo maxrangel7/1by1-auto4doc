@@ -1,22 +1,22 @@
 -- -----------------------------------------------------
--- Table `AUTO4DOC`.`USUARIO_PERMISSAO_TAB`
+-- table `auto4doc`.`usuario_permissao_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `AUTO4DOC`.`USUARIO_PERMISSAO_TAB` (
-  `USUARIO_ID` INT NOT NULL,
-  `PERMISSAO_ID` INT NOT NULL,
-  PRIMARY KEY (`USUARIO_ID`, `PERMISSAO_ID`),
-  CONSTRAINT `USUARIO_PERMISSAO_TAB_USUARIO_FK`
-    FOREIGN KEY (`USUARIO_ID`)
-    REFERENCES `AUTO4DOC`.`USUARIO_TAB` (`ID`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION,
-  CONSTRAINT `USUARIO_PERMISSAO_TAB_PERMISSAO_FK`
-    FOREIGN KEY (`PERMISSAO_ID`)
-    REFERENCES `AUTO4DOC`.`PERMISSAO_TAB` (`ID`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB;
+create table if not exists `auto4doc`.`usuario_permissao_tab` (
+  `usuario_id` int not null,
+  `permissao_id` int not null,
+  primary key (`usuario_id`, `permissao_id`),
+  constraint `usuario_permissao_tab_usuario_fk`
+    foreign key (`usuario_id`)
+    references `auto4doc`.`usuario_tab` (`id`)
+    on delete no action
+    on update no action,
+  constraint `usuario_permissao_tab_permissao_fk`
+    foreign key (`permissao_id`)
+    references `auto4doc`.`permissao_tab` (`id`)
+    on delete no action
+    on update no action)
+engine = innodb;
 
-CREATE INDEX `USUARIO_PERMISSAO_TAB_USUARIO_FK_IDX` ON `AUTO4DOC`.`USUARIO_PERMISSAO_TAB` (`USUARIO_ID` ASC) INVISIBLE;
+create index `usuario_permissao_tab_usuario_fk_idx` on `auto4doc`.`usuario_permissao_tab` (`usuario_id` asc) invisible;
 
-CREATE INDEX `USUARIO_PERMISSAO_TAB_PERMISSAO_FK_IDX` ON `AUTO4DOC`.`USUARIO_PERMISSAO_TAB` (`PERMISSAO_ID` ASC) VISIBLE;
+create index `usuario_permissao_tab_permissao_fk_idx` on `auto4doc`.`usuario_permissao_tab` (`permissao_id` asc) visible;

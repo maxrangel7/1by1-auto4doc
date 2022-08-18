@@ -36,7 +36,7 @@ public class AutenticacaoViaTokenFilter extends OncePerRequestFilter {
     private void autenticarUsuario(String token) {
         Long idUsuario = tokenService.getIdUsuario(token);
         Optional<UsuarioEntity> usuario = usuarioRepository.findById(idUsuario);
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(usuario,null, usuario.get().getAuthorities());
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(usuario.get().getUsername(),null, usuario.get().getAuthorities());
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 

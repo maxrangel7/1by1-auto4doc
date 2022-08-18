@@ -34,6 +34,7 @@ public class UsuarioService {
     @Transactional()
     public void apagaUsuario(String email) throws Exception {
         UsuarioEntity usuario = usuarioRepository.findByEmail(email).orElseThrow(() -> new Exception("Usuário não encontrado"));
+        usuario.setIsDeleted("S");
         usuario.setAtivo("N");
     }
 }

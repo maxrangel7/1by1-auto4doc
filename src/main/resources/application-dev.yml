@@ -1,3 +1,6 @@
+---
+server:
+  port: 8082
 spring:
   datasource:
     driverClassName: com.mysql.cj.jdbc.Driver
@@ -12,12 +15,9 @@ spring:
 amazon:
   dynamodb:
     endpoint: http://localhost:4566
-  s3:
-    endpoint: http://localhost:4566
-    bucketname: //honda-asb-asbs3bucket-d0eac594/certificates
 
 cloud:
   aws:
     s3:
       endpoint: http://localhost:4566
-      files-bucketname: //1by1-auto4doc-files-bucket-9a7cc545
+      bucketname: //1by1-auto4doc-files-bucket-9a7cc545

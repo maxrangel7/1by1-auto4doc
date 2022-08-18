@@ -17,6 +17,7 @@ dependencies {
 
     implementation "org.springframework.boot:spring-boot-starter-security:${springBootVersion}"
     implementation "org.springframework.boot:spring-boot-starter-web:${springBootVersion}"
+    testImplementation 'org.apache.httpcomponents:httpclient:4.5.13'
     implementation("org.springframework.boot:spring-boot-starter-web-services:${springBootVersion}") {
         exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
     }
@@ -30,11 +31,15 @@ dependencies {
     compileOnly "org.projectlombok:lombok:${lombokVersion}"
     annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
 
+    // https://mvnrepository.com/artifact/org.hibernate/hibernate-jpamodelgen
+    compileOnly 'org.hibernate:hibernate-jpamodelgen:5.4.0.Final'
+
     // MySQL
     implementation 'mysql:mysql-connector-java:8.0.30'
 
     //Flyway
     // https://mvnrepository.com/artifact/org.flywaydb/flyway-core
+    // Não atualizar versão
     implementation 'org.flywaydb:flyway-core:7.15.0'
 
     // Swagger

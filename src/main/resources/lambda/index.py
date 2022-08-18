@@ -1,60 +1,59 @@
-# pip install requests boto3 --target lambda/.
-# zip boto3-layer.zip -r lambda/
-
 import boto3
-import requests
 import json
-import urllib
+import urllib3
 
 print('Loading function')
 
 s3 = boto3.client('s3')
+client = boto3.client('textract')
 
 def lambda_handler(event, context):
-
     bucket = event['Records'][0]['s3']['bucket']['name']
-    key = urllib.parse.unquote_plus(event['Records'][0]['s3']['object']['key'], encoding='utf-8')
-#     response = s3.get_object(Bucket=bucket, Key=key)
+    key = event['Records'][0]['s3']['object']['key']
+    print("bucket:" + bucket)
+    print("key:" + key)
 
-    URL = "https://920a-143-255-227-72.sa.ngrok.io/auto4doc/api/document"
-    data = {
-               "Número da Nota": "19234890",
-               "Data e Hora de Emissão": "20/04/2022 17:02:25",
-               "Código de Verificação": "GDZD-MK2M",
-               "CPF/CNPJ": "73.042.962/0001-87",
-               "Inscrição Municipal:": "2.212.901-4",
-               "Nome/Razão Social:": "THE WALT DISNEY COMPANY (BRASIL) LTDA",
-               "Endereço:": "AV DAS NACOES UNIDAS 12551/12559 12551: 12.555 E 12.559",
-               "AN": "BROOKLIN PAULISTA - CEP: 04578-903",
-               "Município:": "São Paulo",
-               "UF:SP": "",
-               "Nome/Razão": "Social: JOSELITO VIANA SOARES",
-               "CPF/CNPJ:": "085.675.338-64",
-               "Inscrição Municipal:": "",
-               "CEP:": "13140-060",
-               "Município:": "Paulínia",
-               "E-mail:": "",
-               "CPF/CNPJ: ----": "",
-               "ISS 2.90%:": "R$ 0.81",
-               "PIS 1.65%:": "R$ 0.46",
-               "COFINS 7.60%:": "R$ 2.12",
-               "Fonte: IBPT-Instituto Brasileiro de Planejamento Tributário.": "",
-               "INSS (R$)": "",
-               "IRRF (R$)": "-",
-               "CSLL (R$)": "-",
-               "COFINS (R$)": "-",
-               "PIS/PASEP (R$)": "-",
-               "Código do Serviço": "02963 - Disponibilização: sem cessão definitiva: de conteúdos de vídeo por meio da internet.",
-               "Base de Cálculo (R$)": "27,90",
-               "Alíquota (%)": "2,90%",
-               "Valor do ISS (R$)": "0,80",
-               "Crédito (R$)": "0,00",
-               "Município da Prestação do Serviço": "-",
-               "Número Inscrição da Obra": "",
-               "Valor Aproximado dos Tributos / Fonte": "-"
-           }
+    pid = key[:-4]
+    DOC_URL = "https://y2z6ip2cz7.execute-api.us-east-1.amazonaws.com/qa/auto4doc/api/document/" + pid
+    AUTH_URL = "https://y2z6ip2cz7.execute-api.us-east-1.amazonaws.com/qa/auto4doc/api/auth/token"
 
-    requests.post(url = URL, json = data)
     #process using S3 object
-#   response = client.detect_document_text(
-#         Document={'S3Object': {'Bucket': bucket, 'Name': filename}})
+    textExtractResponse = client.detect_document_text(
+        Document={'S3Object': {'Bucket': bucket, 'Name': key}})
+
+    # Get the text blocks
+    blocks=textExtractResponse['Blocks']
+
+    # get key and value maps
+    key_map = {}
+    value_map = {}
+    block_map = {}
+    for block in blocks:
+        block_id = block['Id']
+        block_map[block_id] = block
+        if block['BlockType'] == "KEY_VALUE_SET":
+            if 'KEY' in block['EntityTypes']:
+                key_map[block_id] = block
+            else:
+                value_map[block_id] = block
+
+    kvs = {}
+    for block_id, key_block in key_map.items():
+        value_block = find_value_block(key_block, value_map)
+        key = get_text(key_block, block_map)
+        val = get_text(value_block, block_map)
+        kvs[key] = val
+
+    http = urllib3.PoolManager()
+    authResponse = http.request('POST',
+                            AUTH_URL,
+                            body = json.dumps({ email: "auto4doc-interno@1by1.com.br", senha: "kPMoirIqjgRxjjEZO1K0"}),
+                            headers = {'Content-Type': 'application/json'},
+                            retries = False)
+    authToken = authResponse.data.credencial.token
+    response = http.request('POST',
+                        DOC_URL,
+                        body = json.dumps(kvs),
+                        headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token},
+                        retries = False)
+    print(response.status)

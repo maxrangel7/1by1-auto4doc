@@ -18,7 +18,7 @@ import java.io.Serializable;
 @ToString
 @RequiredArgsConstructor
 @Entity
-@Table(name = "USUARIO_EMP_VIEW")
+@Table(name = "usuario_emp_view")
 public class EmpresaPorUsuarioEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 

@@ -1,16 +1,16 @@
 -- -----------------------------------------------------
--- View `AUTO4DOC`.`USUARIO_ESTAB_VIEW`
+-- view `auto4doc`.`usuario_estab_view`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `AUTO4DOC`.`USUARIO_ESTAB_VIEW`;
-USE `AUTO4DOC`;
-CREATE  OR REPLACE VIEW `USUARIO_ESTAB_VIEW` AS
-SELECT ROW_NUMBER() OVER () AS ID,  EST_USU.*
-    FROM
-        (    SELECT
-        A.USU_ID AS USU_ID, A.EMP_ID AS EMP_ID, B.NOME AS EMP_NOME, A.EST_ID AS EST_ID, C.NOME AS EST_NOME
-    FROM
-        USU_EMP_EST_TAB AS A
-            INNER JOIN
-        EMPRESA_TAB AS B ON A.EMP_ID = B.CPF_CNPJ
-            RIGHT JOIN
-        ESTABELECIMENTO_TAB AS C ON A.EST_ID = C.CPF_CNPJ) EST_USU;
+drop table if exists `auto4doc`.`usuario_estab_view`;
+use `auto4doc`;
+create  or replace view `usuario_estab_view` as
+select row_number() over () as id,  est_usu.*
+    from
+        (    select
+        a.usu_id as usu_id, a.emp_id as emp_id, b.nome as emp_nome, a.est_id as est_id, c.nome as est_nome
+    from
+        usu_emp_est_tab as a
+            inner join
+        empresa_tab as b on a.emp_id = b.cpf_cnpj
+            right join
+        estabelecimento_tab as c on a.est_id = c.cpf_cnpj) est_usu;
