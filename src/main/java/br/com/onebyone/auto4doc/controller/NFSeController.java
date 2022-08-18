@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
@@ -23,10 +24,11 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
-@Api(value = "API REST Auto4Doc")
+
+@Api(value = "NFSe")
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping(value = "/nfse")
+@RequestMapping(value = "/nfses")
 public class NFSeController {
     private final NFSeService nfseService;
 
@@ -48,7 +50,7 @@ public class NFSeController {
         return  b? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
 
-    @ApiOperation(value = "Cadastra uma nota")
+    @ApiOperation(value = "Cadastrar nota")
     @PostMapping()
     public ResponseEntity<NFSeEntity> insert(@RequestBody NFSeEntity NFSeEntity) {
         NFSeEntity nfse = nfseService.saveNFSe(NFSeEntity);
@@ -58,7 +60,7 @@ public class NFSeController {
         return ResponseEntity.internalServerError().build();
     }
 
-    @ApiOperation(value = "Retorna arquivos pdfs da lista de notas")
+    @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")
     public ResponseEntity<ByteArrayResource> downloads(@RequestParam List<String> notaFiscal){
         File file = nfseService.downloadNFSe(notaFiscal);
@@ -74,7 +76,7 @@ public class NFSeController {
         }
     }
 
-    @ApiOperation(value = "Retorna notas da lista em formato xls")
+    @ApiOperation(value = "Retornar notas da lista em formato xls")
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> export(NotaFiscalFilter notaFiscalFilter){
         try {
@@ -93,4 +95,12 @@ public class NFSeController {
             return ResponseEntity.internalServerError().build();
         }
     }
+
+    @ApiOperation(value = "Retornar notas da lista em formato xls")
+    @GetMapping("/sumario/estabelecimentos/{codigo}")
+    public ResponseEntity<SumarioEntity> porEstabelecimento(@PathVariable String codigo){
+        return new ResponseEntity<>(nfseService.porEstabelecimento(codigo), HttpStatus.OK);
+    }
+
+
 }

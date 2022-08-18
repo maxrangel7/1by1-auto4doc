@@ -1,12 +1,10 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity_;
-import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.db.entity.PrestadorEntity_;
-import br.com.onebyone.auto4doc.db.entity.ServicoEntity;
+import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.NotasRepository;
 import br.com.onebyone.auto4doc.db.repository.ServicoRepository;
+import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -32,7 +30,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
 
-import static br.com.onebyone.auto4doc.db.entity.NotaFiscalEntity_.*;
+import static br.com.onebyone.auto4doc.db.entity.NFSeEntity_.*;
 import static org.springframework.data.jpa.repository.query.QueryUtils.toOrders;
 
 @Slf4j
@@ -42,18 +40,19 @@ public class NFSeService {
     @PersistenceContext
     private EntityManager manager;
 
-    @Value("${cloud.aws.s3.files-bucketname}")
+    @Value("${cloud.aws.s3.bucketname}")
     private String bucketName;
 
     private final NotasRepository notasRepository;
-
     private final ServicoRepository servicoRepository;
+    private final SumarioRepository sumarioRepository;
 
     private final DocumentService documentService;
 
-    public NFSeService(NotasRepository notasRepository, ServicoRepository servicoRepository, DocumentService documentService) {
+    public NFSeService(NotasRepository notasRepository, ServicoRepository servicoRepository, SumarioRepository sumarioRepository, DocumentService documentService) {
         this.notasRepository = notasRepository;
         this.servicoRepository = servicoRepository;
+        this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
     }
 
@@ -101,22 +100,22 @@ public class NFSeService {
             predicates.add(builder.equal(root.get(empresa).get(EmpresaEntity_.cnpjCpfEmp), notaFiscalFilter.getEmpresa()));
         }*/
         if (notaFiscalFilter.getTomador() != null) {
-            predicates.add(builder.equal(root.get(estabelecimento).get(EstabelecimentoEntity_.cpfCnpj), notaFiscalFilter.getTomador()));
+            predicates.add(builder.equal(root.get(ESTABELECIMENTO), notaFiscalFilter.getTomador()));
         }
         if (notaFiscalFilter.getPrestador() != null) {
-            predicates.add(builder.equal(root.get(prestador).get(PrestadorEntity_.cpfCnpj), notaFiscalFilter.getPrestador()));
+            predicates.add(builder.equal(root.get(PRESTADOR), notaFiscalFilter.getPrestador()));
         }
         if (notaFiscalFilter.getNumeroNotaInicio() != null) {
-            predicates.add(builder.greaterThanOrEqualTo(root.get(numeroNota.getName()), notaFiscalFilter.getNumeroNotaInicio()));
+            predicates.add(builder.greaterThanOrEqualTo(root.get(NUMERO_NOTA), notaFiscalFilter.getNumeroNotaInicio()));
         }
         if (notaFiscalFilter.getNumeroNotaFim() != null) {
-            predicates.add(builder.lessThanOrEqualTo(root.get(numeroNota.getName()), notaFiscalFilter.getNumeroNotaFim()));
+            predicates.add(builder.lessThanOrEqualTo(root.get(NUMERO_NOTA), notaFiscalFilter.getNumeroNotaFim()));
         }
         if (notaFiscalFilter.getDataInicio() != null) {
-            predicates.add(builder.greaterThanOrEqualTo(root.get(dhEmissao.getName()).as(LocalDate.class), notaFiscalFilter.getDataInicio()));
+            predicates.add(builder.greaterThanOrEqualTo(root.get(DH_EMISSAO).as(LocalDate.class), notaFiscalFilter.getDataInicio()));
         }
         if (notaFiscalFilter.getDataFim() != null) {
-            predicates.add(builder.lessThanOrEqualTo(root.get(dhEmissao.getName()).as(LocalDate.class), notaFiscalFilter.getDataFim()));
+            predicates.add(builder.lessThanOrEqualTo(root.get(DH_EMISSAO).as(LocalDate.class), notaFiscalFilter.getDataFim()));
         }
 
         return predicates.toArray(new Predicate[predicates.size()]);
@@ -175,10 +174,15 @@ public class NFSeService {
             }
             if(field.getKey().equals("Código do Serviço")) {
                 String codigoServico = root.get(field.getKey()).asText().split(" ")[0];
-                ServicoEntity servico = servicoRepository.findById(codigoServico).orElseThrow(() -> new Exception("Serviço não encontrado"));
-                nfse.setServico(servico);
+                //ServicoEntity servico = servicoRepository.findById(codigoServico).orElseThrow(() -> new Exception("Serviço não encontrado"));
+                nfse.setServico(codigoServico);
             }
         }
         return saveNFSe(nfse);
     }
+
+    public SumarioEntity porEstabelecimento(String codigoEstabelecimento) {
+        return sumarioRepository.porEstabelecimento(codigoEstabelecimento);
+    }
+
 }
