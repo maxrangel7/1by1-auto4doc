@@ -96,7 +96,7 @@ public class NFSeController {
         }
     }
 
-    @ApiOperation(value = "Retornar notas da lista em formato xls")
+    @ApiOperation(value = "Retornar sumario de notas por estabelecimento")
     @GetMapping("/sumario/estabelecimentos/{codigo}")
     public ResponseEntity<SumarioEntity> porEstabelecimento(@PathVariable String codigo){
         return new ResponseEntity<>(nfseService.porEstabelecimento(codigo), HttpStatus.OK);
