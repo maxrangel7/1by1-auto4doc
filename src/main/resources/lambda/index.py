@@ -1,10 +1,6 @@
-# pip install requests boto3 --target lambda/.
-# zip boto3-layer.zip -r lambda/
-
 import boto3
-import requests
 import json
-import urllib
+import urllib3
 
 print('Loading function')
 
@@ -12,10 +8,13 @@ s3 = boto3.client('s3')
 
 def lambda_handler(event, context):
     bucket = event['Records'][0]['s3']['bucket']['name']
-    key = urllib.parse.unquote_plus(event['Records'][0]['s3']['object']['key'], encoding='utf-8')
+    key = event['Records'][0]['s3']['object']['key']
+    print("bucket:" + bucket)
+    print("key:" + key)
 
-    URL = "https://920a-143-255-227-72.sa.ngrok.io/auto4doc/api/document"
+    URL = "https://y2z6ip2cz7.execute-api.us-east-1.amazonaws.com/qa/auto4doc/api/document"
     data = {
+               "PID": key[:-4],
                "Número da Nota": "19234890",
                "Data e Hora de Emissão": "20/04/2022 17:02:25",
                "Código de Verificação": "GDZD-MK2M",
@@ -52,7 +51,13 @@ def lambda_handler(event, context):
                "Valor Aproximado dos Tributos / Fonte": "-"
            }
 
-    requests.post(url = URL, json = data)
+    http = urllib3.PoolManager()
+    response = http.request('POST',
+                        URL,
+                        body = json.dumps(data),
+                        headers = {'Content-Type': 'application/json'},
+                        retries = False)
+    print(response.status)
     #process using S3 object
 #   response = client.detect_document_text(
 #         Document={'S3Object': {'Bucket': bucket, 'Name': filename}})

@@ -151,21 +151,27 @@ public class NFSeService {
 
     public boolean sendNFSeToS3(String user, MultipartFile[] filesToUpload) {
         for (MultipartFile file : filesToUpload) {
-            UploadEntity upload = new UploadEntity();
-            upload.setUsuario(user);
-            upload.setDataEnvio(new DateTime().toString());
-            upload.setNomeArquivo(file.getOriginalFilename());
-            PutObjectResult result = this.documentService.sendFileToS3(file, bucketName);
+            UploadEntity upload = createBaseUploadEntity(user, file);
+            upload = uploadRepository.save(upload);
+            String filenameToSend = upload.getId().concat(".pdf");
+
+            PutObjectResult result = this.documentService.sendFileToS3(file, filenameToSend, bucketName);
             if (result.getETag() == null) {
                 upload.setSituacao("Rejeitado");
-                uploadRepository.save(upload);
                 return false;
             }
-            upload.setSituacao("Processando");
-            uploadRepository.save(upload);
 
         }
         return true;
+    }
+
+    private UploadEntity createBaseUploadEntity(String user, MultipartFile file) {
+        UploadEntity upload = new UploadEntity();
+        upload.setUsuario(user);
+        upload.setDataEnvio(new DateTime().toString());
+        upload.setNomeArquivo(file.getOriginalFilename());
+        upload.setSituacao("Processando");
+        return upload;
     }
 
     public File downloadNFSe(List<String> filesToDownload) {
@@ -173,10 +179,14 @@ public class NFSeService {
     }
 
     public NFSeEntity createNFSeByUpload(JsonNode root) throws Exception {
+        String processId = null;
         NFSeEntity nfse = new NFSeEntity();
         Iterator<Map.Entry<String, JsonNode>> elementsIterator = root.fields();
         while (elementsIterator.hasNext()) {
             Map.Entry<String, JsonNode> field = elementsIterator.next();
+            if (field.getKey().equals("PID")) {
+                processId = root.get(field.getKey()).asText();
+            }
             if (field.getKey().equals("Número da Nota")) {
                 nfse.setNumeroNota(root.get(field.getKey()).asLong());
             }
@@ -186,6 +196,10 @@ public class NFSeService {
                 nfse.setServico(servico);
             }
         }
+        assert processId != null;
+        UploadEntity uploadEntity = uploadRepository.findById(processId).orElse(new UploadEntity());
+        uploadEntity.setSituacao("Processado");
+        uploadRepository.save(uploadEntity);
         return saveNFSe(nfse);
     }
 

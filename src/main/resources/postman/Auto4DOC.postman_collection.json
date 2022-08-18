@@ -7,6 +7,19 @@
 	"item": [
 		{
 			"name": "autenticar",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var res = pm.response.json();\r",
+							"pm.environment.set('token', res.credencial.token);\r",
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
 			"request": {
 				"auth": {
 					"type": "noauth"
@@ -23,15 +36,11 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8082/auto4doc/api/auth/token",
-					"protocol": "http",
+					"raw": "{{host}}/auth/token",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8082",
 					"path": [
-						"auto4doc",
-						"api",
 						"auth",
 						"token"
 					]
@@ -47,7 +56,7 @@
 					"bearer": [
 						{
 							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQwOTkzLCJpYXQiOjE2NjAyMzkxOTN9.4dA1JHMN_VnLG31u8vbgZBw4APYOS7pR3kRHBXqAFhE",
+							"value": "{{token}}",
 							"type": "string"
 						},
 						{
@@ -60,15 +69,11 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8082/auto4doc/api/empresas/17150107",
-					"protocol": "http",
+					"raw": "{{host}}/empresas/17150107",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8082",
 					"path": [
-						"auto4doc",
-						"api",
 						"empresas",
 						"17150107"
 					]
@@ -84,7 +89,7 @@
 					"bearer": [
 						{
 							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQzNDg1LCJpYXQiOjE2NjAyNDE2ODV9.22p_soBuOZdsIPN47yZHjb7gVM4Zu9_04SDWxmi013Q",
+							"value": "{{token}}",
 							"type": "string"
 						},
 						{
@@ -122,7 +127,7 @@
 					"bearer": [
 						{
 							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQzNDg1LCJpYXQiOjE2NjAyNDE2ODV9.22p_soBuOZdsIPN47yZHjb7gVM4Zu9_04SDWxmi013Qq",
+							"value": "{{token}}",
 							"type": "string"
 						},
 						{
@@ -135,16 +140,11 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8082/auto4doc/api/empresas/estabelecimentos/usuario/1",
-					"protocol": "http",
+					"raw": "{{host}}/estabelecimentos/usuario/1",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8082",
 					"path": [
-						"auto4doc",
-						"api",
-						"empresas",
 						"estabelecimentos",
 						"usuario",
 						"1"
@@ -161,7 +161,7 @@
 					"bearer": [
 						{
 							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMTQ0NjUxLCJpYXQiOjE2NjAxNDI4NTF9.seuaaaFaXVTUzkUxaX23ybd3hyNFZuZnPZydKghcAAU",
+							"value": "{{token}}",
 							"type": "string"
 						},
 						{
@@ -174,16 +174,12 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8082/auto4doc/api/nfse",
-					"protocol": "http",
+					"raw": "{{host}}/nfses",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8082",
 					"path": [
-						"auto4doc",
-						"api",
-						"nfse"
+						"nfses"
 					]
 				}
 			},
@@ -197,7 +193,7 @@
 					"bearer": [
 						{
 							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQzNDg1LCJpYXQiOjE2NjAyNDE2ODV9.22p_soBuOZdsIPN47yZHjb7gVM4Zu9_04SDWxmi013Qq",
+							"value": "{{token}}",
 							"type": "string"
 						},
 						{
@@ -210,15 +206,11 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8082/auto4doc/api/empresas/17150107/estabelecimentos",
-					"protocol": "http",
+					"raw": "{{host}}/empresas/17150107/estabelecimentos",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8082",
 					"path": [
-						"auto4doc",
-						"api",
 						"empresas",
 						"17150107",
 						"estabelecimentos"
@@ -235,7 +227,7 @@
 					"bearer": [
 						{
 							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiJ9.eyJwZXJtaXNzb2VzIjoie0NMSUVOVEUtQ0xJRU5URV9DT05TVUxUQX0iLCJzdWIiOiIyIiwiZXhwIjoxNjYwMjQzNDg1LCJpYXQiOjE2NjAyNDE2ODV9.22p_soBuOZdsIPN47yZHjb7gVM4Zu9_04SDWxmi013Qq",
+							"value": "{{token}}",
 							"type": "string"
 						},
 						{
@@ -248,15 +240,11 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8082/auto4doc/api/estabelecimentos",
-					"protocol": "http",
+					"raw": "{{host}}/estabelecimentos",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8082",
 					"path": [
-						"auto4doc",
-						"api",
 						"estabelecimentos"
 					]
 				}
@@ -266,17 +254,29 @@
 		{
 			"name": "exportarExcel",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "localhost:8080/auto4doc/api/nfse/excel",
+					"raw": "{{host}}/nfse/excel",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8080",
 					"path": [
-						"auto4doc",
-						"api",
 						"nfse",
 						"excel"
 					]
@@ -286,29 +286,59 @@
 		},
 		{
 			"name": "uploadNotasFiscais",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
 				"method": "POST",
-				"header": [],
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{token}}",
+						"type": "default",
+						"disabled": true
+					}
+				],
 				"body": {
 					"mode": "formdata",
 					"formdata": [
 						{
 							"key": "files",
 							"type": "file",
-							"src": "/C:/Users/roner/Downloads/XP-NotaNegociacao-7881039-18-07-2022.pdf"
+							"src": "/C:/Users/roner/Downloads/Profile.pdf"
 						}
 					]
 				},
 				"url": {
-					"raw": "localhost:8080/auto4doc/api/nfse/pdfs",
+					"raw": "{{host}}/nfses/pdfs",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8080",
 					"path": [
-						"auto4doc",
-						"api",
-						"nfse",
+						"nfses",
 						"pdfs"
 					]
 				}
@@ -318,17 +348,29 @@
 		{
 			"name": "buscarUsuarios",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "localhost:8080/auto4doc/api/usuario",
+					"raw": "{{host}}/usuario",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8080",
 					"path": [
-						"auto4doc",
-						"api",
 						"usuario"
 					]
 				}
@@ -338,6 +380,21 @@
 		{
 			"name": "inserirUsuario",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
 				"method": "POST",
 				"header": [],
 				"body": {
@@ -350,14 +407,11 @@
 					}
 				},
 				"url": {
-					"raw": "localhost:8080/auto4doc/api/usuario",
+					"raw": "{{host}}/usuario",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8080",
 					"path": [
-						"auto4doc",
-						"api",
 						"usuario"
 					]
 				}
@@ -367,17 +421,29 @@
 		{
 			"name": "deleteUsuario",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
 				"method": "DELETE",
 				"header": [],
 				"url": {
-					"raw": "localhost:8080/auto4doc/api/usuario?email=teste1",
+					"raw": "{{host}}/usuario?email=teste1",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8080",
 					"path": [
-						"auto4doc",
-						"api",
 						"usuario"
 					],
 					"query": [
@@ -393,6 +459,21 @@
 		{
 			"name": "simularEnvioLambda",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
 				"method": "POST",
 				"header": [],
 				"body": {
@@ -405,14 +486,11 @@
 					}
 				},
 				"url": {
-					"raw": "localhost:8080/auto4doc/api/document",
+					"raw": "{{host}}/document",
 					"host": [
-						"localhost"
+						"{{host}}"
 					],
-					"port": "8080",
 					"path": [
-						"auto4doc",
-						"api",
 						"document"
 					]
 				}

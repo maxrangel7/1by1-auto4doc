@@ -28,7 +28,7 @@ import java.util.Optional;
 @Api(value = "API REST Auto4Doc")
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping(value = "/nfse")
+@RequestMapping(value = "/nfses")
 public class NFSeController {
     private final NFSeService nfseService;
 

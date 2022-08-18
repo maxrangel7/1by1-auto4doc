@@ -31,16 +31,15 @@ public class DocumentService {
         this.amazonS3 = amazonS3;
     }
 
-    public PutObjectResult sendFileToS3(MultipartFile fileToUpload, String bucketName) {
+    public PutObjectResult sendFileToS3(MultipartFile fileToUpload, String filename, String bucketName) {
         File file = null;
         try {
             byte[] pdfByte = fileToUpload.getBytes();
-            file = new File(Objects.requireNonNull(fileToUpload.getOriginalFilename()));
+            file = new File(Objects.requireNonNull(filename));
             OutputStream out = new FileOutputStream(file);
             out.write(pdfByte);
             out.close();
-            PutObjectResult result = amazonS3.putObject(bucketName, fileToUpload.getOriginalFilename(), file);
-            return result;
+            return amazonS3.putObject(bucketName, filename, file);
         } catch (Exception ex) {
             log.error(ex.getMessage());
         } finally {
@@ -65,6 +64,8 @@ public class DocumentService {
                 return file;
             } catch (AmazonS3Exception | IOException e) {
                 log.error(e.getMessage());
+            } finally {
+                file.delete();
             }
         } else {
             FileOutputStream destino;
@@ -84,6 +85,8 @@ public class DocumentService {
 
             } catch (AmazonS3Exception | IOException e) {
                 log.error(e.getMessage());
+            } finally {
+                file.delete();
             }
 
         }
