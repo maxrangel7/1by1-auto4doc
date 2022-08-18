@@ -5,6 +5,7 @@ import urllib3
 print('Loading function')
 
 s3 = boto3.client('s3')
+client = boto3.client('textract')
 
 def lambda_handler(event, context):
     bucket = event['Records'][0]['s3']['bucket']['name']
@@ -18,7 +19,7 @@ def lambda_handler(event, context):
 
     #process using S3 object
     textExtractResponse = client.detect_document_text(
-        Document={'S3Object': {'Bucket': bucket, 'Name': filename}})
+        Document={'S3Object': {'Bucket': bucket, 'Name': key}})
 
     # Get the text blocks
     blocks=textExtractResponse['Blocks']
