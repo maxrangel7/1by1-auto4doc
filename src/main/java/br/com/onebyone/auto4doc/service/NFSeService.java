@@ -178,6 +178,7 @@ public class NFSeService {
 
     public NFSeEntity createNFSeByUpload(JsonNode root, String processId) {
         NFSeEntity nfse = new NFSeEntity();
+        nfse.setArquivoPDF(processId + ".pdf");
         Iterator<Map.Entry<String, JsonNode>> elementsIterator = root.fields();
         while (elementsIterator.hasNext()) {
             Map.Entry<String, JsonNode> field = elementsIterator.next();
