@@ -71,7 +71,7 @@ public class NFSeController {
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
             return ResponseEntity.ok()
                     .contentType(MediaType.valueOf("application/zip"))
-                    .header(HttpHeaders.CONTENT_DISPOSITION,String.format("attachment:filename=\"%s\"", file.getName()))
+                    .header(HttpHeaders.CONTENT_DISPOSITION,String.format("attachment;filename=\"%s\"", file.getName()))
                     .body(resource);
         } catch (IOException|NullPointerException e) {
             return ResponseEntity.notFound().build();
@@ -87,7 +87,7 @@ public class NFSeController {
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
             ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
                     .contentType(MediaType.valueOf("application/vnd.ms-excel"))
-                    .header(HttpHeaders.CONTENT_DISPOSITION,"attachment:filename=\""+file.getName()+"\"")
+                    .header(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename=\""+file.getName()+"\"")
                     .body(resource);
             file.delete();
             return responseEntity;
