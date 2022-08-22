@@ -17,9 +17,9 @@ import javax.persistence.*;
         ),
         @NamedNativeQuery(
                 name = "SumarioEntity.porEstabelecimento",
-                query = "select row_number() OVER ()  AS id, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico\n" +
-                        " from nfse_tab as nfse \n" +
-                        " where nfse.tomador = ?", resultClass = SumarioEntity.class)
+                query = "select row_number() OVER ()  AS id, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
+                        "from nfse_tab as nfse \n" +
+                        "where nfse.tomador = ? and dh_emissao >= ? and dh_emissao <= ?", resultClass = SumarioEntity.class)
 
 })
 public class SumarioEntity {

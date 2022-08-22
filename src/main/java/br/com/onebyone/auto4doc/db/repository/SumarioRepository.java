@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SumarioRepository extends CrudRepository<SumarioEntity, Long> {
-    SumarioEntity porEmpresa(String name);
-    SumarioEntity porEstabelecimento(String name);
+    SumarioEntity porEmpresa(String codigo);
+    SumarioEntity porEstabelecimento(String codigo, String periodoDe, String periodoAte);
 }
