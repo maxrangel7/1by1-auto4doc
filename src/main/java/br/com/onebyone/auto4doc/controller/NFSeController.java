@@ -101,8 +101,8 @@ public class NFSeController {
 
     @ApiOperation(value = "Retornar sumario de notas por estabelecimento")
     @GetMapping("/sumario/estabelecimentos/{codigo}")
-    public ResponseEntity<SumarioEntity> porEstabelecimento(@PathVariable String codigo){
-        return new ResponseEntity<>(nfseService.porEstabelecimento(codigo), HttpStatus.OK);
+    public ResponseEntity<SumarioEntity> porEstabelecimento(@PathVariable String codigo, @RequestParam String periodoDe, @RequestParam String periodoAte){
+        return new ResponseEntity<>(nfseService.porEstabelecimento(codigo, periodoDe, periodoAte), HttpStatus.OK);
     }
 
     @ApiOperation(value = "Retorna situacao das notas enviadas pelo operador")
@@ -112,7 +112,7 @@ public class NFSeController {
         return ResponseEntity.ok(result);
     }
 
-    @ApiOperation(value = "Retornar NFSes conforme filtro")
+    @ApiOperation(value = "Retorna NFSes conforme filtro")
     @GetMapping(value = "/search")
     public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
         return nfseService.search(nfSeFilter, pageable);

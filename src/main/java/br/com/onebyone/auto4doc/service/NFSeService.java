@@ -200,8 +200,8 @@ public class NFSeService {
         return saveNFSe(nfse);
     }
 
-    public SumarioEntity porEstabelecimento(String codigoEstabelecimento) {
-        return sumarioRepository.porEstabelecimento(codigoEstabelecimento);
+    public SumarioEntity porEstabelecimento(String codigoEstabelecimento, String periodoDe, String periodoAte) {
+        return sumarioRepository.porEstabelecimento(codigoEstabelecimento, periodoDe, periodoAte);
     }
 
 

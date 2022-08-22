@@ -8,10 +8,9 @@ import java.time.LocalDate;
 @Data
 public class NFSeFilter {
     private String empresa;
-    private String tomador;
+    private String estabelecimento;
     private String prestador;
-    private String numeroNotaDe;
-    private String numeroNotaAte;
+    private String status;
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate dhEmiDe;
     @DateTimeFormat(pattern = "yyyy-MM-dd")

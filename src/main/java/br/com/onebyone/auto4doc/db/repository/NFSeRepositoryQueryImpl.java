@@ -60,12 +60,34 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery{
     private Predicate[] createConstraints(NFSeFilter nfSeFilter, CriteriaBuilder builder, Root<NFSeEntity> root) {
         List<Predicate> predicates = new ArrayList<>();
 
-        if (nfSeFilter.getTomador() != null) {
-            predicates.add(builder.equal(root.get(NFSeEntity_.ESTABELECIMENTO), nfSeFilter.getTomador()));
+        if (nfSeFilter.getEstabelecimento() != null) {
+            predicates.add(builder.equal(root.get(NFSeEntity_.ESTABELECIMENTO), nfSeFilter.getEstabelecimento()));
         }
+
         if (nfSeFilter.getPrestador() != null) {
             predicates.add(builder.equal(root.get(NFSeEntity_.PRESTADOR), nfSeFilter.getPrestador()));
         }
+
+        if (nfSeFilter.getStatus() != null) {
+            predicates.add(builder.equal(root.get(NFSeEntity_.STATUS), nfSeFilter.getStatus()));
+        }
+
+        if (nfSeFilter.getDhEmiDe() != null) {
+            predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_EMISSAO), nfSeFilter.getDhEmiDe()));
+        }
+
+        if (nfSeFilter.getDhEmiAte() != null) {
+            predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_EMISSAO), nfSeFilter.getDhEmiAte()));
+        }
+
+        if (nfSeFilter.getDhRecDe() != null) {
+            predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecDe()));
+        }
+
+        if (nfSeFilter.getDhRecDe() != null) {
+            predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecAte()));
+        }
+
         return predicates.toArray(new Predicate[predicates.size()]);
     }
 }

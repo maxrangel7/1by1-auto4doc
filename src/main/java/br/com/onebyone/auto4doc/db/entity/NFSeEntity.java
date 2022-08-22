@@ -24,7 +24,7 @@ public class NFSeEntity implements Serializable {
     @SheetColumnName(name = "Id da Nota")
     private Long idNota;
 
-    @JsonProperty("tomador")
+    @JsonProperty("estabelecimento")
     @Column(name = "tomador")
     private String estabelecimento;
 
@@ -146,5 +146,10 @@ public class NFSeEntity implements Serializable {
     @JsonProperty("caminhoPdf")
     @SheetColumnName(name = "Link do Arquivo")
     private String arquivoPDF;
+
+    @Column(name = "status")
+    @JsonProperty("status")
+    @SheetColumnName(name = "Status da nota")
+    private String status;
 
 }
