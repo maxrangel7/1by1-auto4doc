@@ -22,6 +22,7 @@ import java.util.Objects;
 @Table(name = "prestador_tab")
 public class PrestadorEntity implements Serializable {
     @Id
+    @JsonProperty("id")
     @Column(name = "CPF_CNPJ")
     private String cpfCnpj;
 

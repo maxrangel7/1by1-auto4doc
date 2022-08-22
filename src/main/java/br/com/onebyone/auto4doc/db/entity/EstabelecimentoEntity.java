@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.util.SheetColumnName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class EstabelecimentoEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
+    @JsonProperty("id")
     @Column(name = "CPF_CNPJ")
     @SheetColumnName(name = "Tomador")
     private String cpfCnpj;

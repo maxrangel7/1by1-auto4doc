@@ -26,25 +26,31 @@ public class EstabelecimentoPorUsuarioEntity implements Serializable {
     @Id
     private Integer id;
 
+    @JsonIgnore
     @Column(name = "EMP_ID",insertable = false, updatable = false)
     private String empId;
 
+    @JsonIgnore
     @Column(name = "EMP_NOME",insertable = false, updatable = false)
     private String empNome;
 
+    @JsonProperty("id")
     @Column(name = "EST_ID",insertable = false, updatable = false)
     private String estId;
 
+    @JsonProperty("nome")
     @Column(name = "EST_NOME",insertable = false, updatable = false)
     private String estNome;
 
+    @JsonProperty("dia")
     @Column(name = "EST_DIA",insertable = false, updatable = false)
     private String estDia;
 
+    @JsonProperty("hora")
     @Column(name = "EST_HORA",insertable = false, updatable = false)
     private String estHora;
 
-    @JsonProperty("usuario")
+    @JsonProperty("user")
     @Column(name = "USU_ID", insertable = false, updatable = false)
     private Integer userId;
 }

@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.db.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -19,6 +20,7 @@ import java.util.Objects;
 @Table(name = "empresa_tab")
 public class EmpresaEntity {
     @Id
+    @JsonProperty("id")
     @Column(name = "CPF_CNPJ")
     private String cpfCnpj;
 
