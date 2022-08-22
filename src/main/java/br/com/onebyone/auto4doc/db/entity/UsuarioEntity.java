@@ -1,6 +1,8 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 
+import br.com.onebyone.auto4doc.util.SheetColumnName;
+import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
@@ -26,40 +28,51 @@ import java.util.Objects;
 @Setter
 @ToString
 @RequiredArgsConstructor
+@SheetName(name = "Usuários")
 @EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "usuario_tab")
 public class UsuarioEntity implements UserDetails {
     @Id
+    @SheetColumnName(name = "Id do Usuário")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @SheetColumnName(name = "Email")
     private String email;
+    @SheetColumnName(name = "Nome")
     private String nome;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
+    @SheetColumnName(name = "Está ativo?")
     private String ativo;
 
+    @SheetColumnName(name = "Notifica por email?")
     @Column(name = "notifica_email")
     private String notificaEmail;
 
+    @SheetColumnName(name = "Criado por")
     @Column(name = "criado_por")
     @CreatedBy
     private String createdBy;
 
+    @SheetColumnName(name = "Data de criação")
     @Column(name = "criado_em")
     @Temporal(TemporalType.TIMESTAMP)
     @CreatedDate
     private Date createdDate;
 
+    @SheetColumnName(name = "Modificador por")
     @Column(name = "modificado_por")
     @LastModifiedBy
     private String modifiedBy;
 
+    @SheetColumnName(name = "Modificado em")
     @Column(name = "modificado_em")
     @Temporal(TemporalType.TIMESTAMP)
     @LastModifiedDate
     private Date modifiedDate;
 
+    @SheetColumnName(name = "Está removido?")
     @Column(name = "ind_deletado")
     private String isDeleted;
 
