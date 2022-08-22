@@ -6,6 +6,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +32,14 @@ public class UsuarioController {
             return ResponseEntity.internalServerError().build();
         }
     }
+
+    @ApiOperation(value = "Buscar pelo id do usuario")
+    @GetMapping("/{id}")
+    public ResponseEntity<UsuarioEntity> getById(@PathVariable Long id){
+        UsuarioEntity result = usuarioService.findById(id);
+        return new ResponseEntity<>(result, result != null ? HttpStatus.OK : HttpStatus.NO_CONTENT);
+    }
+
 
     @ApiOperation(value = "Listar usuarios do sistemas")
     @GetMapping()

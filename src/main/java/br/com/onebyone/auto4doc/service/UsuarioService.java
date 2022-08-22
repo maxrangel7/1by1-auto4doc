@@ -31,6 +31,11 @@ public class UsuarioService {
         return usuarioRepository.findByNomeContainingOrEmailContaining(filter, filter, pageable);
     }
 
+    public UsuarioEntity findById(Long id) {
+        return usuarioRepository.findById(id).orElse(null);
+    }
+
+
     @Transactional()
     public void apagaUsuario(String email) throws Exception {
         UsuarioEntity usuario = usuarioRepository.findByEmail(email).orElseThrow(() -> new Exception("Usuário não encontrado"));
