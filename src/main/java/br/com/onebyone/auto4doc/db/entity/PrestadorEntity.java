@@ -29,6 +29,9 @@ public class PrestadorEntity implements Serializable {
     @Column(name = "NOME")
     private String nome;
 
+    @Column(name = "ind_upload_bloqueado")
+    private String indUploadBloqueado;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

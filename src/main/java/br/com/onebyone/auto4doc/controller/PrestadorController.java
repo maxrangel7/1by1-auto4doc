@@ -7,10 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Api(value = "Prestadores")
 @RestController
@@ -31,5 +28,12 @@ public class PrestadorController {
     public ResponseEntity<PrestadorEntity> getByCodigo(@PathVariable String codigo) {
         PrestadorEntity result = service.getById(codigo);
         return new ResponseEntity<>(result, result != null ? HttpStatus.OK : HttpStatus.NO_CONTENT);
+    }
+
+    @PutMapping("/prestadores/{codigo}")
+    public ResponseEntity<PrestadorEntity> update(@PathVariable("codigo") String codigo,
+                                                        @RequestBody PrestadorEntity prestador) {
+        PrestadorEntity updated = service.update(codigo, prestador);
+        return updated != null? ResponseEntity.ok().body(updated) : ResponseEntity.notFound().build();
     }
 }

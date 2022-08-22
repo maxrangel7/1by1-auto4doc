@@ -1,5 +1,7 @@
 package br.com.onebyone.auto4doc.service;
 
+import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.repository.PrestadorRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -25,5 +27,13 @@ public class PrestadorService {
     public PrestadorEntity getById(String codigo) {
         Optional<PrestadorEntity> optionalPrestador = repository.findById(codigo);
         return optionalPrestador.orElse(null);
+    }
+
+    public PrestadorEntity update(String codigo, PrestadorEntity prestador){
+        return repository.findById(codigo)
+                .map(record -> {
+                    record.setIndUploadBloqueado(prestador.getIndUploadBloqueado());
+                    return repository.save(record);
+                }).orElse(null);
     }
 }
