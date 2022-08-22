@@ -3,6 +3,7 @@ package br.com.onebyone.auto4doc.controller;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
@@ -110,4 +111,12 @@ public class NFSeController {
         Page<UploadEntity> result = nfseService.listUploadStatus(authentication.getName(), pageable);
         return ResponseEntity.ok(result);
     }
+
+    @ApiOperation(value = "Retornar NFSes conforme filtro")
+    @GetMapping(value = "/search")
+    public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
+        return nfseService.search(nfSeFilter, pageable);
+    }
+
+
 }

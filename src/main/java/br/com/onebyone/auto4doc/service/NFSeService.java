@@ -1,9 +1,7 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.db.entity.*;
-import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
-import br.com.onebyone.auto4doc.db.repository.NotasRepository;
-import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
+import br.com.onebyone.auto4doc.db.repository.*;
 import br.com.onebyone.auto4doc.db.repository.dynamodb.UploadRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.amazonaws.services.s3.model.PutObjectResult;
@@ -44,18 +42,23 @@ public class NFSeService {
     @Value("${cloud.aws.s3.bucketname}")
     private String bucketName;
 
+    private final NFSeRepository nfSeRepository;
     private final NotasRepository notasRepository;
     private final SumarioRepository sumarioRepository;
     private final DocumentService documentService;
     private final UploadRepository uploadRepository;
 
-    public NFSeService(NotasRepository notasRepository, SumarioRepository sumarioRepository, DocumentService documentService, UploadRepository uploadRepository) {
+    public NFSeService(NFSeRepository nfSeRepository, NotasRepository notasRepository, SumarioRepository sumarioRepository, DocumentService documentService, UploadRepository uploadRepository) {
+        this.nfSeRepository = nfSeRepository;
         this.notasRepository = notasRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
         this.uploadRepository = uploadRepository;
     }
 
+    public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
+        return nfSeRepository.search(nfSeFilter, pageable);
+    }
 
     public Page<NFSeEntity> findAll(NotaFiscalFilter notaFiscalFilter, Pageable page) {
 
