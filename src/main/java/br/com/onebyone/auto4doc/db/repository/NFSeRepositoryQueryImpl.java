@@ -36,6 +36,20 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery{
         return new PageImpl<>(query.getResultList(), pageable, totalRecords(nfSeFilter));
     }
 
+    @Override
+    public List<NFSeEntity> search(NFSeFilter nfSeFilter) {
+        CriteriaBuilder builder = manager.getCriteriaBuilder();
+        CriteriaQuery<NFSeEntity> criteria = builder.createQuery(NFSeEntity.class);
+        Root<NFSeEntity> root = criteria.from(NFSeEntity.class);
+
+        Predicate[] predicates = createConstraints(nfSeFilter, builder, root);
+        criteria.where(predicates);
+
+        TypedQuery<NFSeEntity> query = manager.createQuery(criteria);
+
+        return query.getResultList();
+    }
+
     private void addPagingConstraints(TypedQuery<NFSeEntity> query, Pageable pageable) {
         int currentPage = pageable.getPageNumber();
         int recordsPerPage = pageable.getPageSize();

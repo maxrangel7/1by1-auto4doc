@@ -4,7 +4,6 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
-import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -39,11 +38,11 @@ public class NFSeController {
         this.nfseService = nfseService;
     }
 
-    @ApiOperation(value = "Consultar notas")
+    @ApiOperation(value = "Retorna notas")
     @GetMapping()
-    public ResponseEntity<Page<NFSeEntity>> search(NotaFiscalFilter notaFiscalFilter, Pageable page){
-        Optional<Page<NFSeEntity>> lancamento = Optional.ofNullable(nfseService.findAll(notaFiscalFilter, page));
-        return lancamento.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    public ResponseEntity<Page<NFSeEntity>> search(NFSeFilter nfSeFilter, Pageable pageable) {
+        Optional<Page<NFSeEntity>> nfSeEntities = Optional.ofNullable(nfseService.search(nfSeFilter, pageable));
+        return nfSeEntities.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @ApiOperation(value = "Enviar notas para arquivo S3")
@@ -79,18 +78,44 @@ public class NFSeController {
         }
     }
 
-    @ApiOperation(value = "Retornar notas da lista em formato xls")
+    @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/excel")
-    public ResponseEntity<ByteArrayResource> export(NotaFiscalFilter notaFiscalFilter){
+    public ResponseEntity<ByteArrayResource> exportExcel(NFSeFilter nfSeFilter){
         try {
-            File file = nfseService.exportAll(notaFiscalFilter);
+            File file = nfseService.exportExcel(nfSeFilter);
+
             Path path = Paths.get(file.getAbsolutePath());
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
             ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
                     .contentType(MediaType.valueOf("application/vnd.ms-excel"))
                     .header(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename=\""+file.getName()+"\"")
                     .body(resource);
+
             file.delete();
+
+            return responseEntity;
+        } catch (IOException e) {
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @ApiOperation(value = "Retorna notas da lista em formato xls")
+    @GetMapping("/csv")
+    public ResponseEntity<ByteArrayResource> exportCSV(NFSeFilter nfSeFilter){
+        try {
+            File file = nfseService.exportCSV(nfSeFilter);
+
+            Path path = Paths.get(file.getAbsolutePath());
+            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+            ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                    .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                    .header(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename=\""+file.getName()+"\"")
+                    .body(resource);
+
+            file.delete();
+
             return responseEntity;
         } catch (IOException e) {
             return ResponseEntity.notFound().build();
@@ -111,12 +136,4 @@ public class NFSeController {
         Page<UploadEntity> result = nfseService.listUploadStatus(authentication.getName(), pageable);
         return ResponseEntity.ok(result);
     }
-
-    @ApiOperation(value = "Retorna NFSes conforme filtro")
-    @GetMapping(value = "/search")
-    public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
-        return nfseService.search(nfSeFilter, pageable);
-    }
-
-
 }
