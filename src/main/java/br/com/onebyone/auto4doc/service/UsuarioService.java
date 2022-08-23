@@ -1,8 +1,6 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
-import br.com.onebyone.auto4doc.db.repository.NotaFiscalFilter;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.mysql.cj.util.StringUtils;
@@ -13,16 +11,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
 
 @Slf4j
 @Service
