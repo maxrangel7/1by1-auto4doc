@@ -48,13 +48,13 @@ public class NFSeEntity implements Serializable {
     @Column(name = "dh_emissao")
     @JsonProperty("dhEmissao")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @SheetColumnName(name = "Data/Hora Emissão")
+    @SheetColumnName(name = "Data/Hora Emissão", datePattern = "yyyy-MM-dd")
     private LocalDate dhEmissao;
 
     @Column(name = "dh_recepcao")
     @JsonProperty("dhRecepcao")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @SheetColumnName(name = "Data/Hora Recepção")
+    @SheetColumnName(name = "Data/Hora Recepção", datePattern = "yyyy-MM-dd")
     private LocalDate dhRecepcao;
 
     @Column(name = "vlr_deducao")

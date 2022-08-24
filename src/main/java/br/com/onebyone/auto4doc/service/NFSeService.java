@@ -10,12 +10,9 @@ import br.com.onebyone.auto4doc.db.repository.dynamodb.UploadRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,6 +25,7 @@ import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -63,7 +61,7 @@ public class NFSeService {
         List<NFSeEntity> nfSeEntityList = nfSeRepository.search(nfSeFilter);
 
         DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-        String filename = String.format("NFSe_%s.xls", dateFormat.format(new Date()));
+        String filename = String.format("NFSe_%s.xlsx", dateFormat.format(new Date()));
 
         return new ExcelFileCreator().createFile(nfSeEntityList, filename);
     }
@@ -108,7 +106,7 @@ public class NFSeService {
         File tempFile = new File("users.csv");
         FileOutputStream tempFileOutputStream = new FileOutputStream(tempFile);
         BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(tempFileOutputStream, 1024);
-        OutputStreamWriter writerOutputStream = new OutputStreamWriter(bufferedOutputStream, "UTF-8");
+        OutputStreamWriter writerOutputStream = new OutputStreamWriter(bufferedOutputStream, StandardCharsets.UTF_8);
         myObjectWriter.writeValue(writerOutputStream, nfSeEntityList);
 
         return new ExcelFileCreator().createFile(nfSeEntityList, filename);
@@ -162,9 +160,7 @@ public class NFSeService {
                 nfse.setNumeroNota(root.get(field.getKey()).asLong());
             }
             if (field.getKey().equals("Código do Serviço")) {
-                String codigoServico = root.get(field.getKey()).asText().split(" ")[0];
-                //ServicoEntity servico = servicoRepository.findById(codigoServico).orElseThrow(() -> new Exception("Serviço não encontrado"));
-                nfse.setServico(codigoServico);
+                nfse.setServico(root.get(field.getKey()).asText().split(" ")[0]);
             }
         }
         UploadEntity uploadEntity = uploadRepository.findById(processId).orElse(new UploadEntity());

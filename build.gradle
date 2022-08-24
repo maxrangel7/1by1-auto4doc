@@ -46,8 +46,9 @@ dependencies {
     implementation 'io.springfox:springfox-boot-starter:3.0.0'
 
     // POI Java API To Access Microsoft Format Files
-    // https://mvnrepository.com/artifact/org.apache.poi/poi
-    implementation 'org.apache.poi:poi:5.2.2'
+    // https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml
+    implementation 'org.apache.poi:poi-ooxml:5.2.2'
+
 
     // https://mvnrepository.com/artifact/com.fasterxml.jackson.dataformat/jackson-dataformat-csv
     implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv:2.13.3'

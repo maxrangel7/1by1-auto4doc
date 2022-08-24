@@ -1,13 +1,26 @@
 package br.com.onebyone.auto4doc.controller;
 
+import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.service.PrestadorService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
 
 @Api(value = "Prestadores")
 @RestController
@@ -22,6 +35,26 @@ public class PrestadorController {
     @GetMapping("/prestadores")
     public ResponseEntity<Page<PrestadorEntity>> getAll(Pageable page) {
         return new ResponseEntity<>(service.getAll(page), HttpStatus.OK);
+    }
+
+    @ApiOperation(value = "Retornar lista de prestadores em formato xlsx")
+    @GetMapping("/prestadores/excel")
+    public ResponseEntity<ByteArrayResource> export() {
+        try {
+            File file = service.export(service.getAll(Pageable.unpaged()).getContent());
+            Path path = Paths.get(file.getAbsolutePath());
+            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+            ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                    .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"")
+                    .body(resource);
+            file.delete();
+            return responseEntity;
+        } catch (IOException e) {
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 
     @GetMapping("/prestadores/{codigo}")

@@ -53,7 +53,7 @@ public class UsuarioService {
         Page<UsuarioEntity> usuarios = listaUsuarios(filter, Pageable.unpaged());
 
         DateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
-        String filename = String.format("Usuarios_%s.xls", dateFormat.format(new Date()));
+        String filename = String.format("Usuarios_%s.xlsx", dateFormat.format(new Date()));
 
         return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
 

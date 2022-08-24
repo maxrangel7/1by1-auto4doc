@@ -1,32 +1,34 @@
 package br.com.onebyone.auto4doc.util;
 
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.hssf.usermodel.HSSFSheet;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.xssf.usermodel.*;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Slf4j
 public class ExcelFileCreator {
 
     public File createFile(List<?> instances, String filename) throws Exception {
-        HSSFWorkbook workbook = new HSSFWorkbook();
+        XSSFWorkbook workbook = new XSSFWorkbook();
         Class<?> clazz = instances.get(0).getClass();
         if (!clazz.isAnnotationPresent(SheetName.class)) {
             String errorMessage = String.format("The class %s is not annotated with SheetName", clazz.getSimpleName());
             log.error(errorMessage);
             throw new Exception(errorMessage);
         }
-        HSSFSheet sheet = workbook.createSheet(clazz.getAnnotation(SheetName.class).name());
+        XSSFSheet sheet = workbook.createSheet(clazz.getAnnotation(SheetName.class).name());
         createHeader(instances.get(0), sheet, clazz);
         for (int i = 0; i < instances.size(); i++) {
-            Row row = sheet.createRow(i + 1);
+            XSSFRow row = sheet.createRow(i + 1);
             int cellNumber = 0;
             createColumnWithValue(instances.get(i), clazz, row, cellNumber);
         }
@@ -43,30 +45,54 @@ public class ExcelFileCreator {
         return null;
     }
 
-    private static int createColumnWithValue(Object instance, Class<?> clazz, Row row, int cellNumber) throws IllegalAccessException {
+    private static int createColumnWithValue(Object instance, Class<?> clazz, XSSFRow row, int cellNumber) throws IllegalAccessException, ParseException {
         for (Field field : clazz.getDeclaredFields()) {
             field.setAccessible(true);
             if (field.isAnnotationPresent(SheetColumnName.class)) {
-                if (field.getAnnotation(SheetColumnName.class).isChild() && field.get(instance) != null) {
+                SheetColumnName annotation = field.getAnnotation(SheetColumnName.class);
+                if (annotation.isChild() && field.get(instance) != null) {
                     Object innerObject = field.get(instance);
                     cellNumber = createColumnWithValue(innerObject, innerObject.getClass(), row, cellNumber);
                 } else {
-                    Cell cell = row.createCell(cellNumber++);
-                    String value = field.get(instance) != null ? field.get(instance).toString() : "";
-                    cell.setCellValue(value);
+                    XSSFCell cell = row.createCell(cellNumber++);
+                    setCellValue(cell, field, instance, annotation.datePattern());
                 }
             }
         }
         return cellNumber;
     }
 
-    private void createHeader(Object instance, HSSFSheet sheet, Class clazz) throws IllegalAccessException {
-        Row row = sheet.createRow(0);
+    private static void setCellValue(XSSFCell cell, Field field, Object instance, String datePattern) throws IllegalAccessException, ParseException {
+        Object value = field.get(instance);
+        if (field.getType() == Double.class) {
+            cell.setCellValue((Double) value);
+        } else if (field.getType() == Long.class) {
+            cell.setCellValue((Long) value);
+        } else if (field.getType() == Integer.class) {
+            cell.setCellValue((Integer) value);
+        } else if (field.getType() == Date.class || field.getType() == LocalDate.class || field.getType() == LocalDateTime.class) {
+            cell.setCellStyle(createDateCellStyle(cell.getSheet().getWorkbook(), datePattern));
+            cell.setCellValue(new SimpleDateFormat(datePattern).parse(value.toString()));
+        } else {
+            cell.setCellValue(value != null ? value.toString() : "");
+        }
+    }
+
+    private static XSSFCellStyle createDateCellStyle(XSSFWorkbook workbook, String pattern) {
+        XSSFCellStyle cellStyle = workbook.createCellStyle();
+        XSSFCreationHelper createHelper = workbook.getCreationHelper();
+        cellStyle.setDataFormat(
+                createHelper.createDataFormat().getFormat(pattern));
+        return cellStyle;
+    }
+
+    private void createHeader(Object instance, XSSFSheet sheet, Class<?> clazz) throws IllegalAccessException {
+        XSSFRow row = sheet.createRow(0);
         int cellNumber = 0;
         createColumnWithLabel(instance, clazz, row, cellNumber);
     }
 
-    private static int createColumnWithLabel(Object instance, Class clazz, Row row, int cellNumber) throws IllegalAccessException {
+    private static int createColumnWithLabel(Object instance, Class<?> clazz, XSSFRow row, int cellNumber) throws IllegalAccessException {
         for (Field field : clazz.getDeclaredFields()) {
             field.setAccessible(true);
             if (field.isAnnotationPresent(SheetColumnName.class)) {
@@ -74,7 +100,7 @@ public class ExcelFileCreator {
                     Object innerObject = field.get(instance);
                     cellNumber = createColumnWithLabel(innerObject, innerObject.getClass(), row, cellNumber);
                 } else {
-                    Cell cell = row.createCell(cellNumber++);
+                    XSSFCell cell = row.createCell(cellNumber++);
                     cell.setCellValue(field.getAnnotation(SheetColumnName.class).name());
                 }
             }

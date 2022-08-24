@@ -4,10 +4,17 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.EstabelecimentoPorUsuarioRepository;
 import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
+import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.io.File;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -44,5 +51,12 @@ public class EstabelecimentoService {
 
                     return estabelecimentoRepository.save(record);
                 }).orElse(null);
+    }
+
+    public File export(List<EstabelecimentoEntity> estabelecimentos) throws Exception {
+        DateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
+        String filename = String.format("Estabelecimentos_%s.xlsx", dateFormat.format(new Date()));
+
+        return new ExcelFileCreator().createFile(estabelecimentos, filename);
     }
 }

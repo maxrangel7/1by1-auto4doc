@@ -7,6 +7,6 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface NFSeRepositoryQuery {
-    public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable);
-    public List<NFSeEntity> search(NFSeFilter nfSeFilter);
+    Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable);
+    List<NFSeEntity> search(NFSeFilter nfSeFilter);
 }

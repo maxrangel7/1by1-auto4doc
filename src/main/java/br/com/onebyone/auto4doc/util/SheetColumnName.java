@@ -10,5 +10,7 @@ import java.lang.annotation.Target;
 public @interface SheetColumnName {
     String name() default "";
 
+    String datePattern() default "";
+
     boolean isChild() default false;
 }

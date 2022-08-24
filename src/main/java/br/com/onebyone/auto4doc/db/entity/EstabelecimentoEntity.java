@@ -1,7 +1,7 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.util.SheetColumnName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +20,7 @@ import java.util.Objects;
 @ToString
 @RequiredArgsConstructor
 @Entity
+@SheetName(name = "Estabelecimentos")
 @Table(name = "estabelecimento_tab")
 public class EstabelecimentoEntity implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -27,16 +28,20 @@ public class EstabelecimentoEntity implements Serializable {
     @Id
     @JsonProperty("id")
     @Column(name = "CPF_CNPJ")
-    @SheetColumnName(name = "Tomador")
+    @SheetColumnName(name = "CPF/CNPJ")
     private String cpfCnpj;
 
+    @SheetColumnName(name = "Nome")
     private String nome;
 
     @Column(name = "EMP_ID")
+    @SheetColumnName(name = "ID da Empresa")
     private String empresaId;
 
+    @SheetColumnName(name = "Dia")
     private String dia;
 
+    @SheetColumnName(name = "Hora")
     private String hora;
 
     @Override

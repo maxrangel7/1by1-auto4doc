@@ -4,11 +4,23 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
 
 @Api(value = "Estabelecimentos")
 @RestController
@@ -33,13 +45,13 @@ public class EstabelecimentoController {
 
     @PutMapping("/estabelecimentos/{codigo}")
     public ResponseEntity<EstabelecimentoEntity> update(@PathVariable("codigo") String codigo,
-                                 @RequestBody EstabelecimentoPorUsuarioEntity estabelecimento) {
+                                                        @RequestBody EstabelecimentoPorUsuarioEntity estabelecimento) {
         EstabelecimentoEntity updated = service.update(codigo, estabelecimento);
-        return updated != null? ResponseEntity.ok().body(updated) : ResponseEntity.notFound().build();
+        return updated != null ? ResponseEntity.ok().body(updated) : ResponseEntity.notFound().build();
     }
 
     @GetMapping("/empresas/{codigo}/estabelecimentos")
-    public ResponseEntity<Page<EstabelecimentoEntity>> getEstabelecimentos(@PathVariable String codigo,Pageable page) {
+    public ResponseEntity<Page<EstabelecimentoEntity>> getEstabelecimentos(@PathVariable String codigo, Pageable page) {
         Page<EstabelecimentoEntity> result = service.getEstabelecimentos(codigo, page);
         return new ResponseEntity<>(result, (result == null || result.isEmpty()) ? HttpStatus.NO_CONTENT : HttpStatus.OK);
     }
@@ -48,5 +60,34 @@ public class EstabelecimentoController {
     public ResponseEntity<Page<EstabelecimentoPorUsuarioEntity>> getEstabelecimentosPorUsuario(@PathVariable String codigo, @PathVariable String usuario, Pageable page) {
         Page<EstabelecimentoPorUsuarioEntity> result = service.getEstabelecimentosPorUsuario(Integer.valueOf(usuario), codigo, page);
         return new ResponseEntity<>(result, (result == null || result.isEmpty()) ? HttpStatus.NO_CONTENT : HttpStatus.OK);
+    }
+
+    @ApiOperation(value = "Retornar lista de estabelecimentos em formato xlsx")
+    @GetMapping({
+            "/estabelecimentos/excel",
+            "/empresas/{codigo}/estabelecimentos/excel",
+    })
+    public ResponseEntity<ByteArrayResource> export(@PathVariable(required = false) String codigo) {
+        try {
+            List<EstabelecimentoEntity> estabelecimentos;
+            if (StringUtils.hasLength(codigo)) {
+                estabelecimentos = service.getEstabelecimentos(codigo, Pageable.unpaged()).getContent();
+            } else {
+                estabelecimentos = service.getAll(Pageable.unpaged()).getContent();
+            }
+            File file = service.export(estabelecimentos);
+            Path path = Paths.get(file.getAbsolutePath());
+            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+            ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                    .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"")
+                    .body(resource);
+            file.delete();
+            return responseEntity;
+        } catch (IOException e) {
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 }

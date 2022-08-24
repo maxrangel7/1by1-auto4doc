@@ -72,7 +72,7 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Retornar notas da lista em formato xls")
+    @ApiOperation(value = "Retornar lista de usuários em formato xlsx")
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> export(@RequestParam(value = "filter", required = false) String filter){
         try {

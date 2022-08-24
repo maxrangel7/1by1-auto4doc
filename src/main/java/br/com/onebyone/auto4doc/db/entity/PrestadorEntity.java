@@ -1,11 +1,12 @@
 package br.com.onebyone.auto4doc.db.entity;
 
+import br.com.onebyone.auto4doc.util.SheetColumnName;
+import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.Hibernate;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -19,17 +20,21 @@ import java.util.Objects;
 @ToString
 @RequiredArgsConstructor
 @Entity
+@SheetName(name = "Prestadores")
 @Table(name = "prestador_tab")
 public class PrestadorEntity implements Serializable {
     @Id
     @JsonProperty("id")
     @Column(name = "CPF_CNPJ")
+    @SheetColumnName(name = "CPF/CNPJ")
     private String cpfCnpj;
 
     @Column(name = "NOME")
+    @SheetColumnName(name = "Nome")
     private String nome;
 
     @Column(name = "ind_upload_bloqueado")
+    @SheetColumnName(name = "Indicador Upload Bloqueado")
     private String indUploadBloqueado;
 
     @Override
