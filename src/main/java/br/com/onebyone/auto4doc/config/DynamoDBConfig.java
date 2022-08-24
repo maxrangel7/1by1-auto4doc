@@ -13,7 +13,6 @@ import org.springframework.context.annotation.Profile;
 
 @Configuration
 @EnableDynamoDBRepositories(basePackages = "br.com.onebyone.auto4doc.db.repository.dynamodb")
-@Profile("!test")
 public class DynamoDBConfig {
 
     @Value("${amazon.dynamodb.endpoint}")
