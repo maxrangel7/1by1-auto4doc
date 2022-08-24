@@ -41,6 +41,9 @@ public class UsuarioService {
         return usuarioRepository.findById(id).orElse(null);
     }
 
+    public UsuarioEntity findByEmail(String email) {
+        return usuarioRepository.findByEmail(email).orElse(null);
+    }
 
     @Transactional()
     public void apagaUsuario(String email) throws Exception {

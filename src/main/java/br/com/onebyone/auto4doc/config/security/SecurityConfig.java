@@ -65,10 +65,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         } else {
             http.authorizeRequests()
                     .antMatchers("/auth/**").permitAll()
-                    .antMatchers("/empresas/**").permitAll()
-                    .antMatchers("/estabelecimentos/**").permitAll()
-                    .antMatchers("/nfses/**").permitAll()
-                    .antMatchers("/usuarios/**").permitAll()
                     .antMatchers("/**.html").permitAll()
                     .antMatchers("/v2/api-docs").permitAll()
                     .antMatchers("/webjars/**").permitAll()

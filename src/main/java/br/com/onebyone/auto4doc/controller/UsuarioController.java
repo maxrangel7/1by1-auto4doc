@@ -11,6 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.File;
@@ -88,6 +89,20 @@ public class UsuarioController {
         } catch (IOException e) {
             return ResponseEntity.notFound().build();
         } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @ApiOperation(value = "Obter usuário logado no sistema")
+    @GetMapping("/me")
+    public ResponseEntity<UsuarioEntity> getUsuarioLogado(Authentication authentication){
+        try {
+            UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
+            if(usuario == null) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(usuario);
+        } catch (Exception e){
             return ResponseEntity.internalServerError().build();
         }
     }
