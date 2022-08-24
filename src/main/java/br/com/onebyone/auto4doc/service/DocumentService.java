@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.service;
 
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.AmazonS3Exception;
 import com.amazonaws.services.s3.model.PutObjectResult;
@@ -50,9 +51,9 @@ public class DocumentService {
         return null;
     }
 
-    public File download(List<String> filesToDownload, String bucketName) {
+    public File download(List<NFSeEntity> filesToDownload, String bucketName) {
         if (filesToDownload.size() == 1) {
-            String filename = filesToDownload.get(0);
+            String filename = filesToDownload.get(0).getArquivoPDF();
             File file = new File(filename);
             try {
                 S3Object s3Object = amazonS3.getObject(bucketName, filename);
@@ -76,8 +77,8 @@ public class DocumentService {
                 destino = new FileOutputStream(file);
                 saida = new ZipOutputStream(new BufferedOutputStream(destino));
 
-                for (String arq : filesToDownload) {
-                    add(arq, saida, bucketName);
+                for (NFSeEntity arq : filesToDownload) {
+                    add(arq.getArquivoPDF(), saida, bucketName);
                 }
 
                 saida.close();

@@ -64,8 +64,8 @@ public class NFSeController {
 
     @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")
-    public ResponseEntity<ByteArrayResource> downloads(@RequestParam List<String> notaFiscal){
-        File file = nfseService.downloadNFSe(notaFiscal);
+    public ResponseEntity<ByteArrayResource> downloads(NFSeFilter nfSeFilter){
+        File file = nfseService.downloadNFSe(nfSeFilter);
         try {
             Path path = Paths.get(file.getAbsolutePath());
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));

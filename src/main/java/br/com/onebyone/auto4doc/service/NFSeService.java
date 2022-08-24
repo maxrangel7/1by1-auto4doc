@@ -146,8 +146,9 @@ public class NFSeService {
         return upload;
     }
 
-    public File downloadNFSe(List<String> filesToDownload) {
-        return this.documentService.download(filesToDownload, bucketName);
+    public File downloadNFSe(NFSeFilter nfseFilter) {
+        List<NFSeEntity> nfses = this.search(nfseFilter,Pageable.unpaged()).getContent();
+        return this.documentService.download(nfses, bucketName);
     }
 
     public NFSeEntity createNFSeByUpload(JsonNode root, String processId) {
