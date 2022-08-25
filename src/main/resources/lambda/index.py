@@ -1,6 +1,16 @@
 import boto3
+import io
 import json
 import urllib3
+from pprint import pprint
+from parser import (
+    extract_text,
+    map_word_id,
+    extract_table_info,
+    get_key_map,
+    get_value_map,
+    get_kv_map,
+)
 
 print('Loading function')
 
@@ -14,46 +24,51 @@ def lambda_handler(event, context):
     print("key:" + key)
 
     pid = key[:-4]
+    print(pid)
     DOC_URL = "https://y2z6ip2cz7.execute-api.us-east-1.amazonaws.com/qa/auto4doc/api/document/" + pid
     AUTH_URL = "https://y2z6ip2cz7.execute-api.us-east-1.amazonaws.com/qa/auto4doc/api/auth/token"
 
     #process using S3 object
-    textExtractResponse = client.detect_document_text(
-        Document={'S3Object': {'Bucket': bucket, 'Name': key}})
+    textExtractResponse = client.analyze_expense(
+        Document={'S3Object':
+            {'Bucket': bucket, 'Name': key}
+        }
+    )
 
-    # Get the text blocks
-    blocks=textExtractResponse['Blocks']
+    print(json.dumps(textExtractResponse))
 
-    # get key and value maps
-    key_map = {}
-    value_map = {}
-    block_map = {}
-    for block in blocks:
-        block_id = block['Id']
-        block_map[block_id] = block
-        if block['BlockType'] == "KEY_VALUE_SET":
-            if 'KEY' in block['EntityTypes']:
-                key_map[block_id] = block
-            else:
-                value_map[block_id] = block
 
-    kvs = {}
-    for block_id, key_block in key_map.items():
-        value_block = find_value_block(key_block, value_map)
-        key = get_text(key_block, block_map)
-        val = get_text(value_block, block_map)
-        kvs[key] = val
+    # for expense_doc in textExtractResponse["ExpenseDocuments"]:
+    #     for line_item_group in expense_doc["LineItemGroups"]:
+    #         for line_items in line_item_group["LineItems"]:
+    #             for expense_fields in line_items["LineItemExpenseFields"]:
+    #                 print_labels_and_values(expense_fields)
+    #                 print()
+
+    #     print("Summary:")
+
+
+    word_map = map_word_id(response)
+    print(word_map)
+
+    key_map = get_key_map(textExtractResponse, word_map)
+    value_map = get_value_map(textExtractResponse, word_map)
+    final_map = get_kv_map(key_map, value_map)
+    print(json.dumps(final_map))
 
     http = urllib3.PoolManager()
     authResponse = http.request('POST',
                             AUTH_URL,
-                            body = json.dumps({ email: "auto4doc-interno@1by1.com.br", senha: "kPMoirIqjgRxjjEZO1K0"}),
+                            body = json.dumps({ 'email': 'auto4doc-interno@1by1.com.br', 'senha': 'kPMoirIqjgRxjjEZO1K0'}),
                             headers = {'Content-Type': 'application/json'},
                             retries = False)
-    authToken = authResponse.data.credencial.token
+
+    print(authResponse.status)
+    authToken = json.loads(authResponse.data.decode('utf-8'))['credencial']['token']
+
     response = http.request('POST',
                         DOC_URL,
-                        body = json.dumps(kvs),
-                        headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token},
+                        body = json.dumps(final_map),
+                        headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken},
                         retries = False)
     print(response.status)

@@ -8,12 +8,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.socialsignin.spring.data.dynamodb.repository.EnableScanCount;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @DynamoDBTable(tableName = "auto4doc_upload")
+@EnableScanCount
 public class UploadEntity {
     @EqualsAndHashCode.Include
     @DynamoDBHashKey(attributeName = "id")
