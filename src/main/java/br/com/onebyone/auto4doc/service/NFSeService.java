@@ -9,10 +9,10 @@ import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
 import br.com.onebyone.auto4doc.db.repository.dynamodb.UploadRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.amazonaws.services.s3.model.PutObjectResult;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectWriter;
+import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,22 +21,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.BufferedOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @Service
 public class NFSeService {
-
+    private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
     private final NFSeRepository nfSeRepository;
     private final SumarioRepository sumarioRepository;
     private final DocumentService documentService;
@@ -52,7 +46,6 @@ public class NFSeService {
         this.uploadRepository = uploadRepository;
     }
 
-
     public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
         return nfSeRepository.search(nfSeFilter, pageable);
     }
@@ -60,16 +53,14 @@ public class NFSeService {
     public File exportExcel(NFSeFilter nfSeFilter) throws Exception {
         List<NFSeEntity> nfSeEntityList = nfSeRepository.search(nfSeFilter);
 
-        DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-        String filename = String.format("NFSe_%s.xlsx", dateFormat.format(new Date()));
-
-        return new ExcelFileCreator().createFile(nfSeEntityList, filename);
+        return new ExcelFileCreator().createFile(nfSeEntityList,
+                String.format("NFSe_%s.xlsx", dateFormat.format(new Date())));
     }
 
     public File exportCSV(NFSeFilter nfSeFilter) throws Exception {
         List<NFSeEntity> nfSeEntityList = nfSeRepository.search(nfSeFilter);
 
-        /*ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
         mapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
@@ -81,35 +72,19 @@ public class NFSeService {
 
         JsonNode firstObject = jsonTree.elements().next();
         firstObject.fieldNames().forEachRemaining(csvSchemaBuilder::addColumn);
-        CsvSchema csvSchema = csvSchemaBuilder.build().withHeader();*/
+        CsvSchema csvSchema = csvSchemaBuilder.build().withHeader();
 
-        DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-        String filename = String.format("NFSe_%s.xls", dateFormat.format(new Date()));
-
-
-
-/*
-        CsvMapper csvMapper = new CsvMapper();
-        csvMapper.writerFor(JsonNode.class)
-                .with(csvSchema)
-                .writeValue(new File("src/main/resources/orderLines.csv"), jsonTree);
-*/
-
-
-        // create mapper and schema
-        CsvMapper mapper = new CsvMapper();
-        CsvSchema schema = mapper.schemaFor(NFSeEntity.class);
-        schema = schema.withColumnSeparator(';');
-
-        // output writer
-        ObjectWriter myObjectWriter = mapper.writer(schema);
-        File tempFile = new File("users.csv");
+        File tempFile = new File(String.format("NFSe_%s.csv", dateFormat.format(new Date())));
         FileOutputStream tempFileOutputStream = new FileOutputStream(tempFile);
         BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(tempFileOutputStream, 1024);
         OutputStreamWriter writerOutputStream = new OutputStreamWriter(bufferedOutputStream, StandardCharsets.UTF_8);
-        myObjectWriter.writeValue(writerOutputStream, nfSeEntityList);
 
-        return new ExcelFileCreator().createFile(nfSeEntityList, filename);
+        CsvMapper csvMapper = new CsvMapper();
+        csvMapper.writerFor(JsonNode.class)
+                .with(csvSchema)
+                .writeValue(writerOutputStream, jsonTree );
+
+        return tempFile;
     }
 
     public NFSeEntity saveNFSe(NFSeEntity NFSeEntity) {
@@ -132,7 +107,6 @@ public class NFSeService {
                 upload.setSituacao("Rejeitado");
                 return false;
             }
-
         }
         return true;
     }
