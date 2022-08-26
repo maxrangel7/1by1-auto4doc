@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @Generated(value = "org.hibernate.jpamodelgen.JPAMetaModelEntityProcessor")
 @StaticMetamodel(NFSeEntity.class)
 public class NFSeEntity_ {
-    public static volatile SingularAttribute<NFSeEntity, Long> idNota;
+    public static volatile SingularAttribute<NFSeEntity, Long> id;
     public static volatile SingularAttribute<NFSeEntity, String> estabelecimento;
     public static volatile SingularAttribute<NFSeEntity, String>  prestador;
     public static volatile SingularAttribute<NFSeEntity, String> servico;
@@ -36,7 +36,7 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> arquivoPDF;
     public static volatile SingularAttribute<NFSeEntity, String> status;
 
-    public static final String ID_NOTA = "idNota";
+    public static final String ID = "id";
     public static final String ESTABELECIMENTO = "estabelecimento";
     public static final String PRESTADOR = "prestador";
     public static final String SERVICO = "servico";

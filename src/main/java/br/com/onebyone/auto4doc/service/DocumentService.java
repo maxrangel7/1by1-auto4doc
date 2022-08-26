@@ -23,10 +23,10 @@ import java.util.zip.ZipOutputStream;
 @Slf4j
 @Service
 public class DocumentService {
-
     static final int TAMANHO_BUFFER = 4096; // 4kb
 
     private final AmazonS3 amazonS3;
+    private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
     DocumentService(AmazonS3 amazonS3) {
         this.amazonS3 = amazonS3;
@@ -65,13 +65,10 @@ public class DocumentService {
                 return file;
             } catch (AmazonS3Exception | IOException e) {
                 log.error(e.getMessage());
-            } finally {
-                file.delete();
             }
         } else {
             FileOutputStream destino;
             ZipOutputStream saida;
-            DateFormat dateFormat = new SimpleDateFormat();
             File file = new File(String.format("Auto4Doc-%s.zip", dateFormat.format(new Date())));
             try {
                 destino = new FileOutputStream(file);
@@ -86,10 +83,7 @@ public class DocumentService {
 
             } catch (AmazonS3Exception | IOException e) {
                 log.error(e.getMessage());
-            } finally {
-                file.delete();
             }
-
         }
         return null;
     }
@@ -115,5 +109,7 @@ public class DocumentService {
         }
 
         source.close();
+
+        file.delete();
     }
 }

@@ -74,6 +74,10 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery{
     private Predicate[] createConstraints(NFSeFilter nfSeFilter, CriteriaBuilder builder, Root<NFSeEntity> root) {
         List<Predicate> predicates = new ArrayList<>();
 
+        if (nfSeFilter.getId() != null) {
+            predicates.add(builder.equal(root.get(NFSeEntity_.ID), nfSeFilter.getId()));
+        }
+
         if (nfSeFilter.getEstabelecimento() != null) {
             predicates.add(builder.equal(root.get(NFSeEntity_.ESTABELECIMENTO), nfSeFilter.getEstabelecimento()));
         }

@@ -77,6 +77,8 @@ public class NFSeController {
                     .body(resource);
         } catch (IOException|NullPointerException e) {
             return ResponseEntity.notFound().build();
+        } finally {
+            file.delete();
         }
     }
 

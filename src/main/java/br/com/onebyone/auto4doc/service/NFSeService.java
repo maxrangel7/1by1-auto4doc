@@ -9,7 +9,9 @@ import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
 import br.com.onebyone.auto4doc.db.repository.dynamodb.UploadRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.amazonaws.services.s3.model.PutObjectResult;
-import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -21,11 +23,17 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.*;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -48,6 +56,10 @@ public class NFSeService {
 
     public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
         return nfSeRepository.search(nfSeFilter, pageable);
+    }
+
+    public List<NFSeEntity> search(NFSeFilter nfSeFilter) {
+        return nfSeRepository.search(nfSeFilter);
     }
 
     public File exportExcel(NFSeFilter nfSeFilter) throws Exception {
@@ -121,7 +133,7 @@ public class NFSeService {
     }
 
     public File downloadNFSe(NFSeFilter nfseFilter) {
-        List<NFSeEntity> nfses = this.search(nfseFilter,Pageable.unpaged()).getContent();
+        List<NFSeEntity> nfses = this.search(nfseFilter);
         return this.documentService.download(nfses, bucketName);
     }
 

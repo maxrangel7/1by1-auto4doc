@@ -22,7 +22,7 @@ public class NFSeEntity implements Serializable {
     @Column(name = "id")
     @JsonIgnore
     @SheetColumnName(name = "Id da Nota")
-    private Long idNota;
+    private Long id;
 
     @JsonProperty("estabelecimento")
     @Column(name = "tomador")
