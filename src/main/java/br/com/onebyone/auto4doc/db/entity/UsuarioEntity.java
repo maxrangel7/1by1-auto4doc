@@ -55,7 +55,7 @@ public class UsuarioEntity implements UserDetails {
     @CreatedBy
     private String createdBy;
 
-    @SheetColumnName(name = "Data de criação")
+    @SheetColumnName(name = "Data de criação", datePattern = "yyyy-MM-dd hh:mm:ss")
     @Column(name = "criado_em")
     @Temporal(TemporalType.TIMESTAMP)
     @CreatedDate
@@ -66,7 +66,7 @@ public class UsuarioEntity implements UserDetails {
     @LastModifiedBy
     private String modifiedBy;
 
-    @SheetColumnName(name = "Modificado em")
+    @SheetColumnName(name = "Modificado em", datePattern = "yyyy-MM-dd hh:mm:ss")
     @Column(name = "modificado_em")
     @Temporal(TemporalType.TIMESTAMP)
     @LastModifiedDate

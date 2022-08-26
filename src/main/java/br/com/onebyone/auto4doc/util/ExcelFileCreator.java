@@ -1,6 +1,8 @@
 package br.com.onebyone.auto4doc.util;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.BuiltinFormats;
+import org.apache.poi.util.LocaleUtil;
 import org.apache.poi.xssf.usermodel.*;
 
 import java.io.File;
@@ -11,14 +13,24 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ExcelFileCreator {
 
     public File createFile(List<?> instances, String filename) throws Exception {
         XSSFWorkbook workbook = new XSSFWorkbook();
+        List<Locale> locales = Arrays.stream(Locale.getAvailableLocales()).filter(locale -> locale.getLanguage().equals("br")).collect(Collectors.toList());
+        if(locales.size() > 0) {
+            LocaleUtil.setUserLocale(locales.get(0));
+        }
+        if (instances.size() == 0) {
+            throw new Exception("No content to create a file");
+        }
         Class<?> clazz = instances.get(0).getClass();
         if (!clazz.isAnnotationPresent(SheetName.class)) {
             String errorMessage = String.format("The class %s is not annotated with SheetName", clazz.getSimpleName());
@@ -64,17 +76,21 @@ public class ExcelFileCreator {
 
     private static void setCellValue(XSSFCell cell, Field field, Object instance, String datePattern) throws IllegalAccessException, ParseException {
         Object value = field.get(instance);
-        if (field.getType() == Double.class) {
+        if(value == null) {
+            return;
+        }
+        if (field.getType() == Double.class || field.getType() == double.class) {
+            cell.setCellStyle(createNumberCellStyle(cell.getSheet().getWorkbook()));
             cell.setCellValue((Double) value);
-        } else if (field.getType() == Long.class) {
+        } else if (field.getType() == Long.class || field.getType() == long.class) {
             cell.setCellValue((Long) value);
-        } else if (field.getType() == Integer.class) {
+        } else if (field.getType() == Integer.class || field.getType() == int.class) {
             cell.setCellValue((Integer) value);
         } else if (field.getType() == Date.class || field.getType() == LocalDate.class || field.getType() == LocalDateTime.class) {
             cell.setCellStyle(createDateCellStyle(cell.getSheet().getWorkbook(), datePattern));
             cell.setCellValue(new SimpleDateFormat(datePattern).parse(value.toString()));
         } else {
-            cell.setCellValue(value != null ? value.toString() : "");
+            cell.setCellValue(value.toString());
         }
     }
 
@@ -83,6 +99,12 @@ public class ExcelFileCreator {
         XSSFCreationHelper createHelper = workbook.getCreationHelper();
         cellStyle.setDataFormat(
                 createHelper.createDataFormat().getFormat(pattern));
+        return cellStyle;
+    }
+
+    private static XSSFCellStyle createNumberCellStyle(XSSFWorkbook workbook) {
+        XSSFCellStyle cellStyle = workbook.createCellStyle();
+        cellStyle.setDataFormat(BuiltinFormats.getBuiltinFormat("0.00"));
         return cellStyle;
     }
 

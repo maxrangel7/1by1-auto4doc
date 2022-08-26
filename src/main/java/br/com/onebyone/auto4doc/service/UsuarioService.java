@@ -3,13 +3,13 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
-import com.mysql.cj.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.io.File;
 import java.text.DateFormat;
@@ -31,7 +31,7 @@ public class UsuarioService {
     }
 
     public Page<UsuarioEntity> listaUsuarios(String filter, Pageable pageable) {
-        if(StringUtils.isNullOrEmpty(filter)) {
+        if(!StringUtils.hasLength(filter)) {
             return usuarioRepository.findAll(pageable);
         }
         return usuarioRepository.findByNomeContainingOrEmailContaining(filter, filter, pageable);
