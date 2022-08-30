@@ -112,7 +112,7 @@ public class NFSeService {
         for (MultipartFile file : filesToUpload) {
             UploadEntity upload = createBaseUploadEntity(user, file);
             upload = uploadRepository.save(upload);
-            String filenameToSend = upload.getUsuario().concat(upload.getDataEnvio()).concat(".pdf");
+            String filenameToSend = upload.getId().concat(".pdf");
 
             PutObjectResult result = this.documentService.sendFileToS3(file, filenameToSend, bucketName);
             if (result.getETag() == null) {
