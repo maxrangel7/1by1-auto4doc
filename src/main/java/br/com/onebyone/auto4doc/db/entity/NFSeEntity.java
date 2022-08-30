@@ -20,7 +20,6 @@ public class NFSeEntity implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    @JsonIgnore
     @SheetColumnName(name = "Id da Nota")
     private Long id;
 
