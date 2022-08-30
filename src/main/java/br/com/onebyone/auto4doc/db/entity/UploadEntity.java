@@ -15,7 +15,6 @@ import org.socialsignin.spring.data.dynamodb.repository.EnableScanCount;
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @DynamoDBTable(tableName = "auto4doc_upload")
-@EnableScanCount
 public class UploadEntity {
     @EqualsAndHashCode.Include
     @DynamoDBHashKey(attributeName = "id")
