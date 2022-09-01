@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import io.awspring.cloud.messaging.listener.SqsMessageDeletionPolicy;
 import io.awspring.cloud.messaging.listener.annotation.SqsListener;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
@@ -141,7 +142,7 @@ public class NFSeService {
         return this.documentService.download(nfses, bucketName);
     }
 
-    @SqsListener("auto4doc_textract_result")
+    @SqsListener(value = "${auto4doc.queue.entrada}", deletionPolicy = SqsMessageDeletionPolicy.ON_SUCCESS)
     public NFSeEntity createNFSeFromSQS(String message) {
         JsonNode root = objectMapper.valueToTree(message);
         String processId = root.get("processId").asText();

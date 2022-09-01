@@ -1,4 +1,8 @@
 ---
+auto4doc:
+  queue:
+    entrada: auto4doc_textract_result
+
 cloud:
   aws:
     region:
@@ -22,3 +26,4 @@ spring:
 jwt:
   expiration : 1800000
   secret : A*qfd4431yT:|$Z&oCYl:rI4C.>xXgcYN)3qoYLG,fF,Ke3zh}CgkKBn::BUeet
+
