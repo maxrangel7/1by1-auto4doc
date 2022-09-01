@@ -24,7 +24,7 @@ public class DocumentController {
     public ResponseEntity<Void> handleDocument(@RequestBody Object object, @PathVariable String id) {
         log.info(object.toString());
         try {
-            nfSeService.createNFSeByUpload(objectMapper.valueToTree(object), id);
+//            nfSeService.createNFSeByUpload(objectMapper.valueToTree(object), id);
         } catch(Exception e) {
             log.error("Erro parseando arquivo da nota fiscal: " + e.getMessage());
         }

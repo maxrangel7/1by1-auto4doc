@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import io.awspring.cloud.messaging.listener.annotation.SqsListener;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,11 +30,11 @@ import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
+import java.text.Normalizer;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
+import static java.text.Normalizer.Form.NFD;
 
 @Slf4j
 @Service
@@ -44,14 +45,17 @@ public class NFSeService {
     private final DocumentService documentService;
     private final UploadRepository uploadRepository;
 
+    private final ObjectMapper objectMapper;
+
     @Value("${cloud.aws.s3.bucketname}")
     private String bucketName;
 
-    public NFSeService(NFSeRepository nfSeRepository, SumarioRepository sumarioRepository, DocumentService documentService, UploadRepository uploadRepository) {
+    public NFSeService(NFSeRepository nfSeRepository, SumarioRepository sumarioRepository, DocumentService documentService, UploadRepository uploadRepository, ObjectMapper objectMapper) {
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
         this.uploadRepository = uploadRepository;
+        this.objectMapper = objectMapper;
     }
 
     public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
@@ -137,16 +141,21 @@ public class NFSeService {
         return this.documentService.download(nfses, bucketName);
     }
 
-    public NFSeEntity createNFSeByUpload(JsonNode root, String processId) {
+    @SqsListener("auto4doc_textract_result")
+    public NFSeEntity createNFSeFromSQS(String message) {
+        JsonNode root = objectMapper.valueToTree(message);
+        String processId = root.get("processId").asText();
         NFSeEntity nfse = new NFSeEntity();
         nfse.setArquivoPDF(processId + ".pdf");
         Iterator<Map.Entry<String, JsonNode>> elementsIterator = root.fields();
         while (elementsIterator.hasNext()) {
             Map.Entry<String, JsonNode> field = elementsIterator.next();
-            if (field.getKey().equals("Número da Nota")) {
+            String key = Normalizer.normalize(field.getKey(), NFD).toLowerCase();
+            Set<String> words = new HashSet<>(Arrays.asList(key.split(" ")));
+            if (words.containsAll(Arrays.asList("numero", "nota"))) {
                 nfse.setNumeroNota(root.get(field.getKey()).asLong());
             }
-            if (field.getKey().equals("Código do Serviço")) {
+            if (words.containsAll(Arrays.asList("codigo", "servico"))) {
                 nfse.setServico(root.get(field.getKey()).asText().split(" ")[0]);
             }
         }
