@@ -1,74 +1,51 @@
 import boto3
-import io
 import json
 import urllib3
-from pprint import pprint
-from parser import (
-    extract_text,
-    map_word_id,
-    extract_table_info,
-    get_key_map,
-    get_value_map,
-    get_kv_map,
-)
+import urllib.parse
 
 print('Loading function')
 
 s3 = boto3.client('s3')
-client = boto3.client('textract')
+textract = boto3.client('textract')
+sqs = boto3.client('sqs')
+
+def analyze_expense(bucket, document):
+    response = textract.analyze_expense(
+        Document={'S3Object': {'Bucket': bucket, 'Name': document}})
+    return response
+
 
 def lambda_handler(event, context):
+    # Get the object from the event and show its content type
     bucket = event['Records'][0]['s3']['bucket']['name']
-    key = event['Records'][0]['s3']['object']['key']
-    print("bucket:" + bucket)
-    print("key:" + key)
+    key = urllib.parse.unquote_plus(event['Records'][0]['s3']['object']['key'], encoding='utf-8')
 
-    pid = key[:-4]
-    print(pid)
-    DOC_URL = "https://y2z6ip2cz7.execute-api.us-east-1.amazonaws.com/qa/auto4doc/api/document/" + pid
-    AUTH_URL = "https://y2z6ip2cz7.execute-api.us-east-1.amazonaws.com/qa/auto4doc/api/auth/token"
+    resultExpense = ""
 
-    #process using S3 object
-    textExtractResponse = client.analyze_expense(
-        Document={'S3Object':
-            {'Bucket': bucket, 'Name': key}
-        }
-    )
+    try:
+        print(">>> starting analyze_expense")
+        resultExpense = analyze_expense(bucket, key)
+        print(resultExpense)
+        print(">>> finished analyze_expense")
+    except Exception as e:
+        print(e)
 
-    print(json.dumps(textExtractResponse))
-
-
-    # for expense_doc in textExtractResponse["ExpenseDocuments"]:
-    #     for line_item_group in expense_doc["LineItemGroups"]:
-    #         for line_items in line_item_group["LineItems"]:
-    #             for expense_fields in line_items["LineItemExpenseFields"]:
-    #                 print_labels_and_values(expense_fields)
-    #                 print()
-
-    #     print("Summary:")
-
-
-    word_map = map_word_id(response)
-    print(word_map)
-
-    key_map = get_key_map(textExtractResponse, word_map)
-    value_map = get_value_map(textExtractResponse, word_map)
-    final_map = get_kv_map(key_map, value_map)
-    print(json.dumps(final_map))
-
-    http = urllib3.PoolManager()
-    authResponse = http.request('POST',
-                            AUTH_URL,
-                            body = json.dumps({ 'email': 'auto4doc-interno@1by1.com.br', 'senha': 'kPMoirIqjgRxjjEZO1K0'}),
-                            headers = {'Content-Type': 'application/json'},
-                            retries = False)
-
-    print(authResponse.status)
-    authToken = json.loads(authResponse.data.decode('utf-8'))['credencial']['token']
-
-    response = http.request('POST',
-                        DOC_URL,
-                        body = json.dumps(final_map),
-                        headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authToken},
-                        retries = False)
-    print(response.status)
+    try:
+        print(json.dumps({
+                "message": f"Process finished. resultExpense = {resultExpense}",
+            }))
+        sqs.send_message(
+            QueueUrl="https://sqs.us-east-1.amazonaws.com/949825899466/auto4doc_textract_result",
+            MessageBody=json.dumps(resultExpense),
+            MessageAttributes={
+                'processId': {
+                    'StringValue' : key[:-4],
+                    'DataType': 'String'
+                }
+            }
+        )
+        print(f"Message sent to queue with processId: {key[:-4]}")
+    except Exception as e:
+        print(e)
+        print('Error getting object {} from bucket {}. Make sure they exist and your bucket is in the same region as this function.'.format(key, bucket))
+        raise e

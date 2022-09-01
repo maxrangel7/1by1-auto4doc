@@ -9,6 +9,9 @@ import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
 import br.com.onebyone.auto4doc.db.repository.dynamodb.UploadRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.amazonaws.services.s3.model.PutObjectResult;
+import com.amazonaws.services.textract.model.AnalyzeExpenseResult;
+import com.amazonaws.services.textract.model.ExpenseDocument;
+import com.amazonaws.services.textract.model.ExpenseField;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -22,6 +25,8 @@ import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -143,21 +148,23 @@ public class NFSeService {
     }
 
     @SqsListener(value = "${auto4doc.queue.entrada}", deletionPolicy = SqsMessageDeletionPolicy.ON_SUCCESS)
-    public NFSeEntity createNFSeFromSQS(String message) {
-        JsonNode root = objectMapper.valueToTree(message);
-        String processId = root.get("processId").asText();
+    public NFSeEntity createNFSeFromSQS(@Payload AnalyzeExpenseResult result, @Header(name = "processId") String processId) {
+        log.info(String.format("result: %s, processId: %s", result, processId));
+        if(result == null) {
+            return null;
+        }
         NFSeEntity nfse = new NFSeEntity();
         nfse.setArquivoPDF(processId + ".pdf");
-        Iterator<Map.Entry<String, JsonNode>> elementsIterator = root.fields();
-        while (elementsIterator.hasNext()) {
-            Map.Entry<String, JsonNode> field = elementsIterator.next();
-            String key = Normalizer.normalize(field.getKey(), NFD).toLowerCase();
-            Set<String> words = new HashSet<>(Arrays.asList(key.split(" ")));
-            if (words.containsAll(Arrays.asList("numero", "nota"))) {
-                nfse.setNumeroNota(root.get(field.getKey()).asLong());
-            }
-            if (words.containsAll(Arrays.asList("codigo", "servico"))) {
-                nfse.setServico(root.get(field.getKey()).asText().split(" ")[0]);
+        for (ExpenseDocument expenseDocument : result.getExpenseDocuments()) {
+            for(ExpenseField expenseField : expenseDocument.getSummaryFields()) {
+                String label = Normalizer.normalize(expenseField.getLabelDetection().getText(), NFD).toLowerCase();
+                Set<String> words = new HashSet<>(Arrays.asList(label.split(" ")));
+                if (words.containsAll(Arrays.asList("numero", "nota"))) {
+                    nfse.setNumeroNota(Long.valueOf(expenseField.getValueDetection().getText()));
+                }
+                if (words.containsAll(Arrays.asList("codigo", "servico")) || words.containsAll(Arrays.asList("servico", "prestado"))) {
+                    nfse.setServico(expenseField.getValueDetection().getText().split(" ")[0]);
+                }
             }
         }
         UploadEntity uploadEntity = uploadRepository.findById(processId).orElse(new UploadEntity());

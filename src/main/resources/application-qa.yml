@@ -21,3 +21,5 @@ cloud:
     s3:
       endpoint: https://s3.us-east-1.amazonaws.com
       bucketname: //auto4doc-qa
+    sqs:
+      endpoint: https://sqs.us-east-1.amazonaws.com
