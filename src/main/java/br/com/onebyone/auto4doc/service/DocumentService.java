@@ -43,10 +43,6 @@ public class DocumentService {
             return amazonS3.putObject(bucketName, filename, file);
         } catch (Exception ex) {
             log.error(ex.getMessage());
-        } finally {
-            if (file != null) {
-                file.delete();
-            }
         }
         return null;
     }

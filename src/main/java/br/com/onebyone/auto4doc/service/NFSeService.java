@@ -119,12 +119,16 @@ public class NFSeService {
     }
 
     public boolean sendNFSeToS3(String user, MultipartFile[] filesToUpload) {
+        log.info("Sending files to S3");
         for (MultipartFile file : filesToUpload) {
+            log.info(String.format("Sending file %s to S3", file.getOriginalFilename()));
             UploadEntity upload = createBaseUploadEntity(user, file);
             upload = uploadRepository.save(upload);
             String filenameToSend = upload.getId().concat(".pdf");
+            log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
 
             PutObjectResult result = this.documentService.sendFileToS3(file, filenameToSend, bucketName);
+            log.info(result.toString());
             if (result.getETag() == null) {
                 upload.setSituacao("Rejeitado");
                 return false;
