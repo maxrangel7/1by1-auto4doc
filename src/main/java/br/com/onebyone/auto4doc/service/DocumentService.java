@@ -33,18 +33,17 @@ public class DocumentService {
     }
 
     public PutObjectResult sendFileToS3(MultipartFile fileToUpload, String filename, String bucketName) {
-        File file = null;
-        try {
-            byte[] pdfByte = fileToUpload.getBytes();
-            file = new File(Objects.requireNonNull(filename));
-            OutputStream out = new FileOutputStream(file);
-            out.write(pdfByte);
-            out.close();
+        File file = new File(Objects.requireNonNull(filename));
+        try (OutputStream out = new FileOutputStream(file)) {
+            out.write(fileToUpload.getBytes());
             return amazonS3.putObject(bucketName, filename, file);
         } catch (Exception ex) {
             log.error(ex.getMessage());
+            return null;
+        } finally {
+            file.delete();
         }
-        return null;
+
     }
 
     public File download(List<NFSeEntity> filesToDownload, String bucketName) {

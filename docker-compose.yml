@@ -21,9 +21,6 @@ services:
       - type: bind
         source: ./aws_auto4doc_stack_20220505.yml
         target: /aws_auto4doc_stack_20220505.yml
-      - type: bind
-        source: ./src/main/resources/lambda/auto4doc_textract.zip
-        target: /auto4doc_textract.zip
     environment:
       - AWS_DEFAULT_REGION=us-east-1
       - AWS_ACCESS_KEY_ID=access_key
@@ -33,9 +30,7 @@ services:
       "
         sleep 30
         aws --endpoint-url=http://localstack:4566 cloudformation deploy --template /aws_auto4doc_stack_20220505.yml --stack-name auto4doc
-        aws --endpoint-url=http://localstack:4566 iam create-role --role-name lambda-ex --assume-role-policy-document '{"Version": "2022-08-12","Statement": [{ "Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}]}'
-        aws --endpoint-url=http://localstack:4566 iam attach-role-policy --role-name lambda-ex --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
-        aws --endpoint-url=http://localstack:4566 lambda create-function --function-name MyLambdaFunction --zip-file fileb:///auto4doc_textract.zip --handler index.lambda_handler --runtime python3.8 --role arn:aws:iam::123456789012:role/lambda-ex
+        aws --endpoint-url http://localhost:4566 sqs create-queue --queue-name auto4doc_textract_result
         tail -f /dev/null
         
       "
