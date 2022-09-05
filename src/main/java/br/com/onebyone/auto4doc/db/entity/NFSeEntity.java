@@ -2,7 +2,6 @@ package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.util.SheetColumnName;
 import br.com.onebyone.auto4doc.util.SheetName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;

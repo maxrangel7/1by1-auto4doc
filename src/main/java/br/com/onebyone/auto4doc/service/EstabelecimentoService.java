@@ -59,4 +59,8 @@ public class EstabelecimentoService {
 
         return new ExcelFileCreator().createFile(estabelecimentos, filename);
     }
+
+    public EstabelecimentoEntity save(EstabelecimentoEntity estabelecimento) {
+        return this.estabelecimentoRepository.save(estabelecimento);
+    }
 }

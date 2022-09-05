@@ -48,4 +48,8 @@ public class PrestadorService {
 
         return new ExcelFileCreator().createFile(prestadores, filename);
     }
+
+    public PrestadorEntity save(PrestadorEntity prestador) {
+        return this.repository.save(prestador);
+    }
 }
