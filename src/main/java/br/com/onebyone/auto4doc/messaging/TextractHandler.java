@@ -84,7 +84,7 @@ public class TextractHandler {
             if (TextSimilarityComparator.findSimilarity("prestador servicos", normalizedContent) > THRESHOLD_COMPARISON) {
                 String[] document = contentLines[i + 1].split(": ");
                 if (TextSimilarityComparator.findSimilarity("CPF/CNPJ", document[0]) > THRESHOLD_COMPARISON) {
-                    prestador.setCpfCnpj(document[1].replace("[\\/\\-.]", ""));
+                    prestador.setCpfCnpj(document[1].replaceAll("[^0-9]", ""));
                 }
                 String[] entity = contentLines[i + 4].split(": ");
                 if (TextSimilarityComparator.findSimilarity("nome/razao social", Normalizer.normalize(entity[0], Normalizer.Form.NFD).toLowerCase()) > THRESHOLD_COMPARISON) {
@@ -103,7 +103,7 @@ public class TextractHandler {
                 }
                 String[] document = contentLines[i + 2].split(": ");
                 if (TextSimilarityComparator.findSimilarity("CPF/CNPJ", document[0]) > THRESHOLD_COMPARISON) {
-                    estabelecimento.setCpfCnpj(document[1].replace("[\\/\\-.]", ""));
+                    prestador.setCpfCnpj(document[1].replaceAll("[^0-9]", ""));
                 }
                 i += 2;
                 continue;
