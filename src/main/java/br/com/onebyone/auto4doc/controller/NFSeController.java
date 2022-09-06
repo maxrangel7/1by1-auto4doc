@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
+import br.com.onebyone.auto4doc.service.UploadService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.core.io.ByteArrayResource;
@@ -31,9 +32,11 @@ import java.util.Optional;
 @RequestMapping(value = "/nfses")
 public class NFSeController {
     private final NFSeService nfseService;
+    private final UploadService uploadService;
 
-    NFSeController(NFSeService nfseService){
+    NFSeController(NFSeService nfseService, UploadService uploadService) {
         this.nfseService = nfseService;
+        this.uploadService = uploadService;
     }
 
     @ApiOperation(value = "Retorna notas")
@@ -45,9 +48,9 @@ public class NFSeController {
 
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("/pdfs")
-    public ResponseEntity<String> upload(Authentication authentication, @RequestParam("files") MultipartFile[] fileToUpload){
+    public ResponseEntity<String> upload(Authentication authentication, @RequestParam("files") MultipartFile[] fileToUpload) {
         boolean b = nfseService.sendNFSeToS3(authentication.getName(), fileToUpload);
-        return  b? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
+        return b ? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
 
     @ApiOperation(value = "Cadastrar nota")
@@ -62,20 +65,20 @@ public class NFSeController {
 
     @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")
-    public ResponseEntity<ByteArrayResource> downloads(NFSeFilter nfSeFilter){
+    public ResponseEntity<ByteArrayResource> downloads(NFSeFilter nfSeFilter) {
         File file = nfseService.downloadNFSe(nfSeFilter);
         try {
             Path path = Paths.get(file.getAbsolutePath());
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
             HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,"Content-Disposition");
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION,String.format("attachment;filename=\"%s\"", file.getName()));
+            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("attachment;filename=\"%s\"", file.getName()));
             return ResponseEntity.ok()
                     .contentType(MediaType.valueOf("application/zip"))
                     .headers(httpHeaders)
                     .body(resource);
-        } catch (IOException|NullPointerException e) {
+        } catch (IOException | NullPointerException e) {
             return ResponseEntity.notFound().build();
         } finally {
             file.delete();
@@ -84,15 +87,15 @@ public class NFSeController {
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/excel")
-    public ResponseEntity<ByteArrayResource> exportExcel(NFSeFilter nfSeFilter){
+    public ResponseEntity<ByteArrayResource> exportExcel(NFSeFilter nfSeFilter) {
         try {
             File file = nfseService.exportExcel(nfSeFilter);
             Path path = Paths.get(file.getAbsolutePath());
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
             HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,"Content-Disposition");
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename=\""+file.getName()+"\"");
+            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
             ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
                     .contentType(MediaType.valueOf("application/vnd.ms-excel"))
                     .headers(httpHeaders)
@@ -110,7 +113,7 @@ public class NFSeController {
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/csv")
-    public ResponseEntity<ByteArrayResource> exportCSV(NFSeFilter nfSeFilter){
+    public ResponseEntity<ByteArrayResource> exportCSV(NFSeFilter nfSeFilter) {
         try {
             File file = nfseService.exportCSV(nfSeFilter);
 
@@ -118,8 +121,8 @@ public class NFSeController {
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
             HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,"Content-Disposition");
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename=\""+file.getName()+"\"");
+            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
             ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
                     .contentType(MediaType.valueOf("application/csv"))
                     .headers(httpHeaders)
@@ -137,14 +140,14 @@ public class NFSeController {
 
     @ApiOperation(value = "Retornar sumario de notas por estabelecimento")
     @GetMapping("/sumario/estabelecimentos/{codigo}")
-    public ResponseEntity<SumarioEntity> porEstabelecimento(@PathVariable String codigo, @RequestParam String periodoDe, @RequestParam String periodoAte){
+    public ResponseEntity<SumarioEntity> porEstabelecimento(@PathVariable String codigo, @RequestParam String periodoDe, @RequestParam String periodoAte) {
         return new ResponseEntity<>(nfseService.porEstabelecimento(codigo, periodoDe, periodoAte), HttpStatus.OK);
     }
 
     @ApiOperation(value = "Retorna situacao das notas enviadas pelo operador")
     @GetMapping("/status")
     public ResponseEntity<Page<UploadEntity>> listUploadStatus(Authentication authentication, Pageable pageable) {
-        Page<UploadEntity> result = nfseService.listUploadStatus(authentication.getName(), pageable);
+        Page<UploadEntity> result = uploadService.findByUsuario(authentication.getName(), pageable);
         return ResponseEntity.ok(result);
     }
 }

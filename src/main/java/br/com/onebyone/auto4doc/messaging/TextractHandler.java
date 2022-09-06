@@ -1,0 +1,142 @@
+package br.com.onebyone.auto4doc.messaging;
+
+import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.service.EstabelecimentoService;
+import br.com.onebyone.auto4doc.service.NFSeService;
+import br.com.onebyone.auto4doc.service.PrestadorService;
+import br.com.onebyone.auto4doc.service.UploadService;
+import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import java.text.Normalizer;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+@Slf4j
+@Component
+public class TextractHandler {
+    private static final double THRESHOLD_COMPARISON = 0.80;
+    private final PrestadorService prestadorService;
+    private final EstabelecimentoService estabelecimentoService;
+    private final NFSeService nfSeService;
+    private final UploadService uploadService;
+
+    public TextractHandler(PrestadorService prestadorService,
+                           EstabelecimentoService estabelecimentoService,
+                           NFSeService nfSeService,
+                           UploadService uploadService) {
+        this.prestadorService = prestadorService;
+        this.estabelecimentoService = estabelecimentoService;
+        this.nfSeService = nfSeService;
+        this.uploadService = uploadService;
+    }
+
+    public void handle(String processId, String content) {
+        PrestadorEntity prestador = new PrestadorEntity();
+        EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
+        NFSeEntity nfse = new NFSeEntity();
+        nfse.setArquivoPDF(processId + ".pdf");
+
+        associateValues(content, nfse, prestador, estabelecimento);
+
+        UploadEntity uploadEntity = uploadService.findById(processId).orElse(new UploadEntity());
+        uploadEntity.setSituacao("Processado");
+        uploadService.saveUploadData(uploadEntity);
+        log.info(nfse.toString());
+        log.info(prestador.toString());
+        log.info(estabelecimento.toString());
+        prestadorService.save(prestador);
+        estabelecimentoService.save(estabelecimento);
+        nfSeService.saveNFSe(nfse);
+    }
+
+    private void associateValues(String content,
+                                 NFSeEntity nfse,
+                                 PrestadorEntity prestador,
+                                 EstabelecimentoEntity estabelecimento) {
+        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+        String[] contentLines = content.split(System.lineSeparator());
+        for (int i = 0; i < contentLines.length; i++) {
+            String normalizedContent = Normalizer.normalize(contentLines[i], Normalizer.Form.NFD).toLowerCase();
+
+            if (TextSimilarityComparator.findSimilarity("número nota", normalizedContent) > THRESHOLD_COMPARISON) {
+                nfse.setNumeroNota(Long.valueOf(contentLines[i + 1]));
+                i++;
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("data hora emissao", normalizedContent) > THRESHOLD_COMPARISON) {
+                nfse.setDhEmissao(LocalDate.parse(contentLines[i + 1], dateFormat));
+                i++;
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("codigo verificacao", normalizedContent) > THRESHOLD_COMPARISON) {
+                nfse.setCodigoVerificacao(contentLines[i + 3]);
+                i += 3;
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("prestador servicos", normalizedContent) > THRESHOLD_COMPARISON) {
+                String[] document = contentLines[i + 1].split(": ");
+                if (TextSimilarityComparator.findSimilarity("CPF/CNPJ", document[0]) > THRESHOLD_COMPARISON) {
+                    prestador.setCpfCnpj(document[1].replace("[\\/\\-.]", ""));
+                }
+                String[] entity = contentLines[i + 4].split(": ");
+                if (TextSimilarityComparator.findSimilarity("nome/razao social", Normalizer.normalize(entity[0], Normalizer.Form.NFD).toLowerCase()) > THRESHOLD_COMPARISON) {
+                    prestador.setNome(entity[1]);
+                    nfse.setPrestador(entity[1]);
+                }
+                i += 4;
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("tomador servicos", normalizedContent) > THRESHOLD_COMPARISON) {
+                String[] entity = contentLines[i + 1].split(": ");
+                if (TextSimilarityComparator.findSimilarity("nome/razao social", Normalizer.normalize(entity[0], Normalizer.Form.NFD).toLowerCase()) > THRESHOLD_COMPARISON) {
+                    estabelecimento.setNome(entity[1]);
+                    nfse.setEstabelecimento(entity[1]);
+                }
+                String[] document = contentLines[i + 2].split(": ");
+                if (TextSimilarityComparator.findSimilarity("CPF/CNPJ", document[0]) > THRESHOLD_COMPARISON) {
+                    estabelecimento.setCpfCnpj(document[1].replace("[\\/\\-.]", ""));
+                }
+                i += 2;
+                continue;
+            }
+            if (TextSimilarityComparator.findSimilarity("valor total servico", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON) {
+                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replace(",", ".")));
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("codigo servico", normalizedContent) > THRESHOLD_COMPARISON ||
+                    TextSimilarityComparator.findSimilarity("servico prestado", normalizedContent) > THRESHOLD_COMPARISON) {
+                nfse.setServico(contentLines[i + 1].split(" ")[0]);
+                i += 1;
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("valor total deducoes (r$)", normalizedContent) > THRESHOLD_COMPARISON ) {
+                nfse.setValorDeducao(Double.parseDouble(contentLines[i + 5].replace(",", ".")));
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("base calculo (r$)", normalizedContent) > THRESHOLD_COMPARISON ) {
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("aliquota (%)", normalizedContent) > THRESHOLD_COMPARISON) {
+                nfse.setAliqIss(Double.parseDouble(contentLines[i + 5].replace(",", ".").replace("%", "")));
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("valor iss (r$)", normalizedContent) > THRESHOLD_COMPARISON) {
+                nfse.setValorIss(Double.parseDouble(contentLines[i + 5].replace(",", ".")));
+            }
+        }
+    }
+}

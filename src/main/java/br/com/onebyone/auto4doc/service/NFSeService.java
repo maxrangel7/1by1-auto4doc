@@ -1,12 +1,12 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.*;
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
-import br.com.onebyone.auto4doc.db.repository.dynamodb.UploadRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
-import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,15 +14,11 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import io.awspring.cloud.messaging.listener.SqsMessageDeletionPolicy;
-import io.awspring.cloud.messaging.listener.annotation.SqsListener;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.messaging.handler.annotation.Header;
-import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -32,41 +28,29 @@ import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
-import java.text.Normalizer;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 
 @Slf4j
 @Service
 public class NFSeService {
+
     private final NFSeRepository nfSeRepository;
     private final SumarioRepository sumarioRepository;
     private final DocumentService documentService;
-    private final UploadRepository uploadRepository;
-    private final PrestadorService prestadorService;
-    private final EstabelecimentoService estabelecimentoService;
-
+    private final UploadService uploadService;
 
     @Value("${cloud.aws.s3.bucketname}")
     private String bucketName;
 
     public NFSeService(NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
-                       DocumentService documentService,
-                       UploadRepository uploadRepository,
-                       PrestadorService prestadorService,
-                       EstabelecimentoService estabelecimentoService) {
+                       DocumentService documentService, UploadService uploadService) {
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
-        this.uploadRepository = uploadRepository;
-        this.prestadorService = prestadorService;
-        this.estabelecimentoService = estabelecimentoService;
+        this.uploadService = uploadService;
     }
 
     public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
@@ -130,7 +114,7 @@ public class NFSeService {
         for (MultipartFile file : filesToUpload) {
             log.info(String.format("Sending file %s to S3", file.getOriginalFilename()));
             UploadEntity upload = createBaseUploadEntity(user, file);
-            upload = uploadRepository.save(upload);
+            upload = uploadService.saveUploadData(upload);
             String filenameToSend = upload.getId().concat(".pdf");
             log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
 
@@ -158,101 +142,7 @@ public class NFSeService {
         return this.documentService.download(nfses, bucketName);
     }
 
-    @SqsListener(value = "${auto4doc.queue.entrada}", deletionPolicy = SqsMessageDeletionPolicy.ON_SUCCESS)
-    public void createNFSeFromSQS(@Payload JsonNode json, @Header(name = "processId") String processId) throws ParseException {
-        log.info("Nota fiscal processada recebida da fila");
-        if (json.size() == 0) {
-            return;
-        }
-        NFSeEntity nfse = new NFSeEntity();
-        PrestadorEntity prestador = new PrestadorEntity();
-        EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
-        nfse.setArquivoPDF(processId + ".pdf");
-        Iterator<JsonNode> expenseDocuments = json.get("ExpenseDocuments").elements();
-        while (expenseDocuments.hasNext()) {
-            Iterator<JsonNode> summaryFields = expenseDocuments.next().get("SummaryFields").elements();
-            associateLabelToAttribute(summaryFields, nfse, prestador, estabelecimento);
-        }
-        UploadEntity uploadEntity = uploadRepository.findById(processId).orElse(new UploadEntity());
-        uploadEntity.setSituacao("Processado");
-        uploadRepository.save(uploadEntity);
-        log.info(nfse.toString());
-        log.info(prestador.toString());
-        log.info(estabelecimento.toString());
-        prestadorService.save(prestador);
-        estabelecimentoService.save(estabelecimento);
-        saveNFSe(nfse);
-    }
-
-    private void associateLabelToAttribute(Iterator<JsonNode> summaryFields,
-                                             NFSeEntity nfse,
-                                             PrestadorEntity prestador,
-                                             EstabelecimentoEntity estabelecimento) {
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
-        while (summaryFields.hasNext()) {
-            JsonNode summaryField = summaryFields.next();
-
-            String label;
-
-            if (summaryField.has("LabelDetection")) {
-                label = Normalizer.normalize(summaryField.get("LabelDetection").get("Text").asText(), Normalizer.Form.NFD).toLowerCase();
-            } else {
-                label = summaryField.get("Type").get("Text").asText();
-            }
-
-            if (TextSimilarityComparator.findSimilarity("número nota", label) > 0.80) {
-                nfse.setNumeroNota(Long.valueOf(summaryField.get("ValueDetection").get("Text").asText()));
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity("data hora emissao", label) > 0.80) {
-                nfse.setDhEmissao(LocalDate.parse(summaryField.get("ValueDetection").get("Text").asText(), dateFormat));
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity("codigo verificacao", label) > 0.80) {
-                nfse.setCodigoVerificacao(summaryField.get("ValueDetection").get("Text").asText());
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity("cpf/cnpj", label) > 0.80) {
-                if (prestador.getCpfCnpj() == null) {
-                    prestador.setCpfCnpj(summaryField.get("ValueDetection").get("Text").asText());
-                } else {
-                    estabelecimento.setCpfCnpj(summaryField.get("ValueDetection").get("Text").asText());
-                }
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity("nome/razao social", label) > 0.80) {
-                if (prestador.getNome() == null) {
-                    prestador.setNome(summaryField.get("ValueDetection").get("Text").asText());
-                    nfse.setPrestador(prestador.getNome());
-                } else {
-                    estabelecimento.setNome(summaryField.get("ValueDetection").get("Text").asText());
-                    nfse.setEstabelecimento(estabelecimento.getNome());
-                }
-                continue;
-            }
-            if (TextSimilarityComparator.findSimilarity("valor total servico", label) > 0.80) {
-                String value = summaryField.get("ValueDetection").get("Text").asText().split(" ")[1];
-                nfse.setValorServico(Double.parseDouble(value));
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity("codigo servico", label) > 0.80 ||
-                    TextSimilarityComparator.findSimilarity("servico prestado", label) > 0.80) {
-                nfse.setServico(summaryField.get("ValueDetection").get("Text").asText().split(" ")[0]);
-            }
-        }
-    }
-
     public SumarioEntity porEstabelecimento(String codigoEstabelecimento, String periodoDe, String periodoAte) {
         return sumarioRepository.porEstabelecimento(codigoEstabelecimento, periodoDe, periodoAte);
-    }
-
-
-    public Page<UploadEntity> listUploadStatus(String usuario, Pageable pageable) {
-        return uploadRepository.findByUsuario(usuario, pageable);
     }
 }

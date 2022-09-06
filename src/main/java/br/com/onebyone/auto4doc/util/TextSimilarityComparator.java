@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class TextSimilarityComparator {
     static final LevenshteinDistance LEVENSHTEIN_DISTANCE = new LevenshteinDistance();
-    static final List<String> words = Arrays.asList("a", "o", "da", "do", "de");
+    static final List<String> words = Arrays.asList("a", "o", "da", "do", "de", "das");
 
     public static double findSimilarity(String subject, String label) {
         double result = 1.0;
@@ -19,7 +19,9 @@ public class TextSimilarityComparator {
         if (maxLength > 0) {
             result = (maxLength - LEVENSHTEIN_DISTANCE.apply(subject, cleaned)) / maxLength;
         }
-        log.info(String.format("Comparison between %s and %s was %,.2f", subject, cleaned, result));
+        if(result > 0.80) {
+            log.info(String.format("Comparison between %s and %s was %,.2f", subject, cleaned, result));
+        }
         return result;
     }
 
