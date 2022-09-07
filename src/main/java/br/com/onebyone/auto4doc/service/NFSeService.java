@@ -112,7 +112,7 @@ public class NFSeService {
     public boolean sendNFSeToS3(String user, MultipartFile[] filesToUpload) {
         log.info("Sending files to S3");
         for (MultipartFile file : filesToUpload) {
-            log.info(String.format("Sending file %s to S3", file.getOriginalFilename()));
+            log.info(String.format("Sending file %s to S3 with %s bytes", file.getOriginalFilename(), file.getSize()));
             UploadEntity upload = createBaseUploadEntity(user, file);
             upload = uploadService.saveUploadData(upload);
             String filenameToSend = upload.getId().concat(".pdf");

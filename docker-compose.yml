@@ -30,7 +30,7 @@ services:
       "
         sleep 30
         aws --endpoint-url=http://localstack:4566 cloudformation deploy --template /aws_auto4doc_stack_20220505.yml --stack-name auto4doc
-        aws --endpoint-url http://localhost:4566 sqs create-queue --queue-name auto4doc_textract_result
+        aws --endpoint-url http://localstack:4566 sqs create-queue --queue-name auto4doc_textract_result
         tail -f /dev/null
         
       "
