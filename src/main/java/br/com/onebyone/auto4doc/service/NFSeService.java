@@ -22,10 +22,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.BufferedOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -115,10 +112,9 @@ public class NFSeService {
             log.info(String.format("Sending file %s to S3 with %s bytes", file.getOriginalFilename(), file.getSize()));
             UploadEntity upload = createBaseUploadEntity(user, file);
             upload = uploadService.saveUploadData(upload);
+            String filenameToSend = upload.getId().concat(file.getOriginalFilename().substring(file.getOriginalFilename().length() - 4));
             try {
-                String filenameToSend = upload.getId().concat(file.getOriginalFilename().substring(file.getOriginalFilename().length() - 4));
                 log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
-
                 this.documentService.sendFileToS3(file, filenameToSend, bucketName);
             } catch (Exception e) {
                 log.error(e.getMessage());

@@ -38,14 +38,20 @@ public class TextractHandler {
     }
 
     public void handle(String processId, String content) {
+        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         PrestadorEntity prestador = new PrestadorEntity();
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         NFSeEntity nfse = new NFSeEntity();
         nfse.setArquivoPDF(processId + ".pdf");
+        nfse.setStatus("1");
 
         associateValues(content, nfse, prestador, estabelecimento);
 
         UploadEntity uploadEntity = uploadService.findById(processId).orElse(new UploadEntity());
+        uploadEntity.setRazaoSocial(nfse.getEstabelecimento());
+        uploadEntity.setNumeroNota(nfse.getNumeroNota().toString());
+        uploadEntity.setSerieNota(nfse.getSerie());
+        uploadEntity.setDataEmissao(nfse.getDhEmissao().format(dateFormat));
         uploadEntity.setSituacao("Processado");
         uploadService.saveUploadData(uploadEntity);
         log.info(nfse.toString());
@@ -138,7 +144,7 @@ public class TextractHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity("valor total servico", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON) {
-                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replace(",", ".")));
+                nfse.setValorNota(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replace(",", ".")));
                 continue;
             }
 
