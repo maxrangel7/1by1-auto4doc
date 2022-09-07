@@ -2,10 +2,7 @@ package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.model.AmazonS3Exception;
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.amazonaws.services.s3.model.S3Object;
-import com.amazonaws.services.s3.model.S3ObjectInputStream;
+import com.amazonaws.services.s3.model.*;
 import com.amazonaws.util.IOUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -14,9 +11,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.*;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -32,13 +29,16 @@ public class DocumentService {
         this.amazonS3 = amazonS3;
     }
 
-    public PutObjectResult sendFileToS3(MultipartFile fileToUpload, String filename, String bucketName) {
-        try {
-            return amazonS3.putObject(bucketName, filename, fileToUpload.getInputStream(), null);
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
+    public void sendFileToS3(MultipartFile fileToUpload, String filename, String bucketName) throws IOException {
+        Base64.Encoder enc = Base64.getEncoder();
+        byte[] encbytes = enc.encode(fileToUpload.getBytes());
+        Base64.Decoder dec = Base64.getDecoder();
+        byte[] barray2 = dec.decode(encbytes);
+        InputStream fis = new ByteArrayInputStream(barray2);
+
+        PutObjectResult response = amazonS3.putObject(bucketName,
+                filename, fis, new ObjectMetadata());
+        log.info(response.getETag());
     }
 
     public File download(List<NFSeEntity> filesToDownload, String bucketName) {

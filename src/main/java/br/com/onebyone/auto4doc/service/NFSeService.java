@@ -7,7 +7,7 @@ import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
-import com.amazonaws.services.s3.model.PutObjectResult;
+import com.amazonaws.services.s3.AmazonS3;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -46,7 +46,7 @@ public class NFSeService {
 
     public NFSeService(NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
-                       DocumentService documentService, UploadService uploadService) {
+                       DocumentService documentService, UploadService uploadService, AmazonS3 amazonS3) {
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
@@ -115,12 +115,13 @@ public class NFSeService {
             log.info(String.format("Sending file %s to S3 with %s bytes", file.getOriginalFilename(), file.getSize()));
             UploadEntity upload = createBaseUploadEntity(user, file);
             upload = uploadService.saveUploadData(upload);
-            String filenameToSend = upload.getId().concat(".pdf");
-            log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
+            try {
+                String filenameToSend = upload.getId().concat(file.getOriginalFilename().substring(file.getOriginalFilename().length() - 4));
+                log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
 
-            PutObjectResult result = this.documentService.sendFileToS3(file, filenameToSend, bucketName);
-            log.info(result.toString());
-            if (result.getETag() == null) {
+                this.documentService.sendFileToS3(file, filenameToSend, bucketName);
+            } catch (Exception e) {
+                log.error(e.getMessage());
                 upload.setSituacao("Rejeitado");
                 return false;
             }
