@@ -48,7 +48,7 @@ public class TextractHandler {
         associateValues(content, nfse, prestador, estabelecimento);
 
         UploadEntity uploadEntity = uploadService.findById(processId).orElse(new UploadEntity());
-        uploadEntity.setRazaoSocial(nfse.getEstabelecimento());
+        uploadEntity.setRazaoSocial(estabelecimento.getNome());
         uploadEntity.setNumeroNota(nfse.getNumeroNota().toString());
         uploadEntity.setSerieNota(nfse.getSerie());
         uploadEntity.setDataEmissao(nfse.getDhEmissao().toString());
@@ -139,12 +139,11 @@ public class TextractHandler {
                     count++;
                 }
                 nfse.setDescricao(builder.toString());
-                i += count;
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity("valor total servico", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON) {
-                nfse.setValorNota(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replace(",", ".")));
+                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replace(",", ".")));
                 continue;
             }
 
