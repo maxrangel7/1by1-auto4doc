@@ -51,7 +51,7 @@ public class TextractHandler {
         uploadEntity.setRazaoSocial(nfse.getEstabelecimento());
         uploadEntity.setNumeroNota(nfse.getNumeroNota().toString());
         uploadEntity.setSerieNota(nfse.getSerie());
-        uploadEntity.setDataEmissao(nfse.getDhEmissao().format(dateFormat));
+        uploadEntity.setDataEmissao(nfse.getDhEmissao().toString());
         uploadEntity.setSituacao("Processado");
         uploadService.saveUploadData(uploadEntity);
         log.info(nfse.toString());
