@@ -3,6 +3,7 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
@@ -118,7 +119,7 @@ public class NFSeService {
                 this.documentService.sendFileToS3(file, filenameToSend, bucketName);
             } catch (Exception e) {
                 log.error(e.getMessage());
-                upload.setSituacao("Rejeitado");
+                upload.setSituacao(UploadStatus.REJECTED);
                 return false;
             }
         }
@@ -130,7 +131,7 @@ public class NFSeService {
         upload.setUsuario(user);
         upload.setDataEnvio(new DateTime().toString());
         upload.setNomeArquivo(file.getOriginalFilename());
-        upload.setSituacao("Processando");
+        upload.setSituacao(UploadStatus.PROCESSING);
         return upload;
     }
 

@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import br.com.onebyone.auto4doc.service.PrestadorService;
@@ -52,7 +53,7 @@ public class TextractHandler {
         uploadEntity.setNumeroNota(nfse.getNumeroNota().toString());
         uploadEntity.setSerieNota(nfse.getSerie());
         uploadEntity.setDataEmissao(nfse.getDhEmissao().toString());
-        uploadEntity.setSituacao("Processado");
+        uploadEntity.setSituacao(UploadStatus.RECEIVED);
         uploadService.saveUploadData(uploadEntity);
         log.info(nfse.toString());
         log.info(prestador.toString());
