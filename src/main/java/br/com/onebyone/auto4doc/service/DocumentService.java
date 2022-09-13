@@ -42,7 +42,7 @@ public class DocumentService {
 
     public File download(List<NFSeEntity> filesToDownload, String bucketName) {
         if (filesToDownload.size() == 1) {
-            String filename = filesToDownload.get(0).getArquivoPDF();
+            String filename = filesToDownload.get(0).getCaminhoPDF();
             File file = new File(filename);
             try {
                 S3Object s3Object = amazonS3.getObject(bucketName, filename);
@@ -64,7 +64,7 @@ public class DocumentService {
                 saida = new ZipOutputStream(new BufferedOutputStream(destino));
 
                 for (NFSeEntity arq : filesToDownload) {
-                    add(arq.getArquivoPDF(), saida, bucketName);
+                    add(arq.getCaminhoPDF(), saida, bucketName);
                 }
 
                 saida.close();

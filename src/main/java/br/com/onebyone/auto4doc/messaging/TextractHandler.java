@@ -43,7 +43,7 @@ public class TextractHandler {
         PrestadorEntity prestador = new PrestadorEntity();
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         NFSeEntity nfse = new NFSeEntity();
-        nfse.setArquivoPDF(processId + ".pdf");
+        nfse.setCaminhoPDF(processId + ".pdf");
         nfse.setStatus("1");
 
         associateValues(content, nfse, prestador, estabelecimento);

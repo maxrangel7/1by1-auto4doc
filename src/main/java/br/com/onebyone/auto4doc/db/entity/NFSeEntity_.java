@@ -33,7 +33,7 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> rpsSerie;
     public static volatile SingularAttribute<NFSeEntity, Integer> rpsNumero;
     public static volatile SingularAttribute<NFSeEntity, String> codigoVerificacao;
-    public static volatile SingularAttribute<NFSeEntity, String> arquivoPDF;
+    public static volatile SingularAttribute<NFSeEntity, String> caminhoPDF;
     public static volatile SingularAttribute<NFSeEntity, String> status;
 
     public static final String ID = "id";
@@ -61,6 +61,6 @@ public class NFSeEntity_ {
     public static final String RPS_SERIE = "rpsSerie";
     public static final String RPS_NUMERO = "rpsNumero";
     public static final String CODIGO_VERIFICACAO = "codigoVerificacao";
-    public static final String ARQUIVO_PDF = "arquivoPDF";
+    public static final String CAMINHO_PDF = "caminhoPDF";
     public static final String STATUS = "status";
 }

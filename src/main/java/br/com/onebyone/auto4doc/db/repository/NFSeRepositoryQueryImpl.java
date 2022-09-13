@@ -5,6 +5,8 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity_;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.query.QueryUtils;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -16,7 +18,7 @@ import javax.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.List;
 
-public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery{
+public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
     @PersistenceContext
     private EntityManager manager;
 
@@ -28,10 +30,14 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery{
 
         Predicate[] predicates = createConstraints(nfSeFilter, builder, root);
         criteria.where(predicates);
+        Sort sort = pageable.getSort();
+        if (sort.isSorted()) {
+            criteria.orderBy(QueryUtils.toOrders(pageable.getSort(), root, builder));
+        }
 
         TypedQuery<NFSeEntity> query = manager.createQuery(criteria);
 
-        addPagingConstraints(query, pageable);
+        addPageableConstraints(query, pageable);
 
         return new PageImpl<>(query.getResultList(), pageable, totalRecords(nfSeFilter));
     }
@@ -50,7 +56,7 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery{
         return query.getResultList();
     }
 
-    private void addPagingConstraints(TypedQuery<NFSeEntity> query, Pageable pageable) {
+    private void addPageableConstraints(TypedQuery<NFSeEntity> query, Pageable pageable) {
         int currentPage = pageable.getPageNumber();
         int recordsPerPage = pageable.getPageSize();
         int firstRecordPage = currentPage * recordsPerPage;
