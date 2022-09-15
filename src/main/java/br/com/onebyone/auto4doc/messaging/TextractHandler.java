@@ -17,8 +17,11 @@ import org.springframework.util.StringUtils;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -68,45 +71,79 @@ public class TextractHandler {
                                  PrestadorEntity prestador,
                                  EstabelecimentoEntity estabelecimento) {
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
-        String[] contentLines = content.split(System.lineSeparator());
-        Set<Integer> visited = new HashSet<>();
-        for (int i = 0; i < contentLines.length; i++) {
-            if (!visited.add(i)) {
+        Set<Integer> indexVisited = new HashSet<>();
+        Set<String> labelVisited = new HashSet<>();
+
+        List<String> contentLines = Arrays.stream(content.split(System.lineSeparator())).collect(Collectors.toList());
+        for (int i = 0; i < contentLines.size(); i++) {
+            if (!indexVisited.add(i)) {
                 continue;
             }
-            String normalizedContent = Normalizer.normalize(contentLines[i], Normalizer.Form.NFD).toLowerCase();
+            String normalizedContent = Normalizer.normalize(contentLines.get(i), Normalizer.Form.NFD).toLowerCase();
 
-            if (TextSimilarityComparator.findSimilarity("número nota", normalizedContent) > THRESHOLD_COMPARISON) {
-                nfse.setNumeroNota(Long.valueOf(contentLines[i + 1]));
-                visited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity("data hora emissao", normalizedContent) > THRESHOLD_COMPARISON) {
-                nfse.setDhEmissao(LocalDate.parse(contentLines[i + 1], dateFormat));
-                visited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity("codigo verificacao", normalizedContent) > THRESHOLD_COMPARISON) {
-                nfse.setCodigoVerificacao(contentLines[i + 3]);
-                visited.add(i + 3);
+            if (TextSimilarityComparator.findSimilarity("número nota", normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add("número nota")) {
+                int index = i + 1;
+                while(index < contentLines.size()) {
+                    if(contentLines.get(index).matches("\\d+")) {
+                        nfse.setNumeroNota(Long.valueOf(contentLines.get(index)));
+                        indexVisited.add(index);
+                        break;
+                    }
+                    index++;
+                }
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity("rps", normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON) {
-                String[] rps = contentLines[i].split(" ");
-                nfse.setRpsNumero(Integer.parseInt(rps[2]));
-                nfse.setRpsSerie(rps[4].replace(",", ""));
+            if (TextSimilarityComparator.findSimilarity("data hora emissao", normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add("data hora emissao")) {
+                int index = i + 1;
+                while(index < contentLines.size()) {
+                    try {
+                        nfse.setDhEmissao(LocalDate.parse(contentLines.get(index), dateFormat));
+                        indexVisited.add(index);
+                        break;
+                    } catch (Exception e) {
+                        System.out.println(e.getMessage());
+                    }
+                    index++;
+                }
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("codigo verificacao", normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add("codigo verificacao")) {
+                int index = i + 1;
+                while(index < contentLines.size()) {
+                    if(contentLines.get(index).matches("\\S*")) {
+                        nfse.setCodigoVerificacao(contentLines.get(index));
+                        indexVisited.add(index);
+                        break;
+                    }
+                    index++;
+                }
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity("rps", normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("rps")) {
+                String[] rpsLine = contentLines.get(i).split("\\W+");
+                for(String item : rpsLine) {
+                    if(item.matches("\\d+")) {
+                        if (nfse.getRpsNumero() == 0) {
+                            nfse.setRpsNumero(Integer.parseInt(item));
+                        } else {
+                            nfse.setRpsSerie(item);
+                            break;
+                        }
+                    }
+                }
+                indexVisited.add(i);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity("prestador servicos", normalizedContent) > THRESHOLD_COMPARISON) {
                 int numberOfLines = i + 5;
                 for (int line = i + 1; line <= numberOfLines; line++) {
-                    String[] document = contentLines[line].split(": ");
+                    String[] document = contentLines.get(line).split(": ");
                     if (document[0].startsWith("CPF/CNPJ")) {
-                        if (document.length == 1) {
+                        if(document.length == 1) {
                             document = document[0].split(" ");
                         }
                         String documentValue = document[1].replaceAll("[^0-9]", "");
@@ -115,7 +152,7 @@ public class TextractHandler {
                     } else if (TextSimilarityComparator.findSimilarity("nome/razao social", Normalizer.normalize(document[0], Normalizer.Form.NFD).toLowerCase()) > THRESHOLD_COMPARISON) {
                         prestador.setNome(document[1]);
                     }
-                    visited.add(line);
+                    indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getCpfCnpj())) {
                         break;
                     }
@@ -126,18 +163,18 @@ public class TextractHandler {
             if (TextSimilarityComparator.findSimilarity("tomador servicos", normalizedContent) > THRESHOLD_COMPARISON) {
                 int numberOfLines = i + 5;
                 for (int line = i + 1; line <= numberOfLines; line++) {
-                    String[] document = contentLines[line].split(": ");
+                    String[] document = contentLines.get(line).split(": ");
                     if (TextSimilarityComparator.findSimilarity("nome/razao social", Normalizer.normalize(document[0], Normalizer.Form.NFD).toLowerCase()) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(document[1]);
                     } else if (document[0].startsWith("CPF/CNPJ")) {
-                        if (document.length == 1) {
+                        if(document.length == 1) {
                             document = document[0].split(" ");
                         }
                         String documentValue = document[1].replaceAll("[^0-9]", "");
                         estabelecimento.setCpfCnpj(documentValue);
                         nfse.setEstabelecimento(documentValue);
                     }
-                    visited.add(line);
+                    indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getCpfCnpj())) {
                         break;
                     }
@@ -148,16 +185,13 @@ public class TextractHandler {
             if ((TextSimilarityComparator.findSimilarity("discriminacao servicos", normalizedContent)) > THRESHOLD_COMPARISON) {
                 StringBuilder builder = new StringBuilder();
                 int count = 0;
-                while (TextSimilarityComparator.findSimilarity("valor total servico", Normalizer.normalize(contentLines[i + count], Normalizer.Form.NFD).toLowerCase().split(" = ")[0]) < THRESHOLD_COMPARISON) {
+                while (TextSimilarityComparator.findSimilarity("valor total servico", Normalizer.normalize(contentLines.get(i + count), Normalizer.Form.NFD).toLowerCase().split(" = ")[0]) < THRESHOLD_COMPARISON &&
+                        TextSimilarityComparator.findSimilarity("tributavel", Normalizer.normalize(contentLines.get(i + count), Normalizer.Form.NFD)) < THRESHOLD_COMPARISON) {
                     if (count == 0) count = 1;
-                    builder.append(contentLines[i + count]);
+                    builder.append(contentLines.get(i + count));
                     count++;
                 }
-                if(builder.length() > 255) {
-                    nfse.setDescricao(builder.substring(0, 255));
-                } else {
-                    nfse.setDescricao(builder.toString());
-                }
+                nfse.setDescricao(builder.toString().substring(0,255));
                 continue;
             }
 
@@ -166,16 +200,21 @@ public class TextractHandler {
                 continue;
             }
 
+            if (TextSimilarityComparator.findSimilarity("valor total nota", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON) {
+                nfse.setValorNota(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replaceAll("[,.]", "")) / 100);
+                continue;
+            }
+
             if (TextSimilarityComparator.findSimilarity("codigo servico", normalizedContent) > THRESHOLD_COMPARISON ||
                     TextSimilarityComparator.findSimilarity("servico prestado", normalizedContent) > THRESHOLD_COMPARISON) {
-                nfse.setServico(contentLines[i + 1].split(" ")[0]);
-                visited.add(i + 1);
+                nfse.setServico(contentLines.get(i + 1).split(" ")[0]);
+                indexVisited.add(i + 1);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity("valor total deducoes (r$)", normalizedContent) > THRESHOLD_COMPARISON) {
-                nfse.setValorDeducao(Double.parseDouble(contentLines[i + 5].replace(",", ".")));
-                visited.add(i + 5);
+                nfse.setValorDeducao(Double.parseDouble(contentLines.get(i + 5).replace(",", ".")));
+                indexVisited.add(i + 5);
                 continue;
             }
 
@@ -184,14 +223,14 @@ public class TextractHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity("aliquota (%)", normalizedContent) > THRESHOLD_COMPARISON) {
-                nfse.setAliqIss(Double.parseDouble(contentLines[i + 5].replace(",", ".").replace("%", "")));
-                visited.add(i + 5);
+                nfse.setAliqIss(Double.parseDouble(contentLines.get(i + 5).replace(",", ".").replace("%", "")));
+                indexVisited.add(i + 5);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity("valor iss (r$)", normalizedContent) > THRESHOLD_COMPARISON) {
-                nfse.setValorIss(Double.parseDouble(contentLines[i + 5].replace(",", ".")));
-                visited.add(i + 5);
+                nfse.setValorIss(Double.parseDouble(contentLines.get(i + 5).replace(",", ".")));
+                indexVisited.add(i + 5);
             }
         }
     }
