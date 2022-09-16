@@ -42,4 +42,7 @@ public class UploadEntity {
 
     @DynamoDBAttribute
     private String usuario;
+
+    @DynamoDBAttribute
+    private String observacao;
 }
