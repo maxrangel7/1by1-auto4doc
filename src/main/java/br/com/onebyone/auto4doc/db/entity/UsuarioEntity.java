@@ -19,6 +19,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import javax.persistence.*;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -49,6 +50,21 @@ public class UsuarioEntity implements UserDetails {
     @SheetColumnName(name = "Notifica por email?")
     @Column(name = "notifica_email")
     private String notificaEmail;
+
+    @SheetColumnName(name = "Usuario externo")
+    private boolean externo;
+
+    @SheetColumnName(name = "Empresa do usuario externo")
+    @Column(name = "empresa_usuario_externo")
+    private String empresaUsuarioExterno;
+
+    @SheetColumnName(name = "Termo de uso aceito")
+    @Column(name = "termo_uso_aceito")
+    private boolean termoUsoAceito;
+
+    @SheetColumnName(name = "Data de aceite do termo de uso")
+    @Column(name = "dh_termo_uso_aceito")
+    private LocalDate dhTermoUsoAceito;
 
     @SheetColumnName(name = "Criado por")
     @Column(name = "criado_por")

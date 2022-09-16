@@ -1,7 +1,7 @@
 package br.com.onebyone.auto4doc.controller;
 
-import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.service.PrestadorService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -12,7 +12,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.File;
@@ -20,7 +19,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 
 @Api(value = "Prestadores")
 @RestController
@@ -35,6 +33,20 @@ public class PrestadorController {
     @GetMapping("/prestadores")
     public ResponseEntity<Page<PrestadorEntity>> getAll(Pageable page) {
         return new ResponseEntity<>(service.getAll(page), HttpStatus.OK);
+    }
+
+    @ApiOperation(value = "Cadastrar novo usuario no sistema")
+    @PostMapping("/prestadores/usuarios")
+    public ResponseEntity criarUsuarioExterno(@RequestBody UsuarioEntity usuario){
+        try {
+            UsuarioEntity usuarioExterno = service.criaUsuarioExterno(usuario);
+            return ResponseEntity.ok(usuarioExterno);
+        } catch (Exception e){
+            // return ResponseEntity.internalServerError().build();
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(e.toString());
+        }
     }
 
     @ApiOperation(value = "Retornar lista de prestadores em formato xlsx")

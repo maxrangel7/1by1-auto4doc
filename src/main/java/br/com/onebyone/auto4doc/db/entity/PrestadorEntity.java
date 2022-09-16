@@ -35,7 +35,7 @@ public class PrestadorEntity implements Serializable {
 
     @Column(name = "ind_upload_bloqueado")
     @SheetColumnName(name = "Indicador Upload Bloqueado")
-    private String indUploadBloqueado;
+    private Integer indUploadBloqueado;
 
     @Override
     public boolean equals(Object o) {

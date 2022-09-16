@@ -1,17 +1,20 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.PrestadorRepository;
+import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -20,13 +23,23 @@ import java.util.Optional;
 @Service
 public class PrestadorService {
     private final PrestadorRepository repository;
+    private final UsuarioRepository usuarioRepository;
 
-    public PrestadorService(PrestadorRepository repository) {
+    public PrestadorService(PrestadorRepository repository, UsuarioRepository usuarioRepository) {
         this.repository = repository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     public Page<PrestadorEntity> getAll(Pageable page) {
         return repository.findAll(page);
+    }
+
+    public UsuarioEntity criaUsuarioExterno(UsuarioEntity usuario) {
+        usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
+        usuario.setExterno(true);
+        usuario.setTermoUsoAceito(true);
+        usuario.setDhTermoUsoAceito(LocalDate.now());
+        return usuarioRepository.save(usuario);
     }
 
     public PrestadorEntity getById(String codigo) {
@@ -51,5 +64,9 @@ public class PrestadorService {
 
     public PrestadorEntity save(PrestadorEntity prestador) {
         return this.repository.save(prestador);
+    }
+
+    public boolean exists(String codigo) {
+        return repository.existsById(codigo);
     }
 }
