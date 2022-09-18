@@ -217,7 +217,7 @@ public class TextractHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity("valor total nota", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("valor total nota")) {
-                nfse.setValorNota(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replaceAll("[,.]", "")) / 100);
+                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replaceAll("[,.]", "")) / 100);
                 continue;
             }
 
