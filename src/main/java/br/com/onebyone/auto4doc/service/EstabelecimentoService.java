@@ -46,8 +46,7 @@ public class EstabelecimentoService {
 
     public Page<EstabelecimentoPorUsuarioEntity> getEstabelecimentosPorUsuario(Integer userId, String empId, Pageable page) {
         //return estabelecimentoPorUsuarioRepository.findByUserId(userId, page);
-        PageRequest pageRequest = interceptPageable(page);
-        return estabelecimentoPorUsuarioRepository.findByUserIdAndEmpId(userId, empId, pageRequest);
+        return estabelecimentoPorUsuarioRepository.findByUserIdAndEmpId(userId, empId, page);
     }
 
     private static PageRequest interceptPageable(Pageable page) {
