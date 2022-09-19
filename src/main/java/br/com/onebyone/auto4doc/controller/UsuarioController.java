@@ -64,6 +64,7 @@ public class UsuarioController {
 
     @ApiOperation(value = "Apagar usuario do sistema")
     @DeleteMapping()
+    //    @RolesAllowed("ADMIN")
     public ResponseEntity<Void> apagaUsuario(@RequestParam(value = "email") String email){
         try {
             usuarioService.apagaUsuario(email);

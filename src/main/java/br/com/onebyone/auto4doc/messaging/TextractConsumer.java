@@ -8,8 +8,6 @@ import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 
-import java.text.ParseException;
-
 @Slf4j
 @Component
 public class TextractConsumer {
@@ -21,7 +19,7 @@ public class TextractConsumer {
     }
 
     @SqsListener(value = "${auto4doc.queue.entrada}", deletionPolicy = SqsMessageDeletionPolicy.ON_SUCCESS)
-    public void createNFSeFromSQS(@Payload JsonNode json, @Header(name = "processId") String processId) throws ParseException {
+    public void createNFSeFromSQS(@Payload JsonNode json, @Header(name = "processId") String processId) {
         log.info("Nota fiscal processada recebida da fila");
         if (json.size() == 0) {
             return;

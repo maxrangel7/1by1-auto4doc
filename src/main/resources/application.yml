@@ -26,4 +26,6 @@ spring:
 jwt:
   expiration : 1800000
   secret : A*qfd4431yT:|$Z&oCYl:rI4C.>xXgcYN)3qoYLG,fF,Ke3zh}CgkKBn::BUeet
+  refresh:
+    expiration: 86400000
 
