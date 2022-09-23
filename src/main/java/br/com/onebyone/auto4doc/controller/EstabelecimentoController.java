@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -53,6 +55,13 @@ public class EstabelecimentoController {
     @GetMapping("/empresas/{codigo}/estabelecimentos")
     public ResponseEntity<Page<EstabelecimentoEntity>> getEstabelecimentos(@PathVariable String codigo, Pageable page) {
         Page<EstabelecimentoEntity> result = service.getEstabelecimentos(codigo, page);
+        return new ResponseEntity<>(result, (result == null || result.isEmpty()) ? HttpStatus.NO_CONTENT : HttpStatus.OK);
+    }
+
+    @GetMapping("/empresas/{codigo}/estabelecimentos/usuarios")
+    public ResponseEntity<Page<EstabelecimentoPorUsuarioEntity>> getEstabelecimentosUsuarioLogado(@PathVariable String codigo, Authentication authentication, Pageable page) {
+        UsuarioEntity usuarioLogado = (UsuarioEntity) authentication.getPrincipal();
+        Page<EstabelecimentoPorUsuarioEntity> result = service.getEstabelecimentosPorUsuario(usuarioLogado.getId(), codigo, page);
         return new ResponseEntity<>(result, (result == null || result.isEmpty()) ? HttpStatus.NO_CONTENT : HttpStatus.OK);
     }
 

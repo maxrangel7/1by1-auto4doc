@@ -13,6 +13,7 @@ import org.springframework.security.authentication.InternalAuthenticationService
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +27,6 @@ import java.util.stream.Collectors;
 @CrossOrigin(origins = "*")
 @RequestMapping(value = "/auth")
 public class AutenticacaoController {
-    private static final String TOKEN_TYPE = "Bearer";
     private final AuthenticationManager authenticationManager;
     private final RefreshTokenService refreshTokenService;
     private final JwtUtils jwtUtils;
@@ -47,7 +47,7 @@ public class AutenticacaoController {
 
             String jwt = jwtUtils.generateJwtToken(authentication);
 
-            List<String> roles = usuario.getAuthorities().stream().map(item -> item.getAuthority())
+            List<String> roles = usuario.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                     .collect(Collectors.toList());
 
             RefreshToken refreshToken = refreshTokenService.createRefreshToken(usuario.getEmail());

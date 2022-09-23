@@ -148,13 +148,13 @@ public class TextractHandler {
                             document = document[0].split(" ");
                         }
                         String documentValue = document[1].replaceAll("[^0-9]", "");
-                        prestador.setCpfCnpj(documentValue);
+                        prestador.setId(documentValue);
                         nfse.setPrestador(documentValue);
                     } else if (TextSimilarityComparator.findSimilarity("nome/razao social", normalizeString(document[0])) > THRESHOLD_COMPARISON) {
                         prestador.setNome(document[1]);
                     }
                     indexVisited.add(line);
-                    if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getCpfCnpj())) {
+                    if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
                         break;
                     }
                 }

@@ -19,25 +19,35 @@ import java.util.Date;
 @Slf4j
 @Service
 public class UsuarioService {
-
     private final UsuarioRepository usuarioRepository;
 
     UsuarioService(UsuarioRepository usuarioRepository) {
         this.usuarioRepository = usuarioRepository;
     }
+
     public UsuarioEntity criaUsuario(UsuarioEntity usuario) {
         usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
         return usuarioRepository.save(usuario);
     }
 
+    public UsuarioEntity alterarUsuario(UsuarioEntity usuario) {
+        usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
+        return usuarioRepository.save(usuario);
+    }
+
     public Page<UsuarioEntity> listaUsuarios(String filter, Pageable pageable) {
-        if(!StringUtils.hasLength(filter)) {
+        if (!StringUtils.hasLength(filter)) {
             return usuarioRepository.findAll(pageable);
         }
         return usuarioRepository.findByNomeContainingOrEmailContaining(filter, filter, pageable);
     }
 
-    public UsuarioEntity findById(Long id) {
+    public Page<UsuarioEntity> listaUsuariosEmpresa(String codigo, Pageable pageable) {
+        return usuarioRepository.findAllByEmpresa(codigo, pageable);
+    }
+
+
+    public UsuarioEntity findById(Integer id) {
         return usuarioRepository.findById(id).orElse(null);
     }
 
@@ -48,8 +58,8 @@ public class UsuarioService {
     @Transactional()
     public void apagaUsuario(String email) throws Exception {
         UsuarioEntity usuario = usuarioRepository.findByEmail(email).orElseThrow(() -> new Exception("Usuário não encontrado"));
-        usuario.setIsDeleted("S");
-        usuario.setAtivo("N");
+        usuario.setDeletado(true);
+        usuario.setAtivo(false);
     }
 
     public File exportAll(String filter) throws Exception {

@@ -43,9 +43,21 @@ public class UsuarioController {
         }
     }
 
+    @ApiOperation(value = "Cadastrar novo usuario no sistema")
+    @PutMapping()
+    public ResponseEntity<UsuarioEntity> alterarUsuario(@RequestBody UsuarioEntity usuario){
+        try {
+            UsuarioEntity usuarioPersistido = usuarioService.criaUsuario(usuario);
+            return ResponseEntity.ok(usuarioPersistido);
+        } catch (Exception e){
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+
     @ApiOperation(value = "Buscar pelo id do usuario")
     @GetMapping("/{id}")
-    public ResponseEntity<UsuarioEntity> getById(@PathVariable Long id){
+    public ResponseEntity<UsuarioEntity> getById(@PathVariable Integer id){
         UsuarioEntity result = usuarioService.findById(id);
         return new ResponseEntity<>(result, result != null ? HttpStatus.OK : HttpStatus.NO_CONTENT);
     }
@@ -56,6 +68,17 @@ public class UsuarioController {
     public ResponseEntity<Page<UsuarioEntity>> listaUsuarios(@RequestParam(value = "filter", required = false) String filter, Pageable pageable){
         try {
             Page<UsuarioEntity> usuarios = usuarioService.listaUsuarios(filter, pageable);
+            return ResponseEntity.ok(usuarios);
+        } catch (Exception e){
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @ApiOperation(value = "Listar usuarios da empresa")
+    @GetMapping("/empresas/{codigo}")
+    public ResponseEntity<Page<UsuarioEntity>> listaUsuariosEmpresa(@PathVariable String codigo, Pageable pageable){
+        try {
+            Page<UsuarioEntity> usuarios = usuarioService.listaUsuariosEmpresa(codigo, pageable);
             return ResponseEntity.ok(usuarios);
         } catch (Exception e){
             return ResponseEntity.internalServerError().build();

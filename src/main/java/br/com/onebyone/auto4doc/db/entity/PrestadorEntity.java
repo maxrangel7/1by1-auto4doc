@@ -2,7 +2,6 @@ package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.util.SheetColumnName;
 import br.com.onebyone.auto4doc.util.SheetName;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -24,10 +23,9 @@ import java.util.Objects;
 @Table(name = "prestador_tab")
 public class PrestadorEntity implements Serializable {
     @Id
-    @JsonProperty("id")
     @Column(name = "CPF_CNPJ")
     @SheetColumnName(name = "CPF/CNPJ")
-    private String cpfCnpj;
+    private String id;
 
     @Column(name = "NOME")
     @SheetColumnName(name = "Nome")
@@ -42,11 +40,11 @@ public class PrestadorEntity implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PrestadorEntity that = (PrestadorEntity) o;
-        return Objects.equals(cpfCnpj, that.cpfCnpj);
+        return Objects.equals(id, that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(cpfCnpj);
+        return Objects.hash(id);
     }
 }

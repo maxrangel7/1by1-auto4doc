@@ -20,10 +20,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import javax.persistence.*;
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Getter
 @Setter
@@ -37,7 +34,7 @@ public class UsuarioEntity implements UserDetails {
     @Id
     @SheetColumnName(name = "Id do Usuário")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
     @SheetColumnName(name = "Email")
     private String email;
     @SheetColumnName(name = "Nome")
@@ -45,11 +42,12 @@ public class UsuarioEntity implements UserDetails {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
     @SheetColumnName(name = "Está ativo?")
-    private String ativo;
+    private boolean ativo;
 
     @SheetColumnName(name = "Notifica por email?")
-    @Column(name = "notifica_email")
-    private String notificaEmail;
+    private boolean notifica;
+
+    private String perfil;
 
     @SheetColumnName(name = "Usuario externo")
     private boolean externo;
@@ -89,8 +87,7 @@ public class UsuarioEntity implements UserDetails {
     private Date modifiedDate;
 
     @SheetColumnName(name = "Está removido?")
-    @Column(name = "ind_deletado")
-    private String isDeleted;
+    private boolean deletado;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -99,7 +96,16 @@ public class UsuarioEntity implements UserDetails {
             inverseJoinColumns = { @JoinColumn(name = "PERMISSAO_ID") }
     )
     @ToString.Exclude
-    private List<PermissaoEntity> permissao;
+    private Set<PermissaoEntity> permissao;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "usu_emp_est_tab",
+            joinColumns = { @JoinColumn(name = "USU_ID") },
+            inverseJoinColumns = { @JoinColumn(name = "EST_ID") }
+    )
+    @ToString.Exclude
+    private Set<EstabelecimentoEntity> estabelecimentos;
 
     @Override
     @JsonIgnore
@@ -110,12 +116,12 @@ public class UsuarioEntity implements UserDetails {
     @Override
     @JsonIgnore
     public String getPassword() {
-        return this.senha;
+        return getSenha();
     }
 
     @Override
     public String getUsername() {
-        return this.email;
+        return getEmail();
     }
 
     @Override
@@ -135,7 +141,7 @@ public class UsuarioEntity implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return this.ativo;
     }
 
     @Override

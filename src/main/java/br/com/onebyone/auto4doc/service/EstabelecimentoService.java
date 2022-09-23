@@ -7,15 +7,12 @@ import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -31,8 +28,8 @@ public class EstabelecimentoService {
     }
 
     public Page<EstabelecimentoEntity> getAll(Pageable page) {
-        PageRequest pageRequest = interceptPageable(page);
-        return estabelecimentoRepository.findAll(pageRequest);
+        //PageRequest pageRequest = interceptPageable(page);
+        return estabelecimentoRepository.findAll(page);
     }
 
     public EstabelecimentoEntity findById(String codigo) {
@@ -40,8 +37,8 @@ public class EstabelecimentoService {
     }
 
     public Page<EstabelecimentoEntity> getEstabelecimentos(String codigoEmpresa, Pageable page) {
-        PageRequest pageRequest = interceptPageable(page);
-        return estabelecimentoRepository.findByEmpresaId(codigoEmpresa, pageRequest);
+        //PageRequest pageRequest = interceptPageable(page);
+        return estabelecimentoRepository.findByEmpresaId(codigoEmpresa, page);
     }
 
     public Page<EstabelecimentoPorUsuarioEntity> getEstabelecimentosPorUsuario(Integer userId, String empId, Pageable page) {
@@ -49,6 +46,7 @@ public class EstabelecimentoService {
         return estabelecimentoPorUsuarioRepository.findByUserIdAndEmpId(userId, empId, page);
     }
 
+/*
     private static PageRequest interceptPageable(Pageable page) {
         Sort sort = page.getSort();
         for (Sort.Order order : page.getSort()) {
@@ -60,12 +58,13 @@ public class EstabelecimentoService {
         }
         return PageRequest.of(page.getPageNumber(), page.getPageSize(), sort);
     }
+*/
 
     public EstabelecimentoEntity update(String codigo, EstabelecimentoPorUsuarioEntity estabelecimento) {
         return estabelecimentoRepository.findById(codigo)
                 .map(record -> {
-                    record.setDia(estabelecimento.getEstDia());
-                    record.setHora(estabelecimento.getEstHora());
+                    record.setDia(estabelecimento.getDia());
+                    record.setHora(estabelecimento.getHora());
 
                     return estabelecimentoRepository.save(record);
                 }).orElse(null);

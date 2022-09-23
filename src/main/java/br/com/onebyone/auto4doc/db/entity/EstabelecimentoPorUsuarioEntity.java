@@ -1,7 +1,6 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -24,7 +23,8 @@ public class EstabelecimentoPorUsuarioEntity implements Serializable {
 
     @JsonIgnore
     @Id
-    private Integer id;
+    @Column(name = "ID",insertable = false, updatable = false)
+    private Integer idRegistro;
 
     @JsonIgnore
     @Column(name = "EMP_ID",insertable = false, updatable = false)
@@ -34,23 +34,19 @@ public class EstabelecimentoPorUsuarioEntity implements Serializable {
     @Column(name = "EMP_NOME",insertable = false, updatable = false)
     private String empNome;
 
-    @JsonProperty("id")
     @Column(name = "EST_ID",insertable = false, updatable = false)
-    private String estId;
+    private String id;
 
-    @JsonProperty("nome")
     @Column(name = "EST_NOME",insertable = false, updatable = false)
-    private String estNome;
+    private String nome;
 
-    @JsonProperty("dia")
     @Column(name = "EST_DIA",insertable = false, updatable = false)
-    private String estDia;
+    private String dia;
 
-    @JsonProperty("hora")
     @Column(name = "EST_HORA",insertable = false, updatable = false)
-    private String estHora;
+    private String hora;
 
-    @JsonProperty("user")
+    @JsonIgnore
     @Column(name = "USU_ID", insertable = false, updatable = false)
     private Integer userId;
 }

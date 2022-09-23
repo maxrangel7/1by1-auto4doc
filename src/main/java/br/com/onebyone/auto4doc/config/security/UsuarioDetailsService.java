@@ -31,7 +31,7 @@ public class UsuarioDetailsService implements UserDetailsService {
 
     private Collection<? extends GrantedAuthority> getPermissoes(UsuarioEntity usuario) {
         Set<SimpleGrantedAuthority> authorities = new HashSet<>();
-        List<PermissaoEntity> permissaoList = usuario.getPermissao();
+        Set<PermissaoEntity> permissaoList = usuario.getPermissao();
         permissaoList.forEach(v -> authorities.add(new SimpleGrantedAuthority((v).getDescricao().toUpperCase())));
         return authorities;
     }

@@ -6,11 +6,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.util.Objects;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -26,6 +24,15 @@ public class EmpresaEntity {
 
     @Column(name = "NOME")
     private String nome;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "USU_EMP_EST_TAB",
+            joinColumns = { @JoinColumn(name = "emp_id") },
+            inverseJoinColumns = { @JoinColumn(name = "usu_id") }
+    )
+    @ToString.Exclude
+    private Set<UsuarioEntity> usuario;
 
     @Override
     public boolean equals(Object o) {
