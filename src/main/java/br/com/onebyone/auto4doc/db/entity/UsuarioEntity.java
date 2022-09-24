@@ -89,6 +89,9 @@ public class UsuarioEntity implements UserDetails {
     @SheetColumnName(name = "Está removido?")
     private boolean deletado;
 
+    @Column(name = "primeiro_acesso")
+    private boolean primeiroAcesso;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "USUARIO_PERMISSAO_TAB",

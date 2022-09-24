@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.service;
 
+import br.com.onebyone.auto4doc.config.MailConfig;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
@@ -12,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.io.File;
+import java.math.BigInteger;
+import java.security.MessageDigest;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -19,10 +22,13 @@ import java.util.Date;
 @Slf4j
 @Service
 public class UsuarioService {
-    private final UsuarioRepository usuarioRepository;
 
-    UsuarioService(UsuarioRepository usuarioRepository) {
+    private final UsuarioRepository usuarioRepository;
+    private final MailConfig mailConfig;
+
+    UsuarioService(UsuarioRepository usuarioRepository, MailConfig mailConfig) {
         this.usuarioRepository = usuarioRepository;
+        this.mailConfig = mailConfig;
     }
 
     public UsuarioEntity criaUsuario(UsuarioEntity usuario) {
@@ -32,6 +38,7 @@ public class UsuarioService {
 
     public UsuarioEntity alterarUsuario(UsuarioEntity usuario) {
         usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
+        usuario.setPrimeiroAcesso(false);
         return usuarioRepository.save(usuario);
     }
 
@@ -69,6 +76,26 @@ public class UsuarioService {
         String filename = String.format("Usuarios_%s.xlsx", dateFormat.format(new Date()));
 
         return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
+    }
 
+    public void resetPassword(String email) throws Exception {
+        UsuarioEntity user = usuarioRepository.findByEmail(email).orElseThrow(Exception::new);
+        String password = passwordGenerator(email + new Date());
+        user.setSenha(new BCryptPasswordEncoder().encode(password));
+        user.setPrimeiroAcesso(true);
+        usuarioRepository.save(user);
+
+        String subject = "Auto4Doc - Esqueceu a senha?";
+        String message = "Uma solicitação para criar obter nova senha para seu usuário foi feita\n\n" +
+                "Segue nova senha: " + password + "\n\n" +
+                "Acesse o site para efetuar o login";
+        mailConfig.send(user.getEmail(), subject, message);
+    }
+
+    public String passwordGenerator(String value) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-1");
+        digest.reset();
+        digest.update(value.getBytes("utf8"));
+        return String.format("%040x", new BigInteger(1, digest.digest()));
     }
 }

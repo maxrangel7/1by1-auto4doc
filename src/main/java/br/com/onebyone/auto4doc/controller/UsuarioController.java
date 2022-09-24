@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.model.UsuarioDTO;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.security.RolesAllowed;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -134,4 +136,16 @@ public class UsuarioController {
             return ResponseEntity.internalServerError().build();
         }
     }
+
+    @ApiOperation(value = "Obter usuário logado no sistema")
+    @GetMapping("/esqueceu-senha")
+    public ResponseEntity<UsuarioEntity> resetPassword(@RequestBody UsuarioDTO usuario){
+        try {
+            usuarioService.resetPassword(usuario.getEmail());
+            return ResponseEntity.noContent().build();
+        } catch (Exception e){
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
 }

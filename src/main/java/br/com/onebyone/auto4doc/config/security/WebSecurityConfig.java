@@ -72,6 +72,7 @@ public class WebSecurityConfig {
         } else {
             http.authorizeRequests()
                     .antMatchers(HttpMethod.POST, "/prestadores/usuarios").permitAll()
+                    .antMatchers(HttpMethod.POST, "/usuarios/esqueceu-senha").permitAll()
                     .antMatchers("/auth/**").permitAll()
                     .antMatchers("/**.html").permitAll()
                     .antMatchers("/v2/api-docs").permitAll()
