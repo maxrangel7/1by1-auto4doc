@@ -6,7 +6,8 @@ public enum UploadStatus {
     PROCESSING("Em processamento"),
     RECEIVED("Recepcionado"),
     ACCEPTED("Aceito"),
-    REJECTED("Rejeitado");
+    REJECTED("Rejeitado"),
+    WAITING("Em espera");
 
     private final String label;
     UploadStatus(String label) {

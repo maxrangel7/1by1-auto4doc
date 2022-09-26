@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Optional;
 
 @Api(value = "Estabelecimentos")
 @RestController
@@ -41,8 +42,8 @@ public class EstabelecimentoController {
 
     @GetMapping("/estabelecimentos/{codigo}")
     public ResponseEntity<EstabelecimentoEntity> getByCodigo(@PathVariable String codigo) {
-        EstabelecimentoEntity result = service.findById(codigo);
-        return new ResponseEntity<>(result, result != null ? HttpStatus.OK : HttpStatus.NO_CONTENT);
+        Optional<EstabelecimentoEntity> result = service.findById(codigo);
+        return result.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/estabelecimentos/{codigo}")

@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Optional;
 
 @Api(value = "Prestadores")
 @RestController
@@ -75,13 +76,13 @@ public class PrestadorController {
 
     @GetMapping("/prestadores/{codigo}")
     public ResponseEntity<PrestadorEntity> getByCodigo(@PathVariable String codigo) {
-        PrestadorEntity result = service.getById(codigo);
-        return new ResponseEntity<>(result, result != null ? HttpStatus.OK : HttpStatus.NO_CONTENT);
+        Optional<PrestadorEntity> result = service.getById(codigo);
+        return result.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PutMapping("/prestadores/{codigo}")
     public ResponseEntity<PrestadorEntity> update(@PathVariable("codigo") String codigo,
-                                                        @RequestBody PrestadorEntity prestador) {
+                                                  @RequestBody PrestadorEntity prestador) {
         PrestadorEntity updated = service.update(codigo, prestador);
         return updated != null? ResponseEntity.ok().body(updated) : ResponseEntity.notFound().build();
     }

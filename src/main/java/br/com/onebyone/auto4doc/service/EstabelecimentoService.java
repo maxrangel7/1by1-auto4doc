@@ -15,6 +15,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -32,8 +33,8 @@ public class EstabelecimentoService {
         return estabelecimentoRepository.findAll(page);
     }
 
-    public EstabelecimentoEntity findById(String codigo) {
-        return estabelecimentoRepository.findById(codigo).orElse(null);
+    public Optional<EstabelecimentoEntity> findById(String codigo) {
+        return estabelecimentoRepository.findById(codigo);
     }
 
     public Page<EstabelecimentoEntity> getEstabelecimentos(String codigoEmpresa, Pageable page) {

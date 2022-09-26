@@ -17,10 +17,7 @@ import org.springframework.util.StringUtils;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -48,10 +45,16 @@ public class TextractHandler {
         NFSeEntity nfse = new NFSeEntity();
         nfse.setCaminhoPDF(processId + ".pdf");
         nfse.setStatus("1");
-
-        associateValues(content, nfse, prestador, estabelecimento);
-
         UploadEntity uploadEntity = uploadService.findById(processId).orElse(new UploadEntity());
+
+        try {
+            associateValues(content, nfse, prestador, estabelecimento);
+        } catch (TextractHandlerException e) {
+            uploadEntity.setSituacao(UploadStatus.WAITING);
+            uploadService.saveUploadData(uploadEntity);
+            return;
+        }
+
         uploadEntity.setRazaoSocial(estabelecimento.getNome());
         uploadEntity.setNumeroNota(nfse.getNumeroNota().toString());
         uploadEntity.setSerieNota(nfse.getSerie());
@@ -61,15 +64,21 @@ public class TextractHandler {
         log.info(nfse.toString());
         log.info(prestador.toString());
         log.info(estabelecimento.toString());
-        prestadorService.save(prestador);
-        estabelecimentoService.save(estabelecimento);
+        Optional<PrestadorEntity> optionalPrestador = prestadorService.getById(prestador.getId());
+        if(optionalPrestador.isEmpty()) {
+            prestadorService.save(prestador);
+        }
+        Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getCpfCnpj());
+        if(optionalEstabelecimento.isEmpty()) {
+            estabelecimentoService.save(estabelecimento);
+        }
         nfSeService.saveNFSe(nfse);
     }
 
     private void associateValues(String content,
                                  NFSeEntity nfse,
                                  PrestadorEntity prestador,
-                                 EstabelecimentoEntity estabelecimento) {
+                                 EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
@@ -82,7 +91,16 @@ public class TextractHandler {
             }
             String normalizedContent = normalizeString(contentLines.get(i));
 
-            if (TextSimilarityComparator.findSimilarity("número nota", normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add("número nota")) {
+            if (normalizedContent.startsWith("prefeitura municipal") || (normalizedContent.startsWith("prefeitura do municipio"))) {
+                String[] stringParts = normalizedContent.split(" ");
+                String city = stringParts[stringParts.length-1];
+                //TODO criar um registro de cidades atendidas
+                if (city != "sao paulo" || city != "campinas") {
+                    throw new TextractHandlerException("Cidade ainda não disponível para leitura de lotas");
+                }
+            }
+
+            if (TextSimilarityComparator.findSimilarity("numero nota", normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add("numero nota")) {
                 int index = i + 1;
                 while (index < contentLines.size()) {
                     if (contentLines.get(index).matches("\\d+")) {
@@ -296,6 +314,6 @@ public class TextractHandler {
     }
 
     private String normalizeString(String input) {
-        return Normalizer.normalize(input, Normalizer.Form.NFD).toLowerCase();
+        return Normalizer.normalize(input, Normalizer.Form.NFKD).toLowerCase().replaceAll("[^\\p{ASCII}]", "");
     }
 }

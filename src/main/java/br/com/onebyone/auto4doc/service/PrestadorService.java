@@ -42,9 +42,8 @@ public class PrestadorService {
         return usuarioRepository.save(usuario);
     }
 
-    public PrestadorEntity getById(String codigo) {
-        Optional<PrestadorEntity> optionalPrestador = repository.findById(codigo);
-        return optionalPrestador.orElse(null);
+    public Optional<PrestadorEntity> getById(String codigo) {
+        return repository.findById(codigo);
     }
 
     public PrestadorEntity update(String codigo, PrestadorEntity prestador){
