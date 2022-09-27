@@ -20,6 +20,6 @@ cloud:
   aws:
     s3:
       endpoint: http://localhost:4566
-      bucketname: //1by1-auto4doc-files-bucket-9a7cc545
+      bucketname: //auto4doc-files-bucket
     sqs:
       endpoint: http://localhost:4566
