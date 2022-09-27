@@ -85,6 +85,29 @@ public class NFSeController {
         }
     }
 
+    @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
+    @GetMapping("/view")
+    public ResponseEntity<ByteArrayResource> visualisarPdf(NFSeFilter nfSeFilter) {
+        File file = nfseService.downloadNFSe(nfSeFilter);
+        try {
+            Path path = Paths.get(file.getAbsolutePath());
+            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+            HttpHeaders httpHeaders = new HttpHeaders();
+            httpHeaders.setContentType(MediaType.parseMediaType("application/pdf"));
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", file.getName()));
+            httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+            return ResponseEntity.ok()
+                    .headers(httpHeaders)
+                    .body(resource);
+        } catch (IOException | NullPointerException e) {
+            return ResponseEntity.notFound().build();
+        } finally {
+            file.delete();
+        }
+    }
+
     @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportExcel(NFSeFilter nfSeFilter) {
