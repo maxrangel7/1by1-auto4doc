@@ -46,13 +46,13 @@ public class UsuarioController {
     }
 
     @ApiOperation(value = "Cadastrar novo usuario no sistema")
-    @PutMapping()
-    public ResponseEntity<UsuarioEntity> alterarUsuario(@RequestBody UsuarioEntity usuario){
+    @PutMapping("/{id}")
+    public ResponseEntity alterarUsuario(@PathVariable Integer id, @RequestBody UsuarioEntity usuario){
         try {
-            UsuarioEntity usuarioPersistido = usuarioService.criaUsuario(usuario);
-            return ResponseEntity.ok(usuarioPersistido);
+            UsuarioEntity usuarioAlterado = usuarioService.alteraUsuario(id, usuario);
+            return ResponseEntity.ok(usuarioAlterado);
         } catch (Exception e){
-            return ResponseEntity.internalServerError().build();
+            return  ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.toString());
         }
     }
 

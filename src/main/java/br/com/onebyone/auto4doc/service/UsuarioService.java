@@ -1,7 +1,10 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.MailConfig;
-import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.entity.*;
+import br.com.onebyone.auto4doc.db.model.UsuarioPermissaoId;
+import br.com.onebyone.auto4doc.db.repository.UsuarioEmpresaEstabelecimentoRepository;
+import br.com.onebyone.auto4doc.db.repository.UsuarioPermissaoRepository;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
@@ -14,19 +17,26 @@ import org.springframework.util.StringUtils;
 
 import java.io.File;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @Service
 public class UsuarioService {
-
+    private final UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository;
+    private final UsuarioPermissaoRepository usuarioPermissaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final MailConfig mailConfig;
 
-    UsuarioService(UsuarioRepository usuarioRepository, MailConfig mailConfig) {
+    UsuarioService(UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository, UsuarioPermissaoRepository usuarioPermissaoRepository, UsuarioRepository usuarioRepository, MailConfig mailConfig) {
+        this.usuarioEmpresaEstabelecimentoRepository = usuarioEmpresaEstabelecimentoRepository;
+        this.usuarioPermissaoRepository = usuarioPermissaoRepository;
         this.usuarioRepository = usuarioRepository;
         this.mailConfig = mailConfig;
     }
@@ -36,10 +46,42 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
-    public UsuarioEntity alterarUsuario(UsuarioEntity usuario) {
-        usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
-        usuario.setPrimeiroAcesso(false);
-        return usuarioRepository.save(usuario);
+    public UsuarioEntity alteraUsuario(Integer id, UsuarioEntity novoUsuario) {
+        // Remove all user permissions from the database
+        List<UsuarioPermissaoEntity> usuarioPermissaoEntities =
+                usuarioPermissaoRepository.findByUsuarioId(id);
+        usuarioPermissaoRepository.deleteAll(usuarioPermissaoEntities);
+        usuarioPermissaoRepository.flush();
+
+        // Add the new permission
+        usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(id,novoUsuario.getPerfil())));
+
+        // Remove all user estabelecimentos from the database
+        List<UsuarioEmpresaEstabelecimentoEntity> usuarioEmpresaEstabelecimentoEntities =
+                usuarioEmpresaEstabelecimentoRepository.findByUsuId(id);
+        usuarioEmpresaEstabelecimentoRepository.deleteAll(usuarioEmpresaEstabelecimentoEntities);
+
+        // Add the new estabelecimentos
+        Iterator<EstabelecimentoEntity> estabelecimentoIterator = novoUsuario.getEstabelecimentos().iterator();
+        while(estabelecimentoIterator.hasNext()){
+            EstabelecimentoEntity estabelecimento = estabelecimentoIterator.next();
+            UsuarioEmpresaEstabelecimentoEntity usuarioEmpresaEstabelecimento = new UsuarioEmpresaEstabelecimentoEntity();
+            usuarioEmpresaEstabelecimento.setUsuId(id);
+            usuarioEmpresaEstabelecimento.setEmpId(estabelecimento.getEmpresaId());
+            usuarioEmpresaEstabelecimento.setEstId(estabelecimento.getCpfCnpj());
+            usuarioEmpresaEstabelecimentoRepository.saveAndFlush(usuarioEmpresaEstabelecimento);
+        }
+        return usuarioRepository.findById(id)
+                .map(usuario -> {
+                    usuario.setNome(novoUsuario.getNome());
+                    usuario.setEmail(novoUsuario.getEmail());
+                    usuario.setPerfil(novoUsuario.getPerfil());
+                    usuario.setAtivo(novoUsuario.isAtivo());
+                    usuario.setNotifica(novoUsuario.isNotifica());
+                    usuario.setPrimeiroAcesso(false);
+                    return usuarioRepository.save(usuario);
+                })
+                .orElse(null);
     }
 
     public Page<UsuarioEntity> listaUsuarios(String filter, Pageable pageable) {
@@ -47,6 +89,7 @@ public class UsuarioService {
             return usuarioRepository.findAll(pageable);
         }
         return usuarioRepository.findByNomeContainingOrEmailContaining(filter, filter, pageable);
+
     }
 
     public Page<UsuarioEntity> listaUsuariosEmpresa(String codigo, Pageable pageable) {
@@ -95,7 +138,7 @@ public class UsuarioService {
     public String passwordGenerator(String value) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-1");
         digest.reset();
-        digest.update(value.getBytes("utf8"));
+        digest.update(value.getBytes(StandardCharsets.UTF_8));
         return String.format("%040x", new BigInteger(1, digest.digest()));
     }
 }

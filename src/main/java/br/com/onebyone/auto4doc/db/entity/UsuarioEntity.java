@@ -47,7 +47,7 @@ public class UsuarioEntity implements UserDetails {
     @SheetColumnName(name = "Notifica por email?")
     private boolean notifica;
 
-    private String perfil;
+    private Integer perfil;
 
     @SheetColumnName(name = "Usuario externo")
     private boolean externo;

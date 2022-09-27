@@ -17,7 +17,7 @@ import java.util.Objects;
 @Table(name = "permissao_tab")
 public class PermissaoEntity implements GrantedAuthority {
     @Id
-    private Long id;
+    private Integer id;
     private String descricao;
 
     @Override
@@ -28,13 +28,13 @@ public class PermissaoEntity implements GrantedAuthority {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         PermissaoEntity permissao = (PermissaoEntity) o;
-        return id != null && Objects.equals(id, permissao.id);
+        return Objects.equals(id, permissao.id);
     }
 
     @Override
     public int hashCode() {
-        return getClass().hashCode();
+        return Objects.hash(id);
     }
 }

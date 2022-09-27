@@ -2,18 +2,19 @@ package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.MailConfig;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.repository.UsuarioEmpresaEstabelecimentoRepository;
+import br.com.onebyone.auto4doc.db.repository.UsuarioPermissaoRepository;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.springframework.mail.javamail.JavaMailSender;
 
 import java.util.Optional;
 
 import static org.mockito.Mockito.*;
 
 class UsuarioServiceTest {
-
+    UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository = mock(UsuarioEmpresaEstabelecimentoRepository.class);
+    UsuarioPermissaoRepository usuarioPermissaoRepository = mock(UsuarioPermissaoRepository.class);
     UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
     MailConfig mailConfig = mock(MailConfig.class);
 
@@ -23,7 +24,7 @@ class UsuarioServiceTest {
         UsuarioEntity stub = new UsuarioEntity();
         stub.setEmail(email);
         when(usuarioRepository.findByEmail(email)).thenReturn(Optional.of(stub));
-        UsuarioService usuarioService = new UsuarioService(usuarioRepository, mailConfig);
+        UsuarioService usuarioService = new UsuarioService(usuarioEmpresaEstabelecimentoRepository, usuarioPermissaoRepository, usuarioRepository, mailConfig);
         usuarioService.resetPassword(email);
         Assertions.assertEquals(true, stub.isPrimeiroAcesso());
         verify(usuarioRepository).save(any());
@@ -34,7 +35,7 @@ class UsuarioServiceTest {
     void resetPasswordFailure() {
         final String email = "teste@1by1.com.br";
         when(usuarioRepository.findByEmail(email)).thenReturn(Optional.empty());
-        UsuarioService usuarioService = new UsuarioService(usuarioRepository, mailConfig);
+        UsuarioService usuarioService = new UsuarioService(usuarioEmpresaEstabelecimentoRepository, usuarioPermissaoRepository, usuarioRepository, mailConfig);
         Assertions.assertThrows(Exception.class, () -> usuarioService.resetPassword(email));
     }
 }
