@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import br.com.onebyone.auto4doc.service.PrestadorService;
@@ -64,6 +65,15 @@ public class TextractHandler {
         log.info(nfse.toString());
         log.info(prestador.toString());
         log.info(estabelecimento.toString());
+        NFSeFilter filter = new NFSeFilter();
+        filter.setEstabelecimento(estabelecimento.getCpfCnpj());
+        filter.setPrestador(prestador.getId());
+        filter.setNumeroNota(nfse.getNumeroNota());
+        if(nfSeService.search(filter).size() > 0) {
+            uploadEntity.setSituacao(UploadStatus.REJECTED);
+            uploadEntity.setObservacao("Nota fiscal já recepcionada");
+            uploadService.saveUploadData(uploadEntity);
+        }
         Optional<PrestadorEntity> optionalPrestador = prestadorService.getById(prestador.getId());
         if(optionalPrestador.isEmpty()) {
             prestadorService.save(prestador);

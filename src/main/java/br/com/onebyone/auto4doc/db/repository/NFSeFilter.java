@@ -8,6 +8,7 @@ import java.time.LocalDate;
 @Data
 public class NFSeFilter {
     private Long id;
+    private Long numeroNota;
     private String empresa;
     private String estabelecimento;
     private String prestador;

@@ -129,8 +129,8 @@ public class UsuarioService {
         usuarioRepository.save(user);
 
         String subject = "Auto4Doc - Esqueceu a senha?";
-        String message = "Uma solicitação para criar obter nova senha para seu usuário foi feita\n\n" +
-                "Segue nova senha: " + password + "\n\n" +
+        String message = "Uma solicitação para criar obter nova senha para seu usuário foi feita<br><br>" +
+                "Segue nova senha: " + password + "<br><br>" +
                 "Acesse o site para efetuar o login";
         mailConfig.send(user.getEmail(), subject, message);
     }

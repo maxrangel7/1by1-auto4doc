@@ -138,8 +138,8 @@ public class UsuarioController {
     }
 
     @ApiOperation(value = "Obter usuário logado no sistema")
-    @GetMapping("/esqueceu-senha")
-    public ResponseEntity<UsuarioEntity> resetPassword(@RequestBody UsuarioDTO usuario){
+    @PostMapping("/esqueceu-senha")
+    public ResponseEntity<Void> resetPassword(@RequestBody UsuarioDTO usuario){
         try {
             usuarioService.resetPassword(usuario.getEmail());
             return ResponseEntity.noContent().build();
