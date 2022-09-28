@@ -241,16 +241,19 @@ public class TextractHandler {
 
             if (TextSimilarityComparator.findSimilarity("valor total servico", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("valor total servico")) {
                 nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replace(",", ".")));
+                indexVisited.add(i);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity("valor total nota", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("valor total nota")) {
                 nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replaceAll("[,.]", "")) / 100);
+                indexVisited.add(i);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity("codigo servico", normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add("codigo servico")) {
                 nfse.setServico(contentLines.get(i + 1).split(" ")[0]);
+                indexVisited.add(i);
                 indexVisited.add(i + 1);
                 continue;
             }
@@ -307,6 +310,20 @@ public class TextractHandler {
             if (TextSimilarityComparator.findSimilarity("csll", normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("csll")) {
                 nfse.setValorCsll(convertValueToDouble(contentLines.get(i + 5)));
                 indexVisited.add(i + 5);
+            }
+
+            if (TextSimilarityComparator.findSimilarity("outras informacoes", normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("outras informacoes")) {
+                int localIndex = i + 1;
+                while(localIndex < contentLines.size()) {
+                    String normalized = normalizeString(contentLines.get(i));
+                    if(normalized.contains("esta nfs-e foi cancelada em")) {
+                        nfse.setCancelada("S");
+                        break;
+                    }
+                    indexVisited.add(localIndex);
+                    localIndex++;
+                }
+                indexVisited.add(i);
             }
         }
     }
