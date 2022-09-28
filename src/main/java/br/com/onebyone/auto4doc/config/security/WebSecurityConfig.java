@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -14,6 +15,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import java.util.Arrays;
@@ -71,8 +73,16 @@ public class WebSecurityConfig {
                     .antMatchers("/**").permitAll();
         } else {
             http.authorizeRequests()
+                    .expressionHandler(customExpressionHandler())
+                    .antMatchers("/nfses/pdfs").access("hasRole('EXTERNO') and isFullyAuthenticated()")
+                    .antMatchers("/nfses/status").access("hasRole('EXTERNO') and isFullyAuthenticated()")
+                    .antMatchers("/nfses/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
+                    .antMatchers("/estabelecimentos/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
+                    .antMatchers("/empresas/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers(HttpMethod.POST, "/prestadores/usuarios").permitAll()
+                    .antMatchers("/prestadores/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers(HttpMethod.POST, "/usuarios/esqueceu-senha").permitAll()
+                    .antMatchers("/usuarios/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers("/auth/**").permitAll()
                     .antMatchers("/**.html").permitAll()
                     .antMatchers("/v2/api-docs").permitAll()
@@ -83,5 +93,22 @@ public class WebSecurityConfig {
                     .anyRequest().authenticated();
         }
         return http.build();
+    }
+
+    private static RoleHierarchyImpl getRoleHierarchy() {
+        RoleHierarchyImpl hierarchy = new RoleHierarchyImpl();
+        hierarchy.setHierarchy("ADMIN > SUPORTE \n" +
+                "SUPORTE > ADMIN_CLIENTE \n" +
+                "ADMIN_CLIENTE > CLIENTE \n" +
+                "CLIENTE > EXTERNO \n" +
+                "EXTERNO > APP");
+        return hierarchy;
+    }
+
+    public DefaultWebSecurityExpressionHandler customExpressionHandler() {
+        DefaultWebSecurityExpressionHandler expressionHandler = new DefaultWebSecurityExpressionHandler();
+        expressionHandler.setRoleHierarchy(getRoleHierarchy());
+        expressionHandler.setDefaultRolePrefix("");
+        return expressionHandler;
     }
 }
