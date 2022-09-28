@@ -24,14 +24,13 @@ spring:
       matching-strategy: ant_path_matcher
   mail:
     host: smtp.gmail.com
-    port: 465
+    port: 587
     username: <>
     password: <>
     default-encoding: UTF-8
     properties.mail.smtp:
       auth: true
       starttls.enable: true
-      ssl.enable: true
 
 jwt:
   expiration : 1800000
