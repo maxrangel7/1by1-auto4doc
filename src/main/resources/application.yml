@@ -23,14 +23,15 @@ spring:
     pathmatch:
       matching-strategy: ant_path_matcher
   mail:
-    host: smtp.gmail.com
+    host: email-smtp.sa-east-1.amazonaws.com
     port: 587
-    username: <>
-    password: <>
+    username: noreply_auto4doc@1by1.com.br
+    password: 1by1@092022
     default-encoding: UTF-8
     properties.mail.smtp:
-      auth: true
+      auth: false
       starttls.enable: true
+    debug: true
 
 jwt:
   expiration : 1800000
