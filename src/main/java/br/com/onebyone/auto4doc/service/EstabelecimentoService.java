@@ -44,7 +44,7 @@ public class EstabelecimentoService {
 
     public Page<EstabelecimentoPorUsuarioEntity> getEstabelecimentosPorUsuario(Integer userId, String empId, Pageable page) {
         //return estabelecimentoPorUsuarioRepository.findByUserId(userId, page);
-        return estabelecimentoPorUsuarioRepository.findByUserIdAndEmpId(userId, empId, page);
+        return estabelecimentoPorUsuarioRepository.findByUserIdAndEmpresaId(userId, empId, page);
     }
 
 /*

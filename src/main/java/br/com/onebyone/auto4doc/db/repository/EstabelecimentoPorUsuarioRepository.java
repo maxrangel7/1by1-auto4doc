@@ -9,5 +9,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface EstabelecimentoPorUsuarioRepository extends JpaRepository<EstabelecimentoPorUsuarioEntity, Integer> {
     Page<EstabelecimentoPorUsuarioEntity> findByUserId(Integer userId, Pageable page);
-    Page<EstabelecimentoPorUsuarioEntity> findByUserIdAndEmpId(Integer userId, String empId, Pageable page);
+    Page<EstabelecimentoPorUsuarioEntity> findByUserIdAndEmpresaId(Integer userId, String empresaId, Pageable page);
 }
