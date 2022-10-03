@@ -72,17 +72,22 @@ public class TextractHandler {
         if(nfSeService.search(filter).size() > 0) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Nota fiscal já recepcionada");
-            uploadService.saveUploadData(uploadEntity);
         }
         Optional<PrestadorEntity> optionalPrestador = prestadorService.getById(prestador.getId());
         if(optionalPrestador.isEmpty()) {
             prestadorService.save(prestador);
         }
-        Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getCpfCnpj());
-        if(optionalEstabelecimento.isEmpty()) {
-            estabelecimentoService.save(estabelecimento);
+        if(prestador.getIndUploadBloqueado() != 1) {
+            Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getCpfCnpj());
+            if(optionalEstabelecimento.isEmpty()) {
+                estabelecimentoService.save(estabelecimento);
+            }
+            nfSeService.saveNFSe(nfse);
+        } else {
+            uploadEntity.setSituacao(UploadStatus.REJECTED);
+            uploadEntity.setObservacao("Envio de notas bloqueado para o prestador.");
         }
-        nfSeService.saveNFSe(nfse);
+        uploadService.saveUploadData(uploadEntity);
     }
 
     private void associateValues(String content,
@@ -101,11 +106,11 @@ public class TextractHandler {
             }
             String normalizedContent = normalizeString(contentLines.get(i));
 
-            if (normalizedContent.startsWith("prefeitura municipal") || (normalizedContent.startsWith("prefeitura do municipio"))) {
-                String[] stringParts = normalizedContent.split(" ");
-                String city = stringParts[stringParts.length-1];
+            if (normalizedContent.startsWith("prefeitura municipal de") || (normalizedContent.startsWith("prefeitura do municipio de"))) {
+                String[] stringParts = normalizedContent.split(" de ");
+                String city = stringParts[stringParts.length - 1];
                 //TODO criar um registro de cidades atendidas
-                if (city != "sao paulo" || city != "campinas") {
+                if (!city.equals("sao paulo") && !city.equals("campinas")) {
                     throw new TextractHandlerException("Cidade ainda não disponível para leitura de lotas");
                 }
             }

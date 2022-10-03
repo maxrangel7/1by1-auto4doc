@@ -74,8 +74,16 @@ public class WebSecurityConfig {
         } else {
             http.authorizeRequests()
                     .expressionHandler(customExpressionHandler())
+                    .antMatchers("/nfses/pdfs").access("hasRole('EXTERNO') and isFullyAuthenticated()")
+                    .antMatchers("/nfses/status").access("hasRole('EXTERNO') and isFullyAuthenticated()")
+                    .antMatchers("/nfses/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
+                    .antMatchers("/estabelecimentos/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
+                    .antMatchers("/empresas/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers(HttpMethod.POST, "/prestadores/usuarios").permitAll()
+                    .antMatchers("/prestadores/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers(HttpMethod.POST, "/usuarios/esqueceu-senha").permitAll()
+                    .antMatchers("/usuarios/me").permitAll()
+                    .antMatchers("/usuarios/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers("/auth/**").permitAll()
                     .antMatchers("/**.html").permitAll()
                     .antMatchers("/v2/api-docs").permitAll()
@@ -93,8 +101,7 @@ public class WebSecurityConfig {
         hierarchy.setHierarchy("ADMIN > SUPORTE \n" +
                 "SUPORTE > ADMIN_CLIENTE \n" +
                 "ADMIN_CLIENTE > CLIENTE \n" +
-                "CLIENTE > EXTERNO \n" +
-                "EXTERNO > APP");
+                "CLIENTE > EXTERNO");
         return hierarchy;
     }
 
