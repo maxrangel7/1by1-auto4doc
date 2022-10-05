@@ -144,6 +144,7 @@ public class UsuarioController {
             usuarioService.resetPassword(usuario.getEmail());
             return ResponseEntity.noContent().build();
         } catch (Exception e){
+            System.out.println(e);
             return ResponseEntity.internalServerError().build();
         }
     }

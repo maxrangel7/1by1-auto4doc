@@ -1,11 +1,15 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.MailConfig;
-import br.com.onebyone.auto4doc.db.entity.*;
+import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEmpresaEstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioPermissaoEntity;
 import br.com.onebyone.auto4doc.db.model.UsuarioPermissaoId;
 import br.com.onebyone.auto4doc.db.repository.UsuarioEmpresaEstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.UsuarioPermissaoRepository;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
+import br.com.onebyone.auto4doc.exception.UsuarioException;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -22,9 +26,7 @@ import java.security.MessageDigest;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 
 @Slf4j
 @Service
@@ -54,7 +56,7 @@ public class UsuarioService {
         usuarioPermissaoRepository.flush();
 
         // Add the new permission
-        usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(id,novoUsuario.getPerfil())));
+        usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(id, novoUsuario.getPerfil())));
 
         // Remove all user estabelecimentos from the database
         List<UsuarioEmpresaEstabelecimentoEntity> usuarioEmpresaEstabelecimentoEntities =
@@ -62,9 +64,7 @@ public class UsuarioService {
         usuarioEmpresaEstabelecimentoRepository.deleteAll(usuarioEmpresaEstabelecimentoEntities);
 
         // Add the new estabelecimentos
-        Iterator<EstabelecimentoEntity> estabelecimentoIterator = novoUsuario.getEstabelecimentos().iterator();
-        while(estabelecimentoIterator.hasNext()){
-            EstabelecimentoEntity estabelecimento = estabelecimentoIterator.next();
+        for (EstabelecimentoEntity estabelecimento : novoUsuario.getEstabelecimentos()) {
             UsuarioEmpresaEstabelecimentoEntity usuarioEmpresaEstabelecimento = new UsuarioEmpresaEstabelecimentoEntity();
             usuarioEmpresaEstabelecimento.setUsuId(id);
             usuarioEmpresaEstabelecimento.setEmpId(estabelecimento.getEmpresaId());
@@ -133,6 +133,18 @@ public class UsuarioService {
                 "Segue nova senha: " + password + "<br><br>" +
                 "Acesse o site para efetuar o login";
         mailConfig.send(user.getEmail(), subject, message);
+    }
+
+    public void changePassword(Integer id, String oldPassword, String newPassword) throws Exception {
+        UsuarioEntity user = usuarioRepository.findById(id).orElseThrow(() -> new UsuarioException("Usuário não cadastrado."));
+
+        if (user.getSenha().equals(new BCryptPasswordEncoder().encode(oldPassword))) {
+            user.setSenha(new BCryptPasswordEncoder().encode(newPassword));
+            user.setPrimeiroAcesso(false);
+            usuarioRepository.save(user);
+        } else {
+            throw new UsuarioException("Senha atual inválida.");
+        }
     }
 
     public String passwordGenerator(String value) throws Exception {
