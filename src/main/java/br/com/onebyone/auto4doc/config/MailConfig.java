@@ -3,14 +3,13 @@ package br.com.onebyone.auto4doc.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 @Component
 public class MailConfig {
 
-    @Value("{mail.username}")
-    private String from;
+    @Value("${auto4doc.mail.from}")
+    private String mailFrom;
 
     private final JavaMailSender javaMailSender;
 
@@ -20,7 +19,7 @@ public class MailConfig {
 
     public void send(String to, String subject, String text) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
+        message.setFrom(mailFrom);
         message.setTo(to);
         message.setSubject(subject);
         message.setText(text);
