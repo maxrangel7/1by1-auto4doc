@@ -36,6 +36,7 @@ public class PrestadorService {
 
     public UsuarioEntity criaUsuarioExterno(UsuarioEntity usuario) {
         usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
+        usuario.setPerfil(10);
         usuario.setExterno(true);
         usuario.setTermoUsoAceito(true);
         usuario.setDhTermoUsoAceito(LocalDate.now());

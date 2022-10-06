@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Optional;
 
 @Api(value = "NFSe")
@@ -54,6 +55,12 @@ public class NFSeController {
     @GetMapping("/pdfs")
     public ResponseEntity<ByteArrayResource> downloads(NFSeFilter nfSeFilter) {
         File file = nfseService.downloadNFSe(nfSeFilter);
+        ResponseEntity<ByteArrayResource> httpHeaders = getByteArrayResponse(file);
+        if (httpHeaders != null) return httpHeaders;
+        return ResponseEntity.badRequest().build();
+    }
+
+    private static ResponseEntity<ByteArrayResource> getByteArrayResponse(File file) {
         if (file != null) {
             try {
                 Path path = Paths.get(file.getAbsolutePath());
@@ -72,7 +79,7 @@ public class NFSeController {
                 file.delete();
             }
         }
-        return ResponseEntity.badRequest().build();
+        return null;
     }
 
     @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")

@@ -27,6 +27,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -105,8 +106,19 @@ public class NFSeService {
         }
     }
 
+    /**
+     * Download de arquivo por filtro
+     * Se tem lista de ids, desconsidera o filtro por atributos
+     * @param nfseFilter {@link NFSeFilter}
+     * @return arquivo zip com notas
+     */
     public File downloadNFSe(NFSeFilter nfseFilter) {
-        List<NFSeEntity> nfses = this.search(nfseFilter);
+        List<NFSeEntity> nfses;
+        if(nfseFilter.getIds() != null) {
+            nfses = this.nfSeRepository.findByIdIn(nfseFilter.getIds());
+        } else {
+            nfses = this.search(nfseFilter);
+        }
         return this.documentService.download(nfses, bucketName);
     }
 

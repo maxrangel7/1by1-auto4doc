@@ -4,6 +4,7 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 public class NFSeFilter {
@@ -21,4 +22,5 @@ public class NFSeFilter {
     private LocalDate dhRecDe;
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate dhRecAte;
+    private List<Long> ids;
 }

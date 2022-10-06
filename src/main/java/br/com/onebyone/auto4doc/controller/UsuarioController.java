@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.model.UsuarioAlteraSenhaDTO;
 import br.com.onebyone.auto4doc.db.model.UsuarioDTO;
 import br.com.onebyone.auto4doc.exception.UsuarioException;
 import br.com.onebyone.auto4doc.service.UsuarioService;
@@ -16,7 +17,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.security.RolesAllowed;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -143,7 +143,7 @@ public class UsuarioController {
     public ResponseEntity<Void> resetPassword(@RequestBody UsuarioDTO usuario){
         try {
             usuarioService.resetPassword(usuario.getEmail());
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.ok().build();
         } catch (Exception e){
             System.out.println(e);
             return ResponseEntity.internalServerError().build();
@@ -151,15 +151,15 @@ public class UsuarioController {
     }
 
     @ApiOperation(value = "Alterar senha do usuário")
-    @PostMapping("/altera-senha")
-    public ResponseEntity<Void> changePassword(Authentication authentication, @RequestBody UsuarioDTO usuario){
+    @PutMapping("/altera-senha")
+    public ResponseEntity changePassword(Authentication authentication, @RequestBody UsuarioAlteraSenhaDTO alteraSenha){
         try {
-            UsuarioEntity usuarioEntity = usuarioService.findByEmail(authentication.getName());
-            if(usuarioEntity == null) {
+            UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
+            if(usuario == null) {
                 return ResponseEntity.notFound().build();
             }
-            usuarioService.changePassword(usuarioEntity.getId(), usuario.getVelhaSenha(), usuario.getNovaSenha());
-            return ResponseEntity.noContent().build();
+            UsuarioEntity usuarioAlterado = usuarioService.changePassword(usuario, alteraSenha.getSenhaAtual(), alteraSenha.getNovaSenha());
+            return ResponseEntity.ok(usuarioAlterado);
         } catch (UsuarioException e){
             return ResponseEntity.badRequest().build();
         } catch (Exception e){
