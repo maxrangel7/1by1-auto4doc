@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.UsuarioDTO;
+import br.com.onebyone.auto4doc.exception.UsuarioException;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -137,12 +138,30 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Obter usuário logado no sistema")
+    @ApiOperation(value = "Redefinir senha do usuário")
     @PostMapping("/esqueceu-senha")
     public ResponseEntity<Void> resetPassword(@RequestBody UsuarioDTO usuario){
         try {
             usuarioService.resetPassword(usuario.getEmail());
             return ResponseEntity.noContent().build();
+        } catch (Exception e){
+            System.out.println(e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @ApiOperation(value = "Alterar senha do usuário")
+    @PostMapping("/altera-senha")
+    public ResponseEntity<Void> changePassword(Authentication authentication, @RequestBody UsuarioDTO usuario){
+        try {
+            UsuarioEntity usuarioEntity = usuarioService.findByEmail(authentication.getName());
+            if(usuarioEntity == null) {
+                return ResponseEntity.notFound().build();
+            }
+            usuarioService.changePassword(usuarioEntity.getId(), usuario.getVelhaSenha(), usuario.getNovaSenha());
+            return ResponseEntity.noContent().build();
+        } catch (UsuarioException e){
+            return ResponseEntity.badRequest().build();
         } catch (Exception e){
             System.out.println(e);
             return ResponseEntity.internalServerError().build();
