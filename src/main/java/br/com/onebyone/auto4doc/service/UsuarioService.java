@@ -135,13 +135,13 @@ public class UsuarioService {
         mailConfig.send(user.getEmail(), subject, message);
     }
 
-    public void changePassword(Integer id, String oldPassword, String newPassword) throws Exception {
-        UsuarioEntity user = usuarioRepository.findById(id).orElseThrow(() -> new UsuarioException("Usuário não cadastrado."));
+    public UsuarioEntity changePassword(UsuarioEntity usuario, String oldPassword, String newPassword) throws Exception {
+        BCryptPasswordEncoder bcrypt = new BCryptPasswordEncoder();
 
-        if (user.getSenha().equals(new BCryptPasswordEncoder().encode(oldPassword))) {
-            user.setSenha(new BCryptPasswordEncoder().encode(newPassword));
-            user.setPrimeiroAcesso(false);
-            usuarioRepository.save(user);
+        if (bcrypt.matches(oldPassword, usuario.getPassword())) {
+            usuario.setSenha(bcrypt.encode(newPassword));
+            usuario.setPrimeiroAcesso(false);
+            return usuarioRepository.save(usuario);
         } else {
             throw new UsuarioException("Senha atual inválida.");
         }
