@@ -2,10 +2,8 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
-import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
-import br.com.onebyone.auto4doc.service.UploadService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.core.io.ByteArrayResource;
@@ -15,9 +13,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
@@ -58,45 +54,51 @@ public class NFSeController {
     @GetMapping("/pdfs")
     public ResponseEntity<ByteArrayResource> downloads(NFSeFilter nfSeFilter) {
         File file = nfseService.downloadNFSe(nfSeFilter);
-        try {
-            Path path = Paths.get(file.getAbsolutePath());
-            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+        if (file != null) {
+            try {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
-            HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("attachment;filename=\"%s\"", file.getName()));
-            return ResponseEntity.ok()
-                    .contentType(MediaType.valueOf("application/zip"))
-                    .headers(httpHeaders)
-                    .body(resource);
-        } catch (IOException | NullPointerException e) {
-            return ResponseEntity.notFound().build();
-        } finally {
-            file.delete();
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("attachment;filename=\"%s\"", file.getName()));
+                return ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/zip"))
+                        .headers(httpHeaders)
+                        .body(resource);
+            } catch (IOException | NullPointerException e) {
+                return ResponseEntity.notFound().build();
+            } finally {
+                file.delete();
+            }
         }
+        return ResponseEntity.badRequest().build();
     }
 
     @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
     @GetMapping("/view")
-    public ResponseEntity<ByteArrayResource> visualisarPdf(NFSeFilter nfSeFilter) {
+    public ResponseEntity<Object> visualisarPdf(NFSeFilter nfSeFilter) {
         File file = nfseService.downloadNFSe(nfSeFilter);
-        try {
-            Path path = Paths.get(file.getAbsolutePath());
-            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+        if (file != null) {
+            try {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
-            HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.setContentType(MediaType.parseMediaType("application/pdf"));
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", file.getName()));
-            httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.setContentType(MediaType.parseMediaType("application/pdf"));
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", file.getName()));
+                httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
 
-            return ResponseEntity.ok()
-                    .headers(httpHeaders)
-                    .body(resource);
-        } catch (IOException | NullPointerException e) {
-            return ResponseEntity.notFound().build();
-        } finally {
-            file.delete();
+                return ResponseEntity.ok()
+                        .headers(httpHeaders)
+                        .body(resource);
+            } catch (IOException | NullPointerException e) {
+                return new ResponseEntity<>(e.toString(), HttpStatus.INTERNAL_SERVER_ERROR);
+            } finally {
+                file.delete();
+            }
         }
+        return new ResponseEntity<>("File not found.", HttpStatus.BAD_REQUEST);
     }
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
