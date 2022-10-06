@@ -1,20 +1,33 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.dynamodb.UploadRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.joda.time.DateTime;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Objects;
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class UploadService {
 
-    private final UploadRepository uploadRepository;
+    @Value("${cloud.aws.s3.bucketname}")
+    private String bucketName;
 
-    public UploadService(UploadRepository uploadRepository) {
+    private final UploadRepository uploadRepository;
+    private final DocumentService documentService;
+
+    public UploadService(UploadRepository uploadRepository,
+                         DocumentService documentService) {
         this.uploadRepository = uploadRepository;
+        this.documentService = documentService;
     }
 
     public UploadEntity saveUploadData(UploadEntity upload) {
@@ -27,5 +40,36 @@ public class UploadService {
 
     public Page<UploadEntity> findByUsuario(String usuario, Pageable pageable) {
         return this.uploadRepository.findByUsuario(usuario, pageable);
+    }
+
+    public boolean sendNFSeToS3(String user, MultipartFile[] filesToUpload) {
+        log.info("Sending files to S3");
+        for (MultipartFile file : filesToUpload) {
+            log.info(String.format("Sending file %s to S3 with %s bytes", file.getOriginalFilename(), file.getSize()));
+            UploadEntity upload = createBaseUploadEntity(user, file);
+            upload = saveUploadData(upload);
+            String filenameToSend = upload.getId()
+                    .concat(Objects.requireNonNull(file.getOriginalFilename())
+                            .substring(file.getOriginalFilename().length() - 4)
+                    );
+            try {
+                log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
+                this.documentService.sendFileToS3(file, filenameToSend, bucketName);
+            } catch (Exception e) {
+                log.error(e.getMessage());
+                upload.setSituacao(UploadStatus.REJECTED);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private UploadEntity createBaseUploadEntity(String user, MultipartFile file) {
+        UploadEntity upload = new UploadEntity();
+        upload.setUsuario(user);
+        upload.setDataEnvio(new DateTime().toString());
+        upload.setNomeArquivo(file.getOriginalFilename());
+        upload.setSituacao(UploadStatus.PROCESSING);
+        return upload;
     }
 }

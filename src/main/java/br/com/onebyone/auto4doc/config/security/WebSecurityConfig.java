@@ -74,8 +74,7 @@ public class WebSecurityConfig {
         } else {
             http.authorizeRequests()
                     .expressionHandler(customExpressionHandler())
-                    .antMatchers("/nfses/pdfs").access("hasRole('EXTERNO') and isFullyAuthenticated()")
-                    .antMatchers("/nfses/status").access("hasRole('EXTERNO') and isFullyAuthenticated()")
+                    .antMatchers("/upload/**").access("hasRole('EXTERNO') and isFullyAuthenticated()")
                     .antMatchers("/nfses/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers("/estabelecimentos/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers("/empresas/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")

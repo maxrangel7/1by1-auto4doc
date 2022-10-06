@@ -49,7 +49,12 @@ public class TextractHandler {
         UploadEntity uploadEntity = uploadService.findById(processId).orElse(new UploadEntity());
 
         try {
-            associateValues(content, nfse, prestador, estabelecimento);
+            if(!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
+                uploadEntity.setSituacao(UploadStatus.REJECTED);
+                uploadEntity.setObservacao("Não é um documento fiscal");
+                uploadService.saveUploadData(uploadEntity);
+                return;
+            }
         } catch (TextractHandlerException e) {
             uploadEntity.setSituacao(UploadStatus.WAITING);
             uploadService.saveUploadData(uploadEntity);
@@ -62,13 +67,12 @@ public class TextractHandler {
         uploadEntity.setDataEmissao(nfse.getDhEmissao().toString());
         uploadEntity.setSituacao(UploadStatus.RECEIVED);
         uploadService.saveUploadData(uploadEntity);
-        log.info(nfse.toString());
-        log.info(prestador.toString());
-        log.info(estabelecimento.toString());
+
         NFSeFilter filter = new NFSeFilter();
         filter.setEstabelecimento(estabelecimento.getCpfCnpj());
         filter.setPrestador(prestador.getId());
         filter.setNumeroNota(nfse.getNumeroNota());
+
         if(nfSeService.search(filter).size() > 0) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Nota fiscal já recepcionada");
@@ -90,7 +94,7 @@ public class TextractHandler {
         uploadService.saveUploadData(uploadEntity);
     }
 
-    private void associateValues(String content,
+    private Boolean handleInvoiceInformation(String content,
                                  NFSeEntity nfse,
                                  PrestadorEntity prestador,
                                  EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
@@ -99,12 +103,17 @@ public class TextractHandler {
         Set<String> labelVisited = new HashSet<>();
 
         List<String> contentLines = Arrays.stream(content.split("\n")).collect(Collectors.toList());
+        boolean isInvoice = false;
 
         for (int i = 0; i < contentLines.size(); i++) {
             if (!indexVisited.add(i)) {
                 continue;
             }
             String normalizedContent = normalizeString(contentLines.get(i));
+
+            if(normalizedContent.contains("nota fiscal eletronica de servicos") || normalizedContent.contains("nota fiscal de servicos eletronica")) {
+                isInvoice = true;
+            }
 
             if (normalizedContent.startsWith("prefeitura municipal de") || (normalizedContent.startsWith("prefeitura do municipio de"))) {
                 String[] stringParts = normalizedContent.split(" de ");
@@ -331,6 +340,7 @@ public class TextractHandler {
                 indexVisited.add(i);
             }
         }
+        return isInvoice;
     }
 
     private double convertValueToDouble(String input) {

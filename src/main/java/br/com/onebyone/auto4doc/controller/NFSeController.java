@@ -32,11 +32,9 @@ import java.util.Optional;
 @RequestMapping(value = "/nfses")
 public class NFSeController {
     private final NFSeService nfseService;
-    private final UploadService uploadService;
 
-    NFSeController(NFSeService nfseService, UploadService uploadService) {
+    NFSeController(NFSeService nfseService) {
         this.nfseService = nfseService;
-        this.uploadService = uploadService;
     }
 
     @ApiOperation(value = "Retorna notas")
@@ -44,13 +42,6 @@ public class NFSeController {
     public ResponseEntity<Page<NFSeEntity>> search(NFSeFilter nfSeFilter, Pageable pageable) {
         Optional<Page<NFSeEntity>> nfSeEntities = Optional.ofNullable(nfseService.search(nfSeFilter, pageable));
         return nfSeEntities.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    @ApiOperation(value = "Enviar notas para arquivo S3")
-    @PostMapping("/pdfs")
-    public ResponseEntity<String> upload(Authentication authentication, @RequestParam("files") MultipartFile[] fileToUpload) {
-        boolean b = nfseService.sendNFSeToS3(authentication.getName(), fileToUpload);
-        return b ? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
 
     @ApiOperation(value = "Cadastrar nota")
@@ -167,10 +158,5 @@ public class NFSeController {
         return new ResponseEntity<>(nfseService.porEstabelecimento(codigo, periodoDe, periodoAte), HttpStatus.OK);
     }
 
-    @ApiOperation(value = "Retorna situacao das notas enviadas pelo operador")
-    @GetMapping("/status")
-    public ResponseEntity<Page<UploadEntity>> listUploadStatus(Authentication authentication, Pageable pageable) {
-        Page<UploadEntity> result = uploadService.findByUsuario(authentication.getName(), pageable);
-        return ResponseEntity.ok(result);
-    }
+
 }

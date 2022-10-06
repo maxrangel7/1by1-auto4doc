@@ -37,18 +37,16 @@ public class NFSeService {
     private final NFSeRepository nfSeRepository;
     private final SumarioRepository sumarioRepository;
     private final DocumentService documentService;
-    private final UploadService uploadService;
 
     @Value("${cloud.aws.s3.bucketname}")
     private String bucketName;
 
     public NFSeService(NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
-                       DocumentService documentService, UploadService uploadService, AmazonS3 amazonS3) {
+                       DocumentService documentService) {
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
-        this.uploadService = uploadService;
     }
 
     public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
@@ -105,34 +103,6 @@ public class NFSeService {
             log.error(ex.getMessage());
             return null;
         }
-    }
-
-    public boolean sendNFSeToS3(String user, MultipartFile[] filesToUpload) {
-        log.info("Sending files to S3");
-        for (MultipartFile file : filesToUpload) {
-            log.info(String.format("Sending file %s to S3 with %s bytes", file.getOriginalFilename(), file.getSize()));
-            UploadEntity upload = createBaseUploadEntity(user, file);
-            upload = uploadService.saveUploadData(upload);
-            String filenameToSend = upload.getId().concat(file.getOriginalFilename().substring(file.getOriginalFilename().length() - 4));
-            try {
-                log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
-                this.documentService.sendFileToS3(file, filenameToSend, bucketName);
-            } catch (Exception e) {
-                log.error(e.getMessage());
-                upload.setSituacao(UploadStatus.REJECTED);
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private UploadEntity createBaseUploadEntity(String user, MultipartFile file) {
-        UploadEntity upload = new UploadEntity();
-        upload.setUsuario(user);
-        upload.setDataEnvio(new DateTime().toString());
-        upload.setNomeArquivo(file.getOriginalFilename());
-        upload.setSituacao(UploadStatus.PROCESSING);
-        return upload;
     }
 
     public File downloadNFSe(NFSeFilter nfseFilter) {
