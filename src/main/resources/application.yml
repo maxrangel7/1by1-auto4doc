@@ -2,6 +2,8 @@
 auto4doc:
   queue:
     entrada: auto4doc_textract_result
+  mail:
+    from: noreply_auto4doc@1by1.com.br
 
 cloud:
   aws:
@@ -16,22 +18,26 @@ server:
     context-path: /auto4doc/api
 spring:
   profiles:
-    active: qa
+    active: dev
   application:
     name: auto4doc
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
   mail:
-    host: email-smtp.sa-east-1.amazonaws.com
-    port: 587
-    username: noreply_auto4doc@1by1.com.br
-    password: 1by1@092022
     default-encoding: UTF-8
-    properties.mail.smtp:
-      auth: false
-      starttls.enable: true
-    debug: true
+    host: email-smtp.us-east-1.amazonaws.com
+    username: AKIA52JQJBPFAK66IOD7
+    password: BH8Sya4X/6eRNcKEyVBYLx7Pn7B2eBsVp3jO3GmGRTHr
+    port: 587
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+    protocol: smtp
+    test-connection: false
 
 jwt:
   expiration : 1800000

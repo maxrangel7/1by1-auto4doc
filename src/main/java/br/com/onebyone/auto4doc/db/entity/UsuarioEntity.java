@@ -35,18 +35,25 @@ public class UsuarioEntity implements UserDetails {
     @SheetColumnName(name = "Id do Usuário")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
     @SheetColumnName(name = "Email")
+    @JsonProperty(required = true)
     private String email;
+
     @SheetColumnName(name = "Nome")
+    @JsonProperty(required = true)
     private String nome;
+
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
+
     @SheetColumnName(name = "Está ativo?")
     private boolean ativo;
 
     @SheetColumnName(name = "Notifica por email?")
     private boolean notifica;
 
+    @JsonProperty(required = true)
     private Integer perfil;
 
     @SheetColumnName(name = "Usuario externo")
