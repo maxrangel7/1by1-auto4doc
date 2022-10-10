@@ -33,8 +33,8 @@ public class EstabelecimentoService {
         return estabelecimentoRepository.findAll(page);
     }
 
-    public Optional<EstabelecimentoEntity> findById(String codigo) {
-        return estabelecimentoRepository.findById(codigo);
+    public Optional<EstabelecimentoEntity> findByDocumento(String codigo) {
+        return estabelecimentoRepository.findByDocumento(codigo);
     }
 
     public Page<EstabelecimentoEntity> getEstabelecimentos(String codigoEmpresa, Pageable page) {

@@ -76,7 +76,7 @@ public class PrestadorController {
 
     @GetMapping("/prestadores/{codigo}")
     public ResponseEntity<PrestadorEntity> getByCodigo(@PathVariable String codigo) {
-        Optional<PrestadorEntity> result = service.getById(codigo);
+        Optional<PrestadorEntity> result = service.findByDocumento(codigo);
         return result.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 

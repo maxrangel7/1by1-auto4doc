@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.service;
 
+import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
@@ -30,6 +31,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -38,9 +40,6 @@ public class NFSeService {
     private final NFSeRepository nfSeRepository;
     private final SumarioRepository sumarioRepository;
     private final DocumentService documentService;
-
-    @Value("${cloud.aws.s3.bucketname}")
-    private String bucketName;
 
     public NFSeService(NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
@@ -119,7 +118,8 @@ public class NFSeService {
         } else {
             nfses = this.search(nfseFilter);
         }
-        return this.documentService.download(nfses, bucketName);
+        List<String> filenames = nfses.stream().map(NFSeEntity::getCaminhoPDF).collect(Collectors.toList());
+        return this.documentService.download(filenames, AwsS3Config.UPLOAD_BUCKET);
     }
 
     public SumarioEntity porEstabelecimento(String codigoEstabelecimento, String periodoDe, String periodoAte) {

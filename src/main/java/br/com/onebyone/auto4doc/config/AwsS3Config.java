@@ -13,11 +13,16 @@ import org.springframework.context.annotation.Profile;
 @Configuration
 @Profile("!test")
 public class AwsS3Config {
+    public static final String UPLOAD_BUCKET = "/upload";
+    public static final String TOMADOR_BUCKET = "/tomador";
     @Value("${cloud.aws.region.static}")
     private String region;
 
     @Value("${cloud.aws.s3.endpoint}")
     private String amazonS3Endpoint;
+
+    @Value("${cloud.aws.s3.bucketname}")
+    private String baseBucketName;
 
     @Bean
     public AmazonS3 amazonS3() {
@@ -34,5 +39,9 @@ public class AwsS3Config {
 
     public AWSCredentialsProvider awsCredentialsProvider() {
         return new DefaultAWSCredentialsProviderChain();
+    }
+
+    public String getBaseBucketName() {
+        return baseBucketName;
     }
 }

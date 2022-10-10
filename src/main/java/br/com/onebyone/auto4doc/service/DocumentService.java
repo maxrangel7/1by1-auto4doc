@@ -1,11 +1,7 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.model.AmazonS3Exception;
-import com.amazonaws.services.s3.model.ObjectMetadata;
-import com.amazonaws.services.s3.model.S3Object;
-import com.amazonaws.services.s3.model.S3ObjectInputStream;
+import com.amazonaws.services.s3.model.*;
 import com.amazonaws.util.IOUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -42,9 +38,15 @@ public class DocumentService {
         log.info(String.format("File %s uploaded", fileToUpload.getName()));
     }
 
-    public File download(List<NFSeEntity> filesToDownload, String bucketName) {
+    public void copyFileToBucket(String sourceBucketName, String destinationBucketName, String filename) {
+        log.info(String.format("Copiando %s para %s - %s", sourceBucketName, destinationBucketName, filename));
+        CopyObjectResult result = amazonS3.copyObject(sourceBucketName, filename, destinationBucketName, filename);
+        log.info(result.toString());
+    }
+
+    public File download(List<String> filesToDownload, String bucketName) {
         if (filesToDownload.size() == 1) {
-            String filename = filesToDownload.get(0).getCaminhoPDF();
+            String filename = filesToDownload.get(0);
             File file = new File(filename);
             try {
                 S3Object s3Object = amazonS3.getObject(bucketName, filename);
@@ -67,8 +69,8 @@ public class DocumentService {
 
                 // Remove duplicate files
                 Set<String> names = new HashSet<>();
-                for (NFSeEntity arq : filesToDownload) {
-                    names.add(arq.getCaminhoPDF());
+                for (String filename : filesToDownload) {
+                    names.add(filename);
                 }
                 //Add the file to the ZIP
                 for (String name : names) {

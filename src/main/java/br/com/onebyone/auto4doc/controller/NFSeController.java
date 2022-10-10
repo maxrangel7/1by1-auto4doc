@@ -84,7 +84,7 @@ public class NFSeController {
 
     @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
     @GetMapping("/view")
-    public ResponseEntity<Object> visualisarPdf(NFSeFilter nfSeFilter) {
+    public ResponseEntity<Object> viewPdf(NFSeFilter nfSeFilter) {
         File file = nfseService.downloadNFSe(nfSeFilter);
         if (file != null) {
             try {

@@ -1,16 +1,26 @@
 package br.com.onebyone.auto4doc.controller;
 
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.service.UploadService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 @Api(value = "Upload")
 @RestController
@@ -27,7 +37,7 @@ public class UploadController {
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("/pdfs")
     public ResponseEntity<String> upload(Authentication authentication, @RequestParam("files") MultipartFile[] fileToUpload) {
-        if(authentication == null) {
+        if (authentication == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         boolean b = uploadService.sendNFSeToS3(authentication.getName(), fileToUpload);
@@ -39,5 +49,42 @@ public class UploadController {
     public ResponseEntity<Page<UploadEntity>> listUploadStatus(Authentication authentication, Pageable pageable) {
         Page<UploadEntity> result = uploadService.findByUsuario(authentication.getName(), pageable);
         return ResponseEntity.ok(result);
+    }
+
+    @ApiOperation(value = "Visualizar arquivo pdf da lista de upload de notas")
+    @GetMapping("/view/{id}")
+    public ResponseEntity<Object> viewPdf(@PathVariable String id) {
+        File file = null;
+        try {
+            file = uploadService.getNFSeFile(id);
+            Path path = Paths.get(file.getAbsolutePath());
+            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+            HttpHeaders httpHeaders = new HttpHeaders();
+            httpHeaders.setContentType(MediaType.parseMediaType("application/pdf"));
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", file.getName()));
+            httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+            return ResponseEntity.ok()
+                    .headers(httpHeaders)
+                    .body(resource);
+        } catch (IOException | NullPointerException e) {
+            return new ResponseEntity<>(e.toString(), HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (Exception e) {
+            return new ResponseEntity<>("File not found.", HttpStatus.BAD_REQUEST);
+        } finally {
+            if (file != null) file.delete();
+        }
+    }
+
+    @ApiOperation(value = "Deletar registro da lista de upload de notas")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Object> deleteUpload(@PathVariable String id) {
+        try {
+            uploadService.deleteUploadData(id);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

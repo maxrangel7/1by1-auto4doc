@@ -42,7 +42,7 @@ public class EstabelecimentoController {
 
     @GetMapping("/estabelecimentos/{codigo}")
     public ResponseEntity<EstabelecimentoEntity> getByCodigo(@PathVariable String codigo) {
-        Optional<EstabelecimentoEntity> result = service.findById(codigo);
+        Optional<EstabelecimentoEntity> result = service.findByDocumento(codigo);
         return result.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 

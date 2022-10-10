@@ -49,7 +49,7 @@ public class TextractHandler {
         UploadEntity uploadEntity = uploadService.findById(processId).orElse(new UploadEntity());
 
         try {
-            if(!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
+            if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setObservacao("Não é um documento fiscal");
                 uploadService.saveUploadData(uploadEntity);
@@ -60,6 +60,9 @@ public class TextractHandler {
             uploadService.saveUploadData(uploadEntity);
             return;
         }
+        log.info(nfse.toString());
+        log.info(prestador.toString());
+        log.info(estabelecimento.toString());
 
         uploadEntity.setRazaoSocial(estabelecimento.getNome());
         uploadEntity.setNumeroNota(nfse.getNumeroNota().toString());
@@ -69,24 +72,34 @@ public class TextractHandler {
         uploadService.saveUploadData(uploadEntity);
 
         NFSeFilter filter = new NFSeFilter();
-        filter.setEstabelecimento(estabelecimento.getCpfCnpj());
-        filter.setPrestador(prestador.getId());
+        filter.setEstabelecimento(estabelecimento.getDocumento());
+        filter.setPrestador(prestador.getDocumento());
         filter.setNumeroNota(nfse.getNumeroNota());
 
-        if(nfSeService.search(filter).size() > 0) {
+        if (nfSeService.search(filter).size() > 0) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Nota fiscal já recepcionada");
         }
-        Optional<PrestadorEntity> optionalPrestador = prestadorService.getById(prestador.getId());
-        if(optionalPrestador.isEmpty()) {
+        Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findByDocumento(estabelecimento.getDocumento());
+        if (optionalEstabelecimento.isEmpty()) {
+            log.info("Estabelecimento não existe");
+            estabelecimentoService.save(estabelecimento);
+        }
+        Optional<PrestadorEntity> optionalPrestador = prestadorService.findByDocumento(prestador.getDocumento());
+        if (optionalPrestador.isEmpty()) {
+            log.info("Prestador não existe");
             prestadorService.save(prestador);
         }
-        if(prestador.getIndUploadBloqueado() != 1) {
-            Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getCpfCnpj());
-            if(optionalEstabelecimento.isEmpty()) {
-                estabelecimentoService.save(estabelecimento);
+        if (prestador.getIndUploadBloqueado() == null || prestador.getIndUploadBloqueado() == 0) {
+            try {
+                log.info("Copiar arquivo de upload para tomador");
+                uploadService.copyNFSeToTomador(nfse);
+                nfse.setStatus(uploadEntity.getSituacao().toString());
+                nfSeService.saveNFSe(nfse);
+            } catch (Exception e) {
+                uploadEntity.setSituacao(UploadStatus.REJECTED);
+                uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente.");
             }
-            nfSeService.saveNFSe(nfse);
         } else {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Envio de notas bloqueado para o prestador.");
@@ -95,9 +108,9 @@ public class TextractHandler {
     }
 
     private Boolean handleInvoiceInformation(String content,
-                                 NFSeEntity nfse,
-                                 PrestadorEntity prestador,
-                                 EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
+                                             NFSeEntity nfse,
+                                             PrestadorEntity prestador,
+                                             EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
@@ -111,7 +124,7 @@ public class TextractHandler {
             }
             String normalizedContent = normalizeString(contentLines.get(i));
 
-            if(normalizedContent.contains("nota fiscal eletronica de servicos") || normalizedContent.contains("nota fiscal de servicos eletronica")) {
+            if (normalizedContent.contains("nota fiscal eletronica de servicos") || normalizedContent.contains("nota fiscal de servicos eletronica")) {
                 isInvoice = true;
             }
 
@@ -190,13 +203,13 @@ public class TextractHandler {
                             document = document[0].split(" ");
                         }
                         String documentValue = document[1].replaceAll("[^0-9]", "");
-                        prestador.setId(documentValue);
+                        prestador.setDocumento(documentValue);
                         nfse.setPrestador(documentValue);
                     } else if (TextSimilarityComparator.findSimilarity("nome/razao social", normalizeString(document[0])) > THRESHOLD_COMPARISON) {
                         prestador.setNome(document[1]);
                     }
                     indexVisited.add(line);
-                    if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
+                    if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getDocumento())) {
                         break;
                     }
                 }
@@ -214,11 +227,11 @@ public class TextractHandler {
                             document = document[0].split(" ");
                         }
                         String documentValue = document[1].replaceAll("[^0-9]", "");
-                        estabelecimento.setCpfCnpj(documentValue);
+                        estabelecimento.setDocumento(documentValue);
                         nfse.setEstabelecimento(documentValue);
                     }
                     indexVisited.add(line);
-                    if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getCpfCnpj())) {
+                    if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getDocumento())) {
                         break;
                     }
                 }
@@ -328,9 +341,9 @@ public class TextractHandler {
 
             if (TextSimilarityComparator.findSimilarity("outras informacoes", normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("outras informacoes")) {
                 int localIndex = i + 1;
-                while(localIndex < contentLines.size()) {
+                while (localIndex < contentLines.size()) {
                     String normalized = normalizeString(contentLines.get(i));
-                    if(normalized.contains("esta nfs-e foi cancelada em")) {
+                    if (normalized.contains("esta nfs-e foi cancelada em")) {
                         nfse.setCancelada("S");
                         break;
                     }

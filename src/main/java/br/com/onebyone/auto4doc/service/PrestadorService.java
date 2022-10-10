@@ -43,8 +43,8 @@ public class PrestadorService {
         return usuarioRepository.save(usuario);
     }
 
-    public Optional<PrestadorEntity> getById(String codigo) {
-        return repository.findById(codigo);
+    public Optional<PrestadorEntity> findByDocumento(String codigo) {
+        return repository.findByDocumento(codigo);
     }
 
     public PrestadorEntity update(String codigo, PrestadorEntity prestador){
@@ -64,9 +64,5 @@ public class PrestadorService {
 
     public PrestadorEntity save(PrestadorEntity prestador) {
         return this.repository.save(prestador);
-    }
-
-    public boolean exists(String codigo) {
-        return repository.existsById(codigo);
     }
 }
