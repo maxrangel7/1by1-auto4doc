@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Profile;
 @Configuration
 @Profile("!test")
 public class AwsS3Config {
-    public static final String UPLOAD_BUCKET = "/upload";
-    public static final String TOMADOR_BUCKET = "/tomador";
+    public static final String UPLOAD_BUCKET = "upload";
+    public static final String TOMADOR_BUCKET = "tomador";
     @Value("${cloud.aws.region.static}")
     private String region;
 

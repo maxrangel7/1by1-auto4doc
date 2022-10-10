@@ -68,7 +68,7 @@ public class UsuarioService {
             UsuarioEmpresaEstabelecimentoEntity usuarioEmpresaEstabelecimento = new UsuarioEmpresaEstabelecimentoEntity();
             usuarioEmpresaEstabelecimento.setUsuId(id);
             usuarioEmpresaEstabelecimento.setEmpId(estabelecimento.getEmpresaId());
-            usuarioEmpresaEstabelecimento.setEstId(estabelecimento.getDocumento());
+            usuarioEmpresaEstabelecimento.setEstId(estabelecimento.getId());
             usuarioEmpresaEstabelecimentoRepository.saveAndFlush(usuarioEmpresaEstabelecimento);
         }
         return usuarioRepository.findById(id)

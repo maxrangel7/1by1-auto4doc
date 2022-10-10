@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface PrestadorRepository extends JpaRepository<PrestadorEntity, String> {
-    Optional<PrestadorEntity> findByDocumento(String documento);
+    Optional<PrestadorEntity> findById(String id);
 }
