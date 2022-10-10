@@ -47,7 +47,7 @@ public class TextractHandler {
         NFSeEntity nfse = new NFSeEntity();
         nfse.setCaminhoPDF(processId + ".pdf");
         nfse.setStatus("1");
-        Optional<UploadEntity> optionalUploadEntity = uploadService.findById(processId);
+        Optional<UploadEntity> optionalUploadEntity = uploadService.findById(processId.replace("upload/", ""));
         if(optionalUploadEntity.isEmpty()) {
             log.error("Não há upload pendente para essa mensagem");
             return;
@@ -269,12 +269,13 @@ public class TextractHandler {
                     indexVisited.add(i);
                     count++;
                 }
-                nfse.setDescricao(builder.substring(0, 255));
+                int size = Math.min(builder.length(), 255);
+                nfse.setDescricao(builder.substring(0, size));
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity("valor total servico", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("valor total servico")) {
-                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replace(",", ".")));
+                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replaceAll("[,.]", "")) / 100);
                 indexVisited.add(i);
                 continue;
             }
@@ -346,11 +347,12 @@ public class TextractHandler {
                 indexVisited.add(i + 5);
             }
 
-            if (TextSimilarityComparator.findSimilarity("outras informacoes", normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("outras informacoes")) {
+            if (TextSimilarityComparator.findSimilarity("outras informacoes", normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add("outras informacoes")) {
                 int localIndex = i + 1;
                 while (localIndex < contentLines.size()) {
-                    String normalized = normalizeString(contentLines.get(i));
-                    if (normalized.contains("esta nfs-e foi cancelada em")) {
+                    indexVisited.add(localIndex);
+                    String normalized = normalizeString(contentLines.get(localIndex));
+                    if (normalized.contains("foi cancelada em")) {
                         nfse.setCancelada("S");
                         break;
                     }
