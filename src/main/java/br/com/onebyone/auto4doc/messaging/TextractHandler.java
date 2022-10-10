@@ -79,30 +79,31 @@ public class TextractHandler {
         if (nfSeService.search(filter).size() > 0) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Nota fiscal já recepcionada");
-        }
-        Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findByDocumento(estabelecimento.getDocumento());
-        if (optionalEstabelecimento.isEmpty()) {
-            log.info("Estabelecimento não existe");
-            estabelecimentoService.save(estabelecimento);
-        }
-        Optional<PrestadorEntity> optionalPrestador = prestadorService.findByDocumento(prestador.getDocumento());
-        if (optionalPrestador.isEmpty()) {
-            log.info("Prestador não existe");
-            prestadorService.save(prestador);
-        }
-        if (prestador.getIndUploadBloqueado() == null || prestador.getIndUploadBloqueado() == 0) {
-            try {
-                log.info("Copiar arquivo de upload para tomador");
-                uploadService.copyNFSeToTomador(nfse);
-                nfse.setStatus(uploadEntity.getSituacao().toString());
-                nfSeService.saveNFSe(nfse);
-            } catch (Exception e) {
-                uploadEntity.setSituacao(UploadStatus.REJECTED);
-                uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente.");
-            }
         } else {
-            uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setObservacao("Envio de notas bloqueado para o prestador.");
+            Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findByDocumento(estabelecimento.getDocumento());
+            if (optionalEstabelecimento.isEmpty()) {
+                log.info("Estabelecimento não existe");
+                estabelecimentoService.save(estabelecimento);
+            }
+            Optional<PrestadorEntity> optionalPrestador = prestadorService.findByDocumento(prestador.getDocumento());
+            if (optionalPrestador.isEmpty()) {
+                log.info("Prestador não existe");
+                prestadorService.save(prestador);
+            }
+            if (prestador.getIndUploadBloqueado() == null || prestador.getIndUploadBloqueado() == 0) {
+                try {
+                    log.info("Copiar arquivo de upload para tomador");
+                    uploadService.copyNFSeToTomador(nfse);
+                    nfse.setStatus(uploadEntity.getSituacao().toString());
+                    nfSeService.saveNFSe(nfse);
+                } catch (Exception e) {
+                    uploadEntity.setSituacao(UploadStatus.REJECTED);
+                    uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente.");
+                }
+            } else {
+                uploadEntity.setSituacao(UploadStatus.REJECTED);
+                uploadEntity.setObservacao("Envio de notas bloqueado para o prestador.");
+            }
         }
         uploadService.saveUploadData(uploadEntity);
     }

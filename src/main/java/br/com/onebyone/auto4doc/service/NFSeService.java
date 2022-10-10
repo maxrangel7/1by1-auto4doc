@@ -119,7 +119,11 @@ public class NFSeService {
             nfses = this.search(nfseFilter);
         }
         List<String> filenames = nfses.stream().map(NFSeEntity::getCaminhoPDF).collect(Collectors.toList());
-        return this.documentService.download(filenames, AwsS3Config.UPLOAD_BUCKET);
+        if(filenames.isEmpty()) {
+            return null;
+        }
+        String bucketName = AwsS3Config.TOMADOR_BUCKET + "/" + nfses.get(0).getEstabelecimento();
+        return this.documentService.download(filenames, bucketName);
     }
 
     public SumarioEntity porEstabelecimento(String codigoEstabelecimento, String periodoDe, String periodoAte) {
