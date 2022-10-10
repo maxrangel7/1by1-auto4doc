@@ -3,13 +3,10 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
-import br.com.onebyone.auto4doc.db.entity.UploadEntity;
-import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
-import com.amazonaws.services.s3.AmazonS3;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -17,18 +14,14 @@ import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
-import org.joda.time.DateTime;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -41,12 +34,15 @@ public class NFSeService {
     private final SumarioRepository sumarioRepository;
     private final DocumentService documentService;
 
+    private final AwsS3Config awsS3Config;
+
     public NFSeService(NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
-                       DocumentService documentService) {
+                       DocumentService documentService, AwsS3Config awsS3Config) {
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
+        this.awsS3Config = awsS3Config;
     }
 
     public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
@@ -122,7 +118,7 @@ public class NFSeService {
         if(filenames.isEmpty()) {
             return null;
         }
-        String bucketName = AwsS3Config.TOMADOR_BUCKET + "/" + nfses.get(0).getEstabelecimento();
+        String bucketName = awsS3Config.getBaseBucketName() + AwsS3Config.TOMADOR_BUCKET + "/" + nfses.get(0).getEstabelecimento();
         return this.documentService.download(filenames, bucketName);
     }
 

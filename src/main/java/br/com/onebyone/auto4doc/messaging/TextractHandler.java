@@ -41,13 +41,18 @@ public class TextractHandler {
     }
 
     public void handle(String processId, String content) {
+        log.info("Recebendo mensagem da mensagem " + processId);
         PrestadorEntity prestador = new PrestadorEntity();
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         NFSeEntity nfse = new NFSeEntity();
         nfse.setCaminhoPDF(processId + ".pdf");
         nfse.setStatus("1");
-        UploadEntity uploadEntity = uploadService.findById(processId).orElse(new UploadEntity());
-
+        Optional<UploadEntity> optionalUploadEntity = uploadService.findById(processId);
+        if(optionalUploadEntity.isEmpty()) {
+            log.error("Não há upload pendente para essa mensagem");
+            return;
+        }
+        UploadEntity uploadEntity = optionalUploadEntity.get();
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
@@ -105,6 +110,7 @@ public class TextractHandler {
                 uploadEntity.setObservacao("Envio de notas bloqueado para o prestador.");
             }
         }
+        log.info("Atualizando status de upload: " + uploadEntity.toString());
         uploadService.saveUploadData(uploadEntity);
     }
 
