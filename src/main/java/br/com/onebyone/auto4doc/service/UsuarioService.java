@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -47,6 +48,24 @@ public class UsuarioService {
         usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
         return usuarioRepository.save(usuario);
     }
+
+    public UsuarioEntity criaUsuarioExterno(UsuarioEntity usuario) {
+        usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
+        usuario.setPerfil(10);
+        usuario.setExterno(true);
+        usuario.setTermoUsoAceito(true);
+        usuario.setDhTermoUsoAceito(LocalDate.now());
+        usuario.setPrimeiroAcesso(false);
+        UsuarioEntity novoUsuario = usuarioRepository.save(usuario);
+
+        // Add the new permission
+        UsuarioPermissaoEntity usuarioPermissao =
+                usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(novoUsuario.getId(), 10)));
+
+        return usuarioRepository.findById(usuarioPermissao.getUsuarioPermissaoId().getUsuarioId()).orElse(null);
+    }
+
+
 
     public UsuarioEntity alteraUsuario(Integer id, UsuarioEntity novoUsuario) {
         // Remove all user permissions from the database

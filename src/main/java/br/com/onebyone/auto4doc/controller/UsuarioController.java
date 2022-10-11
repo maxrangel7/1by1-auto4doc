@@ -47,8 +47,22 @@ public class UsuarioController {
     }
 
     @ApiOperation(value = "Cadastrar novo usuario no sistema")
+    @PostMapping("/externo")
+    public ResponseEntity<?> criarUsuarioExterno(@RequestBody UsuarioEntity usuario){
+        try {
+            UsuarioEntity usuarioExterno = usuarioService.criaUsuarioExterno(usuario);
+            return ResponseEntity.ok(usuarioExterno);
+        } catch (Exception e){
+            // return ResponseEntity.internalServerError().build();
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(e.toString());
+        }
+    }
+
+    @ApiOperation(value = "Alterar usuario no sistema")
     @PutMapping("/{id}")
-    public ResponseEntity alterarUsuario(@PathVariable Integer id, @RequestBody UsuarioEntity usuario){
+    public ResponseEntity<?> alterarUsuario(@PathVariable Integer id, @RequestBody UsuarioEntity usuario){
         try {
             UsuarioEntity usuarioAlterado = usuarioService.alteraUsuario(id, usuario);
             return ResponseEntity.ok(usuarioAlterado);
@@ -145,14 +159,13 @@ public class UsuarioController {
             usuarioService.resetPassword(usuario.getEmail());
             return ResponseEntity.ok().build();
         } catch (Exception e){
-            System.out.println(e);
             return ResponseEntity.internalServerError().build();
         }
     }
 
     @ApiOperation(value = "Alterar senha do usuário")
     @PutMapping("/altera-senha")
-    public ResponseEntity changePassword(Authentication authentication, @RequestBody UsuarioAlteraSenhaDTO alteraSenha){
+    public ResponseEntity<?> changePassword(Authentication authentication, @RequestBody UsuarioAlteraSenhaDTO alteraSenha){
         try {
             UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
             if(usuario == null) {
@@ -163,7 +176,6 @@ public class UsuarioController {
         } catch (UsuarioException e){
             return ResponseEntity.badRequest().build();
         } catch (Exception e){
-            System.out.println(e);
             return ResponseEntity.internalServerError().build();
         }
     }

@@ -1,7 +1,7 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.service.PrestadorService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -24,37 +24,50 @@ import java.util.Optional;
 @Api(value = "Prestadores")
 @RestController
 @CrossOrigin(origins = "*")
+@RequestMapping(value = "/prestadores")
 public class PrestadorController {
-    private final PrestadorService service;
+    private final PrestadorService prestadorService;
 
-    public PrestadorController(PrestadorService service) {
-        this.service = service;
+    public PrestadorController(PrestadorService prestadorService) {
+        this.prestadorService = prestadorService;
     }
 
-    @GetMapping("/prestadores")
+    @GetMapping("/all")
     public ResponseEntity<Page<PrestadorEntity>> getAll(Pageable page) {
-        return new ResponseEntity<>(service.getAll(page), HttpStatus.OK);
+        return new ResponseEntity<>(prestadorService.getAll(page), HttpStatus.OK);
     }
 
-    @ApiOperation(value = "Cadastrar novo usuario no sistema")
-    @PostMapping("/prestadores/usuarios")
-    public ResponseEntity criarUsuarioExterno(@RequestBody UsuarioEntity usuario){
+    @GetMapping
+    public ResponseEntity<Page<PrestadorPorEmpresaEstabelecimentoEntity>> getPrestadorByEmpresaEstabelecimento(
+            @RequestParam("empresa") String empresa,
+            @RequestParam(value="estabelecimento", required=false) String estabelecimento,
+            Pageable page) {
         try {
-            UsuarioEntity usuarioExterno = service.criaUsuarioExterno(usuario);
-            return ResponseEntity.ok(usuarioExterno);
-        } catch (Exception e){
-            // return ResponseEntity.internalServerError().build();
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(e.toString());
+            Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, page);
+            return ResponseEntity.ok(prestadores);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
         }
     }
 
+    @GetMapping("/{codigo}")
+    public ResponseEntity<PrestadorEntity> getByCodigo(@PathVariable String codigo) {
+        Optional<PrestadorEntity> result = prestadorService.findById(codigo);
+        return result.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{codigo}")
+    public ResponseEntity<PrestadorEntity> update(@PathVariable("codigo") String codigo,
+                                                  @RequestBody PrestadorEntity prestador) {
+        PrestadorEntity updated = prestadorService.update(codigo, prestador);
+        return updated != null? ResponseEntity.ok().body(updated) : ResponseEntity.notFound().build();
+    }
+
     @ApiOperation(value = "Retornar lista de prestadores em formato xlsx")
-    @GetMapping("/prestadores/excel")
+    @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> export() {
         try {
-            File file = service.export(service.getAll(Pageable.unpaged()).getContent());
+            File file = prestadorService.export(prestadorService.getAll(Pageable.unpaged()).getContent());
             Path path = Paths.get(file.getAbsolutePath());
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
@@ -72,18 +85,5 @@ public class PrestadorController {
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
         }
-    }
-
-    @GetMapping("/prestadores/{codigo}")
-    public ResponseEntity<PrestadorEntity> getByCodigo(@PathVariable String codigo) {
-        Optional<PrestadorEntity> result = service.findById(codigo);
-        return result.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    @PutMapping("/prestadores/{codigo}")
-    public ResponseEntity<PrestadorEntity> update(@PathVariable("codigo") String codigo,
-                                                  @RequestBody PrestadorEntity prestador) {
-        PrestadorEntity updated = service.update(codigo, prestador);
-        return updated != null? ResponseEntity.ok().body(updated) : ResponseEntity.notFound().build();
     }
 }
