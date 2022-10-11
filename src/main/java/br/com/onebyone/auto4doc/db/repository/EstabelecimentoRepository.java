@@ -12,5 +12,5 @@ import java.util.Optional;
 public interface EstabelecimentoRepository extends JpaRepository<EstabelecimentoEntity, String> {
     Page<EstabelecimentoEntity> findByEmpresaId(String empresa, Pageable page);
 
-    Optional<EstabelecimentoEntity> findByDocumento(String documento);
+    Optional<EstabelecimentoEntity> findById(String id);
 }

@@ -48,7 +48,7 @@ public class TextractHandler {
         nfse.setCaminhoPDF(processId + ".pdf");
         nfse.setStatus("1");
         Optional<UploadEntity> optionalUploadEntity = uploadService.findById(processId.replace("upload/", ""));
-        if(optionalUploadEntity.isEmpty()) {
+        if (optionalUploadEntity.isEmpty()) {
             log.error("Não há upload pendente para essa mensagem");
             return;
         }
@@ -77,20 +77,20 @@ public class TextractHandler {
         uploadService.saveUploadData(uploadEntity);
 
         NFSeFilter filter = new NFSeFilter();
-        filter.setEstabelecimento(estabelecimento.getDocumento());
-        filter.setPrestador(prestador.getDocumento());
+        filter.setEstabelecimento(estabelecimento.getId());
+        filter.setPrestador(prestador.getId());
         filter.setNumeroNota(nfse.getNumeroNota());
 
         if (nfSeService.search(filter).size() > 0) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Nota fiscal já recepcionada");
         } else {
-            Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findByDocumento(estabelecimento.getDocumento());
+            Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getId());
             if (optionalEstabelecimento.isEmpty()) {
                 log.info("Estabelecimento não existe");
                 estabelecimentoService.save(estabelecimento);
             }
-            Optional<PrestadorEntity> optionalPrestador = prestadorService.findByDocumento(prestador.getDocumento());
+            Optional<PrestadorEntity> optionalPrestador = prestadorService.findById(prestador.getId());
             if (optionalPrestador.isEmpty()) {
                 log.info("Prestador não existe");
                 prestadorService.save(prestador);
@@ -99,7 +99,9 @@ public class TextractHandler {
                 try {
                     log.info("Copiar arquivo de upload para tomador");
                     uploadService.copyNFSeToTomador(nfse);
-                    nfse.setStatus(uploadEntity.getSituacao().toString());
+                    nfse.setStatus(uploadEntity.getSituacao().getLabel());
+                    nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
+                    nfse.setDhRecepcao(LocalDate.now());
                     nfSeService.saveNFSe(nfse);
                 } catch (Exception e) {
                     uploadEntity.setSituacao(UploadStatus.REJECTED);
@@ -135,8 +137,9 @@ public class TextractHandler {
                 isInvoice = true;
             }
 
-            if (normalizedContent.startsWith("prefeitura municipal de") || (normalizedContent.startsWith("prefeitura do municipio de"))) {
-                String[] stringParts = normalizedContent.split(" de ");
+            if (normalizedContent.startsWith("prefeitura municipal de") || (normalizedContent.startsWith("prefeitura do municipio de") || normalizedContent.startsWith("prefeitura da cidade do"))) {
+                String splitter = normalizedContent.contains(" de ") ? " de " : " do ";
+                String[] stringParts = normalizedContent.split(splitter);
                 String city = stringParts[stringParts.length - 1];
                 //TODO criar um registro de cidades atendidas
                 if (!city.equals("sao paulo") && !city.equals("campinas")) {
@@ -210,13 +213,13 @@ public class TextractHandler {
                             document = document[0].split(" ");
                         }
                         String documentValue = document[1].replaceAll("[^0-9]", "");
-                        prestador.setDocumento(documentValue);
+                        prestador.setId(documentValue);
                         nfse.setPrestador(documentValue);
                     } else if (TextSimilarityComparator.findSimilarity("nome/razao social", normalizeString(document[0])) > THRESHOLD_COMPARISON) {
                         prestador.setNome(document[1]);
                     }
                     indexVisited.add(line);
-                    if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getDocumento())) {
+                    if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
                         break;
                     }
                 }
@@ -234,11 +237,11 @@ public class TextractHandler {
                             document = document[0].split(" ");
                         }
                         String documentValue = document[1].replaceAll("[^0-9]", "");
-                        estabelecimento.setDocumento(documentValue);
+                        estabelecimento.setId(documentValue);
                         nfse.setEstabelecimento(documentValue);
                     }
                     indexVisited.add(line);
-                    if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getDocumento())) {
+                    if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
                     }
                 }
@@ -275,13 +278,13 @@ public class TextractHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity("valor total servico", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("valor total servico")) {
-                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replaceAll("[,.]", "")) / 100);
+                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / 100);
                 indexVisited.add(i);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity("valor total nota", normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON && labelVisited.add("valor total nota")) {
-                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replaceAll("[,.]", "")) / 100);
+                nfse.setValorServico(Double.parseDouble(normalizedContent.split("r\\$ ")[1].replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / 100);
                 indexVisited.add(i);
                 continue;
             }
@@ -300,7 +303,7 @@ public class TextractHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity("valor total deducoes (r$)", normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add("valor total deducoes")) {
-                nfse.setValorDeducao(Double.parseDouble(contentLines.get(i + 5).replace(",", ".")));
+                nfse.setValorDeducao(Double.parseDouble(contentLines.get(i + 5).replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / 100);
                 indexVisited.add(i + 5);
                 continue;
             }
@@ -311,7 +314,7 @@ public class TextractHandler {
 
             if ((TextSimilarityComparator.findSimilarity("aliquota (%)", normalizedContent) > THRESHOLD_COMPARISON ||
                     TextSimilarityComparator.findSimilarity("aliquota issqn:", normalizedContent) > THRESHOLD_COMPARISON) && labelVisited.add("aliquota iss")) {
-                nfse.setAliqIss(Double.parseDouble(contentLines.get(i + 5).replace(",", ".").replace("%", "")));
+                nfse.setAliqIss(Double.parseDouble(contentLines.get(i + 5).replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / 100);
                 indexVisited.add(i + 5);
                 continue;
             }

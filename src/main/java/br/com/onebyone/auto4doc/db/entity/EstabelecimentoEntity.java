@@ -29,7 +29,7 @@ public class EstabelecimentoEntity implements Serializable {
     @JsonProperty("id")
     @Column(name = "CPF_CNPJ")
     @SheetColumnName(name = "CPF/CNPJ")
-    private String documento;
+    private String id;
 
     @SheetColumnName(name = "Nome")
     private String nome;
@@ -49,11 +49,11 @@ public class EstabelecimentoEntity implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EstabelecimentoEntity that = (EstabelecimentoEntity) o;
-        return documento.equals(that.documento);
+        return id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(documento);
+        return Objects.hash(id);
     }
 }

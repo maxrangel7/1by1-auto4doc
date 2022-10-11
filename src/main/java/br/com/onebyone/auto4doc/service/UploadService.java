@@ -57,7 +57,7 @@ public class UploadService {
                     );
             try {
                 log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
-                String prestadorBucket = awsS3Config.getBaseBucketName() + AwsS3Config.UPLOAD_BUCKET;
+                String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
                 this.documentService.sendFileToS3(file, filenameToSend, prestadorBucket);
             } catch (Exception e) {
                 log.error(e.getMessage());
@@ -79,22 +79,23 @@ public class UploadService {
 
     public File getNFSeFile(String id) throws Exception {
         UploadEntity upload = this.uploadRepository.findById(id).orElseThrow(Exception::new);
-        String prestadorBucket = awsS3Config.getBaseBucketName() + AwsS3Config.UPLOAD_BUCKET;
-        return this.documentService.download(List.of(upload.getNomeArquivo()), prestadorBucket);
+        String filename = upload.getId() + ".pdf";
+        String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
+        return this.documentService.download(List.of(filename), prestadorBucket);
     }
 
     public void deleteUploadData(String id) throws Exception {
         UploadEntity upload = this.uploadRepository.findById(id).orElseThrow(Exception::new);
-        if(!upload.getSituacao().equals(UploadStatus.REJECTED)) {
+        if (!upload.getSituacao().equals(UploadStatus.REJECTED)) {
             throw new IllegalArgumentException("Somente upload com situação 'Rejeitado' pode ser excluído");
         }
         uploadRepository.delete(upload);
     }
 
     public void copyNFSeToTomador(NFSeEntity nfSeEntity) {
-        String prestadorBucket = awsS3Config.getBaseBucketName().replace("//", "") + AwsS3Config.UPLOAD_BUCKET;
-        String tomadorBucket = awsS3Config.getBaseBucketName() + AwsS3Config.TOMADOR_BUCKET + "/" + nfSeEntity.getEstabelecimento();
-        String key = nfSeEntity.getCaminhoPDF().replace("upload/", "");
+        String prestadorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String tomadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfSeEntity.getEstabelecimento();
+        String key = nfSeEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
         log.info(String.format("Copiando %s para o bucket %s", key, tomadorBucket));
         documentService.copyFileToBucket(prestadorBucket, tomadorBucket, key);
         log.info(String.format("Documento %s copiado para o bucket de tomador", nfSeEntity.getEstabelecimento()));

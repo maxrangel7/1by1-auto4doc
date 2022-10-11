@@ -25,7 +25,7 @@ public class PrestadorEntity implements Serializable {
     @Id
     @Column(name = "CPF_CNPJ")
     @SheetColumnName(name = "CPF/CNPJ")
-    private String documento;
+    private String id;
 
     @Column(name = "NOME")
     @SheetColumnName(name = "Nome")
@@ -40,11 +40,11 @@ public class PrestadorEntity implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PrestadorEntity that = (PrestadorEntity) o;
-        return documento.equals(that.documento);
+        return id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(documento);
+        return Objects.hash(id);
     }
 }

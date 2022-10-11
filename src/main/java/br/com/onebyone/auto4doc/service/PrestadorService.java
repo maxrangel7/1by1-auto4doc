@@ -55,8 +55,8 @@ public class PrestadorService {
         return usuarioRepository.findById(usuarioPermissao.getUsuarioPermissaoId().getUsuarioId()).orElse(null);
     }
 
-    public Optional<PrestadorEntity> findByDocumento(String codigo) {
-        return repository.findByDocumento(codigo);
+    public Optional<PrestadorEntity> findById(String codigo) {
+        return repository.findById(codigo);
     }
 
     public PrestadorEntity update(String codigo, PrestadorEntity prestador){
