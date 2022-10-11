@@ -118,7 +118,7 @@ public class NFSeService {
         if(filenames.isEmpty()) {
             return null;
         }
-        String bucketName = awsS3Config.getBaseBucketName() + nfses.get(0).getEstabelecimento();
+        String bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfses.get(0).getEstabelecimento();
         return this.documentService.download(filenames, bucketName);
     }
 

@@ -79,8 +79,9 @@ public class UploadService {
 
     public File getNFSeFile(String id) throws Exception {
         UploadEntity upload = this.uploadRepository.findById(id).orElseThrow(Exception::new);
+        String filename = upload.getId() + ".pdf";
         String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
-        return this.documentService.download(List.of(upload.getNomeArquivo()), prestadorBucket);
+        return this.documentService.download(List.of(filename), prestadorBucket);
     }
 
     public void deleteUploadData(String id) throws Exception {
