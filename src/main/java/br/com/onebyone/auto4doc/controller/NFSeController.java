@@ -83,9 +83,11 @@ public class NFSeController {
     }
 
     @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
-    @GetMapping("/view")
-    public ResponseEntity<Object> viewPdf(NFSeFilter nfSeFilter) {
-        File file = nfseService.downloadNFSe(nfSeFilter);
+    @GetMapping("/view/{id}")
+    public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
+        NFSeFilter filter = new NFSeFilter();
+        filter.setId(id);
+        File file = nfseService.downloadNFSe(filter);
         if (file != null) {
             try {
                 Path path = Paths.get(file.getAbsolutePath());

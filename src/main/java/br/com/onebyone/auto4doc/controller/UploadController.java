@@ -25,7 +25,7 @@ import java.nio.file.Paths;
 @Api(value = "Upload")
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping(value = "/upload")
+@RequestMapping(value = "/uploads")
 public class UploadController {
 
     private final UploadService uploadService;
