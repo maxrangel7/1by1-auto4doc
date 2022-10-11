@@ -272,7 +272,7 @@ public class TextractHandler {
                     indexVisited.add(i);
                     count++;
                 }
-                int size = Math.min(builder.length() - 1, 255);
+                int size = Math.min(builder.length(), 255);
                 nfse.setDescricao(builder.substring(0, size));
                 continue;
             }
