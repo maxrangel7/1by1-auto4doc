@@ -2,7 +2,10 @@ package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioPermissaoEntity;
+import br.com.onebyone.auto4doc.db.model.UsuarioPermissaoId;
 import br.com.onebyone.auto4doc.db.repository.PrestadorRepository;
+import br.com.onebyone.auto4doc.db.repository.UsuarioPermissaoRepository;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
@@ -24,10 +27,12 @@ import java.util.Optional;
 public class PrestadorService {
     private final PrestadorRepository repository;
     private final UsuarioRepository usuarioRepository;
+    private final UsuarioPermissaoRepository usuarioPermissaoRepository;
 
-    public PrestadorService(PrestadorRepository repository, UsuarioRepository usuarioRepository) {
+    public PrestadorService(PrestadorRepository repository, UsuarioRepository usuarioRepository, UsuarioPermissaoRepository usuarioPermissaoRepository) {
         this.repository = repository;
         this.usuarioRepository = usuarioRepository;
+        this.usuarioPermissaoRepository = usuarioPermissaoRepository;
     }
 
     public Page<PrestadorEntity> getAll(Pageable page) {
@@ -40,7 +45,14 @@ public class PrestadorService {
         usuario.setExterno(true);
         usuario.setTermoUsoAceito(true);
         usuario.setDhTermoUsoAceito(LocalDate.now());
-        return usuarioRepository.save(usuario);
+        usuario.setPrimeiroAcesso(false);
+        UsuarioEntity novoUsuario = usuarioRepository.save(usuario);
+
+        // Add the new permission
+        UsuarioPermissaoEntity usuarioPermissao =
+                usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(novoUsuario.getId(), 10)));
+
+        return usuarioRepository.findById(usuarioPermissao.getUsuarioPermissaoId().getUsuarioId()).orElse(null);
     }
 
     public Optional<PrestadorEntity> findByDocumento(String codigo) {
