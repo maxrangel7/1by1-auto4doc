@@ -1,8 +1,9 @@
 package br.com.onebyone.auto4doc.controller;
 
-import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.service.UploadService;
+import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.core.io.ByteArrayResource;
@@ -29,9 +30,12 @@ import java.nio.file.Paths;
 public class UploadController {
 
     private final UploadService uploadService;
+    private final UsuarioService usuarioService;
 
-    public UploadController(UploadService uploadService) {
+    public UploadController(UploadService uploadService,
+                            UsuarioService usuarioService) {
         this.uploadService = uploadService;
+        this.usuarioService = usuarioService;
     }
 
     @ApiOperation(value = "Enviar notas para arquivo S3")
@@ -40,7 +44,8 @@ public class UploadController {
         if (authentication == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        boolean b = uploadService.sendNFSeToS3(authentication.getName(), fileToUpload);
+        UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
+        boolean b = uploadService.sendNFSeToS3(usuario, fileToUpload);
         return b ? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
     }
 

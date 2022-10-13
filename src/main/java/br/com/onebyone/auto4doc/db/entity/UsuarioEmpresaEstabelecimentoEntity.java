@@ -1,9 +1,6 @@
 package br.com.onebyone.auto4doc.db.entity;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
 import javax.persistence.*;
 import java.util.Objects;
@@ -11,7 +8,6 @@ import java.util.Objects;
 @Getter
 @Setter
 @ToString
-@RequiredArgsConstructor
 @Entity
 @Table(name = "usu_emp_est_tab")
 public class UsuarioEmpresaEstabelecimentoEntity {
@@ -20,13 +16,19 @@ public class UsuarioEmpresaEstabelecimentoEntity {
     private Integer id;
 
     @Column(name = "usu_id")
-    private Integer usuId;
+    private Integer usuarioId;
 
     @Column(name = "emp_id")
-    private String empId;
+    private String empresaId;
 
     @Column(name = "est_id")
-    private String estId;
+    private String estabelecimentoId;
+
+    public UsuarioEmpresaEstabelecimentoEntity(Integer usuarioId, String empresaId, String estabelecimentoId) {
+        this.usuarioId = usuarioId;
+        this.empresaId = empresaId;
+        this.estabelecimentoId = estabelecimentoId;
+    }
 
     @Override
     public boolean equals(Object o) {

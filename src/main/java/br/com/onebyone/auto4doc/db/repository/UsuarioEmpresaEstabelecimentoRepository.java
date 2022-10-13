@@ -6,5 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface UsuarioEmpresaEstabelecimentoRepository extends JpaRepository<UsuarioEmpresaEstabelecimentoEntity, Integer> {
-    List<UsuarioEmpresaEstabelecimentoEntity> findByUsuId(Integer id);
+    List<UsuarioEmpresaEstabelecimentoEntity> findByUsuarioId(Integer id);
 }

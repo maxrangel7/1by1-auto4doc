@@ -3,19 +3,21 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
-import br.com.onebyone.auto4doc.db.repository.dynamodb.UploadRepository;
+import br.com.onebyone.auto4doc.db.repository.UploadRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.joda.time.DateTime;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -37,24 +39,23 @@ public class UploadService {
         return this.uploadRepository.save(upload);
     }
 
-    public Optional<UploadEntity> findById(String processId) {
+    public Optional<UploadEntity> findById(UUID processId) {
         return this.uploadRepository.findById(processId);
     }
 
-    public Page<UploadEntity> findByUsuario(String usuario, Pageable pageable) {
-        return this.uploadRepository.findByUsuario(usuario, pageable);
+    public Page<UploadEntity> findByUsuario(String email, Pageable pageable) {
+        return this.uploadRepository.findByUsuarioEmail(email, pageable);
     }
 
-    public boolean sendNFSeToS3(String user, MultipartFile[] filesToUpload) {
+    public boolean sendNFSeToS3(UsuarioEntity user, MultipartFile[] filesToUpload) {
         log.info("Sending files to S3");
         for (MultipartFile file : filesToUpload) {
             log.info(String.format("Sending file %s to S3 with %s bytes", file.getOriginalFilename(), file.getSize()));
             UploadEntity upload = createBaseUploadEntity(user, file);
             upload = saveUploadData(upload);
-            String filenameToSend = upload.getId()
+            String filenameToSend = upload.getId().toString()
                     .concat(Objects.requireNonNull(file.getOriginalFilename())
-                            .substring(file.getOriginalFilename().length() - 4)
-                    );
+                            .substring(file.getOriginalFilename().length() - 4));
             try {
                 log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
                 String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
@@ -68,24 +69,24 @@ public class UploadService {
         return true;
     }
 
-    private UploadEntity createBaseUploadEntity(String user, MultipartFile file) {
+    private UploadEntity createBaseUploadEntity(UsuarioEntity user, MultipartFile file) {
         UploadEntity upload = new UploadEntity();
         upload.setUsuario(user);
-        upload.setDataEnvio(new DateTime().toString());
+        upload.setDataEnvio(LocalDate.now());
         upload.setNomeArquivo(file.getOriginalFilename());
         upload.setSituacao(UploadStatus.PROCESSING);
         return upload;
     }
 
     public File getNFSeFile(String id) throws Exception {
-        UploadEntity upload = this.uploadRepository.findById(id).orElseThrow(Exception::new);
+        UploadEntity upload = this.uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
         String filename = upload.getId() + ".pdf";
         String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
         return this.documentService.download(List.of(filename), prestadorBucket);
     }
 
     public void deleteUploadData(String id) throws Exception {
-        UploadEntity upload = this.uploadRepository.findById(id).orElseThrow(Exception::new);
+        UploadEntity upload = this.uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
         if (!upload.getSituacao().equals(UploadStatus.REJECTED)) {
             throw new IllegalArgumentException("Somente upload com situação 'Rejeitado' pode ser excluído");
         }

@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.db.entity;
 
+import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.util.SheetColumnName;
 import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -123,7 +124,11 @@ public class NFSeEntity implements Serializable {
     private String caminhoPDF;
 
     @Column(name = "status")
+    @Enumerated(EnumType.STRING)
     @SheetColumnName(name = "Status da nota")
-    private String status;
+    private UploadStatus status;
 
+    @OneToOne
+    @JoinColumn(name = "upload_id", referencedColumnName = "id")
+    private UploadEntity upload;
 }

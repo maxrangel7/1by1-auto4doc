@@ -1,15 +1,15 @@
 package br.com.onebyone.auto4doc.messaging;
 
-import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
-import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.entity.*;
+import br.com.onebyone.auto4doc.db.model.EmpEstabPrestId;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import br.com.onebyone.auto4doc.service.PrestadorService;
 import br.com.onebyone.auto4doc.service.UploadService;
+import br.com.onebyone.auto4doc.util.Generator;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -17,6 +17,7 @@ import org.springframework.util.StringUtils;
 
 import java.text.Normalizer;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -33,7 +34,7 @@ public class TextractHandler {
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
                            NFSeService nfSeService,
-                           UploadService uploadService) {
+                           UploadService uploadService, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
@@ -46,8 +47,8 @@ public class TextractHandler {
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         NFSeEntity nfse = new NFSeEntity();
         nfse.setCaminhoPDF(processId + ".pdf");
-        nfse.setStatus("1");
-        Optional<UploadEntity> optionalUploadEntity = uploadService.findById(processId.replace("upload/", ""));
+        nfse.setStatus(UploadStatus.RECEIVED);
+        Optional<UploadEntity> optionalUploadEntity = uploadService.findById(UUID.fromString(processId.replace("upload/", "")));
         if (optionalUploadEntity.isEmpty()) {
             log.error("Não há upload pendente para essa mensagem");
             return;
@@ -72,7 +73,7 @@ public class TextractHandler {
         uploadEntity.setRazaoSocial(estabelecimento.getNome());
         uploadEntity.setNumeroNota(nfse.getNumeroNota().toString());
         uploadEntity.setSerieNota(nfse.getSerie());
-        uploadEntity.setDataEmissao(nfse.getDhEmissao().toString());
+        uploadEntity.setDataEmissao(nfse.getDhEmissao());
         uploadEntity.setSituacao(UploadStatus.RECEIVED);
         uploadService.saveUploadData(uploadEntity);
 
@@ -80,40 +81,60 @@ public class TextractHandler {
         filter.setEstabelecimento(estabelecimento.getId());
         filter.setPrestador(prestador.getId());
         filter.setNumeroNota(nfse.getNumeroNota());
+        Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getId());
+        if (optionalEstabelecimento.isEmpty()) {
+            uploadEntity.setSituacao(UploadStatus.REJECTED);
+            uploadEntity.setObservacao("Envio de notas bloqueado para o prestador.");
+            uploadService.saveUploadData(uploadEntity);
+            return;
+        }
 
         if (nfSeService.search(filter).size() > 0) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Nota fiscal já recepcionada");
-        } else {
-            Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getId());
-            if (optionalEstabelecimento.isEmpty()) {
-                log.info("Estabelecimento não existe");
-                estabelecimentoService.save(estabelecimento);
-            }
-            Optional<PrestadorEntity> optionalPrestador = prestadorService.findById(prestador.getId());
-            if (optionalPrestador.isEmpty()) {
-                log.info("Prestador não existe");
-                prestadorService.save(prestador);
-            }
-            if (prestador.getIndUploadBloqueado() == null || prestador.getIndUploadBloqueado() == 0) {
-                try {
-                    log.info("Copiar arquivo de upload para tomador");
-                    uploadService.copyNFSeToTomador(nfse);
-                    nfse.setStatus(uploadEntity.getSituacao().getLabel());
-                    nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
-                    nfse.setDhRecepcao(LocalDate.now());
-                    nfSeService.saveNFSe(nfse);
-                } catch (Exception e) {
-                    uploadEntity.setSituacao(UploadStatus.REJECTED);
-                    uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente.");
-                }
-            } else {
+            uploadService.saveUploadData(uploadEntity);
+            return;
+        }
+
+        Optional<PrestadorEntity> optionalPrestador = prestadorService.findById(prestador.getId());
+        if (optionalPrestador.isEmpty()) {
+            log.info("Prestador não existe");
+            prestadorService.save(prestador);
+        }
+
+        if (!isEnableToSend(prestador, estabelecimento, nfse, uploadEntity)) return;
+
+        try {
+            log.info("Copiar arquivo de upload para tomador");
+            uploadService.copyNFSeToTomador(nfse);
+            nfse.setStatus(uploadEntity.getSituacao());
+            nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
+            nfse.setDhRecepcao(LocalDate.now());
+            nfSeService.saveNFSe(nfse);
+        } catch (Exception e) {
+            uploadEntity.setSituacao(UploadStatus.REJECTED);
+            uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente");
+        }
+
+        log.info("Atualizando status de upload: " + uploadEntity.toString());
+        uploadEntity.setProtocolo(Generator.getProtocolNumber());
+        uploadService.saveUploadData(uploadEntity);
+    }
+
+    private boolean isEnableToSend(PrestadorEntity prestador, EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) {
+        if (prestador.getIndUploadBloqueado()) {
+            String[] time = estabelecimento.getHora().split(":");
+            int hour = Integer.parseInt(time[0]);
+            int minute = Integer.parseInt(time[1]);
+            LocalDateTime limitDate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(), Integer.parseInt(estabelecimento.getDia()), hour, minute);
+            if(nfse.getDhEmissao().toEpochDay() > limitDate.toLocalDate().toEpochDay()) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
-                uploadEntity.setObservacao("Envio de notas bloqueado para o prestador.");
+                uploadEntity.setObservacao("Nota fiscal fora do prazo");
+                uploadService.saveUploadData(uploadEntity);
+                return false;
             }
         }
-        log.info("Atualizando status de upload: " + uploadEntity.toString());
-        uploadService.saveUploadData(uploadEntity);
+        return true;
     }
 
     private Boolean handleInvoiceInformation(String content,

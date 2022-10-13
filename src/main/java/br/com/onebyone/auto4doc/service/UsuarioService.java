@@ -37,7 +37,10 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final MailConfig mailConfig;
 
-    UsuarioService(UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository, UsuarioPermissaoRepository usuarioPermissaoRepository, UsuarioRepository usuarioRepository, MailConfig mailConfig) {
+    UsuarioService(UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository,
+                   UsuarioPermissaoRepository usuarioPermissaoRepository,
+                   UsuarioRepository usuarioRepository,
+                   MailConfig mailConfig) {
         this.usuarioEmpresaEstabelecimentoRepository = usuarioEmpresaEstabelecimentoRepository;
         this.usuarioPermissaoRepository = usuarioPermissaoRepository;
         this.usuarioRepository = usuarioRepository;
@@ -66,7 +69,6 @@ public class UsuarioService {
     }
 
 
-
     public UsuarioEntity alteraUsuario(Integer id, UsuarioEntity novoUsuario) {
         // Remove all user permissions from the database
         List<UsuarioPermissaoEntity> usuarioPermissaoEntities =
@@ -79,15 +81,13 @@ public class UsuarioService {
 
         // Remove all user estabelecimentos from the database
         List<UsuarioEmpresaEstabelecimentoEntity> usuarioEmpresaEstabelecimentoEntities =
-                usuarioEmpresaEstabelecimentoRepository.findByUsuId(id);
+                usuarioEmpresaEstabelecimentoRepository.findByUsuarioId(id);
         usuarioEmpresaEstabelecimentoRepository.deleteAll(usuarioEmpresaEstabelecimentoEntities);
 
         // Add the new estabelecimentos
         for (EstabelecimentoEntity estabelecimento : novoUsuario.getEstabelecimentos()) {
-            UsuarioEmpresaEstabelecimentoEntity usuarioEmpresaEstabelecimento = new UsuarioEmpresaEstabelecimentoEntity();
-            usuarioEmpresaEstabelecimento.setUsuId(id);
-            usuarioEmpresaEstabelecimento.setEmpId(estabelecimento.getEmpresaId());
-            usuarioEmpresaEstabelecimento.setEstId(estabelecimento.getId());
+            UsuarioEmpresaEstabelecimentoEntity usuarioEmpresaEstabelecimento =
+                    new UsuarioEmpresaEstabelecimentoEntity(id, estabelecimento.getEmpresaId(), estabelecimento.getId());
             usuarioEmpresaEstabelecimentoRepository.saveAndFlush(usuarioEmpresaEstabelecimento);
         }
         return usuarioRepository.findById(id)
