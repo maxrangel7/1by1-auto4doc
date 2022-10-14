@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Optional;
 
 @Api(value = "Prestadores")
@@ -37,11 +38,18 @@ public class PrestadorController {
         return new ResponseEntity<>(prestadorService.getAll(page), HttpStatus.OK);
     }
 
+    @GetMapping("/{codigo}")
+    public ResponseEntity<PrestadorEntity> getByCodigo(@PathVariable String codigo) {
+        Optional<PrestadorEntity> result = prestadorService.findById(codigo);
+        return result.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @GetMapping
     public ResponseEntity<Page<PrestadorPorEmpresaEstabelecimentoEntity>> getPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
             @RequestParam(value="estabelecimento", required=false) String estabelecimento,
-            Pageable page) {
+            Pageable page)
+    {
         try {
             Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, page);
             return ResponseEntity.ok(prestadores);
@@ -50,36 +58,47 @@ public class PrestadorController {
         }
     }
 
-    @GetMapping("/{codigo}")
-    public ResponseEntity<PrestadorEntity> getByCodigo(@PathVariable String codigo) {
-        Optional<PrestadorEntity> result = prestadorService.findById(codigo);
-        return result.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
     @PutMapping("/{codigo}")
-    public ResponseEntity<PrestadorEntity> update(@PathVariable("codigo") String codigo,
-                                                  @RequestBody PrestadorEntity prestador) {
-        PrestadorEntity updated = prestadorService.update(codigo, prestador);
+    public ResponseEntity<PrestadorPorEmpresaEstabelecimentoEntity> updatePrestadorByEmpresaEstabelecimento(
+            @PathVariable("codigo") String codigo,
+            @RequestBody PrestadorPorEmpresaEstabelecimentoEntity porEmpresaEstabelecimento) {
+        PrestadorPorEmpresaEstabelecimentoEntity updated = prestadorService.updatePrestadorPorEmpresaEstabelecimento(porEmpresaEstabelecimento);
         return updated != null? ResponseEntity.ok().body(updated) : ResponseEntity.notFound().build();
     }
 
     @ApiOperation(value = "Retornar lista de prestadores em formato xlsx")
     @GetMapping("/excel")
-    public ResponseEntity<ByteArrayResource> export() {
-        try {
-            File file = prestadorService.export(prestadorService.getAll(Pageable.unpaged()).getContent());
-            Path path = Paths.get(file.getAbsolutePath());
-            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+    public ResponseEntity<ByteArrayResource> exportPrestadorByEmpresaEstabelecimento(
+            @RequestParam("empresa") String empresa,
+            @RequestParam(value="estabelecimento", required=false) String estabelecimento)
+    {
+        List<PrestadorPorEmpresaEstabelecimentoEntity> prestadorList =
+                prestadorService.getPrestadorByEmpresaEstabelecimento(empresa,estabelecimento,Pageable.unpaged())
+                        .getContent();
+        if (prestadorList.isEmpty()){
+            // No data
+            return ResponseEntity.notFound().build();
+        }
 
-            HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,"Content-Disposition");
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename=\""+file.getName()+"\"");
-            ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
-                    .contentType(MediaType.valueOf("application/vnd.ms-excel"))
-                    .headers(httpHeaders)
-                    .body(resource);
-            file.delete();
-            return responseEntity;
+        try {
+            File file = prestadorService.exportByEmpresaEstabelecimento(prestadorList);
+
+            if (file != null) {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
+                ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                        .headers(httpHeaders)
+                        .body(resource);
+                file.delete();
+                return responseEntity;
+            }
+            // No data
+            return ResponseEntity.notFound().build();
         } catch (IOException e) {
             return ResponseEntity.notFound().build();
         } catch (Exception e) {

@@ -21,7 +21,8 @@ public class EmpresaEstabelecimentoPrestadorEntity {
     @Column(name = "upload_bloqueado")
     private boolean uploadBloqueado;
 
-    public EmpresaEstabelecimentoPrestadorEntity(EmpEstabPrestId id) {
+    public EmpresaEstabelecimentoPrestadorEntity(EmpEstabPrestId id, boolean uploadBloqueado) {
         this.id = id;
+        this.uploadBloqueado = uploadBloqueado;
     }
 }

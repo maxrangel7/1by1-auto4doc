@@ -8,42 +8,42 @@ import java.util.Objects;
 @Embeddable
 public class EmpEstabPrestId implements Serializable {
     @Column(name = "emp_id")
-    Integer empId;
+    String empId;
     @Column(name = "estab_id")
-    Integer estabId;
+    String estabId;
     @Column(name = "prest_id")
-    Integer prestId;
+    String prestId;
 
     public EmpEstabPrestId() {
     }
 
-    public EmpEstabPrestId(Integer empId, Integer estabId, Integer prestId) {
+    public EmpEstabPrestId(String empId, String estabId, String prestId) {
         this.empId = empId;
         this.estabId = estabId;
         this.prestId = prestId;
     }
 
-    public Integer getEmpId() {
+    public String getEmpId() {
         return empId;
     }
 
-    public void setEmpId(Integer empId) {
+    public void setEmpId(String empId) {
         this.empId = empId;
     }
 
-    public Integer getEstabId() {
+    public String getEstabId() {
         return estabId;
     }
 
-    public void setEstabId(Integer estabId) {
+    public void setEstabId(String estabId) {
         this.estabId = estabId;
     }
 
-    public Integer getPrestId() {
+    public String getPrestId() {
         return prestId;
     }
 
-    public void setPrestId(Integer prestId) {
+    public void setPrestId(String prestId) {
         this.prestId = prestId;
     }
 
