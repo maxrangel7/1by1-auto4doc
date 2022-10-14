@@ -47,7 +47,7 @@ public class TextractHandler {
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         NFSeEntity nfse = new NFSeEntity();
         nfse.setCaminhoPDF(processId + ".pdf");
-        nfse.setStatus(UploadStatus.RECEIVED);
+        nfse.setStatus(UploadStatus.RECEIVED.getLabel());
         Optional<UploadEntity> optionalUploadEntity = uploadService.findById(UUID.fromString(processId.replace("upload/", "")));
         if (optionalUploadEntity.isEmpty()) {
             log.error("Não há upload pendente para essa mensagem");
@@ -107,7 +107,7 @@ public class TextractHandler {
         try {
             log.info("Copiar arquivo de upload para tomador");
             uploadService.copyNFSeToTomador(nfse);
-            nfse.setStatus(uploadEntity.getSituacao());
+            nfse.setStatus(uploadEntity.getSituacao().getLabel());
             nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
             nfse.setDhRecepcao(LocalDate.now());
             nfSeService.saveNFSe(nfse);

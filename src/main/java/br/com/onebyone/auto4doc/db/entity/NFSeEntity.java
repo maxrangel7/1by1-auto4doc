@@ -124,9 +124,10 @@ public class NFSeEntity implements Serializable {
     private String caminhoPDF;
 
     @Column(name = "status")
-    @Enumerated(EnumType.STRING)
+    //@Enumerated(EnumType.STRING)
     @SheetColumnName(name = "Status da nota")
-    private UploadStatus status;
+    //private UploadStatus status;
+    private String status;
 
     @OneToOne
     @JoinColumn(name = "upload_id", referencedColumnName = "id")
