@@ -36,6 +36,7 @@ public class UsuarioService {
     private final UsuarioPermissaoRepository usuarioPermissaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final MailConfig mailConfig;
+    private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
     UsuarioService(UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository,
                    UsuarioPermissaoRepository usuarioPermissaoRepository,
@@ -133,12 +134,18 @@ public class UsuarioService {
 
     public File exportAll(String filter) throws Exception {
         Page<UsuarioEntity> usuarios = listaUsuarios(filter, Pageable.unpaged());
-
-        DateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
-        String filename = String.format("Usuarios_%s.xlsx", dateFormat.format(new Date()));
+        String filename = String.format("usuarios_%s.xlsx", dateFormat.format(new Date()));
 
         return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
     }
+
+    public File exportByEmpresa(String empresa) throws Exception {
+        Page<UsuarioEntity> usuarios = listaUsuariosEmpresa(empresa, Pageable.unpaged());
+        String filename = String.format("usuarios_%s.xlsx", dateFormat.format(new Date()));
+
+        return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
+    }
+
 
     public void resetPassword(String email) throws Exception {
         UsuarioEntity user = usuarioRepository.findByEmail(email).orElseThrow(Exception::new);

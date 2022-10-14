@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class NFSeService {
+    private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
     private final NFSeRepository nfSeRepository;
     private final SumarioRepository sumarioRepository;
@@ -54,16 +55,21 @@ public class NFSeService {
     }
 
     public File exportExcel(NFSeFilter nfSeFilter) throws Exception {
-        DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
         List<NFSeEntity> nfSeEntityList = nfSeRepository.search(nfSeFilter);
 
+        if (nfSeEntityList.isEmpty()){
+            return null;
+        }
         return new ExcelFileCreator().createFile(nfSeEntityList,
                 String.format("NFSe_%s.xlsx", dateFormat.format(new Date())));
     }
 
     public File exportCSV(NFSeFilter nfSeFilter) throws Exception {
-        DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
         List<NFSeEntity> nfSeEntityList = nfSeRepository.search(nfSeFilter);
+
+        if (nfSeEntityList.isEmpty()) {
+            return null;
+        }
 
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());

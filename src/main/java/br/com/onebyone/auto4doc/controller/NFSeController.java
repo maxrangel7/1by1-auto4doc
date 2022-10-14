@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 import java.util.Optional;
 
 @Api(value = "NFSe")
@@ -115,21 +114,24 @@ public class NFSeController {
     public ResponseEntity<ByteArrayResource> exportExcel(NFSeFilter nfSeFilter) {
         try {
             File file = nfseService.exportExcel(nfSeFilter);
-            Path path = Paths.get(file.getAbsolutePath());
-            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
-            HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
-            ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
-                    .contentType(MediaType.valueOf("application/vnd.ms-excel"))
-                    .headers(httpHeaders)
-                    .body(resource);
+            if (file != null) {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
-            file.delete();
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
+                ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                        .headers(httpHeaders)
+                        .body(resource);
 
-            return responseEntity;
-        } catch (IOException e) {
+                file.delete();
+
+                return responseEntity;
+            }
+            // No data
             return ResponseEntity.notFound().build();
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
@@ -142,21 +144,23 @@ public class NFSeController {
         try {
             File file = nfseService.exportCSV(nfSeFilter);
 
-            Path path = Paths.get(file.getAbsolutePath());
-            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+            if (file != null) {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
-            HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
-            ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
-                    .contentType(MediaType.valueOf("application/csv"))
-                    .headers(httpHeaders)
-                    .body(resource);
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
+                ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/csv"))
+                        .headers(httpHeaders)
+                        .body(resource);
 
-            file.delete();
+                file.delete();
 
-            return responseEntity;
-        } catch (IOException e) {
+                return responseEntity;
+            }
+            // No data
             return ResponseEntity.notFound().build();
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();

@@ -31,7 +31,7 @@ public class EstabelecimentoEntity implements Serializable {
     @SheetColumnName(name = "CPF/CNPJ")
     private String id;
 
-    @SheetColumnName(name = "Nome")
+    @SheetColumnName(name = "Nome/Razão Social")
     private String nome;
 
     @Column(name = "EMP_ID")

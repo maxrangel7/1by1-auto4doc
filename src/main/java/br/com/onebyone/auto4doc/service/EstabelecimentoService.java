@@ -72,8 +72,8 @@ public class EstabelecimentoService {
     }
 
     public File export(List<EstabelecimentoEntity> estabelecimentos) throws Exception {
-        DateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
-        String filename = String.format("Estabelecimentos_%s.xlsx", dateFormat.format(new Date()));
+        DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
+        String filename = String.format("estabelecimentos_%s.xlsx", dateFormat.format(new Date()));
 
         return new ExcelFileCreator().createFile(estabelecimentos, filename);
     }

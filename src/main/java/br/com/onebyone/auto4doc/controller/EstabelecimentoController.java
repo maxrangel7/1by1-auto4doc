@@ -73,15 +73,12 @@ public class EstabelecimentoController {
     }
 
     @ApiOperation(value = "Retornar lista de estabelecimentos em formato xlsx")
-    @GetMapping({
-            "/estabelecimentos/excel",
-            "/empresas/{codigo}/estabelecimentos/excel",
-    })
-    public ResponseEntity<ByteArrayResource> export(@PathVariable(required = false) String codigo) {
+    @GetMapping("/estabelecimentos/excel")
+    public ResponseEntity<ByteArrayResource> export(@RequestParam(value="empresa", required=false) String empresa) {
         try {
             List<EstabelecimentoEntity> estabelecimentos;
-            if (StringUtils.hasLength(codigo)) {
-                estabelecimentos = service.getEstabelecimentos(codigo, Pageable.unpaged()).getContent();
+            if (StringUtils.hasLength(empresa)) {
+                estabelecimentos = service.getEstabelecimentos(empresa, Pageable.unpaged()).getContent();
             } else {
                 estabelecimentos = service.getAll(Pageable.unpaged()).getContent();
             }

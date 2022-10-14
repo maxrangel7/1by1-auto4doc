@@ -116,21 +116,26 @@ public class UsuarioController {
 
     @ApiOperation(value = "Retornar lista de usuários em formato xlsx")
     @GetMapping("/excel")
-    public ResponseEntity<ByteArrayResource> export(@RequestParam(value = "filter", required = false) String filter){
+    public ResponseEntity<ByteArrayResource> export(@RequestParam(value = "empresa", required = false) String empresa){
         try {
-            File file = usuarioService.exportAll(filter);
-            Path path = Paths.get(file.getAbsolutePath());
-            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+            File file = usuarioService.exportByEmpresa(empresa);
 
-            HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,"Content-Disposition");
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename=\""+file.getName()+"\"");
-            ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
-                    .contentType(MediaType.valueOf("application/vnd.ms-excel"))
-                    .headers(httpHeaders)
-                    .body(resource);
-            file.delete();
-            return responseEntity;
+            if (file != null) {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,"Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename=\""+file.getName()+"\"");
+                ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                        .headers(httpHeaders)
+                        .body(resource);
+                file.delete();
+                return responseEntity;
+            }
+            // No data
+            return ResponseEntity.notFound().build();
         } catch (IOException e) {
             return ResponseEntity.notFound().build();
         } catch (Exception e) {

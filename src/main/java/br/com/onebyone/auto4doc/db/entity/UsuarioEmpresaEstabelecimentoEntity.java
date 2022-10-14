@@ -8,6 +8,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @ToString
+@RequiredArgsConstructor
 @Entity
 @Table(name = "usu_emp_est_tab")
 public class UsuarioEmpresaEstabelecimentoEntity {

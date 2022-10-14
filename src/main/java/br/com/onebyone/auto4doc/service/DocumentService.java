@@ -62,25 +62,26 @@ public class DocumentService {
         } else if (filesToDownload.size() > 1) {
             FileOutputStream destino;
             ZipOutputStream saida;
+            String filename = null;
             File file = new File(String.format("Auto4Doc-%s.zip", dateFormat.format(new Date())));
             try {
                 destino = new FileOutputStream(file);
                 saida = new ZipOutputStream(new BufferedOutputStream(destino));
 
                 // Remove duplicate files
-                Set<String> names = new HashSet<>();
-                for (String filename : filesToDownload) {
-                    names.add(filename);
-                }
+                Set<String> names = new HashSet<>(filesToDownload);
+
                 //Add the file to the ZIP
+
                 for (String name : names) {
+                    filename = name;
                     add(name, saida, bucketName);
                 }
 
                 saida.close();
                 return file;
             } catch (AmazonS3Exception | IOException e) {
-                log.error(e.getMessage());
+                log.error(e.toString() + "filename = " + filename);
             }
         }
         return null;
