@@ -54,12 +54,12 @@ public class UsuarioService {
     }
 
     public UsuarioEntity criaUsuarioExterno(UsuarioEntity usuario) {
-        usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
+        //usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
         usuario.setPerfil(10);
         usuario.setExterno(true);
         usuario.setTermoUsoAceito(true);
         usuario.setDhTermoUsoAceito(LocalDate.now());
-        usuario.setPrimeiroAcesso(false);
+        usuario.setPrimeiroAcesso(true);
         UsuarioEntity novoUsuario = usuarioRepository.save(usuario);
 
         // Add the new permission
