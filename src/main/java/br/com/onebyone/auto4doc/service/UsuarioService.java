@@ -66,6 +66,11 @@ public class UsuarioService {
         UsuarioPermissaoEntity usuarioPermissao =
                 usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(novoUsuario.getId(), 10)));
 
+        try {
+            resetPassword(usuario.getEmail());
+        } catch (Exception e) {
+            log.error(e.toString());
+        }
         return usuarioRepository.findById(usuarioPermissao.getUsuarioPermissaoId().getUsuarioId()).orElse(null);
     }
 
