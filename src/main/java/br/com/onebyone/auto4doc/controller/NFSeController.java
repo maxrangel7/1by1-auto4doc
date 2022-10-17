@@ -2,10 +2,12 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
+import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.apache.commons.math3.analysis.function.Exp;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +22,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Map;
 import java.util.Optional;
 
 @Api(value = "NFSe")
@@ -173,5 +176,15 @@ public class NFSeController {
         return new ResponseEntity<>(nfseService.porEstabelecimento(codigo, periodoDe, periodoAte), HttpStatus.OK);
     }
 
-
+    @ApiOperation(value = "Atualizar nota fiscal de serviço")
+    @PutMapping("/{id}")
+    public ResponseEntity<NFSeEntity> updateNFSe(@PathVariable Long id, @RequestBody UpdateNFSeDTO dto) {
+        try {
+            NFSeEntity nfse = this.nfseService.findById(id);
+            this.nfseService.updateNFSe(nfse, dto);
+            return ResponseEntity.ok(nfse);
+        } catch(IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }

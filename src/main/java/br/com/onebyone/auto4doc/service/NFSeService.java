@@ -3,6 +3,8 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
@@ -18,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import javax.transaction.Transactional;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
@@ -130,5 +133,17 @@ public class NFSeService {
 
     public SumarioEntity porEstabelecimento(String codigoEstabelecimento, String periodoDe, String periodoAte) {
         return sumarioRepository.porEstabelecimento(codigoEstabelecimento, periodoDe, periodoAte);
+    }
+
+    public NFSeEntity findById(Long id) {
+        return this.nfSeRepository.findById(id).orElseThrow(IllegalArgumentException::new);
+    }
+
+    public NFSeEntity updateNFSe(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
+        nfSeEntity.setStatus(nfseToUpdate.getStatus());
+        UploadEntity upload = nfSeEntity.getUpload();
+        upload.setSituacao(nfseToUpdate.getStatus());
+        upload.setObservacao(nfseToUpdate.getObservacao());
+        return this.nfSeRepository.save(nfSeEntity);
     }
 }
