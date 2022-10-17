@@ -25,39 +25,3 @@ Resources:
     Type: AWS::S3::Bucket
     Properties:
       BucketName: 1by1-auto4doc-files-bucket-9a7cc545
-
-  #Upload table
-  auto4doc_uploadDynamoDBTable:
-    Type: AWS::DynamoDB::Table
-    Properties:
-      AttributeDefinitions:
-        - AttributeName: id
-          AttributeType: S
-        - AttributeName: usuario
-          AttributeType: S
-      KeySchema:
-        - AttributeName: id
-          KeyType: HASH
-      TableName: "auto4doc_upload"
-      ProvisionedThroughput:
-        ReadCapacityUnits: !Ref ReadCapacityUnits
-        WriteCapacityUnits: !Ref WriteCapacityUnits
-      GlobalSecondaryIndexes:
-        - IndexName: auto4doc_uploadUsuario-index
-          KeySchema:
-            - AttributeName: usuario
-              KeyType: HASH
-          Projection:
-            ProjectionType: KEYS_ONLY
-          ProvisionedThroughput:
-            ReadCapacityUnits: !Ref 'ReadCapacityUnits'
-            WriteCapacityUnits: !Ref 'WriteCapacityUnits'
-
-Outputs:
-  auto4doc_uploadDynamoDBTableARN:
-    Description: DynamoDB Table (Config)
-    Value: !Ref auto4doc_uploadDynamoDBTable
-
-  TemplateVersion:
-    Description: The version of the template used by Create Cluster Wizard
-    Value: '2.0.0'

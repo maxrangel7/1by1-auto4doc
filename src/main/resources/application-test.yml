@@ -12,10 +12,6 @@ spring:
     generate-ddl: false
     show-sql: true
 
-amazon:
-  dynamodb:
-    endpoint: http://localhost:4566
-
 cloud:
   aws:
     s3:

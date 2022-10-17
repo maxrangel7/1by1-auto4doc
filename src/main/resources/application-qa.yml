@@ -12,10 +12,6 @@ spring:
     generate-ddl: false
     show-sql: true
 
-amazon:
-  dynamodb:
-    endpoint: https://dynamodb.us-east-1.amazonaws.com
-
 cloud:
   aws:
     s3:
