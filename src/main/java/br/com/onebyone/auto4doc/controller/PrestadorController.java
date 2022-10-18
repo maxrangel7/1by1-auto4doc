@@ -48,10 +48,11 @@ public class PrestadorController {
     public ResponseEntity<Page<PrestadorPorEmpresaEstabelecimentoEntity>> getPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
             @RequestParam(value="estabelecimento", required=false) String estabelecimento,
+            @RequestParam(value="search", required=false) String search,
             Pageable page)
     {
         try {
-            Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, page);
+            Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, search, page);
             return ResponseEntity.ok(prestadores);
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
@@ -70,10 +71,11 @@ public class PrestadorController {
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
-            @RequestParam(value="estabelecimento", required=false) String estabelecimento)
+            @RequestParam(value="estabelecimento", required=false) String estabelecimento,
+            @RequestParam(value="prestador", required=false) String prestador)
     {
         List<PrestadorPorEmpresaEstabelecimentoEntity> prestadorList =
-                prestadorService.getPrestadorByEmpresaEstabelecimento(empresa,estabelecimento,Pageable.unpaged())
+                prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, prestador, Pageable.unpaged())
                         .getContent();
         if (prestadorList.isEmpty()){
             // No data
