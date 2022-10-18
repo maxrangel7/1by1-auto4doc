@@ -58,6 +58,7 @@ public class TextractHandler {
         nfse.setCaminhoPDF(processId + ".pdf");
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setUpload(uploadEntity);
+        nfse.setDhRecepcao(LocalDate.now());
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
@@ -114,7 +115,6 @@ public class TextractHandler {
             uploadService.copyNFSeToTomador(nfse);
             nfse.setStatus(uploadEntity.getSituacao());
             nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
-            nfse.setDhRecepcao(LocalDate.now());
             nfSeService.saveNFSe(nfse);
         } catch (Exception e) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
