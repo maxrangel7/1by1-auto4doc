@@ -27,8 +27,7 @@ public class PrestadorService {
     // Relacionamento empresa/estabelecimento/prestador
     private final PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository;
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
-    private DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
-
+    private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
     public PrestadorService(PrestadorRepository repository, PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
         this.repository = repository;
@@ -96,8 +95,11 @@ public class PrestadorService {
         }
     }
 
-    public Page<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento, Pageable page) {
+    public Page<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento, String search, Pageable page) {
         if (estabelecimento != null) {
+            if (search != null){
+                return porEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndNomeContaining(empresa, estabelecimento, search, page);
+            }
             return porEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento, page);
         }
         return porEmpresaEstabelecimentoRepository.findByEmpresa(empresa, page);
@@ -106,6 +108,15 @@ public class PrestadorService {
     public File exportByEmpresaEstabelecimento(List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores) throws Exception {
         String filename = String.format("prestadores_%s.xlsx", dateFormat.format(new Date()));
         return new ExcelFileCreator().createFile(prestadores, filename);
+    }
+
+    public Page<PrestadorPorEmpresaEstabelecimentoEntity> listaPrestadores(String empresa, String estabelecimento, String prestador, Pageable pageable) {
+        return porEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndNomeContaining(
+                empresa,
+                estabelecimento,
+                prestador,
+                pageable
+        );
     }
 
 }

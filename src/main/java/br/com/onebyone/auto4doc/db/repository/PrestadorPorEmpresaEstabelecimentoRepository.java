@@ -10,5 +10,8 @@ import org.springframework.stereotype.Repository;
 public interface PrestadorPorEmpresaEstabelecimentoRepository extends JpaRepository<PrestadorPorEmpresaEstabelecimentoEntity, Integer> {
     Page<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresa(String empresa, Pageable pageable);
     Page<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresaAndEstabelecimento(String empresa, String estabelecimento, Pageable pageable);
+
     PrestadorPorEmpresaEstabelecimentoEntity findByEmpresaAndEstabelecimentoAndId(String empresa, String estabelecimento, String prestador);
+
+    Page<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresaAndEstabelecimentoAndNomeContaining(String empresa, String estabelecimento, String prestador, Pageable pageable);
 }
