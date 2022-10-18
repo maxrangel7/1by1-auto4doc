@@ -15,6 +15,8 @@ import br.com.onebyone.auto4doc.service.UploadService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -129,5 +131,44 @@ public class MessagingTest {
         assertEquals(UploadStatus.REJECTED, uploadArgument.getValue().getSituacao());
         assertEquals("Nota fiscal fora do prazo", uploadArgument.getValue().getObservacao());
         assertNull(uploadArgument.getValue().getProtocolo());
+    }
+
+    @Test
+    public void testeHandlerBloqueadoEnvioPosterior() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository);
+        String date = LocalDateTime.now().plusDays(+1).format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+        String contentCancelada = "PREFEITURA DO MUNICÍPIO DE SÃO PAULO\nNumero da Nota\n00000004\nSECRETARIA MUNICIPAL DA FAZENDA\nData e Hora de Emissão\n" + date + "\nNOTA FISCAL ELETRÔNICA DE SERVIÇOS - NFS-e\nCódigo de Verificação\nRPS N° 20 Série 1, emitido em 15/09/2021\n20220926u01192333000203\nJVWC-6ZFI\nPRESTADOR DE SERVIÇOS\nCPF/CNPJ: 01.192.333/0002-03\nInscrição Municipal: 2.465.329-2\nNome/Razão Social: HONDA AUTOMOVEIS DO BRASIL LTDA\nEndereço: RUA DR JOSE AUREO BUSTAMANTE 00377 S AMARO CEP: 04710-090\nMunicípio: São Paulo\nUF: SP\nTOMADOR DE SERVIÇOS\nNome/Razão Social: CORRETORA DE SEGUROS HONDA LTDA\nCPF/CNPJ: 56.813.140/0001-33\nInscrição Municipal 9.382.594-3\nEndereço: R DR JOSE AUREO BUSTAMANTE 00377, BLOCO 1-2 AND SALA 2A - SANTO AMARO CEP: 04710-090\nMunicípio: São Paulo\nUF: SP\nE-mail: recebimentofiscal@honda.com.br\nINTERMEDIÁRIO DE SERVIÇOS\nCPF/CNPJ:\nNome/Razão Social:\nDISCRIMINAÇÃO DOS SERVIÇOS\n\\\"TESTE UPLOAD SERVIÇOS ADMINISTRATIVOS, REFERENTE AO MES DE SETEMBRO/2021\\\"\nForma de pagamento: dentro de 30 dias S desconto\nConforme lei 12.741/12, O valor aproximado dos Tributos\nPIS R$ 556,02 Aliquota 1,65\n%\nCOFINS R$ 2.561,04 Aliquota 7,60 %\nISS R$ 1.684,90 Aliquota 5,00 %\nVALOR TOTAL DO SERVIÇO = R$ 33.697,91\nINSS (R$)\nIRRF (R$)\nCSLL (R$)\nCOFINS (R$)\nPIS/PASEP (R$)\n505.46\n336,98\n1.010,94\n219,04\nCódigo do Serviço\n05762 Serviços de instrução. treinamento e avaliação de conhecimentos de qualquer natureza.\nValor Total das Deduc 5es (R$)\nBase de Cálculo (R$)\nAlíquota (%)\nValor do ISS (R$)\nCrédito (R$)\n0,00\n33.697,91\n5,00%\n1.684,89\n0,00\nMuniciplaida Prestação do Serviço\nNúmero Inscrição da Obra\nValor Aproximado dos Tributos / Fonte\nOUTRAS INFORMAÇÕES\n(1) Esta NFS-e foi emitida com respaldo na Lei n° 14.097/2005; (2) Esta NFS-e foi CANCELADA em 15/09/2021: (3) Esta NFS-e\nsubstitui O RPS N° 20 Série 1. emitido em 15/09/2021;\n";
+        UUID processId = UUID.randomUUID();
+        estabelecimento.setDia(String.valueOf(LocalDateTime.now().getDayOfMonth() - 1));
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity(new EmpEstabPrestId(estabelecimento.getEmpresaId(), estabelecimento.getId(), "01192333000203"), true);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.ofNullable(estabelecimento));
+        when(empresaEstabelecimentoPrestadorRepository.findById(any())).thenReturn(Optional.of(empresaEstabelecimentoPrestador));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(new UploadEntity()));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentCancelada);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.REJECTED, uploadArgument.getValue().getSituacao());
+        assertEquals("Nota fiscal fora do prazo", uploadArgument.getValue().getObservacao());
+        assertNull(uploadArgument.getValue().getProtocolo());
+    }
+
+    @Test
+    public void testeHandlerBloqueadoEnvioComSucesso() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository);
+        String date = LocalDateTime.now().plusDays(-1).format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+        String contentCancelada = "PREFEITURA DO MUNICÍPIO DE SÃO PAULO\nNumero da Nota\n00000004\nSECRETARIA MUNICIPAL DA FAZENDA\nData e Hora de Emissão\n" + date + "\nNOTA FISCAL ELETRÔNICA DE SERVIÇOS - NFS-e\nCódigo de Verificação\nRPS N° 20 Série 1, emitido em 15/09/2021\n20220926u01192333000203\nJVWC-6ZFI\nPRESTADOR DE SERVIÇOS\nCPF/CNPJ: 01.192.333/0002-03\nInscrição Municipal: 2.465.329-2\nNome/Razão Social: HONDA AUTOMOVEIS DO BRASIL LTDA\nEndereço: RUA DR JOSE AUREO BUSTAMANTE 00377 S AMARO CEP: 04710-090\nMunicípio: São Paulo\nUF: SP\nTOMADOR DE SERVIÇOS\nNome/Razão Social: CORRETORA DE SEGUROS HONDA LTDA\nCPF/CNPJ: 56.813.140/0001-33\nInscrição Municipal 9.382.594-3\nEndereço: R DR JOSE AUREO BUSTAMANTE 00377, BLOCO 1-2 AND SALA 2A - SANTO AMARO CEP: 04710-090\nMunicípio: São Paulo\nUF: SP\nE-mail: recebimentofiscal@honda.com.br\nINTERMEDIÁRIO DE SERVIÇOS\nCPF/CNPJ:\nNome/Razão Social:\nDISCRIMINAÇÃO DOS SERVIÇOS\n\\\"TESTE UPLOAD SERVIÇOS ADMINISTRATIVOS, REFERENTE AO MES DE SETEMBRO/2021\\\"\nForma de pagamento: dentro de 30 dias S desconto\nConforme lei 12.741/12, O valor aproximado dos Tributos\nPIS R$ 556,02 Aliquota 1,65\n%\nCOFINS R$ 2.561,04 Aliquota 7,60 %\nISS R$ 1.684,90 Aliquota 5,00 %\nVALOR TOTAL DO SERVIÇO = R$ 33.697,91\nINSS (R$)\nIRRF (R$)\nCSLL (R$)\nCOFINS (R$)\nPIS/PASEP (R$)\n505.46\n336,98\n1.010,94\n219,04\nCódigo do Serviço\n05762 Serviços de instrução. treinamento e avaliação de conhecimentos de qualquer natureza.\nValor Total das Deduc 5es (R$)\nBase de Cálculo (R$)\nAlíquota (%)\nValor do ISS (R$)\nCrédito (R$)\n0,00\n33.697,91\n5,00%\n1.684,89\n0,00\nMuniciplaida Prestação do Serviço\nNúmero Inscrição da Obra\nValor Aproximado dos Tributos / Fonte\nOUTRAS INFORMAÇÕES\n(1) Esta NFS-e foi emitida com respaldo na Lei n° 14.097/2005; (2) Esta NFS-e foi CANCELADA em 15/09/2021: (3) Esta NFS-e\nsubstitui O RPS N° 20 Série 1. emitido em 15/09/2021;\n";
+        UUID processId = UUID.randomUUID();
+        estabelecimento.setDia(String.valueOf(LocalDateTime.now().getDayOfMonth() + 1));
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity(new EmpEstabPrestId(estabelecimento.getEmpresaId(), estabelecimento.getId(), "01192333000203"), true);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.ofNullable(estabelecimento));
+        when(empresaEstabelecimentoPrestadorRepository.findById(any())).thenReturn(Optional.of(empresaEstabelecimentoPrestador));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(new UploadEntity()));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentCancelada);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
     }
 }
