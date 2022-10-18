@@ -13,10 +13,10 @@ import java.util.Optional;
 import static org.mockito.Mockito.*;
 
 class UsuarioServiceTest {
-    UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository = mock(UsuarioEmpresaEstabelecimentoRepository.class);
-    UsuarioPermissaoRepository usuarioPermissaoRepository = mock(UsuarioPermissaoRepository.class);
-    UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
-    MailConfig mailConfig = mock(MailConfig.class);
+    final UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository = mock(UsuarioEmpresaEstabelecimentoRepository.class);
+    final UsuarioPermissaoRepository usuarioPermissaoRepository = mock(UsuarioPermissaoRepository.class);
+    final UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
+    final MailConfig mailConfig = mock(MailConfig.class);
 
     @Test
     void resetPasswordSuccess() throws Exception {
@@ -26,7 +26,7 @@ class UsuarioServiceTest {
         when(usuarioRepository.findByEmail(email)).thenReturn(Optional.of(stub));
         UsuarioService usuarioService = new UsuarioService(usuarioEmpresaEstabelecimentoRepository, usuarioPermissaoRepository, usuarioRepository, mailConfig);
         usuarioService.resetPassword(email);
-        Assertions.assertEquals(true, stub.isPrimeiroAcesso());
+        Assertions.assertTrue(stub.isPrimeiroAcesso());
         verify(usuarioRepository).save(any());
         verify(mailConfig).send(eq(stub.getEmail()), anyString(), anyString());
     }

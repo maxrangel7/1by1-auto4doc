@@ -1,0 +1,1 @@
+ALTER TABLE `auto4doc`.`nfse_tab` CHANGE COLUMN `status` `status` VARCHAR(20) NULL DEFAULT NULL ;

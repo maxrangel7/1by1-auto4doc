@@ -30,30 +30,34 @@ public class TextractHandler {
     private final EstabelecimentoService estabelecimentoService;
     private final NFSeService nfSeService;
     private final UploadService uploadService;
+    private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
 
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
                            NFSeService nfSeService,
-                           UploadService uploadService, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
+                           UploadService uploadService,
+                           EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
         this.uploadService = uploadService;
+        this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
     }
 
     public void handle(String processId, String content) {
         log.info("Recebendo mensagem da mensagem " + processId);
-        PrestadorEntity prestador = new PrestadorEntity();
-        EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
-        NFSeEntity nfse = new NFSeEntity();
-        nfse.setCaminhoPDF(processId + ".pdf");
-        nfse.setStatus(UploadStatus.RECEIVED.getLabel());
         Optional<UploadEntity> optionalUploadEntity = uploadService.findById(UUID.fromString(processId.replace("upload/", "")));
         if (optionalUploadEntity.isEmpty()) {
             log.error("Não há upload pendente para essa mensagem");
             return;
         }
         UploadEntity uploadEntity = optionalUploadEntity.get();
+        PrestadorEntity prestador = new PrestadorEntity();
+        EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
+        NFSeEntity nfse = new NFSeEntity();
+        nfse.setCaminhoPDF(processId + ".pdf");
+        nfse.setStatus(UploadStatus.RECEIVED);
+        nfse.setUpload(uploadEntity);
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
@@ -84,7 +88,7 @@ public class TextractHandler {
         Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getId());
         if (optionalEstabelecimento.isEmpty()) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setObservacao("Envio de notas bloqueado para o prestador.");
+            uploadEntity.setObservacao("Estabelecimento não cadastrado");
             uploadService.saveUploadData(uploadEntity);
             return;
         }
@@ -107,7 +111,7 @@ public class TextractHandler {
         try {
             log.info("Copiar arquivo de upload para tomador");
             uploadService.copyNFSeToTomador(nfse);
-            nfse.setStatus(uploadEntity.getSituacao().getLabel());
+            nfse.setStatus(uploadEntity.getSituacao());
             nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
             nfse.setDhRecepcao(LocalDate.now());
             nfSeService.saveNFSe(nfse);
@@ -116,18 +120,29 @@ public class TextractHandler {
             uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente");
         }
 
-        log.info("Atualizando status de upload: " + uploadEntity.toString());
+        log.info("Atualizando status de upload: " + uploadEntity);
         uploadEntity.setProtocolo(Generator.getProtocolNumber());
         uploadService.saveUploadData(uploadEntity);
     }
 
     private boolean isEnableToSend(PrestadorEntity prestador, EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) {
-        if (prestador.getIndUploadBloqueado()) {
+        EmpEstabPrestId empEstabPrestId = new EmpEstabPrestId(estabelecimento.getEmpresaId(), estabelecimento.getId(), prestador.getId());
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
+                empresaEstabelecimentoPrestadorRepository.findById(empEstabPrestId)
+                        .orElse(new EmpresaEstabelecimentoPrestadorEntity(empEstabPrestId, false));
+        empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
+
+        if (empresaEstabelecimentoPrestador.isUploadBloqueado()) {
             String[] time = estabelecimento.getHora().split(":");
             int hour = Integer.parseInt(time[0]);
             int minute = Integer.parseInt(time[1]);
-            LocalDateTime limitDate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(), Integer.parseInt(estabelecimento.getDia()), hour, minute);
-            if(nfse.getDhEmissao().toEpochDay() > limitDate.toLocalDate().toEpochDay()) {
+            LocalDateTime limitDate = LocalDateTime.of(
+                    LocalDateTime.now().getYear(),
+                    LocalDateTime.now().getMonth(),
+                    Integer.parseInt(estabelecimento.getDia()),
+                    hour,
+                    minute);
+            if (nfse.getDhRecepcao().toEpochDay() > limitDate.toLocalDate().toEpochDay()) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setObservacao("Nota fiscal fora do prazo");
                 uploadService.saveUploadData(uploadEntity);

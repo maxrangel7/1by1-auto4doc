@@ -81,7 +81,7 @@ public class DocumentService {
                 saida.close();
                 return file;
             } catch (AmazonS3Exception | IOException e) {
-                log.error(e.toString() + "filename = " + filename);
+                log.error(e + "filename = " + filename);
             }
         }
         return null;
