@@ -27,7 +27,7 @@ public class PrestadorService {
     // Relacionamento empresa/estabelecimento/prestador
     private final PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository;
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
-    private DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
+    private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
 
     public PrestadorService(PrestadorRepository repository, PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {

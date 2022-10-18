@@ -1,7 +1,6 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import lombok.*;
-import org.hibernate.Hibernate;
 import org.springframework.security.core.GrantedAuthority;
 
 import javax.persistence.Entity;

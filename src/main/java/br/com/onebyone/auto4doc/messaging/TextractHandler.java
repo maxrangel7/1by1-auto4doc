@@ -120,7 +120,7 @@ public class TextractHandler {
             uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente");
         }
 
-        log.info("Atualizando status de upload: " + uploadEntity.toString());
+        log.info("Atualizando status de upload: " + uploadEntity);
         uploadEntity.setProtocolo(Generator.getProtocolNumber());
         uploadService.saveUploadData(uploadEntity);
     }
