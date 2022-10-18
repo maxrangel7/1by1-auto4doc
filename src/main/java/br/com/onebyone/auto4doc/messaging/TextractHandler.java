@@ -67,6 +67,7 @@ public class TextractHandler {
             }
         } catch (TextractHandlerException e) {
             uploadEntity.setSituacao(UploadStatus.WAITING);
+            uploadEntity.setObservacao("Prefeitura não contratada");
             uploadService.saveUploadData(uploadEntity);
             return;
         }
@@ -79,7 +80,6 @@ public class TextractHandler {
         uploadEntity.setSerieNota(nfse.getSerie());
         uploadEntity.setDataEmissao(nfse.getDhEmissao());
         uploadEntity.setSituacao(UploadStatus.RECEIVED);
-        uploadService.saveUploadData(uploadEntity);
 
         NFSeFilter filter = new NFSeFilter();
         filter.setEstabelecimento(estabelecimento.getId());
@@ -92,6 +92,7 @@ public class TextractHandler {
             uploadService.saveUploadData(uploadEntity);
             return;
         }
+        estabelecimento = optionalEstabelecimento.get();
 
         if (nfSeService.search(filter).size() > 0) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);

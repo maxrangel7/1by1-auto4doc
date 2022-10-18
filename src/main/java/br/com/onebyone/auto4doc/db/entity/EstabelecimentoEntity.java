@@ -3,10 +3,7 @@ package br.com.onebyone.auto4doc.db.entity;
 import br.com.onebyone.auto4doc.util.SheetColumnName;
 import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -18,7 +15,8 @@ import java.util.Objects;
 @Getter
 @Setter
 @ToString
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @SheetName(name = "Estabelecimentos")
 @Table(name = "estabelecimento_tab")
