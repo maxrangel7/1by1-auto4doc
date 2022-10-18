@@ -1,17 +1,18 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.db.model.EmpEstabPrestId;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.EmbeddedId;
+import javax.persistence.Entity;
+import javax.persistence.Table;
 
 @Getter
 @Setter
 @ToString
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "emp_estab_prest_tab")
 public class EmpresaEstabelecimentoPrestadorEntity {
@@ -20,9 +21,4 @@ public class EmpresaEstabelecimentoPrestadorEntity {
 
     @Column(name = "upload_bloqueado")
     private boolean uploadBloqueado;
-
-    public EmpresaEstabelecimentoPrestadorEntity(EmpEstabPrestId id, boolean uploadBloqueado) {
-        this.id = id;
-        this.uploadBloqueado = uploadBloqueado;
-    }
 }

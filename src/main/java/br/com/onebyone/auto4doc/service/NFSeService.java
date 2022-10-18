@@ -139,11 +139,11 @@ public class NFSeService {
         return this.nfSeRepository.findById(id).orElseThrow(IllegalArgumentException::new);
     }
 
-    public NFSeEntity updateNFSe(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
+    public void updateNFSe(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
         nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         UploadEntity upload = nfSeEntity.getUpload();
         upload.setSituacao(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         upload.setObservacao(nfseToUpdate.getObservacao());
-        return this.nfSeRepository.save(nfSeEntity);
+        this.nfSeRepository.save(nfSeEntity);
     }
 }

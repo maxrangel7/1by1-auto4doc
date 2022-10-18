@@ -143,7 +143,9 @@ public class TextractHandler {
                     Integer.parseInt(estabelecimento.getDia()),
                     hour,
                     minute);
-            if (nfse.getDhRecepcao().toEpochDay() > limitDate.toLocalDate().toEpochDay()) {
+            if (nfse.getDhRecepcao().toEpochDay() > limitDate.toLocalDate().toEpochDay() ||
+                    nfse.getDhEmissao().toEpochDay() <
+                            LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonth(), 1).toEpochDay()) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setObservacao("Nota fiscal fora do prazo");
                 uploadService.saveUploadData(uploadEntity);
