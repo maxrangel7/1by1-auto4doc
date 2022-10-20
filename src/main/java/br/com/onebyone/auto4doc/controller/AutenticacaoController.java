@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.*;
 import br.com.onebyone.auto4doc.exception.TokenRefreshException;
 import io.swagger.annotations.Api;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -19,10 +20,10 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Api(value = "API REST Auto4Doc")
+@Slf4j
 @RestController
 @CrossOrigin(origins = "*")
 @RequestMapping(value = "/auth")
@@ -40,6 +41,7 @@ public class AutenticacaoController {
     @PostMapping("/token")
     public ResponseEntity<?> autenticar(@RequestBody Login form) {
         UsernamePasswordAuthenticationToken dadosLogin = form.converter();
+        ResponseDTO response = null;
         try {
             Authentication authentication = authenticationManager.authenticate(dadosLogin);
             SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -51,16 +53,25 @@ public class AutenticacaoController {
                     .collect(Collectors.toList());
 
             RefreshToken refreshToken = refreshTokenService.createRefreshToken(usuario.getEmail());
-
-            return ResponseEntity.ok(new JwtResponse(jwt, refreshToken.getToken(), usuario.getId(),
-                    usuario.getUsername(), usuario.getEmail(), roles));
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(new JwtResponse(jwt, refreshToken.getToken(), usuario.getId(),
+                            usuario.getUsername(), usuario.getEmail(), roles)).build();
+            return ResponseEntity.ok(response);
         } catch (AuthenticationException e) {
-            Map<String, String> error = Map.of("ErrorMessage", e.getMessage());
-            HttpStatus httpStatus = HttpStatus.UNAUTHORIZED;
+            log.error(e.getMessage());
             if (e instanceof InternalAuthenticationServiceException) {
-                httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+                response = ResponseDTO.builder()
+                        .level(ResponseLevel.ERROR)
+                        .message("Usuário e (ou) senha incorretos")
+                        .build();
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
             }
-            return ResponseEntity.status(httpStatus).body(error);
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro não esperado na autenticação")
+                    .build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
     }
 
@@ -68,14 +79,25 @@ public class AutenticacaoController {
     public ResponseEntity<?> refreshtoken(@Valid @RequestBody TokenRefreshRequest request) {
         String requestRefreshToken = request.getRefreshToken();
 
-        return refreshTokenService.findByToken(requestRefreshToken)
-                .map(refreshTokenService::verifyExpiration)
-                .map(RefreshToken::getUsuario)
-                .map(user -> {
-                    String token = jwtUtils.generateTokenFromEmail(user.getEmail());
-                    return ResponseEntity.ok(new TokenRefreshResponse(token, requestRefreshToken));
-                })
-                .orElseThrow(() -> new TokenRefreshException(requestRefreshToken,
-                        "Refresh token is not in database!"));
+        try {
+            return refreshTokenService.findByToken(requestRefreshToken)
+                    .map(refreshTokenService::verifyExpiration)
+                    .map(RefreshToken::getUsuario)
+                    .map(user -> {
+                        String token = jwtUtils.generateTokenFromEmail(user.getEmail());
+                        ResponseDTO response = ResponseDTO.builder()
+                                .level(ResponseLevel.INFO)
+                                .content(new TokenRefreshResponse(token, requestRefreshToken))
+                                .build();
+                        return ResponseEntity.ok(response);
+                    })
+                    .orElseThrow(TokenRefreshException::new);
+        } catch (Exception e) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro ao autenticar usuário, efetuar login novamente")
+                    .build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
     }
 }

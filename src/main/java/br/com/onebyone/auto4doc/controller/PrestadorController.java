@@ -2,6 +2,8 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.model.ResponseDTO;
+import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.service.PrestadorService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -34,37 +36,55 @@ public class PrestadorController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<Page<PrestadorEntity>> getAll(Pageable page) {
-        return new ResponseEntity<>(prestadorService.getAll(page), HttpStatus.OK);
+    public ResponseEntity<ResponseDTO> getAll(Pageable page) {
+        ResponseDTO response = ResponseDTO.builder().level(ResponseLevel.INFO).content(prestadorService.getAll(page)).build();
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{codigo}")
-    public ResponseEntity<PrestadorEntity> getByCodigo(@PathVariable String codigo) {
+    public ResponseEntity<ResponseDTO> getByCodigo(@PathVariable String codigo) {
         Optional<PrestadorEntity> result = prestadorService.findById(codigo);
-        return result.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        ResponseDTO response = null;
+        if(result.isEmpty()) {
+            response = ResponseDTO.builder().level(ResponseLevel.ERROR).message("Erro ao obter dados").build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        } else {
+            response = ResponseDTO.builder().level(ResponseLevel.INFO).content(result.get()).build();
+            return ResponseEntity.ok(response);
+        }
     }
 
     @GetMapping
-    public ResponseEntity<Page<PrestadorPorEmpresaEstabelecimentoEntity>> getPrestadorByEmpresaEstabelecimento(
+    public ResponseEntity<ResponseDTO> getPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
             @RequestParam(value="estabelecimento", required=false) String estabelecimento,
             @RequestParam(value="search", required=false) String search,
             Pageable page)
     {
+        ResponseDTO response = null;
         try {
             Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, search, page);
-            return ResponseEntity.ok(prestadores);
+            response = ResponseDTO.builder().level(ResponseLevel.INFO).content(prestadores).build();
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
+            response = ResponseDTO.builder().level(ResponseLevel.ERROR).message("Erro ao obter dados").build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
 
     @PutMapping("/{codigo}")
-    public ResponseEntity<PrestadorPorEmpresaEstabelecimentoEntity> updatePrestadorByEmpresaEstabelecimento(
+    public ResponseEntity<ResponseDTO> updatePrestadorByEmpresaEstabelecimento(
             @PathVariable("codigo") String codigo,
             @RequestBody PrestadorPorEmpresaEstabelecimentoEntity porEmpresaEstabelecimento) {
         PrestadorPorEmpresaEstabelecimentoEntity updated = prestadorService.updatePrestadorPorEmpresaEstabelecimento(porEmpresaEstabelecimento);
-        return updated != null? ResponseEntity.ok().body(updated) : ResponseEntity.notFound().build();
+        ResponseDTO response = null;
+        if(updated != null) {
+            response = ResponseDTO.builder().level(ResponseLevel.INFO).content(updated).build();
+            return ResponseEntity.ok(response);
+        } else {
+            response = ResponseDTO.builder().level(ResponseLevel.ERROR).message("Recurso não encontrado").build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
     }
 
     @ApiOperation(value = "Retornar lista de prestadores em formato xlsx")
