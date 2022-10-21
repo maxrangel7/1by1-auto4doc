@@ -11,6 +11,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -30,7 +31,7 @@ public class UploadEntity {
 
     @Column(name = "data_envio")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dataEnvio;
+    private LocalDateTime dataEnvio;
 
     @Column(name = "situacao")
     @Enumerated(EnumType.STRING)

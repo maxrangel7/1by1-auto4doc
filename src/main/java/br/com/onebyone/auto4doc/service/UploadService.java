@@ -6,14 +6,16 @@ import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.UploadRepository;
+import br.com.onebyone.auto4doc.util.ProtocolPdfGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -72,10 +74,27 @@ public class UploadService {
     private UploadEntity createBaseUploadEntity(UsuarioEntity user, MultipartFile file) {
         UploadEntity upload = new UploadEntity();
         upload.setUsuario(user);
-        upload.setDataEnvio(LocalDate.now());
+        upload.setDataEnvio(LocalDateTime.now());
         upload.setNomeArquivo(file.getOriginalFilename());
         upload.setSituacao(UploadStatus.PROCESSING);
         return upload;
+    }
+
+    public ByteArrayOutputStream getProtocolPdf(String id) throws Exception {
+        UploadEntity upload = uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
+
+        ProtocolPdfGenerator pdf =
+                ProtocolPdfGenerator.builder()
+                        .prestador(upload.getRazaoSocial().substring(0,42))
+                        .numero(upload.getProtocolo())
+                        .dataHora(upload.getDataEnvio())
+                        .numeroNfse(upload.getNumeroNota())
+                        .serieNFse(upload.getSerieNota() != null ? upload.getSerieNota() : "")
+                        .emissao(upload.getDataEmissao())
+                        .tomador("") //Todo Não existe na entidade
+                        .build();
+
+        return pdf.generatePdfInMemory();
     }
 
     public File getNFSeFile(String id) throws Exception {

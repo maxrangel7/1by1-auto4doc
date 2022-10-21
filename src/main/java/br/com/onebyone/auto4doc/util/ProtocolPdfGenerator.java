@@ -1,0 +1,92 @@
+package br.com.onebyone.auto4doc.util;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDFont;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Builder
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Slf4j
+public class ProtocolPdfGenerator {
+    private final float POINTS_PER_INCH = 72;
+
+    private String numero;
+    private LocalDateTime dataHora;
+    private String prestador;
+    private String numeroNfse;
+    private String serieNFse;
+    private LocalDate emissao;
+    private String tomador;
+
+    public ByteArrayOutputStream generatePdfInMemory() {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        PDDocument doc = new PDDocument();
+
+        //PDPage page = new PDPage(PDRectangle.A5);
+        PDPage page = new PDPage(
+                new PDRectangle(5 * POINTS_PER_INCH, 5 * POINTS_PER_INCH));
+        doc.addPage(page);
+
+        PDPageContentStream contentStream;
+        try {
+            contentStream = new PDPageContentStream(doc, page);
+
+            PDFont pdfFont = PDType1Font.COURIER;
+            float fontSize = 10;
+            float leading = 1.5f * fontSize;
+
+            PDRectangle mediabox = page.getMediaBox();
+            float margin = 20;
+            //float width = mediabox.getWidth() - 2*margin;
+            float startX = mediabox.getLowerLeftX() + margin;
+            float startY = mediabox.getUpperRightY() - margin;
+
+            contentStream.beginText();
+            contentStream.setFont(pdfFont, fontSize);
+            contentStream.newLineAtOffset(startX, startY);
+
+            String textNL = "Auto4Doc - Protocolo de recepção de NFS-e\n" +
+                    "\n" +
+                    "Numero: " + numero + "\n" +
+                    "Data/hora: " + dataHora + "\n" +
+                    "\n" +
+                    "Dados do NFS-e\n" +
+                    "Prestador: " + prestador + "\n" +
+                    "Numero: " + numeroNfse + "\n" +
+                    "Série: " + serieNFse + "\n" +
+                    "Emissão: " + emissao + "\n" +
+                    "Tomador: " + tomador;
+
+
+            for (String line : textNL.split("\n"))
+            {
+                contentStream.showText(line);
+                contentStream.newLineAtOffset(0, -leading);
+            }
+
+            contentStream.endText();
+            contentStream.close();
+
+            doc.save(baos);
+            doc.close();
+        } catch (IOException e) {
+            log.error(e.toString());
+        }
+        return baos;
+    }
+}

@@ -19,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -77,7 +78,27 @@ public class UploadController {
     @ApiOperation(value = "Visualizar o protocolo do arquivo recebido")
     @GetMapping("/protocolo/{id}")
     public ResponseEntity<Object> protocolo(@PathVariable String id) {
-        return null;
+        ByteArrayOutputStream baos;
+        try {
+            baos = uploadService.getProtocolPdf(id);
+            ByteArrayResource resource = new ByteArrayResource(baos.toByteArray());
+
+            HttpHeaders httpHeaders = new HttpHeaders();
+            httpHeaders.setContentType(MediaType.parseMediaType("application/pdf"));
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=prot_%s.pdf", id));
+            httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+            return ResponseEntity.ok()
+                    .headers(httpHeaders)
+                    .body(resource);
+
+        } catch (Exception e) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Protocolo não encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
     }
 
     @ApiOperation(value = "Visualizar arquivo pdf da lista de upload de notas")
@@ -100,13 +121,13 @@ public class UploadController {
         } catch (IOException | NullPointerException e) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .content("Erro ao obter registro")
+                    .message("Erro ao obter registro")
                     .build();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         } catch (Exception e) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .content("Arquivo não encontrado")
+                    .message("Arquivo não encontrado")
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } finally {
@@ -121,13 +142,13 @@ public class UploadController {
             uploadService.deleteUploadData(id);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .content("Registro removido com sucesso")
+                    .message("Registro removido com sucesso")
                     .build();
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .content("Arquivo não encontrado")
+                    .message("Arquivo não encontrado")
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
