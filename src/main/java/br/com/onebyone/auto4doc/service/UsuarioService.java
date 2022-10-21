@@ -20,14 +20,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.io.File;
-import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
+import java.util.Random;
 
 @Slf4j
 @Service
@@ -67,7 +65,7 @@ public class UsuarioService {
                 usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(novoUsuario.getId(), 10)));
 
         try {
-            resetPassword(usuario.getEmail());
+            registerPassword(usuario.getEmail());
         } catch (Exception e) {
             log.error(e.toString());
         }
@@ -151,18 +149,41 @@ public class UsuarioService {
         return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
     }
 
-
-    public void resetPassword(String email) throws Exception {
+    public void registerPassword(String email) throws Exception {
         UsuarioEntity user = usuarioRepository.findByEmail(email).orElseThrow(Exception::new);
-        String password = passwordGenerator(email + new Date());
+        String password = getRandomString();
         user.setSenha(new BCryptPasswordEncoder().encode(password));
         user.setPrimeiroAcesso(true);
         usuarioRepository.save(user);
 
-        String subject = "Auto4Doc - Esqueceu a senha?";
-        String message = "Uma solicitação para criar obter nova senha para seu usuário foi feita<br><br>" +
-                "Segue nova senha: " + password + "<br><br>" +
-                "Acesse o site para efetuar o login";
+        String subject = "Auto4Doc - Cadastro de senha";
+
+        String message = "<h3>Cadastro de senha</h3>\n" +
+                "<p>Bem-vindo! Segue senha provisória para acesso ao Auto4Doc.</p>\n" +
+                "<p>Senha: " + password + "</p>\n" +
+                "<a href=\"https://main.d2p9m1kkmgjo3.amplifyapp.com/login/\">Acesso ao Auto4DOC</a>\n" +
+                "<p><br></p>\n" +
+                "<p>Equipe Auto4DOC</p>";
+
+        mailConfig.send(user.getEmail(), subject, message);
+    }
+
+    public void resetPassword(String email) throws Exception {
+        UsuarioEntity user = usuarioRepository.findByEmail(email).orElseThrow(Exception::new);
+        String password = getRandomString();
+        user.setSenha(new BCryptPasswordEncoder().encode(password));
+        user.setPrimeiroAcesso(true);
+        usuarioRepository.save(user);
+
+        String subject = "Auto4Doc - Recuperação de senha";
+
+        String message = "<h3>Recuperação de senha</h3>\n" +
+                "<p>Conforme sua solicitação, segue senha provisória para acesso ao Auto4Doc.</p>\n" +
+                "<p>Senha: " + password + "</p>\n" +
+                "<a href=\"https://main.d2p9m1kkmgjo3.amplifyapp.com/login/\">Acesso ao Auto4DOC</a>\n" +
+                "<p><br></p>\n" +
+                "<p>Equipe Auto4DOC</p>";
+
         mailConfig.send(user.getEmail(), subject, message);
     }
 
@@ -178,10 +199,16 @@ public class UsuarioService {
         }
     }
 
-    public String passwordGenerator(String value) throws Exception {
-        MessageDigest digest = MessageDigest.getInstance("SHA-1");
-        digest.reset();
-        digest.update(value.getBytes(StandardCharsets.UTF_8));
-        return String.format("%040x", new BigInteger(1, digest.digest()));
+    private String getRandomString() {
+        int length = 10; // String with length 10
+        String characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJLMNOPQRSTUVWXYZ1234567890!@#$%^&*()_+";
+        StringBuilder result = new StringBuilder();
+
+        while(length > 0) {
+            Random rand = new Random();
+            result.append(characters.charAt(rand.nextInt(characters.length())));
+            length--;
+        }
+        return result.toString();
     }
 }
