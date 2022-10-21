@@ -56,6 +56,12 @@ public class UploadController {
         return ResponseEntity.ok(result);
     }
 
+    @ApiOperation(value = "Visualizar o protocolo do arquivo recebido")
+    @GetMapping("/protocolo/{id}")
+    public ResponseEntity<Object> protocolo(@PathVariable String id) {
+        return null;
+    }
+
     @ApiOperation(value = "Visualizar arquivo pdf da lista de upload de notas")
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable String id) {
