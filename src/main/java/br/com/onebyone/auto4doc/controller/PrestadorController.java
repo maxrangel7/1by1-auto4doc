@@ -37,19 +37,28 @@ public class PrestadorController {
 
     @GetMapping("/all")
     public ResponseEntity<ResponseDTO> getAll(Pageable page) {
-        ResponseDTO response = ResponseDTO.builder().level(ResponseLevel.INFO).content(prestadorService.getAll(page)).build();
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(prestadorService.getAll(page))
+                .build();
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{codigo}")
     public ResponseEntity<ResponseDTO> getByCodigo(@PathVariable String codigo) {
         Optional<PrestadorEntity> result = prestadorService.findById(codigo);
-        ResponseDTO response = null;
-        if(result.isEmpty()) {
-            response = ResponseDTO.builder().level(ResponseLevel.ERROR).message("Erro ao obter dados").build();
+        ResponseDTO response;
+        if (result.isEmpty()) {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro ao obter dados")
+                    .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } else {
-            response = ResponseDTO.builder().level(ResponseLevel.INFO).content(result.get()).build();
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(result.get())
+                    .build();
             return ResponseEntity.ok(response);
         }
     }
@@ -57,17 +66,22 @@ public class PrestadorController {
     @GetMapping
     public ResponseEntity<ResponseDTO> getPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
-            @RequestParam(value="estabelecimento", required=false) String estabelecimento,
-            @RequestParam(value="search", required=false) String search,
-            Pageable page)
-    {
-        ResponseDTO response = null;
+            @RequestParam(value = "estabelecimento", required = false) String estabelecimento,
+            @RequestParam(value = "search", required = false) String search,
+            Pageable page) {
+        ResponseDTO response;
         try {
             Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, search, page);
-            response = ResponseDTO.builder().level(ResponseLevel.INFO).content(prestadores).build();
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(prestadores)
+                    .build();
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            response = ResponseDTO.builder().level(ResponseLevel.ERROR).message("Erro ao obter dados").build();
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro ao obter dados")
+                    .build();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
@@ -78,11 +92,18 @@ public class PrestadorController {
             @RequestBody PrestadorPorEmpresaEstabelecimentoEntity porEmpresaEstabelecimento) {
         PrestadorPorEmpresaEstabelecimentoEntity updated = prestadorService.updatePrestadorPorEmpresaEstabelecimento(porEmpresaEstabelecimento);
         ResponseDTO response = null;
-        if(updated != null) {
-            response = ResponseDTO.builder().level(ResponseLevel.INFO).content(updated).build();
+        if (updated != null) {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message("Registro atualizado com sucesso")
+                    .content(updated)
+                    .build();
             return ResponseEntity.ok(response);
         } else {
-            response = ResponseDTO.builder().level(ResponseLevel.ERROR).message("Recurso não encontrado").build();
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Recurso não encontrado")
+                    .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
@@ -91,13 +112,12 @@ public class PrestadorController {
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
-            @RequestParam(value="estabelecimento", required=false) String estabelecimento,
-            @RequestParam(value="prestador", required=false) String prestador)
-    {
+            @RequestParam(value = "estabelecimento", required = false) String estabelecimento,
+            @RequestParam(value = "prestador", required = false) String prestador) {
         List<PrestadorPorEmpresaEstabelecimentoEntity> prestadorList =
                 prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, prestador, Pageable.unpaged())
                         .getContent();
-        if (prestadorList.isEmpty()){
+        if (prestadorList.isEmpty()) {
             // No data
             return ResponseEntity.notFound().build();
         }

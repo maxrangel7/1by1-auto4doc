@@ -3,6 +3,8 @@ package br.com.onebyone.auto4doc.controller;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.model.ResponseDTO;
+import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -36,45 +38,88 @@ public class EstabelecimentoController {
     }
 
     @GetMapping("/estabelecimentos")
-    public ResponseEntity<Page<EstabelecimentoEntity>> getAll(Pageable page) {
-        return new ResponseEntity<>(service.getAll(page), HttpStatus.OK);
+    public ResponseEntity<ResponseDTO> getAll(Pageable page) {
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(service.getAll(page))
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/estabelecimentos/{codigo}")
-    public ResponseEntity<EstabelecimentoEntity> getByCodigo(@PathVariable String codigo) {
+    public ResponseEntity<ResponseDTO> getByCodigo(@PathVariable String codigo) {
+        ResponseDTO response;
         Optional<EstabelecimentoEntity> result = service.findById(codigo);
-        return result.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+        if (result.isEmpty()) {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Recurso não encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        } else {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(service.findById(codigo))
+                    .build();
+            return ResponseEntity.ok(response);
+        }
     }
 
     @PutMapping("/estabelecimentos/{codigo}")
-    public ResponseEntity<EstabelecimentoEntity> update(@PathVariable("codigo") String codigo,
-                                                        @RequestBody EstabelecimentoPorUsuarioEntity estabelecimento) {
+    public ResponseEntity<ResponseDTO> update(@PathVariable("codigo") String codigo,
+                                              @RequestBody EstabelecimentoPorUsuarioEntity estabelecimento) {
         EstabelecimentoEntity updated = service.update(codigo, estabelecimento);
-        return updated != null ? ResponseEntity.ok().body(updated) : ResponseEntity.notFound().build();
+        ResponseDTO response;
+        if (updated != null) {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message("Registro atualizado com sucesso")
+                    .content(service.findById(codigo))
+                    .build();
+            return ResponseEntity.ok(response);
+        } else {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Recurso não encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
     }
 
     @GetMapping("/empresas/{codigo}/estabelecimentos")
-    public ResponseEntity<Page<EstabelecimentoEntity>> getEstabelecimentos(@PathVariable String codigo, Pageable page) {
+    public ResponseEntity<ResponseDTO> getEstabelecimentos(@PathVariable String codigo, Pageable page) {
         Page<EstabelecimentoEntity> result = service.getEstabelecimentos(codigo, page);
-        return new ResponseEntity<>(result, (result == null || result.isEmpty()) ? HttpStatus.NO_CONTENT : HttpStatus.OK);
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(result)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/empresas/{codigo}/estabelecimentos/usuarios")
-    public ResponseEntity<Page<EstabelecimentoPorUsuarioEntity>> getEstabelecimentosUsuarioLogado(@PathVariable String codigo, Authentication authentication, Pageable page) {
+    public ResponseEntity<ResponseDTO> getEstabelecimentosUsuarioLogado(@PathVariable String codigo, Authentication authentication, Pageable page) {
         UsuarioEntity usuarioLogado = (UsuarioEntity) authentication.getPrincipal();
         Page<EstabelecimentoPorUsuarioEntity> result = service.getEstabelecimentosPorUsuario(usuarioLogado.getId(), codigo, page);
-        return new ResponseEntity<>(result, (result == null || result.isEmpty()) ? HttpStatus.NO_CONTENT : HttpStatus.OK);
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(result)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/empresas/{codigo}/estabelecimentos/usuarios/{usuario}")
-    public ResponseEntity<Page<EstabelecimentoPorUsuarioEntity>> getEstabelecimentosPorUsuario(@PathVariable String codigo, @PathVariable String usuario, Pageable page) {
+    public ResponseEntity<ResponseDTO> getEstabelecimentosPorUsuario(@PathVariable String codigo, @PathVariable String usuario, Pageable page) {
         Page<EstabelecimentoPorUsuarioEntity> result = service.getEstabelecimentosPorUsuario(Integer.valueOf(usuario), codigo, page);
-        return new ResponseEntity<>(result, (result == null || result.isEmpty()) ? HttpStatus.NO_CONTENT : HttpStatus.OK);
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(result)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @ApiOperation(value = "Retornar lista de estabelecimentos em formato xlsx")
     @GetMapping("/estabelecimentos/excel")
-    public ResponseEntity<ByteArrayResource> export(@RequestParam(value="empresa", required=false) String empresa) {
+    public ResponseEntity<ByteArrayResource> export(@RequestParam(value = "empresa", required = false) String empresa) {
         try {
             List<EstabelecimentoEntity> estabelecimentos;
             if (StringUtils.hasLength(empresa)) {
@@ -87,8 +132,8 @@ public class EstabelecimentoController {
             ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
             HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,"Content-Disposition");
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION,"attachment;filename=\""+file.getName()+"\"");
+            httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
             ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
                     .contentType(MediaType.valueOf("application/vnd.ms-excel"))
                     .headers(httpHeaders)
