@@ -2,6 +2,8 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.model.ResponseDTO;
+import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.service.UploadService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
@@ -40,20 +42,36 @@ public class UploadController {
 
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("/pdfs")
-    public ResponseEntity<String> upload(Authentication authentication, @RequestParam("files") MultipartFile[] fileToUpload) {
+    public ResponseEntity<ResponseDTO> upload(Authentication authentication, @RequestParam("files") MultipartFile[] fileToUpload) {
         if (authentication == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
-        boolean b = uploadService.sendNFSeToS3(usuario, fileToUpload);
-        return b ? ResponseEntity.ok("PDF(s) Gravado(s) com sucesso!") : ResponseEntity.notFound().build();
+        boolean result = uploadService.sendNFSeToS3(usuario, fileToUpload);
+        if(result) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message("PDF(s) Gravado(s) com sucesso!")
+                    .build();
+            return ResponseEntity.ok(response);
+        } else {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro ao gravar o(s) PDF(s)")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
     }
 
     @ApiOperation(value = "Retorna situação das notas enviadas pelo operador")
     @GetMapping("/status")
-    public ResponseEntity<Page<UploadEntity>> listUploadStatus(Authentication authentication, Pageable pageable) {
+    public ResponseEntity<ResponseDTO> listUploadStatus(Authentication authentication, Pageable pageable) {
         Page<UploadEntity> result = uploadService.findByUsuario(authentication.getName(), pageable);
-        return ResponseEntity.ok(result);
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(result)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @ApiOperation(value = "Visualizar o protocolo do arquivo recebido")
@@ -80,9 +98,17 @@ public class UploadController {
                     .headers(httpHeaders)
                     .body(resource);
         } catch (IOException | NullPointerException e) {
-            return new ResponseEntity<>(e.toString(), HttpStatus.INTERNAL_SERVER_ERROR);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .content("Erro ao obter registro")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         } catch (Exception e) {
-            return new ResponseEntity<>("File not found.", HttpStatus.BAD_REQUEST);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .content("Arquivo não encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } finally {
             if (file != null) file.delete();
         }
@@ -93,9 +119,17 @@ public class UploadController {
     public ResponseEntity<Object> deleteUpload(@PathVariable String id) {
         try {
             uploadService.deleteUploadData(id);
-            return ResponseEntity.ok().build();
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content("Registro removido com sucesso")
+                    .build();
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .content("Arquivo não encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
 }
