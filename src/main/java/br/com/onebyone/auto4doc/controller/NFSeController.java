@@ -1,12 +1,14 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
+import br.com.onebyone.auto4doc.db.model.ResponseDTO;
+import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +25,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
 
+@Slf4j
 @Api(value = "NFSe")
 @RestController
 @CrossOrigin(origins = "*")
@@ -36,31 +39,56 @@ public class NFSeController {
 
     @ApiOperation(value = "Retorna notas")
     @GetMapping()
-    public ResponseEntity<Page<NFSeEntity>> search(NFSeFilter nfSeFilter, Pageable pageable) {
+    public ResponseEntity<ResponseDTO> search(NFSeFilter nfSeFilter, Pageable pageable) {
         Optional<Page<NFSeEntity>> nfSeEntities = Optional.ofNullable(nfseService.search(nfSeFilter, pageable));
-        return nfSeEntities.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        if(nfSeEntities.isEmpty()) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Nenhum registro encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(nfSeEntities.get())
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @ApiOperation(value = "Cadastrar nota")
     @PostMapping()
-    public ResponseEntity<NFSeEntity> insert(@RequestBody NFSeEntity NFSeEntity) {
+    public ResponseEntity<ResponseDTO> insert(@RequestBody NFSeEntity NFSeEntity) {
         NFSeEntity nfse = nfseService.saveNFSe(NFSeEntity);
         if (nfse != null) {
-            return ResponseEntity.status(HttpStatus.CREATED).body(nfse);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message("Registro atualizado com sucesso")
+                    .content(nfse)
+                    .build();
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
         }
-        return ResponseEntity.internalServerError().build();
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.ERROR)
+                .message("Erro não esperado")
+                .build();
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 
     @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")
-    public ResponseEntity<ByteArrayResource> downloads(NFSeFilter nfSeFilter) {
+    public ResponseEntity<?> downloads(NFSeFilter nfSeFilter) {
         File file = nfseService.downloadNFSe(nfSeFilter);
-        ResponseEntity<ByteArrayResource> httpHeaders = getByteArrayResponse(file);
+        ResponseEntity<?> httpHeaders = getByteArrayResponse(file);
         if (httpHeaders != null) return httpHeaders;
-        return ResponseEntity.badRequest().build();
+        log.error("Nenhum registro encontrado");
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.ERROR)
+                .message("Nenhum registro encontrado")
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-    private static ResponseEntity<ByteArrayResource> getByteArrayResponse(File file) {
+    private static ResponseEntity<?> getByteArrayResponse(File file) {
         if (file != null) {
             try {
                 Path path = Paths.get(file.getAbsolutePath());
@@ -74,7 +102,11 @@ public class NFSeController {
                         .headers(httpHeaders)
                         .body(resource);
             } catch (IOException | NullPointerException e) {
-                return ResponseEntity.notFound().build();
+                ResponseDTO response = ResponseDTO.builder()
+                        .level(ResponseLevel.ERROR)
+                        .message("Nenhum registro encontrado")
+                        .build();
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
             } finally {
                 file.delete();
             }
@@ -102,17 +134,27 @@ public class NFSeController {
                         .headers(httpHeaders)
                         .body(resource);
             } catch (IOException | NullPointerException e) {
-                return new ResponseEntity<>(e.toString(), HttpStatus.INTERNAL_SERVER_ERROR);
+                log.error(e.getMessage());
+                ResponseDTO response = ResponseDTO.builder()
+                        .level(ResponseLevel.ERROR)
+                        .message("Erro não esperado")
+                        .build();
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
             } finally {
                 file.delete();
             }
         }
-        return new ResponseEntity<>("File not found.", HttpStatus.BAD_REQUEST);
+        log.error("Nenhum registro encontrado");
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.ERROR)
+                .message("Nenhum registro encontrado")
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/excel")
-    public ResponseEntity<ByteArrayResource> exportExcel(NFSeFilter nfSeFilter) {
+    public ResponseEntity<?> exportExcel(NFSeFilter nfSeFilter) {
         try {
             File file = nfseService.exportExcel(nfSeFilter);
 
@@ -132,16 +174,25 @@ public class NFSeController {
 
                 return responseEntity;
             }
-            // No data
-            return ResponseEntity.notFound().build();
+            log.error("Nenhum registro encontrado");
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Nenhum registro encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
+            log.error(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro não esperado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/csv")
-    public ResponseEntity<ByteArrayResource> exportCSV(NFSeFilter nfSeFilter) {
+    public ResponseEntity<?> exportCSV(NFSeFilter nfSeFilter) {
         try {
             File file = nfseService.exportCSV(nfSeFilter);
 
@@ -161,28 +212,50 @@ public class NFSeController {
 
                 return responseEntity;
             }
-            // No data
-            return ResponseEntity.notFound().build();
+            log.error("Nenhum registro encontrado");
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Nenhum registro encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
+            log.error(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro não esperado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
 
     @ApiOperation(value = "Retornar sumario de notas por estabelecimento")
     @GetMapping("/sumario/estabelecimentos/{codigo}")
-    public ResponseEntity<SumarioEntity> porEstabelecimento(@PathVariable String codigo, @RequestParam String periodoDe, @RequestParam String periodoAte) {
-        return new ResponseEntity<>(nfseService.porEstabelecimento(codigo, periodoDe, periodoAte), HttpStatus.OK);
+    public ResponseEntity<ResponseDTO> porEstabelecimento(@PathVariable String codigo, @RequestParam String periodoDe, @RequestParam String periodoAte) {
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(nfseService.porEstabelecimento(codigo, periodoDe, periodoAte))
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @ApiOperation(value = "Atualizar nota fiscal de serviço")
     @PutMapping("/{id}")
-    public ResponseEntity<NFSeEntity> updateNFSe(@PathVariable Long id, @RequestBody UpdateNFSeDTO dto) {
+    public ResponseEntity<ResponseDTO> updateNFSe(@PathVariable Long id, @RequestBody UpdateNFSeDTO dto) {
         try {
             NFSeEntity nfse = this.nfseService.findById(id);
             this.nfseService.updateNFSe(nfse, dto);
-            return ResponseEntity.ok(nfse);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message("Registro atualizado com sucesso")
+                    .content(nfse)
+                    .build();
+            return ResponseEntity.ok(response);
         } catch(IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Nenhum registro encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
 }

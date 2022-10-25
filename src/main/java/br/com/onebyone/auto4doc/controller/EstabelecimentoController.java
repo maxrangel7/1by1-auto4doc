@@ -53,7 +53,7 @@ public class EstabelecimentoController {
         if (result.isEmpty()) {
             response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Recurso não encontrado")
+                    .message("Nenhum registro encontrado")
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } else {
@@ -80,7 +80,7 @@ public class EstabelecimentoController {
         } else {
             response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Recurso não encontrado")
+                    .message("Nenhum registro encontrado")
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }

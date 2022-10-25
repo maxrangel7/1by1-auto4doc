@@ -1,4 +1,4 @@
-package messaging;
+package br.com.onebyone.auto4doc.messaging;
 
 import br.com.onebyone.auto4doc.db.entity.EmpresaEstabelecimentoPrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
@@ -7,7 +7,6 @@ import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.model.EmpEstabPrestId;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
-import br.com.onebyone.auto4doc.messaging.TextractHandler;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import br.com.onebyone.auto4doc.service.PrestadorService;
@@ -23,7 +22,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class MessagingTest {
+public class TextractHandlerTest {
     private final PrestadorService prestadorService = mock(PrestadorService.class);
     private final EstabelecimentoService estabelecimentoService = mock(EstabelecimentoService.class);
     private final NFSeService nfSeService = mock(NFSeService.class);
