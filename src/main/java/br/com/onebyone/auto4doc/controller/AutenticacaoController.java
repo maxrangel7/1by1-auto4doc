@@ -10,10 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.InternalAuthenticationServiceException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -58,15 +57,14 @@ public class AutenticacaoController {
                     .content(new JwtResponse(jwt, refreshToken.getToken(), usuario.getId(),
                             usuario.getUsername(), usuario.getEmail(), roles)).build();
             return ResponseEntity.ok(response);
-        } catch (AuthenticationException e) {
+        } catch (BadCredentialsException e) {
             log.error(e.getMessage());
-            if (e instanceof InternalAuthenticationServiceException) {
-                response = ResponseDTO.builder()
-                        .level(ResponseLevel.ERROR)
-                        .message("Usuário e (ou) senha incorretos")
-                        .build();
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-            }
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Usuário e (ou) senha incorretos")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        } catch (Exception e) {
             response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
                     .message("Erro não esperado na autenticação")
