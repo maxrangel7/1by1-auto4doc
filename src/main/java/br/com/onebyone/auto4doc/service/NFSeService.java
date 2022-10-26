@@ -17,9 +17,13 @@ import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -27,6 +31,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -107,6 +112,48 @@ public class NFSeService {
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
+        }
+    }
+
+    /**
+     * Download de arquivo por filtro
+     * Se tem lista de ids, desconsidera o filtro por atributos
+     */
+    public boolean updateStatusNFSe(MultipartFile fileToUpload) {
+        try {
+            //Create Workbook instance holding reference to .xlsx file
+            XSSFWorkbook workbook = new XSSFWorkbook(fileToUpload.getInputStream());
+
+            //Get first/desired sheet from the workbook
+            XSSFSheet sheet = workbook.getSheetAt(0);
+
+            for (Row row : sheet) {
+                int currentRow = row.getRowNum();
+                if (currentRow > 0) {
+                    Long id = (long) row.getCell(0).getNumericCellValue();
+                    String status = row.getCell(23).getStringCellValue();
+                    String observacao = row.getCell(24).getStringCellValue();
+
+                    Optional<NFSeEntity> optionalNFSe = nfSeRepository.findById(id);
+                    if (optionalNFSe.isPresent()) {
+                        NFSeEntity nfSeEntity = optionalNFSe.get();
+                        if (!nfSeEntity.getStatus().name().equals(status)) {
+                            nfSeEntity.setStatus(UploadStatus.valueOf(status));
+
+                            UploadEntity upload = nfSeEntity.getUpload();
+                            if (upload != null) {
+                                upload.setSituacao(UploadStatus.valueOf(status));
+                                upload.setObservacao(observacao);
+                            }
+                            nfSeRepository.save(nfSeEntity);
+                        }
+                    }
+                }
+            }
+            return true;
+        } catch (IOException e) {
+            log.error(e.toString());
+            return false;
         }
     }
 

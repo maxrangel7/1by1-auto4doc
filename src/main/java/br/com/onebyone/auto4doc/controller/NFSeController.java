@@ -2,6 +2,9 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.model.ResponseDTO;
+import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
@@ -14,7 +17,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
@@ -185,4 +190,25 @@ public class NFSeController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @ApiOperation(value = "Enviar notas para arquivo S3")
+    @PostMapping("/status")
+    public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload) {
+        boolean result = nfseService.updateStatusNFSe(fileToUpload);
+        if(result) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message("Alteração de status da NFS-e realizada com sucesso!")
+                    .build();
+            return ResponseEntity.ok(response);
+        } else {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro na Alteração de status da NFS-e.")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+    }
+
+
 }
