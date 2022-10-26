@@ -68,7 +68,7 @@ public class TextractHandler {
             }
         } catch (TextractHandlerException e) {
             uploadEntity.setSituacao(UploadStatus.WAITING);
-            uploadEntity.setObservacao("Prefeitura não contratada");
+            //uploadEntity.setObservacao("Prefeitura não contratada");
             uploadService.saveUploadData(uploadEntity);
             return;
         }
