@@ -195,7 +195,7 @@ public class UsuarioService {
             usuario.setPrimeiroAcesso(false);
             return usuarioRepository.save(usuario);
         } else {
-            throw new UsuarioException("Senha atual inválida.");
+            throw new UsuarioException("Senha atual inválida");
         }
     }
 
