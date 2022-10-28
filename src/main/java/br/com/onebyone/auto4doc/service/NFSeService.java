@@ -1,11 +1,14 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.AwsS3Config;
+import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
 import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
@@ -29,6 +32,8 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -38,16 +43,17 @@ import java.util.stream.Collectors;
 @Service
 public class NFSeService {
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
-
+    private final EstabelecimentoRepository estabelecimentoRepository;
     private final NFSeRepository nfSeRepository;
     private final SumarioRepository sumarioRepository;
     private final DocumentService documentService;
 
     private final AwsS3Config awsS3Config;
 
-    public NFSeService(NFSeRepository nfSeRepository,
+    public NFSeService(EstabelecimentoRepository estabelecimentoRepository, NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
                        DocumentService documentService, AwsS3Config awsS3Config) {
+        this.estabelecimentoRepository = estabelecimentoRepository;
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
@@ -178,8 +184,25 @@ public class NFSeService {
         return this.documentService.download(filenames, bucketName);
     }
 
-    public SumarioEntity porEstabelecimento(String codigoEstabelecimento, String periodoDe, String periodoAte) {
-        return sumarioRepository.porEstabelecimento(codigoEstabelecimento, periodoDe, periodoAte);
+    public Page<SumarioEntity> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String empresa = empresaFilter.getEmpresa();
+        String estabelecimento = empresaFilter.getEstabelecimento();
+        String periodoRecDe = empresaFilter.getPeriodoRecDe().format(dateTimeFormatter);
+        String periodoRecAte = empresaFilter.getPeriodoRecAte().format(dateTimeFormatter);
+
+        if (estabelecimento != null) {
+            return sumarioRepository.porEstabelecimento(estabelecimento, periodoRecDe, periodoRecAte, pageable);
+        } else if (empresa != null ) {
+            List<EstabelecimentoEntity> estabelecimentoEntities= estabelecimentoRepository.findByEmpresaId(empresa);
+
+            List<String> listEstabelecimentos =  new ArrayList<>();
+            estabelecimentoEntities.forEach(
+                    estabelecimentoEntity -> listEstabelecimentos.add(estabelecimentoEntity.getId()));
+            return sumarioRepository.porEmpresa(listEstabelecimentos, periodoRecDe, periodoRecAte, pageable);
+        } else {
+            return sumarioRepository.porPeriodo(periodoRecDe, periodoRecAte, pageable);
+        }
     }
 
     public NFSeEntity findById(Long id) {

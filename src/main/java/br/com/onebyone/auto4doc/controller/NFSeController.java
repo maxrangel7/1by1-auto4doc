@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
@@ -229,12 +230,11 @@ public class NFSeController {
         }
     }
 
-    @ApiOperation(value = "Retornar sumario de notas por estabelecimento")
-    @GetMapping("/sumario/estabelecimentos/{codigo}")
-    public ResponseEntity<ResponseDTO> porEstabelecimento(@PathVariable String codigo, @RequestParam String periodoDe, @RequestParam String periodoAte) {
+    @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
+    @GetMapping("/sumario")    public ResponseEntity<ResponseDTO> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
         ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.INFO)
-                .content(nfseService.porEstabelecimento(codigo, periodoDe, periodoAte))
+                .content(nfseService.apuracao(empresaFilter, pageable))
                 .build();
         return ResponseEntity.ok(response);
     }
