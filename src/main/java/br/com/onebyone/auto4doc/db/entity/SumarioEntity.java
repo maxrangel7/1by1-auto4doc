@@ -12,27 +12,26 @@ import java.util.Objects;
 @NamedNativeQueries({
         @NamedNativeQuery(
                 name = "SumarioEntity.porEmpresa",
-                query = "select row_number() OVER ()  AS id, emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
+                query = "select emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
                         "from nfse_tab as nfse, estabelecimento_tab estab\n" +
                         "where nfse.tomador = estab.cpf_cnpj and nfse.tomador in ?1 and dh_recepcao >= ?2 and dh_recepcao <= ?3\n" +
-                        "group by tomador;", resultClass = SumarioEntity.class
+                        "group by tomador", resultClass = SumarioEntity.class
         ),
         @NamedNativeQuery(
                 name = "SumarioEntity.porEstabelecimento",
-                query = "select row_number() OVER ()  AS id, emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
+                query = "select emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
                         "from nfse_tab as nfse, estabelecimento_tab estab\n" +
                         "where nfse.tomador = estab.cpf_cnpj and nfse.tomador = ? and dh_recepcao >= ? and dh_recepcao <= ?", resultClass = SumarioEntity.class),
         @NamedNativeQuery(
                 name = "SumarioEntity.porPeriodo",
-                query = "select row_number() OVER ()  AS id, emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
+                query = "select emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
                         "from nfse_tab as nfse, estabelecimento_tab estab\n" +
                         "where nfse.tomador = estab.cpf_cnpj and dh_recepcao >= ? and dh_recepcao <= ?\n" +
                         "group by tomador", resultClass = SumarioEntity.class),
 })
 public class SumarioEntity {
-        @Id
-        private Long id;
         private String empresa;
+        @Id
         private String estabelecimento;
         private String nome;
         private Integer qtdNotas;
@@ -43,23 +42,11 @@ public class SumarioEntity {
                 if (this == o) return true;
                 if (o == null || getClass() != o.getClass()) return false;
                 SumarioEntity that = (SumarioEntity) o;
-                return Objects.equals(id, that.id);
+                return Objects.equals(estabelecimento, that.estabelecimento);
         }
 
         @Override
         public int hashCode() {
-                return Objects.hash(id);
-        }
-
-        @Override
-        public String toString() {
-                return "SumarioEntity{" +
-                        "id=" + id +
-                        ", empresa='" + empresa + '\'' +
-                        ", estabelecimento='" + estabelecimento + '\'' +
-                        ", nome='" + nome + '\'' +
-                        ", qtdNotas=" + qtdNotas +
-                        ", totVlrServico=" + totVlrServico +
-                        '}';
+                return Objects.hash(estabelecimento);
         }
 }

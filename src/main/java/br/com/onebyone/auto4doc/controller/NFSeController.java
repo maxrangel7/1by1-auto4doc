@@ -230,16 +230,6 @@ public class NFSeController {
         }
     }
 
-    @ApiOperation(value = "Retornar sumario de notas por estabelecimento")
-    @GetMapping("/sumario/estabelecimentos/{codigo}")
-    public ResponseEntity<ResponseDTO> porEstabelecimento(@PathVariable String codigo, @RequestParam String periodoDe, @RequestParam String periodoAte, Pageable pageable) {
-        ResponseDTO response = ResponseDTO.builder()
-                .level(ResponseLevel.INFO)
-                .content(nfseService.porEstabelecimento(codigo, periodoDe, periodoAte, pageable))
-                .build();
-        return ResponseEntity.ok(response);
-    }
-
     @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
     @GetMapping("/sumario")    public ResponseEntity<ResponseDTO> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
         ResponseDTO response = ResponseDTO.builder()

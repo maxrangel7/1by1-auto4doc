@@ -184,11 +184,7 @@ public class NFSeService {
         return this.documentService.download(filenames, bucketName);
     }
 
-    public List<SumarioEntity> porEstabelecimento(String codigoEstabelecimento, String periodoDe, String periodoAte, Pageable pageable) {
-        return sumarioRepository.porEstabelecimento(codigoEstabelecimento, periodoDe, periodoAte);
-    }
-
-    public List<SumarioEntity> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
+    public Page<SumarioEntity> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         String empresa = empresaFilter.getEmpresa();
         String estabelecimento = empresaFilter.getEstabelecimento();
@@ -196,16 +192,16 @@ public class NFSeService {
         String periodoRecAte = empresaFilter.getPeriodoRecAte().format(dateTimeFormatter);
 
         if (estabelecimento != null) {
-            return sumarioRepository.porEstabelecimento(estabelecimento, periodoRecDe, periodoRecAte);
+            return sumarioRepository.porEstabelecimento(estabelecimento, periodoRecDe, periodoRecAte, pageable);
         } else if (empresa != null ) {
             List<EstabelecimentoEntity> estabelecimentoEntities= estabelecimentoRepository.findByEmpresaId(empresa);
 
             List<String> listEstabelecimentos =  new ArrayList<>();
             estabelecimentoEntities.forEach(
                     estabelecimentoEntity -> listEstabelecimentos.add(estabelecimentoEntity.getId()));
-            return sumarioRepository.porEmpresa(listEstabelecimentos, periodoRecDe, periodoRecAte);
+            return sumarioRepository.porEmpresa(listEstabelecimentos, periodoRecDe, periodoRecAte, pageable);
         } else {
-            return sumarioRepository.porPeriodo(periodoRecDe, periodoRecAte);
+            return sumarioRepository.porPeriodo(periodoRecDe, periodoRecAte, pageable);
         }
     }
 
