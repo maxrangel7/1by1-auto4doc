@@ -1,0 +1,39 @@
+package br.com.onebyone.auto4doc.messaging.handler;
+
+import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.messaging.TextractHandlerException;
+import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public abstract class NFSeHandler {
+    private static String BREAKLINE = "\n";
+
+    public static Boolean handleInvoiceInformation(String content,
+                                             NFSeEntity nfse,
+                                             PrestadorEntity prestador,
+                                             EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
+        List<String> contentLines = Arrays.stream(content.split(BREAKLINE)).collect(Collectors.toList());
+
+        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura")).collect(Collectors.toList());
+
+        for (String line : potentialContent) {
+            for (String label : CommonDictionary.TOWN_HALL_LABEL) {
+                if (line.startsWith(label)) {
+                    String city = line.substring(label.length()).trim();
+                    AvailableCities availableCity = AvailableCities.getCity(city);
+                    if (availableCity == null) {
+                        throw new TextractHandlerException("Cidade ainda não disponível para leitura de notas");
+                    }
+                    return availableCity.cityHandler.handle(contentLines, nfse, prestador, estabelecimento);
+                }
+            }
+        }
+        return false;
+    }
+
+}

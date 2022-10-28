@@ -53,7 +53,6 @@ public class UsuariosControllerTests {
             HttpHeaders headers = new HttpHeaders();
             headers.add("Authorization", "Bearer " + jwt);
 
-            @SuppressWarnings("rawtypes")
             ResponseEntity<ResponseDTO> entity = this.testRestTemplate
                     .exchange(buildURL(""), HttpMethod.GET, new HttpEntity<>(headers), ResponseDTO.class);
 

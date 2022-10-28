@@ -30,7 +30,7 @@ public class NFSeEntity implements Serializable {
     private String prestador;
 
     @JsonProperty("codigoServico")
-    @Column(name = "codigo_Servico")
+    @Column(name = "codigo_servico")
     private String servico;
 
     @Column(name = "numero")
