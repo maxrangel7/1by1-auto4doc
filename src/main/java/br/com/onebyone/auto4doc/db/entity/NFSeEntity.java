@@ -128,7 +128,15 @@ public class NFSeEntity implements Serializable {
     @SheetColumnName(name = "Status da nota")
     private UploadStatus status;
 
+    @Column(name = "observacao")
+    @SheetColumnName(name = "Observação")
+    private String observacao;
+
     @OneToOne
     @JoinColumn(name = "upload_id", referencedColumnName = "id")
     private UploadEntity upload;
+
+    @Column(name = "prefeitura")
+    @SheetColumnName(name = "Prefeitura")
+    private String prefeitura;
 }

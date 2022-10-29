@@ -111,6 +111,7 @@ public class TextractHandler {
             log.info("Copiar arquivo de upload para tomador");
             uploadService.copyNFSeToTomador(nfse);
             nfse.setStatus(uploadEntity.getSituacao());
+            nfse.setObservacao(uploadEntity.getObservacao());
             nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
             nfSeService.saveNFSe(nfse);
         } catch (Exception e) {

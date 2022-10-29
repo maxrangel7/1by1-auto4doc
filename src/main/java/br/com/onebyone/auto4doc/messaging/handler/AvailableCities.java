@@ -6,8 +6,8 @@ public enum AvailableCities {
     SAO_PAULO("São Paulo", new SaoPauloHandler()),
     CAMPINAS("Campinas", new CampinasHandler());
 
-    final String name;
-    final CityHandler cityHandler;
+    private final String name;
+    private final CityHandler cityHandler;
 
     AvailableCities(String name, CityHandler cityHandler) {
         this.name = name;
@@ -16,6 +16,10 @@ public enum AvailableCities {
 
     public String getName() {
         return name;
+    }
+
+    public CityHandler getCityHandler() {
+        return cityHandler;
     }
 
     public static AvailableCities getCity(String name) {
