@@ -3,8 +3,8 @@ package br.com.onebyone.auto4doc.messaging.handler;
 import java.util.Arrays;
 
 public enum AvailableCities {
-    SAO_PAULO("São Paulo", "0000000", new SaoPauloHandler()),
-    CAMPINAS("Campinas","0000000", new CampinasHandler());
+    SAO_PAULO("São Paulo", "3550308", new SaoPauloHandler()),
+    CAMPINAS("Campinas","3509502", new CampinasHandler());
 
     private final String name;
 

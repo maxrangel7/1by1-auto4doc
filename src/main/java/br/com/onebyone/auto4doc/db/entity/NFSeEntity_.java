@@ -37,7 +37,7 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> status;
     public static volatile SingularAttribute<NFSeEntity, String> observacao;
     public static volatile SingularAttribute<NFSeEntity, String> upload;
-    public static volatile SingularAttribute<NFSeEntity, String> prefeitura;
+    public static volatile SingularAttribute<NFSeEntity, String> codigoMunicipio;
 
     public static final String ID = "id";
     public static final String ESTABELECIMENTO = "estabelecimento";
@@ -68,5 +68,5 @@ public class NFSeEntity_ {
     public static final String STATUS = "status";
     public static final String OBSERVACAO = "observacao";
     public static final String UPLOAD = "upload";
-    public static final String PREFEITURA = "prefeitura";
+    public static final String CODIGO_MUNICIPIO = "codigoMunicipio";
 }
