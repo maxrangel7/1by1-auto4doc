@@ -29,7 +29,7 @@ public abstract class NFSeHandler {
                     if (availableCity == null) {
                         throw new TextractHandlerException("Cidade ainda não disponível para leitura de notas");
                     }
-                    nfse.setPrefeitura(availableCity.getName());
+                    nfse.setCodigoMunicipio(availableCity.getCityCode());
                     return availableCity.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
                 }
             }
