@@ -231,12 +231,51 @@ public class NFSeController {
     }
 
     @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
-    @GetMapping("/sumario")    public ResponseEntity<ResponseDTO> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
+    @GetMapping("/sumario")
+    public ResponseEntity<ResponseDTO> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
         ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.INFO)
                 .content(nfseService.apuracao(empresaFilter, pageable))
                 .build();
         return ResponseEntity.ok(response);
+    }
+
+    @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
+    @GetMapping("/sumario/excel")
+    public ResponseEntity<?> exportApuracaoExcel(EmpresaFilter empresaFilter, Pageable pageable) {
+        try {
+            File file = nfseService.exportApuracaoExcel(empresaFilter);
+
+            if (file != null) {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
+                ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                        .headers(httpHeaders)
+                        .body(resource);
+
+                file.delete();
+
+                return responseEntity;
+            }
+            log.error("Nenhum registro encontrado");
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Nenhum registro encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro não esperado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
     }
 
     @ApiOperation(value = "Atualizar nota fiscal de serviço")

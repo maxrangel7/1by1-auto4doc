@@ -7,6 +7,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import javax.persistence.*;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -33,6 +34,14 @@ public class EmpresaEntity {
     )
     @ToString.Exclude
     private Set<UsuarioEntity> usuario;
+
+    @ManyToMany
+    @JoinTable(
+            name = "EMP_MUN_TAB",
+            joinColumns = { @JoinColumn(name = "emp_id") },
+            inverseJoinColumns = { @JoinColumn(name = "codigo") }
+    )
+    private List<MunicipioEntity> municipio;
 
     @Override
     public boolean equals(Object o) {

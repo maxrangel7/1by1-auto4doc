@@ -71,7 +71,7 @@ public class NFSeService {
     public File exportExcel(NFSeFilter nfSeFilter) throws Exception {
         List<NFSeEntity> nfSeEntityList = nfSeRepository.search(nfSeFilter);
 
-        if (nfSeEntityList.isEmpty()){
+        if (nfSeEntityList.isEmpty()) {
             return null;
         }
         return new ExcelFileCreator().createFile(nfSeEntityList,
@@ -166,18 +166,19 @@ public class NFSeService {
     /**
      * Download de arquivo por filtro
      * Se tem lista de ids, desconsidera o filtro por atributos
+     *
      * @param nfseFilter {@link NFSeFilter}
      * @return arquivo zip com notas
      */
     public File downloadNFSe(NFSeFilter nfseFilter) {
         List<NFSeEntity> nfses;
-        if(nfseFilter.getIds() != null) {
+        if (nfseFilter.getIds() != null) {
             nfses = this.nfSeRepository.findByIdIn(nfseFilter.getIds());
         } else {
             nfses = this.search(nfseFilter);
         }
         List<String> filenames = nfses.stream().map(NFSeEntity::getCaminhoPDF).collect(Collectors.toList());
-        if(filenames.isEmpty()) {
+        if (filenames.isEmpty()) {
             return null;
         }
         String bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfses.get(0).getEstabelecimento();
@@ -193,16 +194,26 @@ public class NFSeService {
 
         if (estabelecimento != null) {
             return sumarioRepository.porEstabelecimento(estabelecimento, periodoRecDe, periodoRecAte, pageable);
-        } else if (empresa != null ) {
-            List<EstabelecimentoEntity> estabelecimentoEntities= estabelecimentoRepository.findByEmpresaId(empresa);
+        } else if (empresa != null) {
+            List<EstabelecimentoEntity> estabelecimentoEntities = estabelecimentoRepository.findByEmpresaId(empresa);
 
-            List<String> listEstabelecimentos =  new ArrayList<>();
+            List<String> listEstabelecimentos = new ArrayList<>();
             estabelecimentoEntities.forEach(
                     estabelecimentoEntity -> listEstabelecimentos.add(estabelecimentoEntity.getId()));
             return sumarioRepository.porEmpresa(listEstabelecimentos, periodoRecDe, periodoRecAte, pageable);
         } else {
             return sumarioRepository.porPeriodo(periodoRecDe, periodoRecAte, pageable);
         }
+    }
+
+    public File exportApuracaoExcel(EmpresaFilter empresaFilter) throws Exception {
+        Page<SumarioEntity> sumarioPage = apuracao(empresaFilter, Pageable.unpaged());
+
+        if (sumarioPage.getContent().isEmpty()) {
+            return null;
+        }
+        return new ExcelFileCreator().createFile(sumarioPage.getContent(),
+                String.format("Sumario_%s.xlsx", dateFormat.format(new Date())));
     }
 
     public NFSeEntity findById(Long id) {

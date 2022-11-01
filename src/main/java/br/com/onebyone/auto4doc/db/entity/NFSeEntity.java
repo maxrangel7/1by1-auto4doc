@@ -136,7 +136,8 @@ public class NFSeEntity implements Serializable {
     @JoinColumn(name = "upload_id", referencedColumnName = "id")
     private UploadEntity upload;
 
-    @Column(name = "cod_municipio")
     @SheetColumnName(name = "Código do Município")
-    private String codigoMunicipio;
+    @ManyToOne
+    @JoinColumn(name = "cod_municipio", referencedColumnName = "codigo")
+    private MunicipioEntity municipio;
 }

@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.model.EmpEstabPrestId;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
+import br.com.onebyone.auto4doc.db.repository.EmpresaRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import br.com.onebyone.auto4doc.service.NFSeService;
@@ -28,17 +29,20 @@ public class TextractHandler {
     private final NFSeService nfSeService;
     private final UploadService uploadService;
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
+    private final EmpresaRepository empresaRepository;
 
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
                            NFSeService nfSeService,
                            UploadService uploadService,
-                           EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
+                           EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository,
+                           EmpresaRepository empresaRepository) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
         this.uploadService = uploadService;
         this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
+        this.empresaRepository = empresaRepository;
     }
 
     public void handle(String processId, String content) {
@@ -105,9 +109,8 @@ public class TextractHandler {
             prestadorService.save(prestador);
         }
 
-        if (!isEnableToSend(prestador, estabelecimento, nfse, uploadEntity)) return;
-
         try {
+            if (!isEnableToSend(prestador, estabelecimento, nfse, uploadEntity)) return;
             log.info("Copiar arquivo de upload para tomador");
             uploadService.copyNFSeToTomador(nfse);
             nfse.setStatus(uploadEntity.getSituacao());
@@ -124,12 +127,16 @@ public class TextractHandler {
         uploadService.saveUploadData(uploadEntity);
     }
 
-    private boolean isEnableToSend(PrestadorEntity prestador, EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) {
+    private boolean isEnableToSend(PrestadorEntity prestador, EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) throws Exception {
         EmpEstabPrestId empEstabPrestId = new EmpEstabPrestId(estabelecimento.getEmpresaId(), estabelecimento.getId(), prestador.getId());
         EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
                 empresaEstabelecimentoPrestadorRepository.findById(empEstabPrestId)
                         .orElse(new EmpresaEstabelecimentoPrestadorEntity(empEstabPrestId, false));
         empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
+        EmpresaEntity empresa = empresaRepository.findById(estabelecimento.getEmpresaId()).orElseThrow(Exception::new);
+        if (!empresa.getMunicipio().contains(nfse.getMunicipio())) {
+            log.error("Não tem cidade");
+        }
 
         if (empresaEstabelecimentoPrestador.isUploadBloqueado()) {
             String[] time = estabelecimento.getHora().split(":");
@@ -142,8 +149,7 @@ public class TextractHandler {
                     hour,
                     minute);
             if (nfse.getDhRecepcao().toEpochDay() > limitDate.toLocalDate().toEpochDay() ||
-                    nfse.getDhEmissao().toEpochDay() <
-                            LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonth(), 1).toEpochDay()) {
+                    nfse.getDhEmissao().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay()) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setObservacao("Nota fiscal fora do prazo");
                 uploadService.saveUploadData(uploadEntity);

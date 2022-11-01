@@ -9,4 +9,6 @@ import java.util.List;
 public interface CityHandler {
     double THRESHOLD_COMPARISON = 0.80;
     boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento);
+
+    void setCity(NFSeEntity nfse);
 }

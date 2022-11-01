@@ -10,14 +10,15 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public abstract class NFSeHandler {
-    private static String BREAKLINE = "\n";
+public class NFSeHandler {
+
+    private static final String BREAK_LINE = "\n";
 
     public static Boolean handleInvoiceInformation(String content,
                                              NFSeEntity nfse,
                                              PrestadorEntity prestador,
                                              EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
-        List<String> contentLines = Arrays.stream(content.split(BREAKLINE)).collect(Collectors.toList());
+        List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
 
         List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura")).collect(Collectors.toList());
 
@@ -29,7 +30,6 @@ public abstract class NFSeHandler {
                     if (availableCity == null) {
                         throw new TextractHandlerException("Cidade ainda não disponível para leitura de notas");
                     }
-                    nfse.setCodigoMunicipio(availableCity.getCityCode());
                     return availableCity.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
                 }
             }
