@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
@@ -25,6 +26,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
@@ -233,9 +236,22 @@ public class NFSeController {
     @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
     @GetMapping("/sumario")
     public ResponseEntity<ResponseDTO> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
-        ResponseDTO response = ResponseDTO.builder()
+        Page<SumarioEntity> sumarioEntityPage = nfseService.apuracao(empresaFilter, pageable);
+
+        // Check if list contains only nulls
+        boolean nullsOnly = sumarioEntityPage.getContent().stream().allMatch(Objects::isNull);
+
+        ResponseDTO response;
+        if (nullsOnly) {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Nenhum registro encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        response = ResponseDTO.builder()
                 .level(ResponseLevel.INFO)
-                .content(nfseService.apuracao(empresaFilter, pageable))
+                .content(sumarioEntityPage)
                 .build();
         return ResponseEntity.ok(response);
     }
@@ -262,7 +278,7 @@ public class NFSeController {
 
                 return responseEntity;
             }
-            log.error("Nenhum registro encontrado");
+            log.info("Nenhum registro encontrado");
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
                     .message("Nenhum registro encontrado")
