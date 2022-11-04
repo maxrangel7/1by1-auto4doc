@@ -35,11 +35,11 @@ public class EmpresaEntity {
     @ToString.Exclude
     private Set<UsuarioEntity> usuario;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "EMP_MUN_TAB",
-            joinColumns = { @JoinColumn(name = "emp_id") },
-            inverseJoinColumns = { @JoinColumn(name = "codigo") }
+            joinColumns = { @JoinColumn(name = "cod_empresa") },
+            inverseJoinColumns = { @JoinColumn(name = "cod_municipio") }
     )
     private List<MunicipioEntity> municipio;
 

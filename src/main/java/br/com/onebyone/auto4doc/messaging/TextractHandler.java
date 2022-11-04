@@ -68,6 +68,7 @@ public class TextractHandler {
                 return;
             }
         } catch (TextractHandlerException e) {
+            log.error(e.toString());
             uploadEntity.setSituacao(UploadStatus.WAITING);
             uploadEntity.setObservacao(e.getMessage());
             uploadService.saveUploadData(uploadEntity);
@@ -118,6 +119,7 @@ public class TextractHandler {
             nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
             nfSeService.saveNFSe(nfse);
         } catch (Exception e) {
+            log.error(e.toString());
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente");
         }
