@@ -11,37 +11,21 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-@NamedNativeQueries({
-        @NamedNativeQuery(
-                name = "SumarioEntity.porEmpresa",
-                query = "select emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
-                        "from nfse_tab as nfse, estabelecimento_tab estab\n" +
-                        "where nfse.tomador = estab.cpf_cnpj and nfse.tomador in ?1 and dh_recepcao >= ?2 and dh_recepcao <= ?3\n" +
-                        "group by tomador", resultClass = SumarioEntity.class
-        ),
-        @NamedNativeQuery(
-                name = "SumarioEntity.porEstabelecimento",
-                query = "select emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
-                        "from nfse_tab as nfse, estabelecimento_tab estab\n" +
-                        "where nfse.tomador = estab.cpf_cnpj and nfse.tomador = ? and dh_recepcao >= ? and dh_recepcao <= ?", resultClass = SumarioEntity.class),
-        @NamedNativeQuery(
-                name = "SumarioEntity.porPeriodo",
-                query = "select emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
-                        "from nfse_tab as nfse, estabelecimento_tab estab\n" +
-                        "where nfse.tomador = estab.cpf_cnpj and dh_recepcao >= ? and dh_recepcao <= ?\n" +
-                        "group by tomador", resultClass = SumarioEntity.class),
-})
 @SheetName(name = "Apuracao")
 public class SumarioEntity {
         @SheetColumnName(name = "Empresa")
         private String empresa;
+
         @SheetColumnName(name = "Estabelecimento")
         @Id
         private String estabelecimento;
+
         @SheetColumnName(name = "Nome")
         private String nome;
+
         @SheetColumnName(name = "Quantidade de notas")
         private Integer qtdNotas;
+
         @SheetColumnName(name = "Valor total do serviço")
         private Double totVlrServico;
 
