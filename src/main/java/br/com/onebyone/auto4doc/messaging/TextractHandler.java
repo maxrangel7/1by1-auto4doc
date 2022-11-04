@@ -133,12 +133,16 @@ public class TextractHandler {
                 empresaEstabelecimentoPrestadorRepository.findById(empEstabPrestId)
                         .orElse(new EmpresaEstabelecimentoPrestadorEntity(empEstabPrestId, false));
         empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
-        EmpresaEntity empresa = empresaRepository.findById(estabelecimento.getEmpresaId()).orElseThrow(Exception::new);
-        if (!empresa.getMunicipio().contains(nfse.getMunicipio())) {
-            log.error("Não tem cidade");
+        EmpresaEntity company = empresaRepository.findById(estabelecimento.getEmpresaId()).orElseThrow(Exception::new);
+        if (!company.getMunicipio().contains(nfse.getMunicipio())) {
+            log.info("Empresa não tem o município cadastrado");
+            uploadEntity.setSituacao(UploadStatus.WAITING);
+            uploadService.saveUploadData(uploadEntity);
+            return false;
         }
 
         if (empresaEstabelecimentoPrestador.isUploadBloqueado()) {
+            log.info("Prestador tem bloqueio ativo na empresa");
             String[] time = estabelecimento.getHora().split(":");
             int hour = Integer.parseInt(time[0]);
             int minute = Integer.parseInt(time[1]);
