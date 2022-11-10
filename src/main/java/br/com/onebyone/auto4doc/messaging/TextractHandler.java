@@ -79,6 +79,8 @@ public class TextractHandler {
         log.info(estabelecimento.toString());
 
         uploadEntity.setRazaoSocial(estabelecimento.getNome());
+        uploadEntity.setPrestador(prestador);
+        uploadEntity.setTomador(estabelecimento);
         uploadEntity.setNumeroNota(nfse.getNumeroNota().toString());
         uploadEntity.setSerieNota(nfse.getSerie());
         uploadEntity.setDataEmissao(nfse.getDhEmissao());
@@ -125,6 +127,8 @@ public class TextractHandler {
         }
 
         log.info("Atualizando status de upload: " + uploadEntity);
+        uploadEntity.setPrestador(prestador);
+        uploadEntity.setTomador(estabelecimento);
         uploadEntity.setProtocolo(Generator.getProtocolNumber());
         uploadService.saveUploadData(uploadEntity);
     }

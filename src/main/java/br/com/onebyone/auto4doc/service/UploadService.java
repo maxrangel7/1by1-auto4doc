@@ -83,15 +83,18 @@ public class UploadService {
     public ByteArrayOutputStream getProtocolPdf(String id) throws Exception {
         UploadEntity upload = uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
 
+        int lenNomePrestador = Math.min(upload.getPrestador().getNome().length(), 42);
+        int lenNomeTomador = Math.min(upload.getTomador().getNome().length(), 42);;
+
         ProtocolPdfGenerator pdf =
                 ProtocolPdfGenerator.builder()
-                        .prestador(upload.getRazaoSocial().substring(0,42))
+                        .prestador(upload.getPrestador().getNome().substring(0,lenNomePrestador))
                         .numero(upload.getProtocolo())
                         .dataHora(upload.getDataEnvio())
                         .numeroNfse(upload.getNumeroNota())
                         .serieNFse(upload.getSerieNota() != null ? upload.getSerieNota() : "")
                         .emissao(upload.getDataEmissao())
-                        .tomador("") //Todo Não existe na entidade
+                        .tomador(upload.getTomador().getNome().substring(0,lenNomeTomador))
                         .build();
 
         return pdf.generatePdfInMemory();

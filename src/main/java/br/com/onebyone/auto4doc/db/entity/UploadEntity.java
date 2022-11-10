@@ -1,10 +1,7 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.Type;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -12,12 +9,12 @@ import org.springframework.format.annotation.DateTimeFormat;
 import javax.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
+@Getter
+@Setter
+@ToString
 @EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "upload_tab")
@@ -40,6 +37,14 @@ public class UploadEntity {
     @Column(name = "razao_social")
     private String razaoSocial;
 
+    @OneToOne
+    @JoinColumn(name = "cnpj_prestador", referencedColumnName = "cpf_cnpj")
+    private PrestadorEntity prestador;
+
+    @OneToOne
+    @JoinColumn(name = "cnpj_tomador", referencedColumnName = "cpf_cnpj")
+    private EstabelecimentoEntity tomador;
+
     @Column(name = "numero_nota")
     private String numeroNota;
 
@@ -59,4 +64,20 @@ public class UploadEntity {
     @OneToOne
     @JoinColumn(name = "usuario_id", referencedColumnName = "id")
     private UsuarioEntity usuario;
+
+    public UploadEntity() {
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        UploadEntity that = (UploadEntity) o;
+        return Objects.equals(id, that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
 }
