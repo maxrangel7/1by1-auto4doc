@@ -112,6 +112,8 @@ public class UploadService {
         if (!upload.getSituacao().equals(UploadStatus.REJECTED)) {
             throw new IllegalArgumentException("Somente upload com situação 'Rejeitado' pode ser excluído");
         }
+        String bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
+        documentService.remove(bucketName, upload.getId().toString());
         uploadRepository.delete(upload);
     }
 

@@ -111,4 +111,9 @@ public class DocumentService {
 
         file.delete();
     }
+
+    public void remove(String bucketName, String filename) {
+        log.info("Deleting: " + bucketName + "/" + filename + ".pdf");
+        amazonS3.deleteObject(new DeleteObjectRequest(bucketName, filename + ".pdf"));
+    }
 }
