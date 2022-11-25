@@ -12,7 +12,7 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> estabelecimento;
     public static volatile SingularAttribute<NFSeEntity, String>  prestador;
     public static volatile SingularAttribute<NFSeEntity, String> servico;
-    public static volatile SingularAttribute<NFSeEntity, Long> numeroNota;
+    public static volatile SingularAttribute<NFSeEntity, String> numeroNota;
     public static volatile SingularAttribute<NFSeEntity, String> serie;
     public static volatile SingularAttribute<NFSeEntity, LocalDate> dhEmissao;
     public static volatile SingularAttribute<NFSeEntity, LocalDate> dhRecepcao;

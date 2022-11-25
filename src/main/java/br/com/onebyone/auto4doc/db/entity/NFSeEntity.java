@@ -35,7 +35,7 @@ public class NFSeEntity implements Serializable {
 
     @Column(name = "numero")
     @SheetColumnName(name = "Número da Nota")
-    private Long numeroNota;
+    private String numeroNota;
 
     @Column(name = "serie")
     @SheetColumnName(name = "Série")

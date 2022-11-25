@@ -9,7 +9,7 @@ import java.util.List;
 @Data
 public class NFSeFilter {
     private Long id;
-    private Long numeroNota;
+    private String numeroNota;
     private String empresa;
     private String estabelecimento;
     private String prestador;
