@@ -83,18 +83,30 @@ public class UploadService {
     public ByteArrayOutputStream getProtocolPdf(String id) throws Exception {
         UploadEntity upload = uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
 
-        int lenNomePrestador = Math.min(upload.getPrestador().getNome().length(), 42);
-        int lenNomeTomador = Math.min(upload.getTomador().getNome().length(), 42);;
+        String _prestador;
+        if (upload.getPrestador() != null) _prestador = upload.getPrestador().getNome();
+        else _prestador = "";
+
+        String _tomador;
+        if (upload.getTomador() != null) _tomador = upload.getTomador().getNome();
+        else _tomador = "";
+
+        String _serie;
+        if (upload.getSerieNota() != null) _serie = upload.getSerieNota();
+        else _serie = "";
+
+        int lenNomePrestador = Math.min(_prestador.length(), 42);
+        int lenNomeTomador = Math.min(_tomador.length(), 42);
 
         ProtocolPdfGenerator pdf =
                 ProtocolPdfGenerator.builder()
-                        .prestador(upload.getPrestador().getNome().substring(0,lenNomePrestador))
+                        .prestador(_prestador.substring(0,lenNomePrestador))
                         .numero(upload.getProtocolo())
                         .dataHora(upload.getDataEnvio())
                         .numeroNfse(upload.getNumeroNota())
-                        .serieNFse(upload.getSerieNota() != null ? upload.getSerieNota() : "")
+                        .serieNFse(_serie)
                         .emissao(upload.getDataEmissao())
-                        .tomador(upload.getTomador().getNome().substring(0,lenNomeTomador))
+                        .tomador(_tomador.substring(0,lenNomeTomador))
                         .build();
 
         return pdf.generatePdfInMemory();

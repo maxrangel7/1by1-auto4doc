@@ -63,13 +63,13 @@ public class ProtocolPdfGenerator {
             String textNL = "Auto4Doc - Protocolo de recepção de NFS-e\n" +
                     "\n" +
                     "Numero: " + numero + "\n" +
-                    "Data/hora: " + dataHora + "\n" +
+                    "Data/hora: " + (dataHora == null ? "" : dataHora) + "\n" +
                     "\n" +
                     "Dados do NFS-e\n" +
                     "Prestador: " + prestador + "\n" +
                     "Numero: " + numeroNfse + "\n" +
                     "Série: " + serieNFse + "\n" +
-                    "Emissão: " + emissao + "\n" +
+                    "Emissão: " + (emissao == null ? "" : emissao) + "\n" +
                     "Tomador: " + tomador;
 
 
