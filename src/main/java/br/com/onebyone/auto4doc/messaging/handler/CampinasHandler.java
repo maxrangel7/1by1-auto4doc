@@ -44,7 +44,8 @@ public class CampinasHandler implements CityHandler {
                 int index = i + 1;
                 while (index < content.size()) {
                     if (content.get(index).matches("\\d+")) {
-                        nfse.setNumeroNota(Long.valueOf(content.get(index)));
+                        //nfse.setNumeroNota(Long.valueOf(content.get(index)));
+                        nfse.setNumeroNota(content.get(index));
                         indexVisited.add(index);
                         break;
                     }
