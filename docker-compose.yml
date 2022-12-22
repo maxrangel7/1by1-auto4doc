@@ -19,8 +19,8 @@ services:
     image: amazon/aws-cli
     volumes:
       - type: bind
-        source: ./aws_auto4doc_stack_20220505.yml
-        target: /aws_auto4doc_stack_20220505.yml
+        source: ./auto4doc_localstack_20220505.yml
+        target: /auto4doc_localstack_20220505.yml
     environment:
       - AWS_DEFAULT_REGION=us-east-1
       - AWS_ACCESS_KEY_ID=access_key
