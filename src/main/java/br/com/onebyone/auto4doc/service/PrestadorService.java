@@ -3,7 +3,6 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.db.entity.EmpresaEstabelecimentoPrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
-import br.com.onebyone.auto4doc.db.model.EmpEstabPrestId;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
 import br.com.onebyone.auto4doc.db.repository.PrestadorPorEmpresaEstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.PrestadorRepository;
@@ -16,22 +15,20 @@ import org.springframework.stereotype.Service;
 import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Slf4j
 @Service
 public class PrestadorService {
     private final PrestadorRepository repository;
     // Relacionamento empresa/estabelecimento/prestador
-    private final PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository;
+    private final PrestadorPorEmpresaEstabelecimentoRepository prestadorPorEmpresaEstabelecimentoRepository;
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
     public PrestadorService(PrestadorRepository repository, PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
         this.repository = repository;
-        this.porEmpresaEstabelecimentoRepository = porEmpresaEstabelecimentoRepository;
+        this.prestadorPorEmpresaEstabelecimentoRepository = porEmpresaEstabelecimentoRepository;
         this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
     }
 
@@ -56,40 +53,41 @@ public class PrestadorService {
         return new ExcelFileCreator().createFile(prestadores, filename);
     }
 
-    public PrestadorEntity save(PrestadorEntity prestador) {
-        return this.repository.save(prestador);
+    public void save(PrestadorEntity prestador) {
+        this.repository.save(prestador);
     }
 
     /*
     Abaixo metodos para tratar Prestador por Empresa e Estabelecimento
     */
     public EmpresaEstabelecimentoPrestadorEntity addPrestadorPorEmpresaEstabelecimento(String empresa, String estabelecimento, String prestador){
-        EmpEstabPrestId empEstabPrestId = new EmpEstabPrestId(empresa,estabelecimento,prestador);
         EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
-                new EmpresaEstabelecimentoPrestadorEntity (empEstabPrestId, false);
+                new EmpresaEstabelecimentoPrestadorEntity();
+
+        empresaEstabelecimentoPrestador.setId(UUID.randomUUID().toString());
+        empresaEstabelecimentoPrestador.setEmpresa(empresa);
+        empresaEstabelecimentoPrestador.setEstabelecimento(estabelecimento);
+        empresaEstabelecimentoPrestador.setPrestador(prestador);
+        empresaEstabelecimentoPrestador.setUploadBloqueado(false);
+
         return empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
     }
 
-    public PrestadorPorEmpresaEstabelecimentoEntity updatePrestadorPorEmpresaEstabelecimento(PrestadorPorEmpresaEstabelecimentoEntity porEmpresaEstabelecimento){
-        EmpEstabPrestId empEstabPrestId = new EmpEstabPrestId(
-                porEmpresaEstabelecimento.getEmpresa(),
-                porEmpresaEstabelecimento.getEstabelecimento(),
-                porEmpresaEstabelecimento.getId());
-
+    public PrestadorPorEmpresaEstabelecimentoEntity updatePrestadorPorEmpresaEstabelecimento(String id, boolean uploadBloqueado){
+        String databaseId = Base64.getEncoder().encodeToString(id.getBytes());
         Optional<EmpresaEstabelecimentoPrestadorEntity> optEmpresaEstabelecimentoPrestador =
-                empresaEstabelecimentoPrestadorRepository.findById(empEstabPrestId);
+                empresaEstabelecimentoPrestadorRepository.findById(databaseId);
+
         if (optEmpresaEstabelecimentoPrestador.isPresent()){
             EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
                     optEmpresaEstabelecimentoPrestador.get();
 
             // Update
-            empresaEstabelecimentoPrestador.setUploadBloqueado(porEmpresaEstabelecimento.isUploadBloqueado());
-            empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
+            empresaEstabelecimentoPrestador.setUploadBloqueado(uploadBloqueado);
+            empresaEstabelecimentoPrestadorRepository.saveAndFlush(empresaEstabelecimentoPrestador);
 
-            return porEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndId(
-                    empresaEstabelecimentoPrestador.getId().getEmpId(),
-                    empresaEstabelecimentoPrestador.getId().getEstabId(),
-                    empresaEstabelecimentoPrestador.getId().getPrestId());
+            return prestadorPorEmpresaEstabelecimentoRepository.findById(databaseId).orElse(null);
+
         } else {
             return null;
         }
@@ -98,25 +96,15 @@ public class PrestadorService {
     public Page<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento, String search, Pageable page) {
         if (estabelecimento != null) {
             if (search != null){
-                return porEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndNomeContaining(empresa, estabelecimento, search, page);
+                return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndNomeContaining(empresa, estabelecimento, search, page);
             }
-            return porEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento, page);
+            return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento, page);
         }
-        return porEmpresaEstabelecimentoRepository.findByEmpresa(empresa, page);
+        return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa, page);
     }
 
     public File exportByEmpresaEstabelecimento(List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores) throws Exception {
         String filename = String.format("prestadores_%s.xlsx", dateFormat.format(new Date()));
         return new ExcelFileCreator().createFile(prestadores, filename);
     }
-
-    public Page<PrestadorPorEmpresaEstabelecimentoEntity> listaPrestadores(String empresa, String estabelecimento, String prestador, Pageable pageable) {
-        return porEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndNomeContaining(
-                empresa,
-                estabelecimento,
-                prestador,
-                pageable
-        );
-    }
-
 }

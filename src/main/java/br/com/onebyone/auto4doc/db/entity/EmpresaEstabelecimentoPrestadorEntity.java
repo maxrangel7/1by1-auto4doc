@@ -1,12 +1,12 @@
 package br.com.onebyone.auto4doc.db.entity;
 
-import br.com.onebyone.auto4doc.db.model.EmpEstabPrestId;
 import lombok.*;
 
 import javax.persistence.Column;
-import javax.persistence.EmbeddedId;
 import javax.persistence.Entity;
+import javax.persistence.Id;
 import javax.persistence.Table;
+import java.util.Base64;
 
 @Getter
 @Setter
@@ -16,9 +16,28 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "emp_estab_prest_tab")
 public class EmpresaEstabelecimentoPrestadorEntity {
-    @EmbeddedId
-    private EmpEstabPrestId id;
+    @Id
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    String id;
+
+    @Column(name = "emp_id")
+    String empresa;
+
+    @Column(name = "estab_id")
+    String estabelecimento;
+
+    @Column(name = "prest_id")
+    String prestador;
 
     @Column(name = "upload_bloqueado")
     private boolean uploadBloqueado;
+
+    public String getId() {
+        return new String(Base64.getDecoder().decode(id));
+    }
+
+    public void setId(String id) {
+        this.id = Base64.getEncoder().encodeToString(id.getBytes());
+    }
 }

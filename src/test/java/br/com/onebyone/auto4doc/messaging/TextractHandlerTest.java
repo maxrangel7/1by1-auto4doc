@@ -1,7 +1,6 @@
 package br.com.onebyone.auto4doc.messaging;
 
 import br.com.onebyone.auto4doc.db.entity.*;
-import br.com.onebyone.auto4doc.db.model.EmpEstabPrestId;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
 import br.com.onebyone.auto4doc.db.repository.EmpresaRepository;
@@ -68,7 +67,7 @@ public class TextractHandlerTest {
         assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
         assertNotNull(uploadArgument.getValue().getProtocolo());
         verify(nfSeService).saveNFSe(nfseArgument.capture());
-        assertEquals(20641250, nfseArgument.getValue().getNumeroNota());
+        assertEquals("20641250", nfseArgument.getValue().getNumeroNota());
     }
 
     @Test
@@ -90,7 +89,7 @@ public class TextractHandlerTest {
         assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
         assertNotNull(uploadArgument.getValue().getProtocolo());
         verify(nfSeService).saveNFSe(nfseArgument.capture());
-        assertEquals(6334530, nfseArgument.getValue().getNumeroNota());
+        assertEquals("06334530", nfseArgument.getValue().getNumeroNota());
     }
 
     @Test
@@ -139,7 +138,13 @@ public class TextractHandlerTest {
         List<MunicipioEntity> cities = List.of(new MunicipioEntity("3550308", "São Paulo"));
         EmpresaEntity company = new EmpresaEntity();
         company.setMunicipio(cities);
-        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity(new EmpEstabPrestId(estabelecimento.getEmpresaId(), estabelecimento.getId(), "01192333000203"), true);
+
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity();
+        empresaEstabelecimentoPrestador.setId("2180cf1b-9d46-4d37-8b52-73a4fe86aac2");
+        empresaEstabelecimentoPrestador.setEmpresa(estabelecimento.getEmpresaId());
+        empresaEstabelecimentoPrestador.setEstabelecimento(estabelecimento.getId());
+        empresaEstabelecimentoPrestador.setPrestador("01192333000203");
+        empresaEstabelecimentoPrestador.setUploadBloqueado(true);
 
         when(empresaRepository.findById(any())).thenReturn(Optional.of(company));
         when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
@@ -164,7 +169,13 @@ public class TextractHandlerTest {
         EmpresaEntity company = new EmpresaEntity();
         company.setMunicipio(cities);
         estabelecimento.setDia(String.valueOf(1));
-        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity(new EmpEstabPrestId(estabelecimento.getEmpresaId(), estabelecimento.getId(), "01192333000203"), true);
+
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity();
+        empresaEstabelecimentoPrestador.setId("2180cf1b-9d46-4d37-8b52-73a4fe86aac2");
+        empresaEstabelecimentoPrestador.setEmpresa(estabelecimento.getEmpresaId());
+        empresaEstabelecimentoPrestador.setEstabelecimento(estabelecimento.getId());
+        empresaEstabelecimentoPrestador.setPrestador("01192333000203");
+        empresaEstabelecimentoPrestador.setUploadBloqueado(true);
 
         when(empresaRepository.findById(any())).thenReturn(Optional.of(company));
         when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
@@ -189,7 +200,13 @@ public class TextractHandlerTest {
         EmpresaEntity company = new EmpresaEntity();
         company.setMunicipio(cities);
         estabelecimento.setDia(String.valueOf(10));
-        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity(new EmpEstabPrestId(estabelecimento.getEmpresaId(), estabelecimento.getId(), "01192333000203"), true);
+
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity();
+        empresaEstabelecimentoPrestador.setId("2180cf1b-9d46-4d37-8b52-73a4fe86aac2");
+        empresaEstabelecimentoPrestador.setEmpresa(estabelecimento.getEmpresaId());
+        empresaEstabelecimentoPrestador.setEstabelecimento(estabelecimento.getId());
+        empresaEstabelecimentoPrestador.setPrestador("01192333000203");
+        empresaEstabelecimentoPrestador.setUploadBloqueado(true);
 
         when(empresaRepository.findById(any())).thenReturn(Optional.of(company));
         when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));

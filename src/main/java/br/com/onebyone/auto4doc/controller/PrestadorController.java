@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.model.UpdateEmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.service.PrestadorService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -89,9 +90,9 @@ public class PrestadorController {
     @PutMapping("/{codigo}")
     public ResponseEntity<ResponseDTO> updatePrestadorByEmpresaEstabelecimento(
             @PathVariable("codigo") String codigo,
-            @RequestBody PrestadorPorEmpresaEstabelecimentoEntity porEmpresaEstabelecimento) {
-        PrestadorPorEmpresaEstabelecimentoEntity updated = prestadorService.updatePrestadorPorEmpresaEstabelecimento(porEmpresaEstabelecimento);
-        ResponseDTO response = null;
+            @RequestBody UpdateEmpresaEstabelecimentoPrestadorDTO update) {
+        PrestadorPorEmpresaEstabelecimentoEntity updated = prestadorService.updatePrestadorPorEmpresaEstabelecimento(codigo, update.isUploadBloqueado());
+        ResponseDTO response;
         if (updated != null) {
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
@@ -136,7 +137,7 @@ public class PrestadorController {
                         .contentType(MediaType.valueOf("application/vnd.ms-excel"))
                         .headers(httpHeaders)
                         .body(resource);
-                file.delete();
+                Files.delete(file.toPath());
                 return responseEntity;
             }
             // No data

@@ -1,7 +1,6 @@
 package br.com.onebyone.auto4doc.messaging;
 
 import br.com.onebyone.auto4doc.db.entity.*;
-import br.com.onebyone.auto4doc.db.model.EmpEstabPrestId;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
 import br.com.onebyone.auto4doc.db.repository.EmpresaRepository;
@@ -81,7 +80,7 @@ public class TextractHandler {
         uploadEntity.setRazaoSocial(estabelecimento.getNome());
         uploadEntity.setPrestador(prestador);
         uploadEntity.setTomador(estabelecimento);
-        uploadEntity.setNumeroNota(nfse.getNumeroNota().toString());
+        uploadEntity.setNumeroNota(nfse.getNumeroNota());
         uploadEntity.setSerieNota(nfse.getSerie());
         uploadEntity.setDataEmissao(nfse.getDhEmissao());
         uploadEntity.setSituacao(UploadStatus.RECEIVED);
@@ -134,17 +133,33 @@ public class TextractHandler {
     }
 
     private boolean isEnableToSend(PrestadorEntity prestador, EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) throws Exception {
-        EmpEstabPrestId empEstabPrestId = new EmpEstabPrestId(estabelecimento.getEmpresaId(), estabelecimento.getId(), prestador.getId());
-        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
-                empresaEstabelecimentoPrestadorRepository.findById(empEstabPrestId)
-                        .orElse(new EmpresaEstabelecimentoPrestadorEntity(empEstabPrestId, false));
-        empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
+        // Verifica se a empresa licenciou o município
         EmpresaEntity company = empresaRepository.findById(estabelecimento.getEmpresaId()).orElseThrow(Exception::new);
         if (!company.getMunicipio().contains(nfse.getMunicipio())) {
             log.info("Empresa não tem o município cadastrado");
             uploadEntity.setSituacao(UploadStatus.WAITING);
             uploadService.saveUploadData(uploadEntity);
             return false;
+        }
+
+        // Verifica se o prestador tem bloqueio
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
+                empresaEstabelecimentoPrestadorRepository
+                        .findByEmpresaAndEstabelecimentoAndPrestador(
+                                estabelecimento.getEmpresaId(),
+                                estabelecimento.getId(),
+                                prestador.getId()
+                        );
+
+        if (empresaEstabelecimentoPrestador == null) {
+            empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity();
+            empresaEstabelecimentoPrestador.setId(UUID.randomUUID().toString());
+            empresaEstabelecimentoPrestador.setEmpresa(estabelecimento.getEmpresaId());
+            empresaEstabelecimentoPrestador.setEstabelecimento(estabelecimento.getId());
+            empresaEstabelecimentoPrestador.setPrestador(prestador.getId());
+            empresaEstabelecimentoPrestador.setUploadBloqueado(false);
+
+            empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
         }
 
         if (empresaEstabelecimentoPrestador.isUploadBloqueado()) {
@@ -168,6 +183,4 @@ public class TextractHandler {
         }
         return true;
     }
-
-
 }

@@ -19,7 +19,7 @@ import java.util.Objects;
 @ToString
 @RequiredArgsConstructor
 @Entity
-@SheetName(name = "Prestadores")
+@SheetName(name = "Prestador")
 @Table(name = "prestador_tab")
 public class PrestadorEntity implements Serializable {
     @Id
@@ -28,23 +28,19 @@ public class PrestadorEntity implements Serializable {
     private String id;
 
     @Column(name = "NOME")
-    @SheetColumnName(name = "Nome")
+    @SheetColumnName(name = "Nome/Razao Social")
     private String nome;
-
-    @Column(name = "ind_upload_bloqueado")
-    @SheetColumnName(name = "Indicador Upload Bloqueado")
-    private Boolean indUploadBloqueado = false;
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PrestadorEntity that = (PrestadorEntity) o;
-        return id.equals(that.id);
+        return Objects.equals(id, that.id) && Objects.equals(nome, that.nome);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(id, nome);
     }
 }
