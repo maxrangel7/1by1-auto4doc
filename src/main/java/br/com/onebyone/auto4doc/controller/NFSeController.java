@@ -60,25 +60,6 @@ public class NFSeController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Cadastrar nota")
-    @PostMapping()
-    public ResponseEntity<ResponseDTO> insert(@RequestBody NFSeEntity NFSeEntity) {
-        NFSeEntity nfse = nfseService.saveNFSe(NFSeEntity);
-        if (nfse != null) {
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.INFO)
-                    .message("Registro atualizado com sucesso")
-                    .content(nfse)
-                    .build();
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        }
-        ResponseDTO response = ResponseDTO.builder()
-                .level(ResponseLevel.ERROR)
-                .message("Erro não esperado")
-                .build();
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-    }
-
     @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")
     public ResponseEntity<?> downloads(NFSeFilter nfSeFilter) {
