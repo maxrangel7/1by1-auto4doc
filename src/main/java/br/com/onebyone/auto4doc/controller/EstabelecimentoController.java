@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.model.UpdateEstabelecimentoDTO;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -67,7 +68,7 @@ public class EstabelecimentoController {
 
     @PutMapping("/estabelecimentos/{codigo}")
     public ResponseEntity<ResponseDTO> update(@PathVariable("codigo") String codigo,
-                                              @RequestBody EstabelecimentoPorUsuarioEntity estabelecimento) {
+                                              @RequestBody UpdateEstabelecimentoDTO estabelecimento) {
         EstabelecimentoEntity updated = service.update(codigo, estabelecimento);
         ResponseDTO response;
         if (updated != null) {
@@ -138,7 +139,7 @@ public class EstabelecimentoController {
                     .contentType(MediaType.valueOf("application/vnd.ms-excel"))
                     .headers(httpHeaders)
                     .body(resource);
-            file.delete();
+            Files.delete(file.toPath());
             return responseEntity;
         } catch (IOException e) {
             return ResponseEntity.notFound().build();

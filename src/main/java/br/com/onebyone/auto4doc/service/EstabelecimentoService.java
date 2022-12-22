@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.EstabelecimentoPorUsuarioRepository;
 import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
+import br.com.onebyone.auto4doc.model.UpdateEstabelecimentoDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -61,7 +62,7 @@ public class EstabelecimentoService {
     }
 */
 
-    public EstabelecimentoEntity update(String codigo, EstabelecimentoPorUsuarioEntity estabelecimento) {
+    public EstabelecimentoEntity update(String codigo, UpdateEstabelecimentoDTO estabelecimento) {
         return estabelecimentoRepository.findById(codigo)
                 .map(record -> {
                     record.setDia(estabelecimento.getDia());
