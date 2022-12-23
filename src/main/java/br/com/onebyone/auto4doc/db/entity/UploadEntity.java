@@ -1,13 +1,14 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
-import lombok.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.annotations.Type;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
@@ -53,7 +54,7 @@ public class UploadEntity {
 
     @Column(name = "data_emissao")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dataEmissao;
+    private LocalDateTime dataEmissao;
 
     @Column(name = "observacao")
     private String observacao;

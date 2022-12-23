@@ -58,7 +58,7 @@ public class TextractHandler {
         nfse.setCaminhoPDF(processId + ".pdf");
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setUpload(uploadEntity);
-        nfse.setDhRecepcao(LocalDate.now());
+        nfse.setDhRecepcao(LocalDateTime.now());
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
@@ -173,8 +173,8 @@ public class TextractHandler {
                     Integer.parseInt(estabelecimento.getDia()),
                     hour,
                     minute);
-            if (nfse.getDhRecepcao().toEpochDay() > limitDate.toLocalDate().toEpochDay() ||
-                    nfse.getDhEmissao().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay()) {
+            if (nfse.getDhRecepcao().toLocalDate().toEpochDay() > limitDate.toLocalDate().toEpochDay() ||
+                    nfse.getDhEmissao().toLocalDate().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay()) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setObservacao("Nota fiscal fora do prazo");
                 uploadService.saveUploadData(uploadEntity);

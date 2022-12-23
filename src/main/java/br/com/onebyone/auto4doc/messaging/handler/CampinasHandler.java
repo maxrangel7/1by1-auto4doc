@@ -9,7 +9,7 @@ import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
@@ -58,7 +58,7 @@ public class CampinasHandler implements CityHandler {
                 int index = i + 1;
                 while (index < content.size()) {
                     try {
-                        nfse.setDhEmissao(LocalDate.parse(content.get(index), dateFormat));
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(index), dateFormat));
                         indexVisited.add(index);
                         break;
                     } catch (Exception e) {

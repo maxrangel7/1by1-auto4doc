@@ -9,7 +9,7 @@ import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
@@ -48,7 +48,8 @@ public class SaoPauloHandler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    nfse.setDhEmissao(LocalDate.parse(content.get(i + 1), dateFormat));
+                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
+
                     indexVisited.add(i + 1);
                     continue;
                 } catch (Exception e) {
@@ -122,37 +123,18 @@ public class SaoPauloHandler implements CityHandler {
             }
 
             if ((TextSimilarityComparator.findSimilarity(SaoPauloDictionary.DISCRIMINACAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.DISCRIMINACAO_SERVICOS)) {
-                int size = Math.min(content.get(i + 1).length(), 255);
-                nfse.setDescricao(content.get(i + 1).substring(0, size));
-                indexVisited.add(i + 1);
-                continue;
+                indexVisited.add(i);
 
-/*
-                StringBuilder builder = new StringBuilder();
-                int count = 0;
-                while (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.VALOR_TOTAL_SERVICO, normalizeString(content.get(i + count)).split(" = ")[0]) < THRESHOLD_COMPARISON) {
-                    if (count == 0) count = 1;
-                    builder.append(content.get(i + count));
-                    if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.ISS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.ISS)) {
-                        String[] issLine = normalizedContent.split(" ");
-                        nfse.setValorPis(convertValueToDouble(issLine[issLine.length - 1]));
-                    }
-                    if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.PIS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.PIS)) {
-                        String[] pisLine = normalizedContent.split(" ");
-                        nfse.setValorPis(convertValueToDouble(pisLine[pisLine.length - 1]));
-                    }
-                    if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.COFINS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.COFINS)) {
-                        String[] cofinsLine = normalizedContent.split(" ");
-                        nfse.setValorCofins(convertValueToDouble(cofinsLine[cofinsLine.length - 1]));
-                    }
-
-                    indexVisited.add(i);
-                    count++;
+                StringBuilder discriminacao = new StringBuilder();
+                int line = i + 1;
+                while (!(TextSimilarityComparator.findSimilarity(SaoPauloDictionary.VALOR_TOTAL_SERVICO, normalizeString(content.get(line)).split(" = ")[0]) > THRESHOLD_COMPARISON)) {
+                    discriminacao.append(content.get(line));
+                    discriminacao.append("\n");
+                    indexVisited.add(line);
+                    line++;
                 }
-                int size = Math.min(builder.length(), 255);
-                nfse.setDescricao(builder.substring(0, size));
+                nfse.setDescricao(discriminacao.toString());
                 continue;
-*/
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.VALOR_TOTAL_SERVICO, normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.VALOR_TOTAL_SERVICO)) {

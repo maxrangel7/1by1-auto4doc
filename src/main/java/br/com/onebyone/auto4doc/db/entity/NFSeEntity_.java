@@ -3,7 +3,7 @@ package br.com.onebyone.auto4doc.db.entity;
 import javax.annotation.processing.Generated;
 import javax.persistence.metamodel.SingularAttribute;
 import javax.persistence.metamodel.StaticMetamodel;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Generated(value = "org.hibernate.jpamodelgen.JPAMetaModelEntityProcessor")
 @StaticMetamodel(NFSeEntity.class)
@@ -14,8 +14,8 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> servico;
     public static volatile SingularAttribute<NFSeEntity, String> numeroNota;
     public static volatile SingularAttribute<NFSeEntity, String> serie;
-    public static volatile SingularAttribute<NFSeEntity, LocalDate> dhEmissao;
-    public static volatile SingularAttribute<NFSeEntity, LocalDate> dhRecepcao;
+    public static volatile SingularAttribute<NFSeEntity, LocalDateTime> dhEmissao;
+    public static volatile SingularAttribute<NFSeEntity, LocalDateTime> dhRecepcao;
     public static volatile SingularAttribute<NFSeEntity, Double> valorDeducao;
     public static volatile SingularAttribute<NFSeEntity,Double> valorServico;
     public static volatile SingularAttribute<NFSeEntity, Double> valorNota;

@@ -4,19 +4,22 @@ import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.util.SheetColumnName;
 import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Data;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
+@RequiredArgsConstructor
 @Entity
 @SheetName(name = "Nota Fiscal Servico")
 @Table(name = "nfse_tab")
 public class NFSeEntity implements Serializable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
@@ -42,14 +45,14 @@ public class NFSeEntity implements Serializable {
     private String serie;
 
     @Column(name = "dh_emissao")
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @SheetColumnName(name = "Data/Hora Emissão", datePattern = "yyyy-MM-dd")
-    private LocalDate dhEmissao;
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @SheetColumnName(name = "Data/Hora Emissão", datePattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime dhEmissao;
 
     @Column(name = "dh_recepcao")
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @SheetColumnName(name = "Data/Hora Recepção", datePattern = "yyyy-MM-dd")
-    private LocalDate dhRecepcao;
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @SheetColumnName(name = "Data/Hora Recepção", datePattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime dhRecepcao;
 
     @Column(name = "vlr_deducao")
     @SheetColumnName(name = "Valor Dedução")
@@ -137,7 +140,7 @@ public class NFSeEntity implements Serializable {
     private UploadEntity upload;
 
     @SheetColumnName(name = "Código do Município")
-    @ManyToOne
+    @OneToOne
     @JoinColumn(name = "cod_municipio", referencedColumnName = "codigo")
     private MunicipioEntity municipio;
 }

@@ -14,7 +14,6 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Builder
@@ -30,7 +29,7 @@ public class ProtocolPdfGenerator {
     private String prestador;
     private String numeroNfse;
     private String serieNFse;
-    private LocalDate emissao;
+    private LocalDateTime emissao;
     private String tomador;
 
     public ByteArrayOutputStream generatePdfInMemory() {
