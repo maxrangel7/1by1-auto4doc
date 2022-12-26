@@ -143,4 +143,8 @@ public class NFSeEntity implements Serializable {
     @OneToOne
     @JoinColumn(name = "cod_municipio", referencedColumnName = "codigo")
     private MunicipioEntity municipio;
+
+    @SheetColumnName(name = "ordem servico")
+    @Column(name = "ordem_servico")
+    private String ordemServico;
 }

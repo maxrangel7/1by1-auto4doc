@@ -4,7 +4,8 @@ import java.util.Arrays;
 
 public enum AvailableCities {
     SAO_PAULO("São Paulo", "3550308", new SaoPauloHandler()),
-    CAMPINAS("Campinas","3509502", new CampinasHandler());
+    CAMPINAS("Campinas","3509502", new CampinasHandler()),
+    CAMPO_GRANDE("Campo Grande","5002704", new City5002704Handler());
 
     private final String name;
 
