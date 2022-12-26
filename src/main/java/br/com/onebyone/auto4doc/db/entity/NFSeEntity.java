@@ -140,4 +140,7 @@ public class NFSeEntity implements Serializable {
     @ManyToOne
     @JoinColumn(name = "cod_municipio", referencedColumnName = "codigo")
     private MunicipioEntity municipio;
+
+    @Column(name = "ordem_servico")
+    private String ordemServico;
 }
