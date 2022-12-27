@@ -65,7 +65,7 @@ public class SaoPauloHandler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.RPS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.RPS)) {
                 String[] rpsLine = normalizedContent.split("\\W+");
-                nfse.setRpsNumero(Integer.parseInt(rpsLine[2]));
+                nfse.setRpsNumero(rpsLine[2]);
                 // Set serie
                 boolean hasSerie = false;
                 for (String item : rpsLine) {

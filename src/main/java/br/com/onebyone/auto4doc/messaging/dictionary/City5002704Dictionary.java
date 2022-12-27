@@ -5,7 +5,7 @@ public class City5002704Dictionary {
     public static final String NUMERO_NOTA = "numero nota";
     public static final String DATA_HORA_EMISSAO = "data e hora de emissao";
     public static final String CODIGO_VERIFICACAO = "codigo verificacao";
-    public static final String RPS = "rps";
+    public static final String RPS = "rps/serie:";
     public static final String PRESTADOR_SERVICOS = "prestador servicos";
     public static final String TOMADOR_SERVICOS = "tomador servicos";
     public static final String CPF_CNPJ = "CPF/CNPJ";

@@ -116,7 +116,7 @@ public class NFSeEntity implements Serializable {
 
     @Column(name = "rps_numero")
     @SheetColumnName(name = "RPS Número")
-    private int rpsNumero;
+    private String rpsNumero;
 
     @Column(name = "codigo_verificacao")
     @SheetColumnName(name = "Código de Verificação")

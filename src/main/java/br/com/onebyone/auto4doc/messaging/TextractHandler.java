@@ -58,7 +58,7 @@ public class TextractHandler {
         nfse.setCaminhoPDF(processId + ".pdf");
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setUpload(uploadEntity);
-        nfse.setDhRecepcao(LocalDateTime.now());
+        nfse.setDhRecepcao(uploadEntity.getDataEnvio());
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);

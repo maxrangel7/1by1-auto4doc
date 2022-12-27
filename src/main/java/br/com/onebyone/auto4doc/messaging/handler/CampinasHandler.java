@@ -86,8 +86,8 @@ public class CampinasHandler implements CityHandler {
                 String[] rpsLine = normalizedContent.split("\\W+");
                 for (String item : rpsLine) {
                     if (item.matches("\\d+")) {
-                        if (nfse.getRpsNumero() == 0) {
-                            nfse.setRpsNumero(Integer.parseInt(item));
+                        if (nfse.getRpsNumero().isEmpty()) {
+                            nfse.setRpsNumero(item);
                         } else {
                             nfse.setRpsSerie(item);
                             break;
