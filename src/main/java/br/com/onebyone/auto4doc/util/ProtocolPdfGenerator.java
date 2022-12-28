@@ -15,6 +15,7 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Builder
 @Setter
@@ -25,11 +26,11 @@ public class ProtocolPdfGenerator {
     private final float POINTS_PER_INCH = 72;
 
     private String numero;
-    private LocalDateTime dataHora;
+    private LocalDateTime dhEmissao;
     private String prestador;
-    private String numeroNfse;
-    private String serieNFse;
-    private LocalDateTime emissao;
+    private String nfseNumero;
+    private String nfseSerie;
+    private LocalDateTime nfseDhEmissao;
     private String tomador;
 
     public ByteArrayOutputStream generatePdfInMemory() {
@@ -41,10 +42,7 @@ public class ProtocolPdfGenerator {
                 new PDRectangle(5 * POINTS_PER_INCH, 5 * POINTS_PER_INCH));
         doc.addPage(page);
 
-        PDPageContentStream contentStream;
-        try {
-            contentStream = new PDPageContentStream(doc, page);
-
+        try (PDPageContentStream contentStream = new PDPageContentStream(doc, page)) {
             PDFont pdfFont = PDType1Font.COURIER;
             float fontSize = 10;
             float leading = 1.5f * fontSize;
@@ -62,30 +60,33 @@ public class ProtocolPdfGenerator {
             String textNL = "Auto4Doc - Protocolo de recepção de NFS-e\n" +
                     "\n" +
                     "Numero: " + numero + "\n" +
-                    "Data/hora: " + (dataHora == null ? "" : dataHora) + "\n" +
+                    "Data/hora: " + (dhEmissao == null ? "" : dhEmissao.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))) + "\n" +
                     "\n" +
                     "Dados do NFS-e\n" +
                     "Prestador: " + prestador + "\n" +
-                    "Numero: " + numeroNfse + "\n" +
-                    "Série: " + serieNFse + "\n" +
-                    "Emissão: " + (emissao == null ? "" : emissao) + "\n" +
+                    "Numero: " + nfseNumero + "\n" +
+                    "Série: " + nfseSerie + "\n" +
+                    "Emissão: " + (nfseDhEmissao == null ? "" : nfseDhEmissao.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))) + "\n" +
                     "Tomador: " + tomador;
 
 
-            for (String line : textNL.split("\n"))
-            {
+            for (String line : textNL.split("\n")) {
                 contentStream.showText(line);
                 contentStream.newLineAtOffset(0, -leading);
             }
 
             contentStream.endText();
-            contentStream.close();
+        } catch (IOException e) {
+            log.error(e.toString());
+        }
 
+        try {
             doc.save(baos);
             doc.close();
         } catch (IOException e) {
             log.error(e.toString());
         }
+
         return baos;
     }
 }
