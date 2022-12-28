@@ -212,7 +212,7 @@ public class UsuarioController {
                         .contentType(MediaType.valueOf("application/vnd.ms-excel"))
                         .headers(httpHeaders)
                         .body(resource);
-                file.delete();
+                Files.delete(file.toPath());
                 return responseEntity;
             }
             throw new IOException("Nenhum registro encontrado");

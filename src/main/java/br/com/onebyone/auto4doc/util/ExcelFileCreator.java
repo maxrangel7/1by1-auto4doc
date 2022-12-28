@@ -7,7 +7,6 @@ import org.apache.poi.xssf.usermodel.*;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -21,40 +20,38 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class ExcelFileCreator {
-
     public File createFile(List<?> instances, String filename) throws Exception {
-        XSSFWorkbook workbook = new XSSFWorkbook();
-        List<Locale> locales = Arrays.stream(Locale.getAvailableLocales()).filter(locale -> locale.getLanguage().equals("br")).collect(Collectors.toList());
-        if(locales.size() > 0) {
-            LocaleUtil.setUserLocale(locales.get(0));
-        }
-        if (instances.size() == 0) {
-            throw new Exception("No content to create a file");
-        }
-        Class<?> clazz = instances.get(0).getClass();
-        if (!clazz.isAnnotationPresent(SheetName.class)) {
-            String errorMessage = String.format("The class %s is not annotated with SheetName", clazz.getSimpleName());
-            log.error(errorMessage);
-            throw new Exception(errorMessage);
-        }
-        XSSFSheet sheet = workbook.createSheet(clazz.getAnnotation(SheetName.class).name());
-        createHeader(instances.get(0), sheet, clazz);
-        for (int i = 0; i < instances.size(); i++) {
-            XSSFRow row = sheet.createRow(i + 1);
-            int cellNumber = 0;
-            createColumnWithValue(instances.get(i), clazz, row, cellNumber);
-        }
+        File file = new File(filename);
+        try (XSSFWorkbook workbook = new XSSFWorkbook();
+             FileOutputStream out = new FileOutputStream(file))
+        {
+            List<Locale> locales = Arrays.stream(Locale.getAvailableLocales()).filter(locale -> locale.getLanguage().equals("br")).collect(Collectors.toList());
+            if(locales.size() > 0) {
+                LocaleUtil.setUserLocale(locales.get(0));
+            }
 
-        try {
-            File file = new File(filename);
-            FileOutputStream out = new FileOutputStream(file);
+            if (instances.size() == 0) {
+                log.error("No content to create a file");
+                throw new RuntimeException("No content to create a file");
+            }
+
+            Class<?> clazz = instances.get(0).getClass();
+            if (!clazz.isAnnotationPresent(SheetName.class)) {
+                String errorMessage = String.format("The class %s is not annotated with SheetName", clazz.getSimpleName());
+                log.error(errorMessage);
+                throw new RuntimeException(errorMessage);
+            }
+
+            XSSFSheet sheet = workbook.createSheet(clazz.getAnnotation(SheetName.class).name());
+            createHeader(instances.get(0), sheet, clazz);
+            for (int i = 0; i < instances.size(); i++) {
+                XSSFRow row = sheet.createRow(i + 1);
+                int cellNumber = 0;
+                createColumnWithValue(instances.get(i), clazz, row, cellNumber);
+            }
             workbook.write(out);
-            out.close();
             return file;
-        } catch (IOException e) {
-            log.error(e.getMessage());
         }
-        return null;
     }
 
     private static int createColumnWithValue(Object instance, Class<?> clazz, XSSFRow row, int cellNumber) throws IllegalAccessException, ParseException {

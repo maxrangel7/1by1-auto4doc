@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
+import java.nio.file.Files;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -48,11 +49,10 @@ public class DocumentService {
         if (filesToDownload.size() == 1) {
             String filename = filesToDownload.get(0);
             File file = new File(filename);
-            try {
+            try (FileOutputStream fout = new FileOutputStream(file)) {
                 S3Object s3Object = amazonS3.getObject(bucketName, filename);
                 S3ObjectInputStream inputStream = s3Object.getObjectContent();
                 byte[] content = IOUtils.toByteArray(inputStream);
-                FileOutputStream fout = new FileOutputStream(file);
                 fout.write(content);
                 fout.close();
                 return file;
@@ -60,14 +60,11 @@ public class DocumentService {
                 log.error(e.getMessage());
             }
         } else if (filesToDownload.size() > 1) {
-            FileOutputStream destino;
-            ZipOutputStream saida;
             String filename = null;
             File file = new File(String.format("Auto4Doc-%s.zip", dateFormat.format(new Date())));
-            try {
-                destino = new FileOutputStream(file);
-                saida = new ZipOutputStream(new BufferedOutputStream(destino));
-
+            try (FileOutputStream destino = new FileOutputStream(file);
+                 ZipOutputStream saida = new ZipOutputStream(new BufferedOutputStream(destino)))
+            {
                 // Remove duplicate files
                 Set<String> names = new HashSet<>(filesToDownload);
 
@@ -78,38 +75,39 @@ public class DocumentService {
                     add(name, saida, bucketName);
                 }
 
-                saida.close();
                 return file;
             } catch (AmazonS3Exception | IOException e) {
-                log.error(e + "filename = " + filename);
+                log.error(e + " - filename = " + filename);
             }
         }
         return null;
     }
 
-    public void add(String filename, ZipOutputStream output, String bucketName) throws IOException {
+    public void add(String filename, ZipOutputStream output, String bucketName) {
         int cont;
         byte[] data = new byte[TAMANHO_BUFFER];
 
         File file = new File(filename);
         S3Object s3Object = amazonS3.getObject(bucketName, filename);
         S3ObjectInputStream inputStream = s3Object.getObjectContent();
-        byte[] content = IOUtils.toByteArray(inputStream);
-        FileOutputStream fout = new FileOutputStream(file);
-        fout.write(content);
-        fout.close();
+        byte[] content;
+        try (FileOutputStream fout = new FileOutputStream(file);
+             BufferedInputStream source = new BufferedInputStream(new FileInputStream(file), TAMANHO_BUFFER))
+        {
+            content = IOUtils.toByteArray(inputStream);
+            fout.write(content);
+            fout.close();
 
-        BufferedInputStream source = new BufferedInputStream(new FileInputStream(file), TAMANHO_BUFFER);
-        ZipEntry entry = new ZipEntry(file.getName());
-        output.putNextEntry(entry);
+            ZipEntry entry = new ZipEntry(file.getName());
+            output.putNextEntry(entry);
 
-        while ((cont = source.read(data, 0, TAMANHO_BUFFER)) != -1) {
-            output.write(data, 0, cont);
+            while ((cont = source.read(data, 0, TAMANHO_BUFFER)) != -1) {
+                output.write(data, 0, cont);
+            }
+            Files.delete(file.toPath());
+        } catch (IOException e) {
+            log.error(e + " - filename = " + filename);
         }
-
-        source.close();
-
-        file.delete();
     }
 
     public void remove(String bucketName, String filename) {

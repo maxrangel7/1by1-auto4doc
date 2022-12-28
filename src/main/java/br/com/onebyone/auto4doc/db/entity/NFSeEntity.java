@@ -45,13 +45,13 @@ public class NFSeEntity implements Serializable {
     private String serie;
 
     @Column(name = "dh_emissao")
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @SheetColumnName(name = "Data/Hora Emissão", datePattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @SheetColumnName(name = "Data/Hora Emissão", datePattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dhEmissao;
 
     @Column(name = "dh_recepcao")
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @SheetColumnName(name = "Data/Hora Recepção", datePattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @SheetColumnName(name = "Data/Hora Recepção", datePattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dhRecepcao;
 
     @Column(name = "vlr_deducao")

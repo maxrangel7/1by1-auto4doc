@@ -20,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.io.File;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -204,10 +206,15 @@ public class UsuarioService {
         String characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJLMNOPQRSTUVWXYZ1234567890!@#$%^&*()_+";
         StringBuilder result = new StringBuilder();
 
-        while(length > 0) {
-            Random rand = new Random();
-            result.append(characters.charAt(rand.nextInt(characters.length())));
-            length--;
+        Random rand;
+        try {
+            rand = SecureRandom.getInstanceStrong();
+            while(length > 0) {
+                result.append(characters.charAt(rand.nextInt(characters.length())));
+                length--;
+            }
+        } catch (NoSuchAlgorithmException e) {
+            log.error(e.toString());
         }
         return result.toString();
     }

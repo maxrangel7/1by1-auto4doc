@@ -26,7 +26,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -36,6 +35,8 @@ import java.util.Optional;
 @CrossOrigin(origins = "*")
 @RequestMapping(value = "/nfses")
 public class NFSeController {
+    private static final String RECORD_NOT_FOUND = "Nenhum registro encontrado.";
+    private static final String UNEXPECTED_ERROR = "Erro não esperado.";
     private final NFSeService nfseService;
 
     NFSeController(NFSeService nfseService) {
@@ -49,7 +50,7 @@ public class NFSeController {
         if(nfSeEntities.isEmpty()) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Nenhum registro encontrado")
+                    .message(RECORD_NOT_FOUND)
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
@@ -66,10 +67,10 @@ public class NFSeController {
         File file = nfseService.downloadNFSe(nfSeFilter);
         ResponseEntity<?> httpHeaders = getByteArrayResponse(file);
         if (httpHeaders != null) return httpHeaders;
-        log.error("Nenhum registro encontrado");
+        log.error(RECORD_NOT_FOUND);
         ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.ERROR)
-                .message("Nenhum registro encontrado")
+                .message(RECORD_NOT_FOUND)
                 .build();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
@@ -83,6 +84,9 @@ public class NFSeController {
                 HttpHeaders httpHeaders = new HttpHeaders();
                 httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
                 httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("attachment;filename=\"%s\"", file.getName()));
+
+                Files.delete(file.toPath());
+
                 return ResponseEntity.ok()
                         .contentType(MediaType.valueOf("application/zip"))
                         .headers(httpHeaders)
@@ -90,11 +94,9 @@ public class NFSeController {
             } catch (IOException | NullPointerException e) {
                 ResponseDTO response = ResponseDTO.builder()
                         .level(ResponseLevel.ERROR)
-                        .message("Nenhum registro encontrado")
+                        .message(RECORD_NOT_FOUND)
                         .build();
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-            } finally {
-                file.delete();
             }
         }
         return null;
@@ -116,6 +118,8 @@ public class NFSeController {
                 httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", file.getName()));
                 httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
 
+                Files.delete(file.toPath());
+
                 return ResponseEntity.ok()
                         .headers(httpHeaders)
                         .body(resource);
@@ -123,17 +127,15 @@ public class NFSeController {
                 log.error(e.getMessage());
                 ResponseDTO response = ResponseDTO.builder()
                         .level(ResponseLevel.ERROR)
-                        .message("Erro não esperado")
+                        .message(UNEXPECTED_ERROR)
                         .build();
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-            } finally {
-                file.delete();
             }
         }
-        log.error("Nenhum registro encontrado");
+        log.error(RECORD_NOT_FOUND);
         ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.ERROR)
-                .message("Nenhum registro encontrado")
+                .message(RECORD_NOT_FOUND)
                 .build();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
@@ -156,21 +158,21 @@ public class NFSeController {
                         .headers(httpHeaders)
                         .body(resource);
 
-                file.delete();
+                Files.delete(file.toPath());
 
                 return responseEntity;
             }
-            log.error("Nenhum registro encontrado");
+            log.error(RECORD_NOT_FOUND);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Nenhum registro encontrado")
+                    .message(RECORD_NOT_FOUND)
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } catch (Exception e) {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
@@ -194,21 +196,21 @@ public class NFSeController {
                         .headers(httpHeaders)
                         .body(resource);
 
-                file.delete();
+                Files.delete(file.toPath());
 
                 return responseEntity;
             }
-            log.error("Nenhum registro encontrado");
+            log.error(RECORD_NOT_FOUND);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Nenhum registro encontrado")
+                    .message(RECORD_NOT_FOUND)
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } catch (Exception e) {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
@@ -226,7 +228,7 @@ public class NFSeController {
         if (nullsOnly) {
             response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Nenhum registro encontrado")
+                    .message(RECORD_NOT_FOUND)
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
@@ -255,21 +257,21 @@ public class NFSeController {
                         .headers(httpHeaders)
                         .body(resource);
 
-                file.delete();
+                Files.delete(file.toPath());
 
                 return responseEntity;
             }
-            log.info("Nenhum registro encontrado");
+            log.info(RECORD_NOT_FOUND);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Nenhum registro encontrado")
+                    .message(RECORD_NOT_FOUND)
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } catch (Exception e) {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
@@ -290,7 +292,7 @@ public class NFSeController {
         } catch(IllegalArgumentException e) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Nenhum registro encontrado")
+                    .message(RECORD_NOT_FOUND)
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
@@ -314,6 +316,4 @@ public class NFSeController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
-
-
 }

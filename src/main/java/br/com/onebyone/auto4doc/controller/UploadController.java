@@ -8,6 +8,7 @@ import br.com.onebyone.auto4doc.service.UploadService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +31,7 @@ import java.nio.file.Paths;
 @RestController
 @CrossOrigin(origins = "*")
 @RequestMapping(value = "/uploads")
+@Slf4j
 public class UploadController {
 
     private final UploadService uploadService;
@@ -131,7 +133,13 @@ public class UploadController {
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } finally {
-            if (file != null) file.delete();
+            if (file != null) {
+                try {
+                    Files.delete(file.toPath());
+                } catch (IOException e) {
+                    log.error(e.toString());
+                }
+            }
         }
     }
 

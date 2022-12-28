@@ -55,9 +55,9 @@ public class UploadService {
             log.info(String.format("Sending file %s to S3 with %s bytes", file.getOriginalFilename(), file.getSize()));
             UploadEntity upload = createBaseUploadEntity(user, file);
             upload = saveUploadData(upload);
+            String originalFilename = Objects.requireNonNull(file.getOriginalFilename());
             String filenameToSend = upload.getId().toString()
-                    .concat(Objects.requireNonNull(file.getOriginalFilename())
-                            .substring(file.getOriginalFilename().length() - 4));
+                    .concat(originalFilename.substring(originalFilename.length() - 4));
             try {
                 log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
                 String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
@@ -102,10 +102,10 @@ public class UploadService {
                 ProtocolPdfGenerator.builder()
                         .prestador(_prestador.substring(0,lenNomePrestador))
                         .numero(upload.getProtocolo())
-                        .dataHora(upload.getDataEnvio())
-                        .numeroNfse(upload.getNumeroNota())
-                        .serieNFse(_serie)
-                        .emissao(upload.getDataEmissao())
+                        .dhEmissao(upload.getDataEnvio())
+                        .nfseNumero(upload.getNumeroNota())
+                        .nfseSerie(_serie)
+                        .nfseDhEmissao(upload.getDataEmissao())
                         .tomador(_tomador.substring(0,lenNomeTomador))
                         .build();
 

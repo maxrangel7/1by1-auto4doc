@@ -3,7 +3,7 @@ package br.com.onebyone.auto4doc.db.repository;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -14,13 +14,13 @@ public class NFSeFilter {
     private String estabelecimento;
     private String prestador;
     private String status;
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dhEmiDe;
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dhEmiAte;
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dhRecDe;
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dhRecAte;
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime dhEmiDe;
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime dhEmiAte;
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime dhRecDe;
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime dhRecAte;
     private List<Long> ids;
 }

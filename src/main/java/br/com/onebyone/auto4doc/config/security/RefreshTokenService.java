@@ -1,9 +1,11 @@
 package br.com.onebyone.auto4doc.config.security;
 
 import br.com.onebyone.auto4doc.db.entity.RefreshToken;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.RefreshTokenRepository;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import br.com.onebyone.auto4doc.exception.TokenRefreshException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class RefreshTokenService {
     @Value("${jwt.refresh.expiration}")
     private Long refreshTokenDurationMs;
@@ -31,7 +34,7 @@ public class RefreshTokenService {
     public RefreshToken createRefreshToken(String email) {
         RefreshToken refreshToken = new RefreshToken();
 
-        refreshToken.setUsuario(usuarioRepository.findByEmail(email).get());
+        refreshToken.setUsuario(usuarioRepository.findByEmail(email).orElse(new UsuarioEntity()));
         refreshToken.setExpiryDate(Instant.now().plusMillis(refreshTokenDurationMs));
         refreshToken.setToken(UUID.randomUUID().toString());
 
