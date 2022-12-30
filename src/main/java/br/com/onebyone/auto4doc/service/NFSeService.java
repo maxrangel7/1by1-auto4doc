@@ -61,6 +61,16 @@ public class NFSeService {
     }
 
     public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
+        if (nfSeFilter.getEstabelecimento() == null) {
+            List<EstabelecimentoEntity> estabelecimentoEntities =
+                    estabelecimentoRepository.findByEmpresaId(nfSeFilter.getEmpresa());
+
+            List<String> estabelecimentos = new ArrayList<> ();
+            for (EstabelecimentoEntity record : estabelecimentoEntities) {
+                estabelecimentos.add(record.getId());
+            }
+            nfSeFilter.setEstabelecimentos(estabelecimentos);
+        }
         return nfSeRepository.search(nfSeFilter, pageable);
     }
 

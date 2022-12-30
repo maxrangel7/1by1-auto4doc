@@ -1,5 +1,7 @@
 package br.com.onebyone.auto4doc.db.entity;
 
+import br.com.onebyone.auto4doc.db.model.UploadStatus;
+
 import javax.annotation.processing.Generated;
 import javax.persistence.metamodel.SingularAttribute;
 import javax.persistence.metamodel.StaticMetamodel;
@@ -34,10 +36,10 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, Integer> rpsNumero;
     public static volatile SingularAttribute<NFSeEntity, String> codigoVerificacao;
     public static volatile SingularAttribute<NFSeEntity, String> caminhoPDF;
-    public static volatile SingularAttribute<NFSeEntity, String> status;
+    public static volatile SingularAttribute<NFSeEntity, UploadStatus> status;
     public static volatile SingularAttribute<NFSeEntity, String> observacao;
-    public static volatile SingularAttribute<NFSeEntity, String> upload;
-    public static volatile SingularAttribute<NFSeEntity, String> codigoMunicipio;
+    public static volatile SingularAttribute<NFSeEntity, UploadEntity> upload;
+    public static volatile SingularAttribute<NFSeEntity, MunicipioEntity> codigoMunicipio;
     public static volatile SingularAttribute<NFSeEntity, String> ordemServico;
 
     public static final String ID = "id";

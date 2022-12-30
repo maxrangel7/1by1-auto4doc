@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.db.repository;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity_;
+import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -11,10 +12,7 @@ import org.springframework.data.jpa.repository.query.QueryUtils;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
+import javax.persistence.criteria.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -90,6 +88,10 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
 
         if (nfSeFilter.getEstabelecimento() != null) {
             predicates.add(builder.equal(root.get(NFSeEntity_.ESTABELECIMENTO), nfSeFilter.getEstabelecimento()));
+
+        } else {
+            Expression<String> exp = root.get(NFSeEntity_.ESTABELECIMENTO);
+            predicates.add(exp.in(nfSeFilter.getEstabelecimentos()));
         }
 
         if (nfSeFilter.getPrestador() != null) {
@@ -97,7 +99,7 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
         }
 
         if (nfSeFilter.getStatus() != null) {
-            predicates.add(builder.equal(root.get(NFSeEntity_.STATUS), nfSeFilter.getStatus()));
+            predicates.add(builder.equal(root.get(NFSeEntity_.STATUS), UploadStatus.forLabel(nfSeFilter.getStatus())));
         }
 
         if (nfSeFilter.getDhEmiDe() != null) {
@@ -116,6 +118,6 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
             predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecAte()));
         }
 
-        return predicates.toArray(new Predicate[predicates.size()]);
+        return predicates.toArray(Predicate[]::new);
     }
 }
