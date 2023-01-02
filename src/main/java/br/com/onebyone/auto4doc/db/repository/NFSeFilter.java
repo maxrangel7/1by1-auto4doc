@@ -9,9 +9,11 @@ import java.util.List;
 @Data
 public class NFSeFilter {
     private Long id;
+    private List<Long> ids;
     private String numeroNota;
     private String empresa;
     private String estabelecimento;
+    private List<String> estabelecimentos;
     private String prestador;
     private String status;
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
@@ -22,5 +24,4 @@ public class NFSeFilter {
     private LocalDateTime dhRecDe;
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
     private LocalDateTime dhRecAte;
-    private List<Long> ids;
 }

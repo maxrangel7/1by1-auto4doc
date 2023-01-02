@@ -12,10 +12,7 @@ import org.springframework.data.jpa.repository.query.QueryUtils;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
+import javax.persistence.criteria.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,41 +80,44 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
 
         if (nfSeFilter.getId() != null) {
             predicates.add(builder.equal(root.get(NFSeEntity_.ID), nfSeFilter.getId()));
-        }
+        } else {
+            if (nfSeFilter.getNumeroNota() != null) {
+                predicates.add(builder.equal(root.get(NFSeEntity_.NUMERO_NOTA), nfSeFilter.getNumeroNota()));
+            }
 
-        if (nfSeFilter.getNumeroNota() != null) {
-            predicates.add(builder.equal(root.get(NFSeEntity_.NUMERO_NOTA), nfSeFilter.getNumeroNota()));
-        }
+            if (nfSeFilter.getEstabelecimento() != null) {
+                predicates.add(builder.equal(root.get(NFSeEntity_.ESTABELECIMENTO), nfSeFilter.getEstabelecimento()));
 
-        if (nfSeFilter.getEstabelecimento() != null) {
-            predicates.add(builder.equal(root.get(NFSeEntity_.ESTABELECIMENTO), nfSeFilter.getEstabelecimento()));
-        }
+            } else {
+                Expression<String> exp = root.get(NFSeEntity_.ESTABELECIMENTO);
+                predicates.add(exp.in(nfSeFilter.getEstabelecimentos()));
+            }
 
-        if (nfSeFilter.getPrestador() != null) {
-            predicates.add(builder.equal(root.get(NFSeEntity_.PRESTADOR), nfSeFilter.getPrestador()));
-        }
+            if (nfSeFilter.getPrestador() != null) {
+                predicates.add(builder.equal(root.get(NFSeEntity_.PRESTADOR), nfSeFilter.getPrestador()));
+            }
 
-        if (nfSeFilter.getStatus() != null) {
-            UploadStatus uploadStatus = UploadStatus.valueOf(nfSeFilter.getStatus());
-            predicates.add(builder.equal(root.get(NFSeEntity_.STATUS), uploadStatus));
-        }
+            if (nfSeFilter.getStatus() != null) {
+                UploadStatus uploadStatus = UploadStatus.valueOf(nfSeFilter.getStatus());
+                predicates.add(builder.equal(root.get(NFSeEntity_.STATUS), uploadStatus));
+            }
 
-        if (nfSeFilter.getDhEmiDe() != null) {
-            predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_EMISSAO), nfSeFilter.getDhEmiDe()));
-        }
+            if (nfSeFilter.getDhEmiDe() != null) {
+                predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_EMISSAO), nfSeFilter.getDhEmiDe()));
+            }
 
-        if (nfSeFilter.getDhEmiAte() != null) {
-            predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_EMISSAO), nfSeFilter.getDhEmiAte()));
-        }
+            if (nfSeFilter.getDhEmiAte() != null) {
+                predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_EMISSAO), nfSeFilter.getDhEmiAte()));
+            }
 
-        if (nfSeFilter.getDhRecDe() != null) {
-            predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecDe()));
-        }
+            if (nfSeFilter.getDhRecDe() != null) {
+                predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecDe()));
+            }
 
-        if (nfSeFilter.getDhRecDe() != null) {
-            predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecAte()));
+            if (nfSeFilter.getDhRecDe() != null) {
+                predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecAte()));
+            }
         }
-
-        return predicates.toArray(new Predicate[predicates.size()]);
+        return predicates.toArray(Predicate[]::new);
     }
 }
