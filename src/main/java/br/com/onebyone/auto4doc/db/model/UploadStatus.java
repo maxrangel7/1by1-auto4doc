@@ -2,9 +2,6 @@ package br.com.onebyone.auto4doc.db.model;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 public enum UploadStatus {
     PROCESSING("Em processamento"),
     RECEIVED("Recepcionado"),
@@ -21,5 +18,4 @@ public enum UploadStatus {
     public String getLabel() {
         return label;
     }
-
 }
