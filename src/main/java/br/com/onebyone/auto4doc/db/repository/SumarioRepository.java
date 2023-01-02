@@ -11,20 +11,27 @@ import java.util.List;
 
 @Repository
 public interface SumarioRepository extends CrudRepository<SumarioEntity, String> {
-    @Query(value = "select emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
-            "from nfse_tab as nfse, estabelecimento_tab estab\n" +
-            "where nfse.tomador = estab.cpf_cnpj and nfse.tomador in ?1 and dh_recepcao >= ?2 and dh_recepcao <= ?3\n" +
-            "group by tomador", nativeQuery = true)
+    @Query(value = "SELECT ROW_NUMBER() OVER () AS id, estab.emp_id AS empresa, NULL AS estabelecimento, NULL AS estabelecimento_nome, COUNT(*) AS qtd, SUM(nfse.vlr_servico) AS tot_vlr_servico, nfse.status AS status \n" +
+            "FROM nfse_tab AS nfse \n" +
+            "  INNER JOIN estabelecimento_tab estab ON nfse.tomador = estab.cpf_cnpj \n" +
+            "WHERE nfse.tomador IN ?1 \n" +
+            "  AND nfse.dh_recepcao BETWEEN ?2 AND ?3 \n" +
+            "GROUP BY nfse.status", nativeQuery = true)
     Page<SumarioEntity> porEmpresa(List<String> listEstabelecimentos, String periodoDe, String periodoAte, Pageable pageable);
 
-    @Query(value = "select emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
-            "from nfse_tab as nfse, estabelecimento_tab estab\n" +
-            "where nfse.tomador = estab.cpf_cnpj and nfse.tomador = ? and dh_recepcao >= ? and dh_recepcao <= ?", nativeQuery = true)
+    @Query(value = "SELECT ROW_NUMBER() OVER () AS id, estab.emp_id AS empresa, nfse.tomador estabelecimento, estab.nome AS estabelecimento_nome, COUNT(*) AS qtd, SUM(nfse.vlr_servico) AS tot_vlr_servico, nfse.status AS status \n" +
+            "FROM nfse_tab AS nfse \n" +
+            "  INNER JOIN estabelecimento_tab estab ON nfse.tomador = estab.cpf_cnpj \n" +
+            "WHERE nfse.tomador = ? \n" +
+            "  AND nfse.dh_recepcao BETWEEN ? AND ? \n" +
+            "GROUP BY nfse.status", nativeQuery = true)
     Page<SumarioEntity> porEstabelecimento(String estabelecimento, String periodoDe, String periodoAte, Pageable pageable);
 
-    @Query(value = "select emp_id as empresa, tomador as estabelecimento, estab.nome, count(*) as qtd_notas, sum(vlr_servico) as tot_vlr_servico \n" +
-            "from nfse_tab as nfse, estabelecimento_tab estab\n" +
-            "where nfse.tomador = estab.cpf_cnpj and dh_recepcao >= ? and dh_recepcao <= ?\n" +
-            "group by tomador", nativeQuery = true)
+    @Query(value = "SELECT ROW_NUMBER() OVER () AS id, estab.emp_id AS empresa, nfse.tomador estabelecimento, estab.nome AS estabelecimento_nome, COUNT(*) AS qtd, SUM(nfse.vlr_servico) AS tot_vlr_servico, nfse.status AS status \n" +
+            "FROM nfse_tab AS nfse \n" +
+            "  INNER JOIN estabelecimento_tab estab ON nfse.tomador = estab.cpf_cnpj \n" +
+            "WHERE nfse.dh_recepcao BETWEEN ? AND ? \n" +
+            "GROUP BY nfse.tomador, nfse.status\n" +
+            "ORDER BY nfse.tomador", nativeQuery = true)
     Page<SumarioEntity> porPeriodo(String periodoDe, String periodoAte, Pageable pageable);
 }

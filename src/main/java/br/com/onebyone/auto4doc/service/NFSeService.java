@@ -32,6 +32,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
@@ -197,10 +198,16 @@ public class NFSeService {
 
     public Page<SumarioEntity> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
         String empresa = empresaFilter.getEmpresa();
         String estabelecimento = empresaFilter.getEstabelecimento();
         String periodoRecDe = empresaFilter.getPeriodoRecDe().format(dateTimeFormatter);
-        String periodoRecAte = empresaFilter.getPeriodoRecAte().format(dateTimeFormatter);
+        String periodoRecAte;
+        if (empresaFilter.getPeriodoRecAte() == null) {
+            periodoRecAte = LocalDate.now().format(dateTimeFormatter);
+        } else {
+            periodoRecAte = empresaFilter.getPeriodoRecAte().format(dateTimeFormatter);
+        }
 
         if (estabelecimento != null) {
             return sumarioRepository.porEstabelecimento(estabelecimento, periodoRecDe, periodoRecAte, pageable);
