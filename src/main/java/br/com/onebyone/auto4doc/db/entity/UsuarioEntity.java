@@ -48,7 +48,7 @@ public class UsuarioEntity implements UserDetails {
     private String senha;
 
     @SheetColumnName(name = "Está ativo?")
-    private boolean ativo;
+    private boolean ativo = true;
 
     @SheetColumnName(name = "Notifica por email?")
     private boolean notifica;

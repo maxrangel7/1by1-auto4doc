@@ -45,8 +45,8 @@ public class NFSeController {
 
     @ApiOperation(value = "Retorna notas")
     @GetMapping()
-    public ResponseEntity<ResponseDTO> search(NFSeFilter nfSeFilter, Pageable pageable) {
-        Optional<Page<NFSeEntity>> nfSeEntities = Optional.ofNullable(nfseService.search(nfSeFilter, pageable));
+    public ResponseEntity<ResponseDTO> search(NFSeFilter nfseFilter, Pageable pageable) {
+        Optional<Page<NFSeEntity>> nfSeEntities = Optional.ofNullable(nfseService.search(nfseFilter, pageable));
         if(nfSeEntities.isEmpty()) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)

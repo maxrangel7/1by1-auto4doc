@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.db.repository;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity_;
+import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -23,12 +24,12 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
     private EntityManager manager;
 
     @Override
-    public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
+    public Page<NFSeEntity> search(NFSeFilter nfseFilter, Pageable pageable) {
         CriteriaBuilder builder = manager.getCriteriaBuilder();
         CriteriaQuery<NFSeEntity> criteria = builder.createQuery(NFSeEntity.class);
         Root<NFSeEntity> root = criteria.from(NFSeEntity.class);
 
-        Predicate[] predicates = createConstraints(nfSeFilter, builder, root);
+        Predicate[] predicates = createConstraints(nfseFilter, builder, root);
         criteria.where(predicates);
         Sort sort = pageable.getSort();
         if (sort.isSorted()) {
@@ -39,7 +40,7 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
 
         addPageableConstraints(query, pageable);
 
-        return new PageImpl<>(query.getResultList(), pageable, totalRecords(nfSeFilter));
+        return new PageImpl<>(query.getResultList(), pageable, totalRecords(nfseFilter));
     }
 
     @Override
@@ -97,7 +98,8 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
         }
 
         if (nfSeFilter.getStatus() != null) {
-            predicates.add(builder.equal(root.get(NFSeEntity_.STATUS), nfSeFilter.getStatus()));
+            UploadStatus uploadStatus = UploadStatus.valueOf(nfSeFilter.getStatus());
+            predicates.add(builder.equal(root.get(NFSeEntity_.STATUS), uploadStatus));
         }
 
         if (nfSeFilter.getDhEmiDe() != null) {

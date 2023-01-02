@@ -49,7 +49,8 @@ public class UsuarioService {
     }
 
     public UsuarioEntity criaUsuario(UsuarioEntity usuario) {
-        usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
+        String senha = usuario.getEmail().split("@")[0];
+        usuario.setSenha(new BCryptPasswordEncoder().encode(senha));
         return usuarioRepository.save(usuario);
     }
 
