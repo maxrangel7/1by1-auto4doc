@@ -22,14 +22,4 @@ public enum UploadStatus {
         return label;
     }
 
-    private static final Map<String, UploadStatus> BY_LABEL_MAP = new LinkedHashMap<>();
-    static {
-        for (UploadStatus use : UploadStatus.values()) {
-            BY_LABEL_MAP.put(use.label, use);
-        }
-    }
-
-    public static UploadStatus forLabel(String label) {
-        return BY_LABEL_MAP.get(label);
-    }
 }
