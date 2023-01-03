@@ -20,6 +20,7 @@ import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -135,48 +136,6 @@ public class NFSeService {
     /**
      * Download de arquivo por filtro
      * Se tem lista de ids, desconsidera o filtro por atributos
-     */
-    public boolean updateStatusNFSe(MultipartFile fileToUpload) {
-        try {
-            //Create Workbook instance holding reference to .xlsx file
-            XSSFWorkbook workbook = new XSSFWorkbook(fileToUpload.getInputStream());
-
-            //Get first/desired sheet from the workbook
-            XSSFSheet sheet = workbook.getSheetAt(0);
-
-            for (Row row : sheet) {
-                int currentRow = row.getRowNum();
-                if (currentRow > 0) {
-                    Long id = (long) row.getCell(0).getNumericCellValue();
-                    String status = row.getCell(23).getStringCellValue();
-                    String observacao = row.getCell(24).getStringCellValue();
-
-                    Optional<NFSeEntity> optionalNFSe = nfSeRepository.findById(id);
-                    if (optionalNFSe.isPresent()) {
-                        NFSeEntity nfSeEntity = optionalNFSe.get();
-                        if (!nfSeEntity.getStatus().name().equals(status)) {
-                            nfSeEntity.setStatus(UploadStatus.valueOf(status));
-
-                            UploadEntity upload = nfSeEntity.getUpload();
-                            if (upload != null) {
-                                upload.setSituacao(UploadStatus.valueOf(status));
-                                upload.setObservacao(observacao);
-                            }
-                            nfSeRepository.save(nfSeEntity);
-                        }
-                    }
-                }
-            }
-            return true;
-        } catch (IOException e) {
-            log.error(e.toString());
-            return false;
-        }
-    }
-
-    /**
-     * Download de arquivo por filtro
-     * Se tem lista de ids, desconsidera o filtro por atributos
      *
      * @param nfseFilter {@link NFSeFilter}
      * @return arquivo zip com notas
@@ -237,11 +196,57 @@ public class NFSeService {
         return this.nfSeRepository.findById(id).orElseThrow(IllegalArgumentException::new);
     }
 
-    public void updateNFSe(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
+    public void updateStatus(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
         nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         UploadEntity upload = nfSeEntity.getUpload();
         upload.setSituacao(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         upload.setObservacao(nfseToUpdate.getObservacao());
         this.nfSeRepository.save(nfSeEntity);
+    }
+
+    /**
+     * Download de arquivo por filtro
+     * Se tem lista de ids, desconsidera o filtro por atributos
+     */
+    public boolean updateStatusByWorksheet(MultipartFile fileToUpload) {
+        try {
+            //Create Workbook instance holding reference to .xlsx file
+            XSSFWorkbook workbook = new XSSFWorkbook(fileToUpload.getInputStream());
+
+            //Get first/desired sheet from the workbook
+            XSSFSheet sheet = workbook.getSheetAt(0);
+
+            for (Row row : sheet) {
+                int currentRow = row.getRowNum();
+                if (currentRow > 0) {
+                    Long id = (long) row.getCell(0).getNumericCellValue();
+                    String status = row.getCell(23).getStringCellValue();
+
+                    String observacao = null;
+                    Cell cellObservacao = row.getCell(24);
+                    if (cellObservacao != null) observacao = cellObservacao.getStringCellValue();
+
+                    Optional<NFSeEntity> optionalNFSe = nfSeRepository.findById(id);
+                    if (optionalNFSe.isPresent()) {
+                        NFSeEntity nfSeEntity = optionalNFSe.get();
+                        if (!nfSeEntity.getStatus().name().equals(status)) {
+                            nfSeEntity.setStatus(UploadStatus.valueOf(status));
+                            nfSeEntity.setObservacao(observacao);
+
+                            UploadEntity upload = nfSeEntity.getUpload();
+                            if (upload != null) {
+                                upload.setSituacao(UploadStatus.valueOf(status));
+                                upload.setObservacao(observacao);
+                            }
+                            nfSeRepository.save(nfSeEntity);
+                        }
+                    }
+                }
+            }
+            return true;
+        } catch (IOException e) {
+            log.error(e.toString());
+            return false;
+        }
     }
 }
