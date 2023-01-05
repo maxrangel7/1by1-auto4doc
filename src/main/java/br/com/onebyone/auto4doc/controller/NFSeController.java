@@ -271,7 +271,7 @@ public class NFSeController {
     public ResponseEntity<ResponseDTO> updateNFSe(@PathVariable Long id, @RequestBody UpdateNFSeDTO dto) {
         try {
             NFSeEntity nfse = this.nfseService.findById(id);
-            this.nfseService.updateNFSe(nfse, dto);
+            this.nfseService.updateStatus(nfse, dto);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .message("Registro atualizado com sucesso")
@@ -290,7 +290,7 @@ public class NFSeController {
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("/status")
     public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload) {
-        boolean result = nfseService.updateStatusNFSe(fileToUpload);
+        boolean result = nfseService.updateStatusByWorksheet(fileToUpload);
         if(result) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
