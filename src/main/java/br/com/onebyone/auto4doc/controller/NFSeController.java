@@ -221,18 +221,7 @@ public class NFSeController {
     public ResponseEntity<ResponseDTO> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
         Page<SumarioEntity> sumarioEntityPage = nfseService.apuracao(empresaFilter, pageable);
 
-        // Check if list contains only nulls
-        boolean nullsOnly = sumarioEntityPage.getContent().stream().allMatch(Objects::isNull);
-
-        ResponseDTO response;
-        if (nullsOnly) {
-            response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message(RECORD_NOT_FOUND)
-                    .build();
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-        }
-        response = ResponseDTO.builder()
+        ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.INFO)
                 .content(sumarioEntityPage)
                 .build();
