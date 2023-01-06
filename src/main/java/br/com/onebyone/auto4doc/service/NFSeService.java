@@ -82,7 +82,7 @@ public class NFSeService {
     }
 
     public File exportExcel(NFSeFilter nfSeFilter) throws Exception {
-        List<NFSeEntity> nfSeEntityList = nfSeRepository.search(nfSeFilter);
+        List<NFSeEntity> nfSeEntityList = search(nfSeFilter);
 
         if (nfSeEntityList.isEmpty()) {
             return null;
@@ -92,7 +92,7 @@ public class NFSeService {
     }
 
     public File exportCSV(NFSeFilter nfSeFilter) throws Exception {
-        List<NFSeEntity> nfSeEntityList = nfSeRepository.search(nfSeFilter);
+        List<NFSeEntity> nfSeEntityList = search(nfSeFilter);
 
         if (nfSeEntityList.isEmpty()) {
             return null;
@@ -137,7 +137,7 @@ public class NFSeService {
     public File getPdfFile(Long id) {
         Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);
         if (nfSeEntityOptional.isPresent()) {
-            String filename = nfSeEntityOptional.get().getId() + ".pdf";
+            String filename = nfSeEntityOptional.get().getCaminhoPDF();
             String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfSeEntityOptional.get().getEstabelecimento();
             return documentService.downloadPdfFile(bucketname, filename);
         } else {

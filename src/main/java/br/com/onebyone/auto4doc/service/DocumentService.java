@@ -49,6 +49,7 @@ public class DocumentService {
             S3ObjectInputStream inputStream = s3Object.getObjectContent();
             byte[] content = IOUtils.toByteArray(inputStream);
             fout.write(content);
+            fout.close();
         } catch (IOException e) {
             log.error(e.getMessage());
         }
@@ -69,6 +70,7 @@ public class DocumentService {
                     add(name, saida, bucketName);
                 }
             }
+            saida.close();
             return file;
         } catch (IOException e) {
             log.error(e + " - filename = " + file.getAbsolutePath());
