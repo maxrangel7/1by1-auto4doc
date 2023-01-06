@@ -11,10 +11,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -45,45 +42,41 @@ public class DocumentService {
         log.info(result.toString());
     }
 
-    public File download(List<String> filesToDownload, String bucketName) {
-        if (filesToDownload.size() == 1) {
-            String filename = filesToDownload.get(0);
-            File file = new File(filename);
-            try (FileOutputStream fout = new FileOutputStream(file)) {
-                S3Object s3Object = amazonS3.getObject(bucketName, filename);
-                S3ObjectInputStream inputStream = s3Object.getObjectContent();
-                byte[] content = IOUtils.toByteArray(inputStream);
-                fout.write(content);
-                fout.close();
-                return file;
-            } catch (AmazonS3Exception | IOException e) {
-                log.error(e.getMessage());
-            }
-        } else if (filesToDownload.size() > 1) {
-            String filename = null;
-            File file = new File(String.format("Auto4Doc-%s.zip", dateFormat.format(new Date())));
-            try (FileOutputStream destino = new FileOutputStream(file);
-                 ZipOutputStream saida = new ZipOutputStream(new BufferedOutputStream(destino)))
-            {
-                // Remove duplicate files
-                Set<String> names = new HashSet<>(filesToDownload);
-
-                //Add the file to the ZIP
-
-                for (String name : names) {
-                    filename = name;
-                    add(name, saida, bucketName);
-                }
-
-                return file;
-            } catch (AmazonS3Exception | IOException e) {
-                log.error(e + " - filename = " + filename);
-            }
+    public File downloadPdfFile(String bucketname, String filename) {
+        File file = new File(filename);
+        try (FileOutputStream fout = new FileOutputStream(file)) {
+            S3Object s3Object = amazonS3.getObject(bucketname, filename);
+            S3ObjectInputStream inputStream = s3Object.getObjectContent();
+            byte[] content = IOUtils.toByteArray(inputStream);
+            fout.write(content);
+        } catch (IOException e) {
+            log.error(e.getMessage());
         }
-        return null;
+        return file;
     }
 
-    public void add(String filename, ZipOutputStream output, String bucketName) {
+    public File downloadZipFile(Map<String, List<String>> filesToDownload) {
+        File file = new File(String.format("Auto4Doc-%s.zip", dateFormat.format(new Date())));
+        try (FileOutputStream destino = new FileOutputStream(file);
+             ZipOutputStream saida = new ZipOutputStream(new BufferedOutputStream(destino)))
+        {
+            // Iterate bucketname
+            for (String bucketName : filesToDownload.keySet()) {
+                List<String> filesName = filesToDownload.get(bucketName);
+
+                // Iterate filename
+                for (String name : filesName) {
+                    add(name, saida, bucketName);
+                }
+            }
+            return file;
+        } catch (IOException e) {
+            log.error(e + " - filename = " + file.getAbsolutePath());
+        }
+        return file;
+    }
+
+    private void add(String filename, ZipOutputStream output, String bucketName) {
         int cont;
         byte[] data = new byte[TAMANHO_BUFFER];
 

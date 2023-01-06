@@ -16,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -115,8 +114,9 @@ public class UploadService {
     public File getNFSeFile(String id) throws Exception {
         UploadEntity upload = this.uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
         String filename = upload.getId() + ".pdf";
-        String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
-        return this.documentService.download(List.of(filename), prestadorBucket);
+        String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
+
+        return this.documentService.downloadPdfFile(bucketname, filename);
     }
 
     public void deleteUploadData(String id) throws Exception {

@@ -26,7 +26,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
@@ -105,9 +104,7 @@ public class NFSeController {
     @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
-        NFSeFilter filter = new NFSeFilter();
-        filter.setId(id);
-        File file = nfseService.downloadNFSe(filter);
+        File file = nfseService.getPdfFile(id);
         if (file != null) {
             try {
                 Path path = Paths.get(file.getAbsolutePath());

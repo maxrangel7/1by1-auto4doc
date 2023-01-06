@@ -35,11 +35,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -63,6 +59,16 @@ public class NFSeService {
     }
 
     public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
+        setFilterEstabelecimentos(nfSeFilter);
+        return nfSeRepository.search(nfSeFilter, pageable);
+    }
+
+    public List<NFSeEntity> search(NFSeFilter nfSeFilter) {
+        setFilterEstabelecimentos(nfSeFilter);
+        return nfSeRepository.search(nfSeFilter);
+    }
+
+    private void setFilterEstabelecimentos(NFSeFilter nfSeFilter) {
         if (nfSeFilter.getEstabelecimento() == null) {
             List<EstabelecimentoEntity> estabelecimentoEntities =
                     estabelecimentoRepository.findByEmpresaId(nfSeFilter.getEmpresa());
@@ -73,11 +79,6 @@ public class NFSeService {
             }
             nfSeFilter.setEstabelecimentos(estabelecimentos);
         }
-        return nfSeRepository.search(nfSeFilter, pageable);
-    }
-
-    public List<NFSeEntity> search(NFSeFilter nfSeFilter) {
-        return nfSeRepository.search(nfSeFilter);
     }
 
     public File exportExcel(NFSeFilter nfSeFilter) throws Exception {
@@ -133,6 +134,17 @@ public class NFSeService {
         }
     }
 
+    public File getPdfFile(Long id) {
+        Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);
+        if (nfSeEntityOptional.isPresent()) {
+            String filename = nfSeEntityOptional.get().getId() + ".pdf";
+            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfSeEntityOptional.get().getEstabelecimento();
+            return documentService.downloadPdfFile(bucketname, filename);
+        } else {
+            return null;
+        }
+    }
+
     /**
      * Download de arquivo por filtro
      * Se tem lista de ids, desconsidera o filtro por atributos
@@ -147,12 +159,21 @@ public class NFSeService {
         } else {
             nfses = this.search(nfseFilter);
         }
-        List<String> filenames = nfses.stream().map(NFSeEntity::getCaminhoPDF).collect(Collectors.toList());
-        if (filenames.isEmpty()) {
-            return null;
+        if (nfses == null || nfses.isEmpty()) return null;
+
+        Map<String,List<String>> filesHashMap = new HashMap<>();
+        List<String> fileList;
+        String bucketName;
+        for (NFSeEntity nfse : nfses) {
+            bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfse.getEstabelecimento();
+
+            fileList = filesHashMap.get(bucketName);
+            if (fileList == null) fileList = new ArrayList<>();
+            fileList.add(nfse.getCaminhoPDF());
+
+            filesHashMap.put(bucketName, fileList);
         }
-        String bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfses.get(0).getEstabelecimento();
-        return this.documentService.download(filenames, bucketName);
+        return this.documentService.downloadZipFile(filesHashMap);
     }
 
     public Page<SumarioEntity> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
