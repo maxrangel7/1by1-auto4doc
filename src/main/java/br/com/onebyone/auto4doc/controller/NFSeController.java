@@ -14,6 +14,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -215,7 +217,9 @@ public class NFSeController {
 
     @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
     @GetMapping("/sumario")
-    public ResponseEntity<ResponseDTO> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
+    public ResponseEntity<ResponseDTO> apuracao(
+            EmpresaFilter empresaFilter,
+            @PageableDefault(sort = {"status"}, direction = Sort.Direction.ASC) Pageable pageable) {
         Page<SumarioEntity> sumarioEntityPage = nfseService.apuracao(empresaFilter, pageable);
 
         ResponseDTO response = ResponseDTO.builder()
