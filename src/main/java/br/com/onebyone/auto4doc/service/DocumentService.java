@@ -49,7 +49,6 @@ public class DocumentService {
             S3ObjectInputStream inputStream = s3Object.getObjectContent();
             byte[] content = IOUtils.toByteArray(inputStream);
             fout.write(content);
-            fout.close();
         } catch (IOException e) {
             log.error(e.getMessage());
         }
@@ -99,9 +98,13 @@ public class DocumentService {
             while ((cont = source.read(data, 0, TAMANHO_BUFFER)) != -1) {
                 output.write(data, 0, cont);
             }
+        } catch (IOException e) {
+            log.error(e.toString());
+        }
+        try {
             Files.delete(file.toPath());
         } catch (IOException e) {
-            log.error(e + " - filename = " + filename);
+            log.error(e.toString());
         }
     }
 
