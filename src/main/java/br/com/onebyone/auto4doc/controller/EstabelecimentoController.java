@@ -5,7 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
-import br.com.onebyone.auto4doc.model.UpdateEstabelecimentoDTO;
+import br.com.onebyone.auto4doc.model.EstabelecimentoDTO;
 import br.com.onebyone.auto4doc.service.EstabelecimentoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -68,7 +68,7 @@ public class EstabelecimentoController {
 
     @PutMapping("/estabelecimentos/{codigo}")
     public ResponseEntity<ResponseDTO> update(@PathVariable("codigo") String codigo,
-                                              @RequestBody UpdateEstabelecimentoDTO estabelecimento) {
+                                              @RequestBody EstabelecimentoDTO estabelecimento) {
         EstabelecimentoEntity updated = service.update(codigo, estabelecimento);
         ResponseDTO response;
         if (updated != null) {

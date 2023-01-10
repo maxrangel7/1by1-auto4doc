@@ -1,7 +1,7 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.MailConfig;
-import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.entity.PermissaoEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioPermissaoEntity;
@@ -10,6 +10,9 @@ import br.com.onebyone.auto4doc.db.repository.UsuarioEmpresaEstabelecimentoRepos
 import br.com.onebyone.auto4doc.db.repository.UsuarioPermissaoRepository;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import br.com.onebyone.auto4doc.exception.UsuarioException;
+import br.com.onebyone.auto4doc.model.EstabelecimentoDTO;
+import br.com.onebyone.auto4doc.model.UsuarioDTO;
+import br.com.onebyone.auto4doc.model.UsuarioExternoDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -25,6 +28,7 @@ import java.security.SecureRandom;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
@@ -48,35 +52,68 @@ public class UsuarioService {
         this.mailConfig = mailConfig;
     }
 
-    public UsuarioEntity criaUsuario(UsuarioEntity usuario) {
-        String senha = usuario.getEmail().split("@")[0];
-        usuario.setSenha(new BCryptPasswordEncoder().encode(senha));
-        return usuarioRepository.save(usuario);
+    public UsuarioEntity criaUsuario(UsuarioDTO usuarioDTO) {
+        UsuarioEntity novoUsuario = new UsuarioEntity();
+        novoUsuario.setNome(usuarioDTO.getNome());
+        novoUsuario.setEmail(usuarioDTO.getEmail());
+        novoUsuario.setPerfil(usuarioDTO.getPerfil());
+        novoUsuario.setNotifica(usuarioDTO.isNotifica());
+        novoUsuario.setAtivo(usuarioDTO.isAtivo());
+        novoUsuario.setPrimeiroAcesso(true);
+
+        // Generate temporary password
+        String password = getRandomString();
+        novoUsuario.setSenha(new BCryptPasswordEncoder().encode(password));
+
+        // Generate list of PermissaoEntity
+        PermissaoEntity permissao = new PermissaoEntity();
+        permissao.setId(usuarioDTO.getPerfil());
+        novoUsuario.setPermissao(Collections.singleton(permissao));
+
+        UsuarioEntity usuarioCriado = usuarioRepository.save(novoUsuario);
+
+        // Generate list of EstabelecimentoEntity
+        for (EstabelecimentoDTO estabelecimento : usuarioDTO.getEstabelecimentos()) {
+            UsuarioEmpresaEstabelecimentoEntity usuarioEmpresaEstabelecimento =
+                    new UsuarioEmpresaEstabelecimentoEntity(usuarioCriado.getId(), estabelecimento.getEmpresaId(), estabelecimento.getId());
+            usuarioEmpresaEstabelecimentoRepository.save(usuarioEmpresaEstabelecimento);
+        }
+
+        // Send email temporary password
+        sendEmailTemporaryPassword(novoUsuario.getEmail(), password);
+
+        return usuarioRepository.findById(usuarioCriado.getId()).orElse(new UsuarioEntity());
     }
 
-    public UsuarioEntity criaUsuarioExterno(UsuarioEntity usuario) {
-        //usuario.setSenha(new BCryptPasswordEncoder().encode(usuario.getPassword()));
+    public UsuarioEntity criaUsuarioExterno(UsuarioExternoDTO usuarioExterno) {
+        UsuarioEntity usuario = new UsuarioEntity();
+        usuario.setNome(usuarioExterno.getNome());
+        usuario.setEmpresaUsuarioExterno(usuarioExterno.getEmpresa());
+        usuario.setEmail(usuarioExterno.getEmail());
+        // Default
         usuario.setPerfil(10);
+        usuario.setAtivo(true);
+        usuario.setNotifica(false);
         usuario.setExterno(true);
         usuario.setTermoUsoAceito(true);
         usuario.setDhTermoUsoAceito(LocalDate.now());
         usuario.setPrimeiroAcesso(true);
+
         UsuarioEntity novoUsuario = usuarioRepository.save(usuario);
 
         // Add the new permission
-        UsuarioPermissaoEntity usuarioPermissao =
-                usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(novoUsuario.getId(), 10)));
+        usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(novoUsuario.getId(), 10)));
 
         try {
             registerPassword(usuario.getEmail());
         } catch (Exception e) {
             log.error(e.toString());
         }
-        return usuarioRepository.findById(usuarioPermissao.getUsuarioPermissaoId().getUsuarioId()).orElse(null);
+        return usuarioRepository.findById(novoUsuario.getId()).orElse(null);
     }
 
 
-    public UsuarioEntity alteraUsuario(Integer id, UsuarioEntity novoUsuario) {
+    public UsuarioEntity alteraUsuario(Integer id, UsuarioDTO usuarioAlterado) {
         // Remove all user permissions from the database
         List<UsuarioPermissaoEntity> usuarioPermissaoEntities =
                 usuarioPermissaoRepository.findByUsuarioId(id);
@@ -84,7 +121,7 @@ public class UsuarioService {
         usuarioPermissaoRepository.flush();
 
         // Add the new permission
-        usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(id, novoUsuario.getPerfil())));
+        usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(id, usuarioAlterado.getPerfil())));
 
         // Remove all user estabelecimentos from the database
         List<UsuarioEmpresaEstabelecimentoEntity> usuarioEmpresaEstabelecimentoEntities =
@@ -92,18 +129,18 @@ public class UsuarioService {
         usuarioEmpresaEstabelecimentoRepository.deleteAll(usuarioEmpresaEstabelecimentoEntities);
 
         // Add the new estabelecimentos
-        for (EstabelecimentoEntity estabelecimento : novoUsuario.getEstabelecimentos()) {
+        for (EstabelecimentoDTO estabelecimento : usuarioAlterado.getEstabelecimentos()) {
             UsuarioEmpresaEstabelecimentoEntity usuarioEmpresaEstabelecimento =
                     new UsuarioEmpresaEstabelecimentoEntity(id, estabelecimento.getEmpresaId(), estabelecimento.getId());
             usuarioEmpresaEstabelecimentoRepository.saveAndFlush(usuarioEmpresaEstabelecimento);
         }
         return usuarioRepository.findById(id)
                 .map(usuario -> {
-                    usuario.setNome(novoUsuario.getNome());
-                    usuario.setEmail(novoUsuario.getEmail());
-                    usuario.setPerfil(novoUsuario.getPerfil());
-                    usuario.setAtivo(novoUsuario.isAtivo());
-                    usuario.setNotifica(novoUsuario.isNotifica());
+                    usuario.setNome(usuarioAlterado.getNome());
+                    usuario.setEmail(usuarioAlterado.getEmail());
+                    usuario.setPerfil(usuarioAlterado.getPerfil());
+                    usuario.setAtivo(usuarioAlterado.isAtivo());
+                    usuario.setNotifica(usuarioAlterado.isNotifica());
                     usuario.setPrimeiroAcesso(false);
                     return usuarioRepository.save(usuario);
                 })
@@ -150,6 +187,19 @@ public class UsuarioService {
         String filename = String.format("usuarios_%s.xlsx", dateFormat.format(new Date()));
 
         return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
+    }
+
+    private void sendEmailTemporaryPassword(String email, String temporaryPassword) {
+        String subject = "Auto4Doc - Cadastro de senha";
+
+        String message = "<h3>Cadastro de senha</h3>\n" +
+                "<p>Bem-vindo! Segue senha provisória para acesso ao Auto4Doc.</p>\n" +
+                "<p>Senha: " + temporaryPassword + "</p>\n" +
+                "<a href=\"https://main.d2p9m1kkmgjo3.amplifyapp.com/login/\">Acesso ao Auto4DOC</a>\n" +
+                "<p><br></p>\n" +
+                "<p>Equipe Auto4DOC</p>";
+
+        mailConfig.send(email, subject, message);
     }
 
     public void registerPassword(String email) throws Exception {

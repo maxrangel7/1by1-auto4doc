@@ -3,9 +3,10 @@ package br.com.onebyone.auto4doc.controller;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
-import br.com.onebyone.auto4doc.db.model.UsuarioAlteraSenhaDTO;
-import br.com.onebyone.auto4doc.db.model.UsuarioDTO;
 import br.com.onebyone.auto4doc.exception.UsuarioException;
+import br.com.onebyone.auto4doc.model.UsuarioAlteraSenhaDTO;
+import br.com.onebyone.auto4doc.model.UsuarioDTO;
+import br.com.onebyone.auto4doc.model.UsuarioExternoDTO;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -41,11 +42,11 @@ public class UsuarioController {
 
     @ApiOperation(value = "Cadastrar novo usuario no sistema")
     @PostMapping()
-    public ResponseEntity<ResponseDTO> criarUsuario(@RequestBody UsuarioEntity usuario) {
+    public ResponseEntity<ResponseDTO> criarUsuario(@RequestBody UsuarioDTO usuario) {
         try {
             UsuarioEntity usuarioPersistido = usuarioService.criaUsuario(usuario);
             ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
+                    .level(ResponseLevel.INFO)
                     .message("Registro criado com sucesso")
                     .content(usuarioPersistido)
                     .build();
@@ -62,7 +63,7 @@ public class UsuarioController {
 
     @ApiOperation(value = "Cadastrar novo usuario no sistema")
     @PostMapping("/externo")
-    public ResponseEntity<?> criarUsuarioExterno(@RequestBody UsuarioEntity usuario) {
+    public ResponseEntity<?> criarUsuarioExterno(@RequestBody UsuarioExternoDTO usuario) {
         try {
             UsuarioEntity usuarioExterno = usuarioService.criaUsuarioExterno(usuario);
             ResponseDTO response = ResponseDTO.builder()
@@ -85,7 +86,7 @@ public class UsuarioController {
 
     @ApiOperation(value = "Alterar usuario no sistema")
     @PutMapping("/{id}")
-    public ResponseEntity<?> alterarUsuario(@PathVariable Integer id, @RequestBody UsuarioEntity usuario) {
+    public ResponseEntity<?> alterarUsuario(@PathVariable Integer id, @RequestBody UsuarioDTO usuario) {
         try {
             UsuarioEntity usuarioAlterado = usuarioService.alteraUsuario(id, usuario);
             ResponseDTO response = ResponseDTO.builder()
@@ -270,7 +271,7 @@ public class UsuarioController {
 
     @ApiOperation(value = "Redefinir senha do usuário")
     @PostMapping("/esqueceu-senha")
-    public ResponseEntity<ResponseDTO> resetPassword(@RequestBody UsuarioDTO usuario) {
+    public ResponseEntity<ResponseDTO> resetPassword(@RequestBody UsuarioAlteraSenhaDTO usuario) {
         try {
             usuarioService.resetPassword(usuario.getEmail());
             ResponseDTO response = ResponseDTO.builder()
@@ -295,17 +296,9 @@ public class UsuarioController {
     public ResponseEntity<?> changePassword(Authentication authentication, @RequestBody UsuarioAlteraSenhaDTO alteraSenha) {
         try {
             UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
-            //TODO **sugestão** remover esse ponto, não fazer nada quando não houver usuário.
-            if (usuario == null) {
-                ResponseDTO response = ResponseDTO.builder()
-                        .level(ResponseLevel.ERROR)
-                        .message("Nenhum registro encontrado")
-                        .build();
-                return ResponseEntity
-                        .status(HttpStatus.NOT_FOUND)
-                        .body(response);
-            }
-            UsuarioEntity usuarioAlterado = usuarioService.changePassword(usuario, alteraSenha.getSenhaAtual(), alteraSenha.getNovaSenha());
+            if (usuario == null) return null;
+
+            UsuarioEntity usuarioAlterado = usuarioService.changePassword(usuario, alteraSenha.getSenha(), alteraSenha.getNovaSenha());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .message("Registro alterado com sucesso")
