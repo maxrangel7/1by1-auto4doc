@@ -131,10 +131,12 @@ public class UploadService {
 
     public void copyNFSeToTomador(NFSeEntity nfSeEntity) {
         String prestadorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String prestadorFilename = nfSeEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
+
         String tomadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfSeEntity.getEstabelecimento();
-        String key = nfSeEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
-        log.info(String.format("Copiando %s para o bucket %s", key, tomadorBucket));
-        documentService.copyFileToBucket(prestadorBucket, tomadorBucket, key);
-        log.info(String.format("Documento %s copiado para o bucket de tomador", nfSeEntity.getEstabelecimento()));
+        String tomadorFilename = nfSeEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
+
+        documentService.copyFileToBucket(prestadorBucket, prestadorFilename, tomadorBucket, tomadorFilename);
+        log.info(String.format("Documento %s copiado para o bucket de tomador", nfSeEntity.getNumeroNota()));
     }
 }

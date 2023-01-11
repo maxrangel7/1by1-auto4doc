@@ -11,6 +11,7 @@ import br.com.onebyone.auto4doc.service.PrestadorService;
 import br.com.onebyone.auto4doc.service.UploadService;
 import br.com.onebyone.auto4doc.util.Generator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -45,17 +46,17 @@ public class TextractHandler {
     }
 
     public void handle(String processId, String content) {
-        log.info("Recebendo mensagem da mensagem " + processId);
+        log.info("Recebendo mensagem " + processId);
         Optional<UploadEntity> optionalUploadEntity = uploadService.findById(UUID.fromString(processId.replace("upload/", "")));
         if (optionalUploadEntity.isEmpty()) {
             log.error("Não há upload pendente para essa mensagem");
             return;
         }
         UploadEntity uploadEntity = optionalUploadEntity.get();
+
         PrestadorEntity prestador = new PrestadorEntity();
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         NFSeEntity nfse = new NFSeEntity();
-        nfse.setCaminhoPDF(processId + ".pdf");
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setUpload(uploadEntity);
         nfse.setDhRecepcao(uploadEntity.getDataEnvio());
@@ -85,10 +86,9 @@ public class TextractHandler {
         uploadEntity.setDataEmissao(nfse.getDhEmissao());
         uploadEntity.setSituacao(UploadStatus.RECEIVED);
 
-        NFSeFilter filter = new NFSeFilter();
-        filter.setEstabelecimento(estabelecimento.getId());
-        filter.setPrestador(prestador.getId());
-        filter.setNumeroNota(nfse.getNumeroNota());
+        // File name concatenates CNPJ prestador and invoice number
+        nfse.setCaminhoPDF("nfse_" + prestador.getId() + "_" + StringUtils.leftPad(nfse.getNumeroNota(),9, "0") + ".pdf");
+
         Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getId());
         if (optionalEstabelecimento.isEmpty()) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
@@ -98,6 +98,10 @@ public class TextractHandler {
         }
         estabelecimento = optionalEstabelecimento.get();
 
+        NFSeFilter filter = new NFSeFilter();
+        filter.setEstabelecimento(estabelecimento.getId());
+        filter.setPrestador(prestador.getId());
+        filter.setNumeroNota(nfse.getNumeroNota());
         if (nfSeService.search(filter).size() > 0) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Nota fiscal já recepcionada");

@@ -36,9 +36,9 @@ public class DocumentService {
         log.info(String.format("File %s uploaded", fileToUpload.getName()));
     }
 
-    public void copyFileToBucket(String sourceBucketName, String destinationBucketName, String filename) {
-        log.info(String.format("Copiando %s para %s - %s", sourceBucketName, destinationBucketName, filename));
-        CopyObjectResult result = amazonS3.copyObject(sourceBucketName, filename, destinationBucketName, filename);
+    public void copyFileToBucket(String sourceBucketName, String sourceFilename, String destinationBucketName, String destinationFilename) {
+        log.info(String.format("Copiando %s/%s para %s/%s", sourceBucketName, sourceFilename, destinationBucketName, destinationFilename));
+        CopyObjectResult result = amazonS3.copyObject(sourceBucketName, sourceFilename, destinationBucketName, destinationFilename);
         log.info(result.toString());
     }
 
