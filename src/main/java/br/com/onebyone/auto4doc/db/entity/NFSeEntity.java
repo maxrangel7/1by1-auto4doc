@@ -17,24 +17,22 @@ import java.time.LocalDateTime;
 @Setter
 @RequiredArgsConstructor
 @Entity
-@SheetName(name = "Nota Fiscal Servico")
+@SheetName(name = "NFS-e")
 @Table(name = "nfse_tab")
 public class NFSeEntity implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
-    @SheetColumnName(name = "Id da Nota")
+    @SheetColumnName(name = "ID")
     private Long id;
 
     @Column(name = "tomador")
+    @SheetColumnName(name = "Tomador")
     private String estabelecimento;
 
     @Column(name = "prestador")
+    @SheetColumnName(name = "Prestador")
     private String prestador;
-
-    @JsonProperty("codigoServico")
-    @Column(name = "codigo_servico")
-    private String servico;
 
     @Column(name = "numero")
     @SheetColumnName(name = "Número da Nota")
@@ -54,18 +52,6 @@ public class NFSeEntity implements Serializable {
     @SheetColumnName(name = "Data/Hora Recepção", datePattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dhRecepcao;
 
-    @Column(name = "vlr_deducao")
-    @SheetColumnName(name = "Valor Dedução")
-    private double valorDeducao;
-
-    @Column(name = "vlr_servico")
-    @SheetColumnName(name = "Valor Serviço")
-    private double valorServico;
-
-    @Column(name = "vlr_nota")
-    @SheetColumnName(name = "Valor Nota")
-    private double valorNota;
-
     @Column(name = "descricao")
     @SheetColumnName(name = "Descrição")
     private String descricao;
@@ -81,6 +67,23 @@ public class NFSeEntity implements Serializable {
     @Column(name = "iss_retido")
     @SheetColumnName(name = "ISS Retido")
     private String issRetido;
+
+    @JsonProperty("codigoServico")
+    @Column(name = "codigo_servico")
+    @SheetColumnName(name = "Codigo servico")
+    private String servico;
+
+    @Column(name = "vlr_servico")
+    @SheetColumnName(name = "Valor Serviço")
+    private double valorServico;
+
+    @Column(name = "vlr_deducao")
+    @SheetColumnName(name = "Valor Dedução")
+    private double valorDeducao;
+
+    @Column(name = "vlr_nota")
+    @SheetColumnName(name = "Valor Nota")
+    private double valorNota;
 
     @Column(name = "aliq_iss")
     @SheetColumnName(name = "Alíquota ISS")
@@ -123,12 +126,11 @@ public class NFSeEntity implements Serializable {
     private String codigoVerificacao;
 
     @Column(name = "caminho_pdf")
-    @SheetColumnName(name = "Link do Arquivo")
     private String caminhoPDF;
 
     @Column(name = "status")
+    @SheetColumnName(name = "Status")
     @Enumerated(EnumType.STRING)
-    @SheetColumnName(name = "Status da nota")
     private UploadStatus status;
 
     @Column(name = "observacao")
@@ -139,12 +141,11 @@ public class NFSeEntity implements Serializable {
     @JoinColumn(name = "upload_id", referencedColumnName = "id")
     private UploadEntity upload;
 
-    @SheetColumnName(name = "Código do Município")
     @OneToOne
     @JoinColumn(name = "cod_municipio", referencedColumnName = "codigo")
     private MunicipioEntity municipio;
 
-    @SheetColumnName(name = "ordem servico")
+    @SheetColumnName(name = "Ordem servico")
     @Column(name = "ordem_servico")
     private String ordemServico;
 }
