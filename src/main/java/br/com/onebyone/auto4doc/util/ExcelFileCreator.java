@@ -8,6 +8,8 @@ import org.apache.poi.xssf.usermodel.*;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -23,10 +25,9 @@ public class ExcelFileCreator {
     public File createFile(List<?> instances, String filename) throws Exception {
         File file = new File(filename);
         try (XSSFWorkbook workbook = new XSSFWorkbook();
-             FileOutputStream out = new FileOutputStream(file))
-        {
+             FileOutputStream out = new FileOutputStream(file)) {
             List<Locale> locales = Arrays.stream(Locale.getAvailableLocales()).filter(locale -> locale.getLanguage().equals("br")).collect(Collectors.toList());
-            if(locales.size() > 0) {
+            if (locales.size() > 0) {
                 LocaleUtil.setUserLocale(locales.get(0));
             }
 
@@ -54,7 +55,8 @@ public class ExcelFileCreator {
         }
     }
 
-    private static int createColumnWithValue(Object instance, Class<?> clazz, XSSFRow row, int cellNumber) throws IllegalAccessException, ParseException {
+    private static int createColumnWithValue(Object instance, Class<?> clazz, XSSFRow row, int cellNumber)
+            throws IllegalAccessException, ParseException, InvocationTargetException {
         for (Field field : clazz.getDeclaredFields()) {
             field.setAccessible(true);
             if (field.isAnnotationPresent(SheetColumnName.class)) {
@@ -71,10 +73,19 @@ public class ExcelFileCreator {
         return cellNumber;
     }
 
-    private static void setCellValue(XSSFCell cell, Field field, Object instance, String datePattern) throws IllegalAccessException, ParseException {
+    private static void setCellValue(XSSFCell cell, Field field, Object instance, String datePattern)
+            throws IllegalAccessException, ParseException, InvocationTargetException {
         Object value = field.get(instance);
-        if(value == null) {
+        if (value == null) {
             return;
+        }
+        if (field.getType().isEnum()) {
+            for (Method method : value.getClass().getMethods()) {
+                if (method.isAnnotationPresent(SheetColumnValue.class)) {
+                    value = method.invoke(value);
+                    break;
+                }
+            }
         }
         if (field.getType() == Double.class || field.getType() == double.class) {
             cell.setCellStyle(createNumberCellStyle(cell.getSheet().getWorkbook()));
