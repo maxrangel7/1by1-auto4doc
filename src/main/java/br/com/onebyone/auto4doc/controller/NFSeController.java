@@ -64,19 +64,8 @@ public class NFSeController {
 
     @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")
-    public ResponseEntity<?> downloads(NFSeFilter nfSeFilter) {
+    public ResponseEntity<ByteArrayResource> downloads(NFSeFilter nfSeFilter) {
         File file = nfseService.downloadNFSe(nfSeFilter);
-        ResponseEntity<?> httpHeaders = getByteArrayResponse(file);
-        if (httpHeaders != null) return httpHeaders;
-        log.error(RECORD_NOT_FOUND);
-        ResponseDTO response = ResponseDTO.builder()
-                .level(ResponseLevel.ERROR)
-                .message(RECORD_NOT_FOUND)
-                .build();
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-    }
-
-    private static ResponseEntity<?> getByteArrayResponse(File file) {
         if (file != null) {
             try {
                 Path path = Paths.get(file.getAbsolutePath());
@@ -93,14 +82,10 @@ public class NFSeController {
                         .headers(httpHeaders)
                         .body(resource);
             } catch (IOException | NullPointerException e) {
-                ResponseDTO response = ResponseDTO.builder()
-                        .level(ResponseLevel.ERROR)
-                        .message(RECORD_NOT_FOUND)
-                        .build();
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+                return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
-        return null;
+        return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
     @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
@@ -141,7 +126,7 @@ public class NFSeController {
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/excel")
-    public ResponseEntity<?> exportExcel(NFSeFilter nfSeFilter) {
+    public ResponseEntity<ByteArrayResource> exportExcel(NFSeFilter nfSeFilter) {
         try {
             File file = nfseService.exportExcel(nfSeFilter);
 
@@ -162,24 +147,16 @@ public class NFSeController {
                 return responseEntity;
             }
             log.error(RECORD_NOT_FOUND);
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message(RECORD_NOT_FOUND)
-                    .build();
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
         } catch (Exception e) {
             log.error(e.getMessage());
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message(UNEXPECTED_ERROR)
-                    .build();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")
     @GetMapping("/csv")
-    public ResponseEntity<?> exportCSV(NFSeFilter nfSeFilter) {
+    public ResponseEntity<ByteArrayResource> exportCSV(NFSeFilter nfSeFilter) {
         try {
             File file = nfseService.exportCSV(nfSeFilter);
 
@@ -200,18 +177,10 @@ public class NFSeController {
                 return responseEntity;
             }
             log.error(RECORD_NOT_FOUND);
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message(RECORD_NOT_FOUND)
-                    .build();
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
         } catch (Exception e) {
             log.error(e.getMessage());
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message(UNEXPECTED_ERROR)
-                    .build();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -231,7 +200,7 @@ public class NFSeController {
 
     @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
     @GetMapping("/sumario/excel")
-    public ResponseEntity<?> exportApuracaoExcel(EmpresaFilter empresaFilter, Pageable pageable) {
+    public ResponseEntity<ByteArrayResource> exportApuracaoExcel(EmpresaFilter empresaFilter) {
         try {
             File file = nfseService.exportApuracaoExcel(empresaFilter);
 
@@ -252,18 +221,10 @@ public class NFSeController {
                 return responseEntity;
             }
             log.info(RECORD_NOT_FOUND);
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message(RECORD_NOT_FOUND)
-                    .build();
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
         } catch (Exception e) {
             log.error(e.getMessage());
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message(UNEXPECTED_ERROR)
-                    .build();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

@@ -1,16 +1,13 @@
 package br.com.onebyone.auto4doc.config.security;
 
-import br.com.onebyone.auto4doc.db.entity.PermissaoEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.Optional;
 
 @Service
 public class UsuarioDetailsService implements UserDetailsService {
@@ -27,12 +24,5 @@ public class UsuarioDetailsService implements UserDetailsService {
             return usuarioOptional.get();
         }
         throw new UsernameNotFoundException("Usuário não cadastrado");
-    }
-
-    private Collection<? extends GrantedAuthority> getPermissoes(UsuarioEntity usuario) {
-        Set<SimpleGrantedAuthority> authorities = new HashSet<>();
-        Set<PermissaoEntity> permissaoList = usuario.getPermissao();
-        permissaoList.forEach(v -> authorities.add(new SimpleGrantedAuthority((v).getDescricao().toUpperCase())));
-        return authorities;
     }
 }

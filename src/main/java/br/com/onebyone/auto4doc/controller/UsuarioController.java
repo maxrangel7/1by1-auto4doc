@@ -22,7 +22,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -33,6 +32,10 @@ import java.nio.file.Paths;
 @CrossOrigin(origins = "*")
 @RequestMapping(value = "/usuarios")
 public class UsuarioController {
+    private static final String UNEXPECTED_ERROR = "Erro não esperado.";
+    private static final String CREATED_SUCCESS = "Registro criado com sucesso.";
+    private static final String CHANGED_SUCCESS = "Registro alterado com sucesso.";
+    private static final String NO_RECORD_FOUND = "Nenhum registro encontrado.";
 
     private final UsuarioService usuarioService;
 
@@ -47,7 +50,7 @@ public class UsuarioController {
             UsuarioEntity usuarioPersistido = usuarioService.criaUsuario(usuario);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .message("Registro criado com sucesso")
+                    .message(CREATED_SUCCESS)
                     .content(usuarioPersistido)
                     .build();
             return ResponseEntity.ok(response);
@@ -55,7 +58,7 @@ public class UsuarioController {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity.internalServerError().body(response);
         }
@@ -63,12 +66,12 @@ public class UsuarioController {
 
     @ApiOperation(value = "Cadastrar novo usuario no sistema")
     @PostMapping("/externo")
-    public ResponseEntity<?> criarUsuarioExterno(@RequestBody UsuarioExternoDTO usuario) {
+    public ResponseEntity<ResponseDTO> criarUsuarioExterno(@RequestBody UsuarioExternoDTO usuario) {
         try {
             UsuarioEntity usuarioExterno = usuarioService.criaUsuarioExterno(usuario);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .message("Registro criado com sucesso")
+                    .message(CREATED_SUCCESS)
                     .content(usuarioExterno)
                     .build();
             return ResponseEntity.ok(response);
@@ -76,7 +79,7 @@ public class UsuarioController {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -86,12 +89,12 @@ public class UsuarioController {
 
     @ApiOperation(value = "Alterar usuario no sistema")
     @PutMapping("/{id}")
-    public ResponseEntity<?> alterarUsuario(@PathVariable Integer id, @RequestBody UsuarioDTO usuario) {
+    public ResponseEntity<ResponseDTO> alterarUsuario(@PathVariable Integer id, @RequestBody UsuarioDTO usuario) {
         try {
             UsuarioEntity usuarioAlterado = usuarioService.alteraUsuario(id, usuario);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .message("Registro alterado com sucesso")
+                    .message(CHANGED_SUCCESS)
                     .content(usuarioAlterado)
                     .build();
             return ResponseEntity.ok(response);
@@ -99,7 +102,7 @@ public class UsuarioController {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -115,7 +118,7 @@ public class UsuarioController {
         if (result == null) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Nenhum registro encontrado")
+                    .message(NO_RECORD_FOUND)
                     .build();
             return ResponseEntity
                     .status(HttpStatus.NOT_FOUND)
@@ -143,7 +146,7 @@ public class UsuarioController {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -165,7 +168,7 @@ public class UsuarioController {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -188,7 +191,7 @@ public class UsuarioController {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -198,7 +201,7 @@ public class UsuarioController {
 
     @ApiOperation(value = "Retornar lista de usuários em formato xlsx")
     @GetMapping("/excel")
-    public ResponseEntity<?> export(@RequestParam(value = "empresa", required = false) String empresa) {
+    public ResponseEntity<ByteArrayResource> export(@RequestParam(value = "empresa", required = false) String empresa) {
         try {
             File file = usuarioService.exportByEmpresa(empresa);
 
@@ -216,25 +219,10 @@ public class UsuarioController {
                 Files.delete(file.toPath());
                 return responseEntity;
             }
-            throw new IOException("Nenhum registro encontrado");
-        } catch (IOException e) {
-            log.error(e.getMessage());
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message("Nenhum registro encontrado")
-                    .build();
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(response);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
         } catch (Exception e) {
             log.error(e.getMessage());
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
-                    .build();
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(response);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -246,7 +234,7 @@ public class UsuarioController {
             if (usuario == null) {
                 ResponseDTO response = ResponseDTO.builder()
                         .level(ResponseLevel.ERROR)
-                        .message("Nenhum registro encontrado")
+                        .message(NO_RECORD_FOUND)
                         .build();
                 return ResponseEntity
                         .status(HttpStatus.NOT_FOUND)
@@ -261,7 +249,7 @@ public class UsuarioController {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -276,14 +264,14 @@ public class UsuarioController {
             usuarioService.resetPassword(usuario.getEmail());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .message("Registro alterado com sucesso")
+                    .message(CHANGED_SUCCESS)
                     .build();
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -293,7 +281,7 @@ public class UsuarioController {
 
     @ApiOperation(value = "Alterar senha do usuário")
     @PutMapping("/altera-senha")
-    public ResponseEntity<?> changePassword(Authentication authentication, @RequestBody UsuarioAlteraSenhaDTO alteraSenha) {
+    public ResponseEntity<ResponseDTO> changePassword(Authentication authentication, @RequestBody UsuarioAlteraSenhaDTO alteraSenha) {
         try {
             UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
             if (usuario == null) return null;
@@ -301,7 +289,7 @@ public class UsuarioController {
             UsuarioEntity usuarioAlterado = usuarioService.changePassword(usuario, alteraSenha.getSenha(), alteraSenha.getNovaSenha());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .message("Registro alterado com sucesso")
+                    .message(CHANGED_SUCCESS)
                     .content(usuarioAlterado)
                     .build();
             return ResponseEntity
@@ -319,7 +307,7 @@ public class UsuarioController {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro não esperado")
+                    .message(UNEXPECTED_ERROR)
                     .build();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)

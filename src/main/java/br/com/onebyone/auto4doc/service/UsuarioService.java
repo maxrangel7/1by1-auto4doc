@@ -184,8 +184,10 @@ public class UsuarioService {
 
     public File exportByEmpresa(String empresa) throws Exception {
         Page<UsuarioEntity> usuarios = listaUsuariosEmpresa(empresa, Pageable.unpaged());
+        if (usuarios.isEmpty()) {
+            return null;
+        }
         String filename = String.format("usuarios_%s.xlsx", dateFormat.format(new Date()));
-
         return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
     }
 

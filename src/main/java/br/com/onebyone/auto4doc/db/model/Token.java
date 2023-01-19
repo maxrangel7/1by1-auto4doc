@@ -1,20 +1,14 @@
 package br.com.onebyone.auto4doc.db.model;
 
-public class Token {
+import lombok.Data;
 
-    private final String token;
+@Data
+public class Token {
+    private final String tokenValue;
     private final String tipo;
 
-    public Token(String token, String tipo) {
-        this.token = token;
+    public Token(String tokenValue, String tipo) {
+        this.tokenValue = tokenValue;
         this.tipo = tipo;
-    }
-
-    public String getToken() {
-        return token;
-    }
-
-    public String getTipo() {
-        return tipo;
     }
 }

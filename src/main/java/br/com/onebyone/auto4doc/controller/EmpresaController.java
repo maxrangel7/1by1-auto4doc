@@ -10,6 +10,7 @@ import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -21,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @CrossOrigin(origins = "*")
 public class EmpresaController {
+    private static final String NO_RECORD_FOUND = "Nenhum registro encontrado.";
+
     private final EmpresaService empresaService;
     private final UsuarioService usuarioService;
 
@@ -49,9 +52,22 @@ public class EmpresaController {
     }
 
     @GetMapping("/empresas/{codigo}/usuarios")
-    public ResponseEntity<UsuarioEntity> getUsuarios(@PathVariable String codigo) {
-        //EmpresaEntity result = empresaService.getById(codigo);
-        return null;
+    public ResponseEntity<ResponseDTO> getUsuarios(@PathVariable String codigo) {
+        EmpresaEntity empresaEntity = empresaService.getById(codigo);
+        if (empresaEntity == null) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(NO_RECORD_FOUND)
+                    .build();
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(response);
+        }
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(empresaEntity.getUsuario())
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/empresas/usuarios")

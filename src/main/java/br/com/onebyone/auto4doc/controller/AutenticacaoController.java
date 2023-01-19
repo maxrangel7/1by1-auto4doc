@@ -38,9 +38,9 @@ public class AutenticacaoController {
     }
 
     @PostMapping("/token")
-    public ResponseEntity<?> autenticar(@RequestBody Login form) {
+    public ResponseEntity<ResponseDTO> autenticar(@RequestBody Login form) {
         UsernamePasswordAuthenticationToken dadosLogin = form.converter();
-        ResponseDTO response = null;
+        ResponseDTO response;
         try {
             Authentication authentication = authenticationManager.authenticate(dadosLogin);
             SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -74,7 +74,7 @@ public class AutenticacaoController {
     }
 
     @PostMapping("/refreshToken")
-    public ResponseEntity<?> refreshtoken(@Valid @RequestBody TokenRefreshRequest request) {
+    public ResponseEntity<ResponseDTO> refreshtoken(@Valid @RequestBody TokenRefreshRequest request) {
         String requestRefreshToken = request.getRefreshToken();
 
         try {

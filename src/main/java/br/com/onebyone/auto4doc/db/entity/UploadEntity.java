@@ -9,6 +9,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
@@ -19,7 +20,8 @@ import java.util.UUID;
 @EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "upload_tab")
-public class UploadEntity {
+public class UploadEntity implements Serializable {
+    private static final long serialVersionUID = 2405172041950251807L;
     @Id
     @Type(type = "uuid-char")
     private UUID id = UUID.randomUUID();
@@ -66,19 +68,16 @@ public class UploadEntity {
     @JoinColumn(name = "usuario_id", referencedColumnName = "id")
     private UsuarioEntity usuario;
 
-    public UploadEntity() {
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         UploadEntity that = (UploadEntity) o;
-        return Objects.equals(id, that.id);
+        return Objects.equals(id, that.id) && Objects.equals(nomeArquivo, that.nomeArquivo) && Objects.equals(dataEnvio, that.dataEnvio) && situacao == that.situacao && Objects.equals(razaoSocial, that.razaoSocial) && Objects.equals(prestador, that.prestador) && Objects.equals(tomador, that.tomador) && Objects.equals(numeroNota, that.numeroNota) && Objects.equals(serieNota, that.serieNota) && Objects.equals(dataEmissao, that.dataEmissao) && Objects.equals(observacao, that.observacao) && Objects.equals(protocolo, that.protocolo) && Objects.equals(usuario, that.usuario);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(id, nomeArquivo, dataEnvio, situacao, razaoSocial, prestador, tomador, numeroNota, serieNota, dataEmissao, observacao, protocolo, usuario);
     }
 }
