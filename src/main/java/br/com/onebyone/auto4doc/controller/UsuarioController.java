@@ -36,6 +36,7 @@ public class UsuarioController {
     private static final String CREATED_SUCCESS = "Registro criado com sucesso.";
     private static final String CHANGED_SUCCESS = "Registro alterado com sucesso.";
     private static final String NO_RECORD_FOUND = "Nenhum registro encontrado.";
+    private static final String REQUEST_SENT_SUCCESSFULLY = "Solicitação enviada com sucesso.";
 
     private final UsuarioService usuarioService;
 
@@ -264,9 +265,18 @@ public class UsuarioController {
             usuarioService.resetPassword(usuario.getEmail());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .message(CHANGED_SUCCESS)
+                    .message(REQUEST_SENT_SUCCESSFULLY)
                     .build();
             return ResponseEntity.ok(response);
+        } catch (UsuarioException e) {
+            log.warn(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message(REQUEST_SENT_SUCCESSFULLY)
+                    .build();
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(response);
         } catch (Exception e) {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()

@@ -28,10 +28,7 @@ import java.security.SecureRandom;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -223,23 +220,29 @@ public class UsuarioService {
         mailConfig.send(user.getEmail(), subject, message);
     }
 
-    public void resetPassword(String email) throws Exception {
-        UsuarioEntity user = usuarioRepository.findByEmail(email).orElseThrow(Exception::new);
-        String password = getRandomString();
-        user.setSenha(new BCryptPasswordEncoder().encode(password));
-        user.setPrimeiroAcesso(true);
-        usuarioRepository.save(user);
+    public void resetPassword(String email) throws UsuarioException {
+        //UsuarioEntity user = usuarioRepository.findByEmail(email).orElseThrow(Exception::new);
+        Optional<UsuarioEntity> optionalUsuarioEntity = usuarioRepository.findByEmail(email);
+        if (optionalUsuarioEntity.isPresent()) {
+            UsuarioEntity user = optionalUsuarioEntity.get();
+            String password = getRandomString();
+            user.setSenha(new BCryptPasswordEncoder().encode(password));
+            user.setPrimeiroAcesso(true);
+            usuarioRepository.save(user);
 
-        String subject = "Auto4Doc - Recuperação de senha";
+            String subject = "Auto4Doc - Recuperação de senha";
 
-        String message = "<h3>Recuperação de senha</h3>\n" +
-                "<p>Conforme sua solicitação, segue senha provisória para acesso ao Auto4Doc.</p>\n" +
-                "<p>Senha: " + password + "</p>\n" +
-                "<a href=\"https://main.d2p9m1kkmgjo3.amplifyapp.com/login/\">Acesso ao Auto4DOC</a>\n" +
-                "<p><br></p>\n" +
-                "<p>Equipe Auto4DOC</p>";
+            String message = "<h3>Recuperação de senha</h3>\n" +
+                    "<p>Conforme sua solicitação, segue senha provisória para acesso ao Auto4Doc.</p>\n" +
+                    "<p>Senha: " + password + "</p>\n" +
+                    "<a href=\"https://main.d2p9m1kkmgjo3.amplifyapp.com/login/\">Acesso ao Auto4DOC</a>\n" +
+                    "<p><br></p>\n" +
+                    "<p>Equipe Auto4DOC</p>";
 
-        mailConfig.send(user.getEmail(), subject, message);
+            mailConfig.send(user.getEmail(), subject, message);
+        } else {
+            throw new UsuarioException("E-mail " + email + " não existe no cadastro de Usuários.");
+        }
     }
 
     public UsuarioEntity changePassword(UsuarioEntity usuario, String oldPassword, String newPassword) throws Exception {
