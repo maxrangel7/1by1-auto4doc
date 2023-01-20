@@ -20,7 +20,6 @@ import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -88,7 +87,7 @@ public class NFSeService {
             return null;
         }
         return new ExcelFileCreator().createFile(nfSeEntityList,
-                String.format("NFSe_%s.xlsx", dateFormat.format(new Date())));
+                String.format("nfse_%s.xlsx", dateFormat.format(new Date())));
     }
 
     public File exportCSV(NFSeFilter nfSeFilter) throws Exception {
@@ -112,7 +111,7 @@ public class NFSeService {
         firstObject.fieldNames().forEachRemaining(csvSchemaBuilder::addColumn);
         CsvSchema csvSchema = csvSchemaBuilder.build().withHeader();
 
-        File tempFile = new File(String.format("NFSe_%s.csv", dateFormat.format(new Date())));
+        File tempFile = new File(String.format("nfse_%s.csv", dateFormat.format(new Date())));
         FileOutputStream tempFileOutputStream = new FileOutputStream(tempFile);
         BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(tempFileOutputStream, 1024);
         OutputStreamWriter writerOutputStream = new OutputStreamWriter(bufferedOutputStream, StandardCharsets.UTF_8);
@@ -210,7 +209,7 @@ public class NFSeService {
             return null;
         }
         return new ExcelFileCreator().createFile(sumarioPage.getContent(),
-                String.format("Sumario_%s.xlsx", dateFormat.format(new Date())));
+                String.format("sumario_%s.xlsx", dateFormat.format(new Date())));
     }
 
     public NFSeEntity findById(Long id) {
@@ -238,25 +237,27 @@ public class NFSeService {
             XSSFSheet sheet = workbook.getSheetAt(0);
 
             for (Row row : sheet) {
-                int currentRow = row.getRowNum();
-                if (currentRow > 0) {
+                if (row.getRowNum() > 0) {
+                    // Row ID
                     Long id = (long) row.getCell(0).getNumericCellValue();
-                    String status = row.getCell(23).getStringCellValue();
 
-                    String observacao = null;
-                    Cell cellObservacao = row.getCell(24);
-                    if (cellObservacao != null) observacao = cellObservacao.getStringCellValue();
+                    // Invoice status
+                    UploadStatus status = UploadStatus.forLabel(row.getCell(25).getStringCellValue());
+                    if (status == null) continue;
+
+                    // Invoice comment
+                    String observacao = row.getCell(26) == null? null : row.getCell(26).getStringCellValue();
 
                     Optional<NFSeEntity> optionalNFSe = nfSeRepository.findById(id);
                     if (optionalNFSe.isPresent()) {
                         NFSeEntity nfSeEntity = optionalNFSe.get();
-                        if (!nfSeEntity.getStatus().name().equals(status)) {
-                            nfSeEntity.setStatus(UploadStatus.valueOf(status));
+                        if (!nfSeEntity.getStatus().equals(status)) {
+                            nfSeEntity.setStatus(status);
                             nfSeEntity.setObservacao(observacao);
 
                             UploadEntity upload = nfSeEntity.getUpload();
                             if (upload != null) {
-                                upload.setSituacao(UploadStatus.valueOf(status));
+                                upload.setSituacao(status);
                                 upload.setObservacao(observacao);
                             }
                             nfSeRepository.save(nfSeEntity);
