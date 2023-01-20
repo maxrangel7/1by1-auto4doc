@@ -274,9 +274,7 @@ public class UsuarioController {
                     .level(ResponseLevel.INFO)
                     .message(REQUEST_SENT_SUCCESSFULLY)
                     .build();
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(response);
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
