@@ -76,6 +76,15 @@ public class UsuarioController {
                     .content(usuarioExterno)
                     .build();
             return ResponseEntity.ok(response);
+        } catch (UsuarioException e) {
+            log.error(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(e.getMessage())
+                    .build();
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(response);
         } catch (Exception e) {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()

@@ -1,6 +1,5 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.config.MailConfig;
 import br.com.onebyone.auto4doc.db.entity.PermissaoEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
@@ -22,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import javax.mail.MessagingException;
 import java.io.File;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -36,38 +36,38 @@ public class UsuarioService {
     private final UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository;
     private final UsuarioPermissaoRepository usuarioPermissaoRepository;
     private final UsuarioRepository usuarioRepository;
-    private final MailConfig mailConfig;
+    private final EmailSenderService emailSenderService;
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
     UsuarioService(UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository,
                    UsuarioPermissaoRepository usuarioPermissaoRepository,
                    UsuarioRepository usuarioRepository,
-                   MailConfig mailConfig) {
+                   EmailSenderService emailSenderService) {
         this.usuarioEmpresaEstabelecimentoRepository = usuarioEmpresaEstabelecimentoRepository;
         this.usuarioPermissaoRepository = usuarioPermissaoRepository;
         this.usuarioRepository = usuarioRepository;
-        this.mailConfig = mailConfig;
+        this.emailSenderService = emailSenderService;
     }
 
-    public UsuarioEntity criaUsuario(UsuarioDTO usuarioDTO) {
-        UsuarioEntity novoUsuario = new UsuarioEntity();
-        novoUsuario.setNome(usuarioDTO.getNome());
-        novoUsuario.setEmail(usuarioDTO.getEmail());
-        novoUsuario.setPerfil(usuarioDTO.getPerfil());
-        novoUsuario.setNotifica(usuarioDTO.isNotifica());
-        novoUsuario.setAtivo(usuarioDTO.isAtivo());
-        novoUsuario.setPrimeiroAcesso(true);
+    public UsuarioEntity criaUsuario(UsuarioDTO usuarioDTO) throws MessagingException {
+        UsuarioEntity usuario = new UsuarioEntity();
+        usuario.setNome(usuarioDTO.getNome());
+        usuario.setEmail(usuarioDTO.getEmail());
+        usuario.setPerfil(usuarioDTO.getPerfil());
+        usuario.setNotifica(usuarioDTO.isNotifica());
+        usuario.setAtivo(usuarioDTO.isAtivo());
+        usuario.setPrimeiroAcesso(true);
 
-        // Generate temporary password
+        // Set temporary password
         String password = getRandomString();
-        novoUsuario.setSenha(new BCryptPasswordEncoder().encode(password));
+        usuario.setSenha(encriptPassword(password));
 
-        // Generate list of PermissaoEntity
+        // Set list of PermissaoEntity
         PermissaoEntity permissao = new PermissaoEntity();
         permissao.setId(usuarioDTO.getPerfil());
-        novoUsuario.setPermissao(Collections.singleton(permissao));
+        usuario.setPermissao(Collections.singleton(permissao));
 
-        UsuarioEntity usuarioCriado = usuarioRepository.save(novoUsuario);
+        UsuarioEntity usuarioCriado = usuarioRepository.save(usuario);
 
         // Generate list of EstabelecimentoEntity
         for (EstabelecimentoDTO estabelecimento : usuarioDTO.getEstabelecimentos()) {
@@ -76,17 +76,27 @@ public class UsuarioService {
             usuarioEmpresaEstabelecimentoRepository.save(usuarioEmpresaEstabelecimento);
         }
 
-        // Send email temporary password
-        sendEmailTemporaryPassword(novoUsuario.getEmail(), password);
+        // Send email with temporary password
+        String subject = "Auto4Doc - Cadastro de usuário";
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("nome", usuario.getNome());
+        templateModel.put("senha", password);
+        emailSenderService.sendMessageUsingThymeleafTemplate(
+                usuario.getEmail(),
+                subject,"novo-cadastro", templateModel);
 
         return usuarioRepository.findById(usuarioCriado.getId()).orElse(new UsuarioEntity());
     }
 
-    public UsuarioEntity criaUsuarioExterno(UsuarioExternoDTO usuarioExterno) {
+    public UsuarioEntity criaUsuarioExterno(UsuarioExternoDTO usuarioExterno) throws UsuarioException, MessagingException {
+        Optional<UsuarioEntity> usuarioJaExiste = usuarioRepository.findByEmail(usuarioExterno.getEmail());
+        if (usuarioJaExiste.isPresent()) throw new UsuarioException(usuarioExterno.getEmail() + " já cadastrado.");
+
         UsuarioEntity usuario = new UsuarioEntity();
         usuario.setNome(usuarioExterno.getNome());
         usuario.setEmpresaUsuarioExterno(usuarioExterno.getEmpresa());
         usuario.setEmail(usuarioExterno.getEmail());
+
         // Default
         usuario.setPerfil(10);
         usuario.setAtivo(true);
@@ -96,19 +106,26 @@ public class UsuarioService {
         usuario.setDhTermoUsoAceito(LocalDate.now());
         usuario.setPrimeiroAcesso(true);
 
-        UsuarioEntity novoUsuario = usuarioRepository.save(usuario);
+        // Set permission (external user)
+        PermissaoEntity permissao = new PermissaoEntity();
+        permissao.setId(10);
+        usuario.setPermissao(Collections.singleton(permissao));
 
-        // Add the new permission
-        usuarioPermissaoRepository.save(new UsuarioPermissaoEntity(new UsuarioPermissaoId(novoUsuario.getId(), 10)));
+        // Set temporary password
+        String password = getRandomString();
+        usuario.setSenha(encriptPassword(password));
 
-        try {
-            registerPassword(usuario.getEmail());
-        } catch (Exception e) {
-            log.error(e.toString());
-        }
-        return usuarioRepository.findById(novoUsuario.getId()).orElse(null);
+        // Send email
+        String subject = "Auto4Doc - Cadastro de usuário";
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("nome", usuario.getNome());
+        templateModel.put("senha", password);
+        emailSenderService.sendMessageUsingThymeleafTemplate(
+                usuario.getEmail(),
+                subject,"novo-cadastro", templateModel);
+
+        return usuarioRepository.save(usuario);
     }
-
 
     public UsuarioEntity alteraUsuario(Integer id, UsuarioDTO usuarioAlterado) {
         // Remove all user permissions from the database
@@ -156,7 +173,6 @@ public class UsuarioService {
         return usuarioRepository.findAllByEmpresa(codigo, pageable);
     }
 
-
     public UsuarioEntity findById(Integer id) {
         return usuarioRepository.findById(id).orElse(null);
     }
@@ -188,58 +204,24 @@ public class UsuarioService {
         return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
     }
 
-    private void sendEmailTemporaryPassword(String email, String temporaryPassword) {
-        String subject = "Auto4Doc - Cadastro de senha";
-
-        String message = "<h3>Cadastro de senha</h3>\n" +
-                "<p>Bem-vindo! Segue senha provisória para acesso ao Auto4Doc.</p>\n" +
-                "<p>Senha: " + temporaryPassword + "</p>\n" +
-                "<a href=\"https://main.d2p9m1kkmgjo3.amplifyapp.com/login/\">Acesso ao Auto4DOC</a>\n" +
-                "<p><br></p>\n" +
-                "<p>Equipe Auto4DOC</p>";
-
-        mailConfig.send(email, subject, message);
-    }
-
-    public void registerPassword(String email) throws Exception {
-        UsuarioEntity user = usuarioRepository.findByEmail(email).orElseThrow(Exception::new);
-        String password = getRandomString();
-        user.setSenha(new BCryptPasswordEncoder().encode(password));
-        user.setPrimeiroAcesso(true);
-        usuarioRepository.save(user);
-
-        String subject = "Auto4Doc - Cadastro de senha";
-
-        String message = "<h3>Cadastro de senha</h3>\n" +
-                "<p>Bem-vindo! Segue senha provisória para acesso ao Auto4Doc.</p>\n" +
-                "<p>Senha: " + password + "</p>\n" +
-                "<a href=\"https://main.d2p9m1kkmgjo3.amplifyapp.com/login/\">Acesso ao Auto4DOC</a>\n" +
-                "<p><br></p>\n" +
-                "<p>Equipe Auto4DOC</p>";
-
-        mailConfig.send(user.getEmail(), subject, message);
-    }
-
-    public void resetPassword(String email) throws UsuarioException {
-        //UsuarioEntity user = usuarioRepository.findByEmail(email).orElseThrow(Exception::new);
+    public void resetPassword(String email) throws UsuarioException, MessagingException {
         Optional<UsuarioEntity> optionalUsuarioEntity = usuarioRepository.findByEmail(email);
         if (optionalUsuarioEntity.isPresent()) {
-            UsuarioEntity user = optionalUsuarioEntity.get();
             String password = getRandomString();
-            user.setSenha(new BCryptPasswordEncoder().encode(password));
+
+            UsuarioEntity user = optionalUsuarioEntity.get();
+            user.setSenha(encriptPassword(password));
             user.setPrimeiroAcesso(true);
             usuarioRepository.save(user);
 
+            // Send email
             String subject = "Auto4Doc - Recuperação de senha";
-
-            String message = "<h3>Recuperação de senha</h3>\n" +
-                    "<p>Conforme sua solicitação, segue senha provisória para acesso ao Auto4Doc.</p>\n" +
-                    "<p>Senha: " + password + "</p>\n" +
-                    "<a href=\"https://main.d2p9m1kkmgjo3.amplifyapp.com/login/\">Acesso ao Auto4DOC</a>\n" +
-                    "<p><br></p>\n" +
-                    "<p>Equipe Auto4DOC</p>";
-
-            mailConfig.send(user.getEmail(), subject, message);
+            Map<String, Object> templateModel = new HashMap<>();
+            templateModel.put("nome", user.getNome());
+            templateModel.put("senha", password);
+            emailSenderService.sendMessageUsingThymeleafTemplate(
+                    user.getEmail(),
+                    subject,"recupera-senha", templateModel);
         } else {
             throw new UsuarioException("E-mail " + email + " não existe no cadastro de Usuários.");
         }
@@ -273,5 +255,9 @@ public class UsuarioService {
             log.error(e.toString());
         }
         return result.toString();
+    }
+
+    private String encriptPassword(String password) {
+        return new BCryptPasswordEncoder().encode(password);
     }
 }
