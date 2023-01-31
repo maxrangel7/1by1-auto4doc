@@ -68,8 +68,11 @@ public class EstabelecimentoController {
 
     @PutMapping("/estabelecimentos/{codigo}")
     public ResponseEntity<ResponseDTO> update(@PathVariable("codigo") String codigo,
-                                              @RequestBody EstabelecimentoDTO estabelecimento) {
-        EstabelecimentoEntity updated = service.update(codigo, estabelecimento);
+                                              @RequestBody EstabelecimentoDTO estabelecimento,
+                                              Authentication authentication) {
+        String usuarioName = authentication == null? null : authentication.getName();
+
+        EstabelecimentoEntity updated = service.update(codigo, estabelecimento, usuarioName);
         ResponseDTO response;
         if (updated != null) {
             response = ResponseDTO.builder()

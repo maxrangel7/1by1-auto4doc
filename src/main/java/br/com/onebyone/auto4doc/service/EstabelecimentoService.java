@@ -2,11 +2,13 @@ package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoPorUsuarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.EstabelecimentoPorUsuarioRepository;
 import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
 import br.com.onebyone.auto4doc.model.EstabelecimentoDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,10 +25,12 @@ import java.util.Optional;
 public class EstabelecimentoService {
     private final EstabelecimentoPorUsuarioRepository estabelecimentoPorUsuarioRepository;
     private final EstabelecimentoRepository estabelecimentoRepository;
+    private final UsuarioService usuarioService;
 
-    public EstabelecimentoService(EstabelecimentoPorUsuarioRepository estabelecimentoPorUsuarioRepository, EstabelecimentoRepository estabelecimentoRepository) {
+    public EstabelecimentoService(EstabelecimentoPorUsuarioRepository estabelecimentoPorUsuarioRepository, EstabelecimentoRepository estabelecimentoRepository, UsuarioService usuarioService) {
         this.estabelecimentoPorUsuarioRepository = estabelecimentoPorUsuarioRepository;
         this.estabelecimentoRepository = estabelecimentoRepository;
+        this.usuarioService = usuarioService;
     }
 
     public Page<EstabelecimentoEntity> getAll(Pageable page) {
@@ -44,23 +48,35 @@ public class EstabelecimentoService {
     }
 
     public Page<EstabelecimentoPorUsuarioEntity> getEstabelecimentosPorUsuario(Integer userId, String empId, Pageable page) {
-        //return estabelecimentoPorUsuarioRepository.findByUserId(userId, page);
         return estabelecimentoPorUsuarioRepository.findByUserIdAndEmpresaId(userId, empId, page);
     }
 
-/*
-    private static PageRequest interceptPageable(Pageable page) {
-        Sort sort = page.getSort();
-        for (Sort.Order order : page.getSort()) {
-            if (order.getProperty().equals("id")) {
-                List<Sort.Order> orders = new ArrayList<>();
-                orders.add(new Sort.Order(order.getDirection(), "cpfCnpj"));
-                sort = Sort.by(orders);
+    public EstabelecimentoEntity update(String codigo, EstabelecimentoDTO estabelecimentoDTO, String usuarioName) {
+        if (estabelecimentoDTO.isReplicarTodosEstabelecimentos() && StringUtils.isNotEmpty(usuarioName)) {
+            UsuarioEntity usuario = usuarioService.findByEmail(usuarioName);
+
+            List<EstabelecimentoPorUsuarioEntity> estabelecimentoPorUsuarioEntityList = estabelecimentoPorUsuarioRepository.findByUserIdAndEmpresaId(usuario.getId(), estabelecimentoDTO.getEmpresaId());
+
+            for (EstabelecimentoPorUsuarioEntity estabelecimentoPorUsuario : estabelecimentoPorUsuarioEntityList) {
+                Optional<EstabelecimentoEntity> optionalEstabelecimento =
+                estabelecimentoRepository.findById(estabelecimentoPorUsuario.getId());
+                if (optionalEstabelecimento.isPresent()) {
+                    EstabelecimentoEntity estabelecimento = optionalEstabelecimento.get();
+                    estabelecimento.setDia(estabelecimentoDTO.getDia());
+                    estabelecimento.setHora(estabelecimentoDTO.getHora());
+
+                    estabelecimentoRepository.save(estabelecimento);
+                }
             }
         }
-        return PageRequest.of(page.getPageNumber(), page.getPageSize(), sort);
+        return estabelecimentoRepository.findById(codigo)
+                .map(record -> {
+                    record.setDia(estabelecimentoDTO.getDia());
+                    record.setHora(estabelecimentoDTO.getHora());
+
+                    return estabelecimentoRepository.save(record);
+                }).orElse(null);
     }
-*/
 
     public EstabelecimentoEntity update(String codigo, EstabelecimentoDTO estabelecimento) {
         return estabelecimentoRepository.findById(codigo)

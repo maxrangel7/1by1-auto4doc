@@ -9,4 +9,5 @@ public class EstabelecimentoDTO {
     private String empresaId;
     private String dia;
     private String hora;
+    private boolean replicarTodosEstabelecimentos;
 }
