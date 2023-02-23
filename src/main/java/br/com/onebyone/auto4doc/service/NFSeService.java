@@ -44,16 +44,18 @@ public class NFSeService {
     private final NFSeRepository nfSeRepository;
     private final SumarioRepository sumarioRepository;
     private final DocumentService documentService;
+    private final UploadService uploadService;
 
     private final AwsS3Config awsS3Config;
 
     public NFSeService(EstabelecimentoRepository estabelecimentoRepository, NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
-                       DocumentService documentService, AwsS3Config awsS3Config) {
+                       DocumentService documentService, UploadService uploadService, AwsS3Config awsS3Config) {
         this.estabelecimentoRepository = estabelecimentoRepository;
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
+        this.uploadService = uploadService;
         this.awsS3Config = awsS3Config;
     }
 
@@ -259,6 +261,8 @@ public class NFSeService {
                             if (upload != null) {
                                 upload.setSituacao(status);
                                 upload.setObservacao(observacao);
+                                nfSeEntity.setUpload(upload);
+                                uploadService.saveUploadData(upload);
                             }
                             nfSeRepository.save(nfSeEntity);
                         }
