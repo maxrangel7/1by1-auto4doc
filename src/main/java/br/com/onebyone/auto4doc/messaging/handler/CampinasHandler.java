@@ -247,6 +247,11 @@ public class CampinasHandler implements CityHandler {
 
     @Override
     public void setCity(NFSeEntity nfse) {
-        nfse.setMunicipio(new MunicipioEntity(AvailableCities.CAMPINAS.getCityCode(), AvailableCities.CAMPINAS.getName()));
+        nfse.setMunicipio(
+                new MunicipioEntity(
+                        AvailableCities.CAMPINAS.getCityCode(),
+                        AvailableCities.CAMPINAS.getName(),
+                        AvailableCities.CAMPINAS.getUf(),
+                        null));
     }
 }

@@ -3,12 +3,8 @@ package br.com.onebyone.auto4doc.messaging;
 import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
-import br.com.onebyone.auto4doc.db.repository.EmpresaRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
-import br.com.onebyone.auto4doc.service.EstabelecimentoService;
-import br.com.onebyone.auto4doc.service.NFSeService;
-import br.com.onebyone.auto4doc.service.PrestadorService;
-import br.com.onebyone.auto4doc.service.UploadService;
+import br.com.onebyone.auto4doc.service.*;
 import br.com.onebyone.auto4doc.util.Generator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -16,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,20 +26,22 @@ public class TextractHandler {
     private final NFSeService nfSeService;
     private final UploadService uploadService;
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
-    private final EmpresaRepository empresaRepository;
+    private final EmpresaService empresaService;
+    private final MunicipioService municipioService;
 
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
                            NFSeService nfSeService,
                            UploadService uploadService,
                            EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository,
-                           EmpresaRepository empresaRepository) {
+                           EmpresaService empresaService, MunicipioService municipioService) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
         this.uploadService = uploadService;
         this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
-        this.empresaRepository = empresaRepository;
+        this.empresaService = empresaService;
+        this.municipioService = municipioService;
     }
 
     public void handle(String processId, String content) {
@@ -136,10 +135,20 @@ public class TextractHandler {
         uploadService.saveUploadData(uploadEntity);
     }
 
-    private boolean isEnableToSend(PrestadorEntity prestador, EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) throws Exception {
+    private boolean isEnableToSend(PrestadorEntity prestador, EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) {
         // Verifica se a empresa licenciou o município
-        EmpresaEntity company = empresaRepository.findById(estabelecimento.getEmpresaId()).orElseThrow(Exception::new);
-        if (!company.getMunicipio().contains(nfse.getMunicipio())) {
+        EmpresaEntity company = empresaService.getById(estabelecimento.getEmpresaId());
+        List<MunicipioEntity> municipioEntityList = company.getMunicipio();
+        boolean municipioLicenciado = false;
+        if (municipioEntityList != null) {
+            for (MunicipioEntity element : municipioEntityList) {
+                if (element.getCodigo().equals(nfse.getMunicipio().getCodigo())) {
+                    municipioLicenciado = true;
+                    break;
+                }
+            }
+        }
+        if (!municipioLicenciado) {
             log.info("Empresa não tem o município cadastrado");
             uploadEntity.setSituacao(UploadStatus.WAITING);
             uploadService.saveUploadData(uploadEntity);
@@ -186,5 +195,23 @@ public class TextractHandler {
             }
         }
         return true;
+    }
+
+    public void executeAdditionalQuery(NFSeEntity nfSe){
+        MunicipioEntity municipio = municipioService.get(nfSe.getMunicipio().getCodigo());
+        if (municipio.getTextractQuery() != null) {
+
+        }
+    }
+
+    public void handleResultQuery(String notaId, String content) {
+        // TODO
+        NFSeEntity nfSeEntity = nfSeService.findById(Long.valueOf(notaId));
+        nfSeEntity.setValorIrrf(0);
+        nfSeEntity.setValorCofins(0);
+        nfSeEntity.setValorInss(0);
+        nfSeEntity.setValorPis(0);
+        nfSeEntity.setValorCsll(0);
+        nfSeService.saveNFSe(nfSeEntity);
     }
 }

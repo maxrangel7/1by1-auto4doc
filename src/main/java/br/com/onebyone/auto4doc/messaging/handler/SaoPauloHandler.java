@@ -231,6 +231,10 @@ public class SaoPauloHandler implements CityHandler {
 
     @Override
     public void setCity(NFSeEntity nfse) {
-        nfse.setMunicipio(new MunicipioEntity(AvailableCities.SAO_PAULO.getCityCode(), AvailableCities.SAO_PAULO.getName()));
+        nfse.setMunicipio(
+                new MunicipioEntity(AvailableCities.SAO_PAULO.getCityCode(),
+                        AvailableCities.SAO_PAULO.getName(),
+                        AvailableCities.SAO_PAULO.getUf(),
+                        null));
     }
 }

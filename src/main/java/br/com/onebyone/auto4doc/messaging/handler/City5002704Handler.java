@@ -237,6 +237,11 @@ public class City5002704Handler implements CityHandler {
 
     @Override
     public void setCity(NFSeEntity nfse) {
-        nfse.setMunicipio(new MunicipioEntity(AvailableCities.CAMPO_GRANDE.getCityCode(), AvailableCities.CAMPO_GRANDE.getName()));
+        nfse.setMunicipio(
+                new MunicipioEntity(
+                        AvailableCities.CAMPO_GRANDE.getCityCode(),
+                        AvailableCities.CAMPO_GRANDE.getName(),
+                        AvailableCities.CAMPO_GRANDE.getUf(),
+                        null));
     }
 }

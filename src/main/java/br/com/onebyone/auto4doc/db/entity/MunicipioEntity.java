@@ -1,7 +1,9 @@
 package br.com.onebyone.auto4doc.db.entity;
 
-import lombok.*;
-import org.hibernate.Hibernate;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -25,21 +27,29 @@ public class MunicipioEntity implements Serializable {
     @Column(name = "nome")
     private String nome;
 
-    public MunicipioEntity(String codigo, String nome) {
+    @Column(name = "uf")
+    private String uf;
+
+    @Column(name = "textract_query")
+    private String textractQuery;
+
+    public MunicipioEntity(String codigo, String nome, String uf, String textractQuery) {
         this.codigo = codigo;
         this.nome = nome;
+        this.uf = uf;
+        this.textractQuery = textractQuery;
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         MunicipioEntity that = (MunicipioEntity) o;
-        return codigo != null && Objects.equals(codigo, that.codigo);
+        return Objects.equals(codigo, that.codigo) && Objects.equals(nome, that.nome) && Objects.equals(uf, that.uf) && Objects.equals(textractQuery, that.textractQuery);
     }
 
     @Override
     public int hashCode() {
-        return getClass().hashCode();
+        return Objects.hash(codigo, nome, uf, textractQuery);
     }
 }

@@ -1,6 +1,9 @@
 ---
 auto4doc:
   queue:
+    consulta:
+      entrada: auto4doc_textract_query_in
+      saida: auto4doc_textract_query_out
     entrada: auto4doc_textract_result
   mail:
     from: noreply_auto4doc@1by1.com.br
