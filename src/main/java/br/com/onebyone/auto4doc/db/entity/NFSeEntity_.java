@@ -12,14 +12,15 @@ import java.time.LocalDateTime;
 public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, Long> id;
     public static volatile SingularAttribute<NFSeEntity, String> estabelecimento;
-    public static volatile SingularAttribute<NFSeEntity, String>  prestador;
+    public static volatile SingularAttribute<NFSeEntity, String> prestador;
     public static volatile SingularAttribute<NFSeEntity, String> servico;
     public static volatile SingularAttribute<NFSeEntity, String> numeroNota;
     public static volatile SingularAttribute<NFSeEntity, String> serie;
+    public static volatile SingularAttribute<NFSeEntity, LocalDateTime> dhPrevisaoPagamento;
     public static volatile SingularAttribute<NFSeEntity, LocalDateTime> dhEmissao;
     public static volatile SingularAttribute<NFSeEntity, LocalDateTime> dhRecepcao;
     public static volatile SingularAttribute<NFSeEntity, Double> valorDeducao;
-    public static volatile SingularAttribute<NFSeEntity,Double> valorServico;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorServico;
     public static volatile SingularAttribute<NFSeEntity, Double> valorNota;
     public static volatile SingularAttribute<NFSeEntity, String> descricao;
     public static volatile SingularAttribute<NFSeEntity, String> formaPagamento;
@@ -48,6 +49,7 @@ public class NFSeEntity_ {
     public static final String SERVICO = "servico";
     public static final String NUMERO_NOTA = "numeroNota";
     public static final String SERIE = "serie";
+    public static final String DH_PREVISAO_PAGAMENTO = "dhPrevisaoPagamento";
     public static final String DH_EMISSAO = "dhEmissao";
     public static final String DH_RECEPCAO = "dhRecepcao";
     public static final String VLR_DEDUCAO = "valorDeducao";

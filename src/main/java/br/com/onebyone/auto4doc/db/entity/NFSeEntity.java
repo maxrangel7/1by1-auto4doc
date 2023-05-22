@@ -47,6 +47,11 @@ public class NFSeEntity implements Serializable {
     @SheetColumnName(name = "Data/Hora Emissão", datePattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dhEmissao;
 
+    @Column(name = "dh_previsao_pagamento")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @SheetColumnName(name = "Data Previsão de Pagamento", datePattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime dhPrevisaoPagamento;
+
     @Column(name = "dh_recepcao")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @SheetColumnName(name = "Data/Hora Recepção", datePattern = "yyyy-MM-dd'T'HH:mm")
