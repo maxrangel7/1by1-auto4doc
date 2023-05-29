@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import br.com.onebyone.auto4doc.util.SheetColumnName;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -68,16 +69,21 @@ public class UploadEntity implements Serializable {
     @JoinColumn(name = "usuario_id", referencedColumnName = "id")
     private UsuarioEntity usuario;
 
+    @Column(name = "dh_previsao_pagamento")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @SheetColumnName(name = "Data Previsão de Pagamento", datePattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime dhPrevisaoPagamento;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         UploadEntity that = (UploadEntity) o;
-        return Objects.equals(id, that.id) && Objects.equals(nomeArquivo, that.nomeArquivo) && Objects.equals(dataEnvio, that.dataEnvio) && situacao == that.situacao && Objects.equals(razaoSocial, that.razaoSocial) && Objects.equals(prestador, that.prestador) && Objects.equals(tomador, that.tomador) && Objects.equals(numeroNota, that.numeroNota) && Objects.equals(serieNota, that.serieNota) && Objects.equals(dataEmissao, that.dataEmissao) && Objects.equals(observacao, that.observacao) && Objects.equals(protocolo, that.protocolo) && Objects.equals(usuario, that.usuario);
+        return Objects.equals(id, that.id) && Objects.equals(nomeArquivo, that.nomeArquivo) && Objects.equals(dataEnvio, that.dataEnvio) && situacao == that.situacao && Objects.equals(razaoSocial, that.razaoSocial) && Objects.equals(prestador, that.prestador) && Objects.equals(tomador, that.tomador) && Objects.equals(numeroNota, that.numeroNota) && Objects.equals(serieNota, that.serieNota) && Objects.equals(dataEmissao, that.dataEmissao) && Objects.equals(observacao, that.observacao) && Objects.equals(protocolo, that.protocolo) && Objects.equals(usuario, that.usuario) && Objects.equals(dhPrevisaoPagamento, that.dhPrevisaoPagamento);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nomeArquivo, dataEnvio, situacao, razaoSocial, prestador, tomador, numeroNota, serieNota, dataEmissao, observacao, protocolo, usuario);
+        return Objects.hash(id, nomeArquivo, dataEnvio, situacao, razaoSocial, prestador, tomador, numeroNota, serieNota, dataEmissao, observacao, protocolo, usuario, dhPrevisaoPagamento);
     }
 }
