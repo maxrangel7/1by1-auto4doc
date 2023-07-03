@@ -33,6 +33,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -220,9 +221,17 @@ public class NFSeService {
 
     public void updateStatus(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
         nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
+        nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
+        nfSeEntity.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
+
         UploadEntity upload = nfSeEntity.getUpload();
-        upload.setSituacao(UploadStatus.valueOf(nfseToUpdate.getStatus()));
-        upload.setObservacao(nfseToUpdate.getObservacao());
+        if (upload != null) {
+            upload.setSituacao(UploadStatus.valueOf(nfseToUpdate.getStatus()));
+            upload.setObservacao(nfseToUpdate.getObservacao());
+            upload.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
+
+            uploadService.saveUploadData(upload);
+        }
         this.nfSeRepository.save(nfSeEntity);
     }
 
@@ -250,18 +259,24 @@ public class NFSeService {
                     // Invoice comment
                     String observacao = row.getCell(26) == null? null : row.getCell(26).getStringCellValue();
 
+                    // Invoice comment
+                    LocalDateTime dhPrevisaoPagamento =
+                            LocalDateTime.parse(row.getCell(27) == null? null : row.getCell(27).getStringCellValue());
+
                     Optional<NFSeEntity> optionalNFSe = nfSeRepository.findById(id);
                     if (optionalNFSe.isPresent()) {
                         NFSeEntity nfSeEntity = optionalNFSe.get();
                         if (!nfSeEntity.getStatus().equals(status)) {
                             nfSeEntity.setStatus(status);
                             nfSeEntity.setObservacao(observacao);
+                            nfSeEntity.setDhPrevisaoPagamento(dhPrevisaoPagamento);
 
                             UploadEntity upload = nfSeEntity.getUpload();
                             if (upload != null) {
                                 upload.setSituacao(status);
                                 upload.setObservacao(observacao);
-                                nfSeEntity.setUpload(upload);
+                                upload.setDhPrevisaoPagamento(dhPrevisaoPagamento);
+
                                 uploadService.saveUploadData(upload);
                             }
                             nfSeRepository.save(nfSeEntity);

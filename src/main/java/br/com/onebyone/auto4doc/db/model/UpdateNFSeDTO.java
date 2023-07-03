@@ -2,8 +2,11 @@ package br.com.onebyone.auto4doc.db.model;
 
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Data
 public class UpdateNFSeDTO {
     private String status;
     private String observacao;
+    private LocalDateTime dhPrevisaoPagamento;
 }
