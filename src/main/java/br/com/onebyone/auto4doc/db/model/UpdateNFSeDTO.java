@@ -9,4 +9,5 @@ public class UpdateNFSeDTO {
     private String status;
     private String observacao;
     private LocalDateTime dhPrevisaoPagamento;
+    private String ordemServico;
 }
