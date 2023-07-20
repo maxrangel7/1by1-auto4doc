@@ -1,0 +1,81 @@
+package br.com.onebyone.auto4doc.model.transformation;
+
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.model.MunicipioDTO;
+import br.com.onebyone.auto4doc.model.NFSeDTO;
+import br.com.onebyone.auto4doc.model.PrestadorDTO;
+import br.com.onebyone.auto4doc.model.TomadorDTO;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO>{
+    public static final String ERR_MSG_SRC_REQUIRED =
+            "Source is required. Please call method 'from(SourceModel)' before calling transform().";
+
+    public static final String FORMAT_DATE_TIME_DEFAULT = "yyyy-MM-dd'T'HH:mm:ss";
+
+    @Override
+    public NFSeDTO transform(NFSeEntity source) {
+        if (source == null) {
+            throw new NullPointerException(ERR_MSG_SRC_REQUIRED);
+        }
+
+        return NFSeDTO
+                .builder()
+                .id(source.getId())
+                .tomador(TomadorDTO
+                        .builder()
+                        .cpf_cnpj(source.getEstabelecimento())
+                        //.nome(source.getUpload().getTomador().getNome())
+                        .build())
+                .prestador(PrestadorDTO
+                        .builder()
+                        .cpf_cnpj(source.getPrestador())
+                        //.nome(source.getUpload().getPrestador().getNome())
+                        .build())
+                .numeroNota(source.getNumeroNota())
+                .serie(source.getSerie())
+                .dhEmissao(formatDateTime(source.getDhEmissao(),FORMAT_DATE_TIME_DEFAULT))
+                .dhRecepcao(formatDateTime(source.getDhRecepcao(),FORMAT_DATE_TIME_DEFAULT))
+                .dhPrevisaoPagamento(formatDateTime(source.getDhPrevisaoPagamento(),FORMAT_DATE_TIME_DEFAULT))
+                .descricao(source.getDescricao())
+                .formaPagamento(source.getFormaPagamento())
+                .cancelada(source.getCancelada())
+                .issRetido(source.getIssRetido())
+                .servico(source.getServico())
+                .valorServico(source.getValorServico())
+                .valorDeducao(source.getValorDeducao())
+                .valorNota(source.getValorNota())
+                .aliqIss(source.getAliqIss())
+                .valorIss(source.getValorIss())
+                .valorPis(source.getValorPis())
+                .valorCofins(source.getValorCofins())
+                .valorCsll(source.getValorCsll())
+                .valorIrrf(source.getValorIrrf())
+                .valorInss(source.getValorInss())
+                .rpsSerie(source.getRpsSerie())
+                .rpsNumero(source.getRpsNumero())
+                .codigoVerificacao(source.getCodigoVerificacao())
+                .caminhoPDF(source.getCaminhoPDF())
+                .status(source.getStatus().getLabel())
+                .observacao(source.getObservacao())
+                .municipio(MunicipioDTO
+                        .builder()
+                        .codigo(source.getMunicipio().getCodigo())
+                        .nome((source.getMunicipio().getNome()))
+                        .uf((source.getMunicipio().getUf()))
+                        .build())
+                .ordemServico(source.getOrdemServico())
+                .build();
+    }
+
+    public String formatDateTime (LocalDateTime date, String outputPattern) {
+        if (date == null) return null;
+
+        // Create DateTimeFormatter instance with specified format
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(outputPattern);
+
+        return date.format(dateTimeFormatter);
+    }
+}

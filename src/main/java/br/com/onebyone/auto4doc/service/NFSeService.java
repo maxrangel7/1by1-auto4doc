@@ -12,6 +12,9 @@ import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
+import br.com.onebyone.auto4doc.model.NFSeDTOList;
+import br.com.onebyone.auto4doc.model.NFSeDTO;
+import br.com.onebyone.auto4doc.model.transformation.NFSeEntityToNFSeDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -69,6 +72,19 @@ public class NFSeService {
         setFilterEstabelecimentos(nfSeFilter);
         return nfSeRepository.search(nfSeFilter);
     }
+
+    public NFSeDTOList integration(NFSeFilter nfSeFilter) {
+        setFilterEstabelecimentos(nfSeFilter);
+        List<NFSeEntity> nfseEntities = nfSeRepository.search(nfSeFilter);
+
+        List<NFSeDTO> nfseDTOList = new ArrayList<>();
+
+        for (NFSeEntity nfse : nfseEntities) {
+            nfseDTOList.add(new NFSeEntityToNFSeDTO().transform(nfse));
+        }
+        return NFSeDTOList.builder().dtoList(nfseDTOList).build();
+    }
+
 
     private void setFilterEstabelecimentos(NFSeFilter nfSeFilter) {
         if (nfSeFilter.getEstabelecimento() == null) {

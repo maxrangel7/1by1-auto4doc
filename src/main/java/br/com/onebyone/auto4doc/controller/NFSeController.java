@@ -7,6 +7,7 @@ import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
+import br.com.onebyone.auto4doc.model.NFSeDTOList;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -61,6 +62,22 @@ public class NFSeController {
                 .build();
         return ResponseEntity.ok(response);
     }
+
+    @ApiOperation(value = "Retorna lista de notas de serviço para integração entre sistemas")
+    @GetMapping("/integration/nfses")
+    public ResponseEntity<String> integration(
+            @RequestParam(name = "xmlformat", defaultValue = "false") boolean xmlFormat,
+            NFSeFilter nfseFilter) {
+
+        NFSeDTOList nfseDTOList = nfseService.integration(nfseFilter);
+
+        if (nfseDTOList == null || nfseDTOList.getDtoList().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("request has empty body");
+        } else {
+            return ResponseEntity.ok((xmlFormat) ? nfseDTOList.asXmlString() : nfseDTOList.asJsonString());
+        }
+    }
+
 
     @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")

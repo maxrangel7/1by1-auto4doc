@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import br.com.onebyone.auto4doc.model.transformation.SourceModel;
 import br.com.onebyone.auto4doc.util.SheetColumnName;
 import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -19,7 +20,7 @@ import java.time.LocalDateTime;
 @Entity
 @SheetName(name = "NFS-e")
 @Table(name = "nfse_tab")
-public class NFSeEntity implements Serializable {
+public class NFSeEntity implements Serializable, SourceModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
