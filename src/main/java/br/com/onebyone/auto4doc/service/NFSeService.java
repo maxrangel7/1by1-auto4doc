@@ -223,12 +223,14 @@ public class NFSeService {
         nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
         nfSeEntity.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
+        nfSeEntity.setOrdemServico(nfseToUpdate.getOrdemServico());
 
         UploadEntity upload = nfSeEntity.getUpload();
         if (upload != null) {
             upload.setSituacao(UploadStatus.valueOf(nfseToUpdate.getStatus()));
             upload.setObservacao(nfseToUpdate.getObservacao());
             upload.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
+            upload.setOrdemServico(nfseToUpdate.getOrdemServico());
 
             uploadService.saveUploadData(upload);
         }

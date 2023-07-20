@@ -74,6 +74,10 @@ public class UploadEntity implements Serializable {
     @SheetColumnName(name = "Data Previsão de Pagamento", datePattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dhPrevisaoPagamento;
 
+    @Column(name = "ordem_servico")
+    @SheetColumnName(name = "Ordem servico")
+    private String ordemServico;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
