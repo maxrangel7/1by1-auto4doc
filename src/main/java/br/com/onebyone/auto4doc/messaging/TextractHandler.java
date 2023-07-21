@@ -12,9 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 import static br.com.onebyone.auto4doc.messaging.handler.NFSeHandler.handleInvoiceInformation;
 
@@ -29,6 +27,8 @@ public class TextractHandler {
     private final EmpresaService empresaService;
     private final MunicipioService municipioService;
 
+    //private final TextractAdditionalQueryPublisher textractAdditionalQueryPublisher;
+
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
                            NFSeService nfSeService,
@@ -42,6 +42,7 @@ public class TextractHandler {
         this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
         this.empresaService = empresaService;
         this.municipioService = municipioService;
+        //this.textractAdditionalQueryPublisher = textractAdditionalQueryPublisher;
     }
 
     public void handle(String processId, String content) {
@@ -122,6 +123,9 @@ public class TextractHandler {
             nfse.setObservacao(uploadEntity.getObservacao());
             nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
             nfSeService.saveNFSe(nfse);
+
+            // Run query in Textract if city requires
+            //this.executeAdditionalQuery(nfse);
         } catch (Exception e) {
             log.error(e.toString());
             uploadEntity.setSituacao(UploadStatus.REJECTED);
@@ -198,9 +202,12 @@ public class TextractHandler {
     }
 
     public void executeAdditionalQuery(NFSeEntity nfSe){
+        // Get the latest from the database
         MunicipioEntity municipio = municipioService.get(nfSe.getMunicipio().getCodigo());
         if (municipio.getTextractQuery() != null) {
-
+            //Map<String, Object> messageHeaders = new HashMap<>();
+            //messageHeaders.put("processId", nfSe.getCaminhoPDF());
+            //this.textractAdditionalQueryPublisher.publish(municipio.getTextractQuery(), messageHeaders);
         }
     }
 
