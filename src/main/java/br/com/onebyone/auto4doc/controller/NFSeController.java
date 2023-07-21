@@ -2,10 +2,7 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
-import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
-import br.com.onebyone.auto4doc.db.model.ResponseDTO;
-import br.com.onebyone.auto4doc.db.model.ResponseLevel;
-import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
+import br.com.onebyone.auto4doc.db.model.*;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
@@ -29,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Api(value = "NFSe")
@@ -234,6 +232,27 @@ public class NFSeController {
         try {
             NFSeEntity nfse = this.nfseService.findById(id);
             this.nfseService.updateStatus(nfse, dto);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message("Registro atualizado com sucesso")
+                    .content(nfse)
+                    .build();
+            return ResponseEntity.ok(response);
+        } catch(IllegalArgumentException e) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(RECORD_NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+    }
+
+    @ApiOperation(value = "Atualizar numero do pedido da Nota Fiscal")
+    @PutMapping("/upload/{id}")
+    public ResponseEntity<ResponseDTO> updateOrderNumberByUploadId(@PathVariable UUID id, @RequestBody UpdateOrdemNumberDTO dto) {
+        try {
+            NFSeEntity nfse = this.nfseService.findByUploadId(id);
+            this.nfseService.updateOrderNumber(nfse, dto);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .message("Registro atualizado com sucesso")
