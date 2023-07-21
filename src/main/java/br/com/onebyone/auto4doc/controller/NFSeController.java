@@ -264,27 +264,6 @@ public class NFSeController {
         }
     }
 
-    @ApiOperation(value = "Atualizar numero do pedido da Nota Fiscal")
-    @PutMapping("/upload/{id}")
-    public ResponseEntity<ResponseDTO> updateOrderNumberByUploadId(@PathVariable UUID id, @RequestBody UpdateOrdemNumberDTO dto) {
-        try {
-            NFSeEntity nfse = this.nfseService.findByUploadId(id);
-            this.nfseService.updateOrderNumber(nfse, dto);
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.INFO)
-                    .message("Registro atualizado com sucesso")
-                    .content(nfse)
-                    .build();
-            return ResponseEntity.ok(response);
-        } catch(IllegalArgumentException e) {
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message(RECORD_NOT_FOUND)
-                    .build();
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-        }
-    }
-
     @ApiOperation(value = "Enviar notas para arquivo S3")
     @PostMapping("/status")
     public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload) {

@@ -1,9 +1,12 @@
 package br.com.onebyone.auto4doc.controller;
 
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.db.model.UpdateOrdemNumberDTO;
+import br.com.onebyone.auto4doc.service.NFSeService;
 import br.com.onebyone.auto4doc.service.UploadService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
@@ -26,6 +29,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Optional;
+import java.util.UUID;
 
 @Api(value = "Upload")
 @RestController
@@ -33,12 +38,14 @@ import java.nio.file.Paths;
 @RequestMapping(value = "/uploads")
 @Slf4j
 public class UploadController {
-
+    private static final String RECORD_NOT_FOUND = "Nenhum registro encontrado.";
+    private final NFSeService nfseService;
     private final UploadService uploadService;
     private final UsuarioService usuarioService;
 
-    public UploadController(UploadService uploadService,
+    public UploadController(NFSeService nfseService, UploadService uploadService,
                             UsuarioService usuarioService) {
+        this.nfseService = nfseService;
         this.uploadService = uploadService;
         this.usuarioService = usuarioService;
     }
@@ -161,4 +168,39 @@ public class UploadController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
+
+    @ApiOperation(value = "Atualizar numero do pedido da Nota Fiscal")
+    @PutMapping("/{id}/alterapedido")
+    public ResponseEntity<ResponseDTO> updateOrderNumberByUploadId(@PathVariable UUID id, @RequestBody UpdateOrdemNumberDTO dto) {
+        try {
+            Optional<UploadEntity> uploadEntityOptional = uploadService.findById(id);
+            if (uploadEntityOptional.isPresent()) {
+                UploadEntity uploadEntity = uploadEntityOptional.get();
+                uploadEntity.setOrdemServico(dto.getOrdemServico());
+
+                uploadService.saveUploadData(uploadEntity);
+
+                NFSeEntity nfse = nfseService.updateOrderNumber(id, dto);
+                ResponseDTO response = ResponseDTO.builder()
+                        .level(ResponseLevel.INFO)
+                        .message("Registro atualizado com sucesso")
+                        .content(nfse)
+                        .build();
+                return ResponseEntity.ok(response);
+            } else {
+                ResponseDTO response = ResponseDTO.builder()
+                        .level(ResponseLevel.ERROR)
+                        .message(RECORD_NOT_FOUND)
+                        .build();
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            }
+        } catch(IllegalArgumentException e) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(RECORD_NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+    }
+
 }

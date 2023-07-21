@@ -312,12 +312,9 @@ public class NFSeService {
         }
     }
 
-    public void updateOrderNumber(NFSeEntity nfse, UpdateOrdemNumberDTO dto) {
+    public NFSeEntity updateOrderNumber(UUID id, UpdateOrdemNumberDTO dto) {
+        NFSeEntity nfse = findByUploadId(id);
         nfse.setOrdemServico(dto.getOrdemServico());
-
-        UploadEntity upload = nfse.getUpload();
-        uploadService.saveUploadData(upload);
-
-        this.nfSeRepository.save(nfse);
+        return nfSeRepository.save(nfse);
     }
 }
