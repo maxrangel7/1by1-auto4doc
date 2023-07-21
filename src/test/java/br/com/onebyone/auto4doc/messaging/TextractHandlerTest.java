@@ -23,6 +23,7 @@ public class TextractHandlerTest {
     private final UploadService uploadService = mock(UploadService.class);
 
     private final EmpresaService empresaService = mock(EmpresaService.class);
+    private final MunicipioService municipioService = mock(MunicipioService.class);
 
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository = mock(EmpresaEstabelecimentoPrestadorRepository.class);
     //private final EmpresaRepository empresaRepository = mock(EmpresaRepository.class);

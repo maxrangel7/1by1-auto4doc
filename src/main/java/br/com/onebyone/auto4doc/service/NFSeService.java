@@ -7,6 +7,7 @@ import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
 import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
+import br.com.onebyone.auto4doc.db.model.UpdateOrdemNumberDTO;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
@@ -91,7 +92,7 @@ public class NFSeService {
             List<EstabelecimentoEntity> estabelecimentoEntities =
                     estabelecimentoRepository.findByEmpresaId(nfSeFilter.getEmpresa());
 
-            List<String> estabelecimentos = new ArrayList<> ();
+            List<String> estabelecimentos = new ArrayList<>();
             for (EstabelecimentoEntity record : estabelecimentoEntities) {
                 estabelecimentos.add(record.getId());
             }
@@ -179,7 +180,7 @@ public class NFSeService {
         }
         if (nfses == null || nfses.isEmpty()) return null;
 
-        Map<String,List<String>> filesHashMap = new HashMap<>();
+        Map<String, List<String>> filesHashMap = new HashMap<>();
         List<String> fileList;
         String bucketName;
         for (NFSeEntity nfse : nfses) {
@@ -235,18 +236,20 @@ public class NFSeService {
         return this.nfSeRepository.findById(id).orElseThrow(IllegalArgumentException::new);
     }
 
+    public NFSeEntity findByUploadId(UUID id) {
+        return this.nfSeRepository.findByUploadId(id).orElseThrow(IllegalArgumentException::new);
+    }
+
     public void updateStatus(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
         nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
         nfSeEntity.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
-        nfSeEntity.setOrdemServico(nfseToUpdate.getOrdemServico());
 
         UploadEntity upload = nfSeEntity.getUpload();
         if (upload != null) {
             upload.setSituacao(UploadStatus.valueOf(nfseToUpdate.getStatus()));
             upload.setObservacao(nfseToUpdate.getObservacao());
             upload.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
-            upload.setOrdemServico(nfseToUpdate.getOrdemServico());
 
             uploadService.saveUploadData(upload);
         }
@@ -275,11 +278,11 @@ public class NFSeService {
                     if (status == null) continue;
 
                     // Invoice comment
-                    String observacao = row.getCell(26) == null? null : row.getCell(26).getStringCellValue();
+                    String observacao = row.getCell(26) == null ? null : row.getCell(26).getStringCellValue();
 
                     // Invoice comment
                     LocalDateTime dhPrevisaoPagamento =
-                            LocalDateTime.parse(row.getCell(27) == null? null : row.getCell(27).getStringCellValue());
+                            LocalDateTime.parse(row.getCell(27) == null ? null : row.getCell(27).getStringCellValue());
 
                     Optional<NFSeEntity> optionalNFSe = nfSeRepository.findById(id);
                     if (optionalNFSe.isPresent()) {
@@ -307,5 +310,14 @@ public class NFSeService {
             log.error(e.toString());
             return false;
         }
+    }
+
+    public void updateOrderNumber(NFSeEntity nfse, UpdateOrdemNumberDTO dto) {
+        nfse.setOrdemServico(dto.getOrdemServico());
+
+        UploadEntity upload = nfse.getUpload();
+        uploadService.saveUploadData(upload);
+
+        this.nfSeRepository.save(nfse);
     }
 }

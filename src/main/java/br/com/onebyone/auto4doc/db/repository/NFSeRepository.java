@@ -5,8 +5,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface NFSeRepository extends JpaRepository<NFSeEntity, Long>, NFSeRepositoryQuery{
     List<NFSeEntity> findByIdIn(List<Long> ids);
+
+    Optional<NFSeEntity> findByUploadId(UUID id);
 }
