@@ -114,8 +114,12 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
                 predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecDe()));
             }
 
-            if (nfSeFilter.getDhRecDe() != null) {
+            if (nfSeFilter.getDhRecAte() != null) {
                 predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecAte()));
+            }
+
+            if (nfSeFilter.getDhUltimaAlteracaoPrestador() != null) {
+                predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_ULTIMA_ALTERACAO_PRESTADOR), nfSeFilter.getDhUltimaAlteracaoPrestador()));
             }
         }
         return predicates.toArray(Predicate[]::new);

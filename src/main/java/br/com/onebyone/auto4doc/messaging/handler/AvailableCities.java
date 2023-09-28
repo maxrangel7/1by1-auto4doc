@@ -5,7 +5,11 @@ import java.util.Arrays;
 public enum AvailableCities {
     SAO_PAULO("São Paulo", "3550308", "35", new SaoPauloHandler()),
     CAMPINAS("Campinas","3509502", "35", new CampinasHandler()),
-    CAMPO_GRANDE("Campo Grande","5002704", "50", new City5002704Handler());
+    DIADEMA("Diadema","3513801", "35", new City3513801Handler()),
+    SAO_BERNARDO_CAMPO("São Bernardo do Campo","3548708", "35", new City3548708Handler()),
+    CAMPO_GRANDE("Campo Grande","5002704", "50", new City5002704Handler()),
+    LAVRAS("Lavras", "3138203", "31", new City3138203Handler());
+
 
     private final String name;
     private final String cityCode;

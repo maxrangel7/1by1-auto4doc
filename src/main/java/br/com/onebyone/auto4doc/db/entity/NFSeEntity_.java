@@ -14,11 +14,13 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> estabelecimento;
     public static volatile SingularAttribute<NFSeEntity, String> prestador;
     public static volatile SingularAttribute<NFSeEntity, String> servico;
+    public static volatile SingularAttribute<NFSeEntity, String> servicoLC116;
     public static volatile SingularAttribute<NFSeEntity, String> numeroNota;
     public static volatile SingularAttribute<NFSeEntity, String> serie;
     public static volatile SingularAttribute<NFSeEntity, LocalDateTime> dhPrevisaoPagamento;
     public static volatile SingularAttribute<NFSeEntity, LocalDateTime> dhEmissao;
     public static volatile SingularAttribute<NFSeEntity, LocalDateTime> dhRecepcao;
+    public static volatile SingularAttribute<NFSeEntity, LocalDateTime> dhUltimaAlteracaoPrestador;
     public static volatile SingularAttribute<NFSeEntity, Double> valorDeducao;
     public static volatile SingularAttribute<NFSeEntity, Double> valorServico;
     public static volatile SingularAttribute<NFSeEntity, Double> valorNota;
@@ -38,6 +40,7 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> codigoVerificacao;
     public static volatile SingularAttribute<NFSeEntity, String> caminhoPDF;
     public static volatile SingularAttribute<NFSeEntity, UploadStatus> status;
+    public static volatile SingularAttribute<NFSeEntity, UploadStatus> codigoMensagem;
     public static volatile SingularAttribute<NFSeEntity, String> observacao;
     public static volatile SingularAttribute<NFSeEntity, UploadEntity> upload;
     public static volatile SingularAttribute<NFSeEntity, MunicipioEntity> municipio;
@@ -47,11 +50,13 @@ public class NFSeEntity_ {
     public static final String ESTABELECIMENTO = "estabelecimento";
     public static final String PRESTADOR = "prestador";
     public static final String SERVICO = "servico";
+    public static final String SERVICO_LC116 = "servicoLC116";
     public static final String NUMERO_NOTA = "numeroNota";
     public static final String SERIE = "serie";
     public static final String DH_PREVISAO_PAGAMENTO = "dhPrevisaoPagamento";
     public static final String DH_EMISSAO = "dhEmissao";
     public static final String DH_RECEPCAO = "dhRecepcao";
+    public static final String DH_ULTIMA_ALTERACAO_PRESTADOR = "dhUltimaAlteracaoPrestador";
     public static final String VLR_DEDUCAO = "valorDeducao";
     public static final String VLR_SERVICO = "valorServico";
     public static final String VLR_NOTA = "valorNota";
@@ -71,6 +76,7 @@ public class NFSeEntity_ {
     public static final String CODIGO_VERIFICACAO = "codigoVerificacao";
     public static final String CAMINHO_PDF = "caminhoPDF";
     public static final String STATUS = "status";
+    public static final String CODIGO_MENSAGEM = "codigoMensagem";
     public static final String OBSERVACAO = "observacao";
     public static final String UPLOAD = "upload";
     public static final String CODIGO_MUNICIPIO = "municipio";

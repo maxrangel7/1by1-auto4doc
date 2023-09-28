@@ -1,10 +1,7 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.AwsS3Config;
-import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
-import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
-import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
 import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.model.UpdateOrdemNumberDTO;
@@ -50,17 +47,19 @@ public class NFSeService {
     private final SumarioRepository sumarioRepository;
     private final DocumentService documentService;
     private final UploadService uploadService;
+    private final MensagemService mensagemService;
 
     private final AwsS3Config awsS3Config;
 
     public NFSeService(EstabelecimentoRepository estabelecimentoRepository, NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
-                       DocumentService documentService, UploadService uploadService, AwsS3Config awsS3Config) {
+                       DocumentService documentService, UploadService uploadService, MensagemService mensagemService, AwsS3Config awsS3Config) {
         this.estabelecimentoRepository = estabelecimentoRepository;
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
         this.uploadService = uploadService;
+        this.mensagemService = mensagemService;
         this.awsS3Config = awsS3Config;
     }
 
@@ -242,13 +241,21 @@ public class NFSeService {
 
     public void updateStatus(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
         nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
+        nfSeEntity.setCodigoMensagem(nfseToUpdate.getCodigoMensagem());
         nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
         nfSeEntity.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
 
         UploadEntity upload = nfSeEntity.getUpload();
         if (upload != null) {
+            MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
+
+            String mensagem = nfseToUpdate.getCodigoMensagem() + " - " + mensagemEntity.getDescricao();
+            if (nfseToUpdate.getObservacao() != null && nfseToUpdate.getObservacao().length() > 0) {
+                mensagem = mensagem + " / " + nfseToUpdate.getObservacao();
+            }
+
             upload.setSituacao(UploadStatus.valueOf(nfseToUpdate.getStatus()));
-            upload.setObservacao(nfseToUpdate.getObservacao());
+            upload.setObservacao(mensagem);
             upload.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
 
             uploadService.saveUploadData(upload);
@@ -315,6 +322,7 @@ public class NFSeService {
     public NFSeEntity updateOrderNumber(UUID id, UpdateOrdemNumberDTO dto) {
         NFSeEntity nfse = findByUploadId(id);
         nfse.setOrdemServico(dto.getOrdemServico());
+        nfse.setDhUltimaAlteracaoPrestador(LocalDateTime.now());
         return nfSeRepository.save(nfse);
     }
 }

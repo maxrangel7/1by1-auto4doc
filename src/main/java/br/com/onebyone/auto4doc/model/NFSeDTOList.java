@@ -2,7 +2,6 @@ package br.com.onebyone.auto4doc.model;
 
 import br.com.onebyone.auto4doc.model.transformation.MessageFormatResponse;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonRootName;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;

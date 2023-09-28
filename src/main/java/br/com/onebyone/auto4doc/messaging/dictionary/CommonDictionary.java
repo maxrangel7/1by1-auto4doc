@@ -4,5 +4,5 @@ import java.util.List;
 
 public class CommonDictionary {
     public static final List<String> NFSE_LABEL = List.of("nota fiscal eletronica de servicos", "nota fiscal de servicos eletronica");
-    public static final List<String> TOWN_HALL_LABEL = List.of("prefeitura municipal de", "prefeitura do municipio de", "prefeitura da cidade do");
+    public static final List<String> TOWN_HALL_LABEL = List.of("prefeitura municipal de", "prefeitura do municipio de", "prefeitura da cidade do", "municipio de");
 }

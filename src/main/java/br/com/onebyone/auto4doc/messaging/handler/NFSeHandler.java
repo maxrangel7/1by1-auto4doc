@@ -21,6 +21,9 @@ public class NFSeHandler {
         List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
 
         List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura")).collect(Collectors.toList());
+        if (potentialContent.isEmpty()) {
+            potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("municipio")).collect(Collectors.toList());
+        }
 
         for (String line : potentialContent) {
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {

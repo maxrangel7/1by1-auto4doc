@@ -55,10 +55,10 @@ public class NFSeDTO implements DestinationModel {
     @JsonProperty("dh_previsao_pagamento")
     private String dhPrevisaoPagamento;
 
-    @JacksonXmlProperty(localName = "forma_pagamento")
+    @JacksonXmlProperty(localName = "descricao")
     private String descricao;
 
-    @JacksonXmlProperty(localName = "formaPagamento")
+    @JacksonXmlProperty(localName = "forma_pagamento")
     @JsonProperty("forma_pagamento")
     private String formaPagamento;
 
@@ -68,6 +68,10 @@ public class NFSeDTO implements DestinationModel {
     @JacksonXmlProperty(localName = "iss_retido")
     @JsonProperty("iss_retido")
     private String issRetido;
+
+    @JacksonXmlProperty(localName = "codigo_servico_lc116")
+    @JsonProperty("codigo_servico_lc116")
+    private String servicoLC116;
 
     @JacksonXmlProperty(localName = "codigo_servico")
     @JsonProperty("codigo_servico")
@@ -142,4 +146,8 @@ public class NFSeDTO implements DestinationModel {
     @JacksonXmlProperty(localName = "ordem_servico")
     @JsonProperty("ordem_servico")
     private String ordemServico;
+
+    @JacksonXmlProperty(localName = "codigo_mensagem")
+    @JsonProperty("codigo_mensagem")
+    private String codigoMensagem;
 }

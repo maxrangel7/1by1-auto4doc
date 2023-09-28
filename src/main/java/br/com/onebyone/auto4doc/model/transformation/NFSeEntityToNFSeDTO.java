@@ -44,6 +44,7 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
                 .cancelada(source.getCancelada())
                 .issRetido(source.getIssRetido())
                 .servico(source.getServico())
+                .servicoLC116(source.getServicoLC116())
                 .valorServico(source.getValorServico())
                 .valorDeducao(source.getValorDeducao())
                 .valorNota(source.getValorNota())
@@ -67,6 +68,7 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
                         .uf((source.getMunicipio().getUf()))
                         .build())
                 .ordemServico(source.getOrdemServico())
+                .codigoMensagem(source.getCodigoMensagem())
                 .build();
     }
 

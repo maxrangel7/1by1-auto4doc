@@ -79,6 +79,11 @@ public class NFSeEntity implements Serializable, SourceModel {
     @SheetColumnName(name = "Codigo servico")
     private String servico;
 
+    @JsonProperty("codigoServicoLC116")
+    @Column(name = "codigo_servico_lc116")
+    @SheetColumnName(name = "Codigo servico LC116")
+    private String servicoLC116;
+
     @Column(name = "vlr_servico")
     @SheetColumnName(name = "Valor Serviço")
     private double valorServico;
@@ -139,6 +144,10 @@ public class NFSeEntity implements Serializable, SourceModel {
     @Enumerated(EnumType.STRING)
     private UploadStatus status;
 
+    @Column(name = "codigo_mensagem")
+    @SheetColumnName(name = "Codigo mensagem")
+    private String codigoMensagem;
+
     @Column(name = "observacao")
     @SheetColumnName(name = "Observação")
     private String observacao;
@@ -154,4 +163,8 @@ public class NFSeEntity implements Serializable, SourceModel {
     @SheetColumnName(name = "Ordem servico")
     @Column(name = "ordem_servico")
     private String ordemServico;
+
+    @Column(name = "dh_ultima_alteracao_prestador")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime dhUltimaAlteracaoPrestador;
 }

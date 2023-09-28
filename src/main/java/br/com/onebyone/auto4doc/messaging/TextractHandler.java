@@ -26,6 +26,7 @@ public class TextractHandler {
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
     private final EmpresaService empresaService;
     private final MunicipioService municipioService;
+    private final ServicoService servicoService;
 
     //private final TextractAdditionalQueryPublisher textractAdditionalQueryPublisher;
 
@@ -34,7 +35,7 @@ public class TextractHandler {
                            NFSeService nfSeService,
                            UploadService uploadService,
                            EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository,
-                           EmpresaService empresaService, MunicipioService municipioService) {
+                           EmpresaService empresaService, MunicipioService municipioService, ServicoService servicoService) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
@@ -43,6 +44,7 @@ public class TextractHandler {
         this.empresaService = empresaService;
         this.municipioService = municipioService;
         //this.textractAdditionalQueryPublisher = textractAdditionalQueryPublisher;
+        this.servicoService = servicoService;
     }
 
     public void handle(String processId, String content) {
@@ -60,6 +62,7 @@ public class TextractHandler {
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setUpload(uploadEntity);
         nfse.setDhRecepcao(uploadEntity.getDataEnvio());
+        nfse.setDhUltimaAlteracaoPrestador(nfse.getDhRecepcao());
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
@@ -93,6 +96,7 @@ public class TextractHandler {
         if (optionalEstabelecimento.isEmpty()) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Estabelecimento não cadastrado");
+            uploadEntity.setTomador(null);
             uploadService.saveUploadData(uploadEntity);
             return;
         }
@@ -122,6 +126,11 @@ public class TextractHandler {
             nfse.setStatus(uploadEntity.getSituacao());
             nfse.setObservacao(uploadEntity.getObservacao());
             nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
+
+            if (nfse.getServicoLC116() == null) {
+                log.info("Buscar codigo servico LC116");
+                nfse.setServicoLC116(servicoService.getCodigoServicoLC116(nfse.getMunicipio().getCodigo(), nfse.getServico()));
+            }
             nfSeService.saveNFSe(nfse);
 
             // Run query in Textract if city requires
