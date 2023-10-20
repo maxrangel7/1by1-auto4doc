@@ -58,8 +58,13 @@ public class SaoPauloHandler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 3));
-                indexVisited.add(i + 3);
+                if (normalizeString(content.get(i + 1)).startsWith(SaoPauloDictionary.RPS)) {
+                    nfse.setCodigoVerificacao(content.get(i + 3));
+                    indexVisited.add(i + 3);
+                } else {
+                    nfse.setCodigoVerificacao(content.get(i + 2));
+                    indexVisited.add(i + 2);
+                }
                 continue;
             }
 
