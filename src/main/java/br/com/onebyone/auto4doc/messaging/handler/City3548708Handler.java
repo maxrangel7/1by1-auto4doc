@@ -187,8 +187,13 @@ public class City3548708Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3548708Dictionary.RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548708Dictionary.RPS)) {
                 indexVisited.add(i);
-                nfse.setRpsNumero(content.get(i + 1));
-                indexVisited.add(i + 1);
+                int index = i + 1;
+                indexVisited.add(index);
+                if (content.get(index).contains("substituida")) {
+                    continue;
+                }
+                nfse.setRpsNumero(content.get(index));
+                indexVisited.add(index);
                 continue;
             }
 
