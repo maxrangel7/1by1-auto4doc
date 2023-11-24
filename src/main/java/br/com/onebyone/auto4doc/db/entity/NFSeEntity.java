@@ -4,10 +4,13 @@ import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.model.transformation.SourceModel;
 import br.com.onebyone.auto4doc.util.SheetColumnName;
 import br.com.onebyone.auto4doc.util.SheetName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.NotFound;
+import org.hibernate.annotations.NotFoundAction;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
@@ -144,9 +147,10 @@ public class NFSeEntity implements Serializable, SourceModel {
     @Enumerated(EnumType.STRING)
     private UploadStatus status;
 
-    @Column(name = "codigo_mensagem")
     @SheetColumnName(name = "Codigo mensagem")
-    private String codigoMensagem;
+    @OneToOne
+    @JoinColumn(name = "codigo_mensagem", referencedColumnName = "codigo")
+    private MensagemEntity mensagem;
 
     @Column(name = "observacao")
     @SheetColumnName(name = "Observação")
@@ -154,6 +158,8 @@ public class NFSeEntity implements Serializable, SourceModel {
 
     @OneToOne
     @JoinColumn(name = "upload_id", referencedColumnName = "id")
+    @NotFound(action = NotFoundAction.IGNORE)
+    @JsonIgnore
     private UploadEntity upload;
 
     @OneToOne

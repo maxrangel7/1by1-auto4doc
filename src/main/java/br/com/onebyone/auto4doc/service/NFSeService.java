@@ -241,22 +241,31 @@ public class NFSeService {
 
     public void updateStatus(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
         nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
-        nfSeEntity.setCodigoMensagem(nfseToUpdate.getCodigoMensagem());
         nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
         nfSeEntity.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
 
+        if (nfseToUpdate.getCodigoMensagem() != null) {
+            MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
+            nfSeEntity.setMensagem(mensagemEntity);
+        }
+
         UploadEntity upload = nfSeEntity.getUpload();
         if (upload != null) {
-            MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
-
-            String mensagem = nfseToUpdate.getCodigoMensagem() + " - " + mensagemEntity.getDescricao();
-            if (nfseToUpdate.getObservacao() != null && nfseToUpdate.getObservacao().length() > 0) {
-                mensagem = mensagem + " / " + nfseToUpdate.getObservacao();
+            String observacao = null;
+            if (nfSeEntity.getMensagem() != null) {
+                observacao = nfSeEntity.getMensagem().getCodigo() + " - " + nfSeEntity.getMensagem().getDescricao();
             }
 
-            upload.setSituacao(UploadStatus.valueOf(nfseToUpdate.getStatus()));
-            upload.setObservacao(mensagem);
-            upload.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
+            if (nfSeEntity.getObservacao() != null && nfSeEntity.getObservacao().length() > 0) {
+                if (observacao != null) {
+                    observacao = observacao + " / " + nfSeEntity.getObservacao();
+                } else {
+                    observacao = nfSeEntity.getObservacao();
+                }
+            }
+            upload.setSituacao(nfSeEntity.getStatus());
+            upload.setObservacao(observacao);
+            upload.setDhPrevisaoPagamento(nfSeEntity.getDhPrevisaoPagamento());
 
             uploadService.saveUploadData(upload);
         }
