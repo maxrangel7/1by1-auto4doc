@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.db.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -31,6 +32,7 @@ public class MunicipioEntity implements Serializable {
     private String uf;
 
     @Column(name = "textract_query")
+    @JsonIgnore
     private String textractQuery;
 
     public MunicipioEntity(String codigo, String nome, String uf, String textractQuery) {
