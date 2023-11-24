@@ -14,8 +14,11 @@ public class ConvertValues {
         if (input.startsWith("R$")) {
             input = input.replace("R$ ", "");
         }
+
+        String stringValue = input.replaceAll(",", ".");
         try {
-            return Double.parseDouble(input.replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / 100;
+            return Double.parseDouble(stringValue);
+            //return Double.parseDouble(input.replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / 100;
         } catch (Exception e) {
             log.error(e.getMessage());
             return 0.00;
