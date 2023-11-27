@@ -8,7 +8,9 @@ public enum AvailableCities {
     DIADEMA("Diadema","3513801", "35", new City3513801Handler()),
     SAO_BERNARDO_CAMPO("São Bernardo do Campo","3548708", "35", new City3548708Handler()),
     CAMPO_GRANDE("Campo Grande","5002704", "50", new City5002704Handler()),
-    STA_RITA_SAPUCAI("Santa Rita do SapucaI","3159605", "31", new City3159605Handler()),
+    STA_RITA_SAPUCAI("Santa Rita do Sapucai","3159605", "31", new City3159605Handler()),
+    CONCEICAO_OUROS("Conceição dos Ouros","3117801", "31", new City3117801Handler()),
+
     LAVRAS("Lavras", "3138203", "31", new City3138203Handler());
 
 
