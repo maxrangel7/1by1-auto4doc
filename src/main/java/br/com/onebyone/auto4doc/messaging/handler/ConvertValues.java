@@ -11,17 +11,27 @@ public class ConvertValues {
     }
 
     public static double convertValueToDouble(String input) {
-        if (input.startsWith("R$")) {
-            input = input.replace("R$ ", "");
-        }
-
-        String stringValue = input.replaceAll(",", ".");
         try {
-            return Double.parseDouble(stringValue);
-            //return Double.parseDouble(input.replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / 100;
+            return convertValueToDouble(input, 2);
         } catch (Exception e) {
             log.error(e.getMessage());
             return 0.00;
         }
     }
+
+    public static double convertValueToDouble(String input, int numberDecimalPlaces) {
+        int[] divider = {10, 100 , 1000, 10000 , 100000};
+        if (input.startsWith("R$")) {
+            input = input.replace("R$ ", "");
+        }
+
+        try {
+            return Double.parseDouble(input.replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / divider[numberDecimalPlaces-1];
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return 0.00;
+        }
+    }
+
+
 }
