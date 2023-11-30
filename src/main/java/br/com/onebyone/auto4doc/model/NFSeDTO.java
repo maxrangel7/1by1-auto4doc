@@ -147,7 +147,7 @@ public class NFSeDTO implements DestinationModel {
     @JsonProperty("ordem_servico")
     private String ordemServico;
 
-    @JacksonXmlProperty(localName = "codigo_mensagem")
-    @JsonProperty("codigo_mensagem")
-    private String codigoMensagem;
+    @JacksonXmlElementWrapper(useWrapping = false)
+    @JacksonXmlProperty(localName = "mensagem")
+    private MensagemDTO mensagem;
 }

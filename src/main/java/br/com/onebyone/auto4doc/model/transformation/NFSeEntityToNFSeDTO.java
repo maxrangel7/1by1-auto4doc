@@ -1,10 +1,7 @@
 package br.com.onebyone.auto4doc.model.transformation;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.model.MunicipioDTO;
-import br.com.onebyone.auto4doc.model.NFSeDTO;
-import br.com.onebyone.auto4doc.model.PrestadorDTO;
-import br.com.onebyone.auto4doc.model.TomadorDTO;
+import br.com.onebyone.auto4doc.model.*;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -19,6 +16,16 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
     public NFSeDTO transform(NFSeEntity source) {
         if (source == null) {
             throw new NullPointerException(ERR_MSG_SRC_REQUIRED);
+        }
+        MensagemDTO mensagemDTO;
+        if (source.getMensagem() != null) {
+            mensagemDTO = MensagemDTO
+                    .builder()
+                    .codigo(source.getMensagem().getCodigo())
+                    .descricao(source.getMensagem().getDescricao())
+                    .build();
+        } else {
+            mensagemDTO = null;
         }
 
         return NFSeDTO
@@ -68,7 +75,7 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
                         .uf((source.getMunicipio().getUf()))
                         .build())
                 .ordemServico(source.getOrdemServico())
-                .codigoMensagem(source.getMensagem().getCodigo())
+                .mensagem(mensagemDTO)
                 .build();
     }
 
