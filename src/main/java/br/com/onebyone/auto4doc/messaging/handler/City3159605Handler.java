@@ -5,6 +5,8 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3159605Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.SaoPauloDictionary;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -35,14 +37,20 @@ public class City3159605Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3159605Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3159605Dictionary.NOTA_FISCAL_SERVICOS)) {
+            if (CommonDictionary.NFSE_LABEL.contains(normalizedContent)) {
                 isInvoice = true;
             }
 
+
             if (TextSimilarityComparator.findSimilarity(City3159605Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3159605Dictionary.NUMERO_NOTA)) {
-                String[] line = normalizeString(content.get(i+1)).split(" ");
-                nfse.setNumeroNota(line[0]);
-                nfse.setSerie(line[2]);
+                String[] line;
+                if (normalizeString(content.get(i+1)).contains("-")) {
+                    line = normalizeString(content.get(i+1)).split("-");
+                } else {
+                    line = normalizeString(content.get(i+1)).split(" ");
+                }
+                nfse.setNumeroNota(line[0].replaceAll("\\s", ""));
+                nfse.setSerie(line[1].replaceAll("\\s", ""));
                 indexVisited.add(i + 1);
                 continue;
             }
@@ -58,16 +66,14 @@ public class City3159605Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3159605Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3159605Dictionary.CODIGO_VERIFICACAO)) {
-                indexVisited.add(i);
-                int index = i + 2;
-                while (index < content.size()) {
-                    if (content.get(index).matches("\\S*")) {
-                        nfse.setCodigoVerificacao(content.get(index));
-                        indexVisited.add(index);
-                        break;
-                    }
-                    index++;
+                int line = i + 1;
+                String codigoVerificacao = null;
+                while (!(TextSimilarityComparator.findSimilarity(SaoPauloDictionary.NOTA_FISCAL_SERVICOS, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
+                    codigoVerificacao = content.get(line);
+                    indexVisited.add(line);
+                    line++;
                 }
+                nfse.setCodigoVerificacao(codigoVerificacao);
                 continue;
             }
 
@@ -112,7 +118,7 @@ public class City3159605Handler implements CityHandler{
 
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(normalizeString(content.get(line)).startsWith(City3159605Dictionary.DISCRIMINACAO_SERVICOS_LIMITE))) {
+                while (!(normalizeString(content.get(line)).startsWith("processo") || normalizeString(content.get(line)).startsWith("situacao"))) {
                     if ((TextSimilarityComparator.findSimilarity(City3159605Dictionary.PEDIDO, normalizedContent)) > THRESHOLD_COMPARISON){
                         String[] strings = normalizeString(content.get(line)).split(":");
                         nfse.setOrdemServico(strings[2]);
