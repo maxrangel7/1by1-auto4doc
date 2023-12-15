@@ -28,14 +28,14 @@ public class TextractHandler {
     private final MunicipioService municipioService;
     private final ServicoService servicoService;
 
-    //private final TextractAdditionalQueryPublisher textractAdditionalQueryPublisher;
+    private final MensagemService mensagemService;
 
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
                            NFSeService nfSeService,
                            UploadService uploadService,
                            EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository,
-                           EmpresaService empresaService, MunicipioService municipioService, ServicoService servicoService) {
+                           EmpresaService empresaService, MunicipioService municipioService, ServicoService servicoService, MensagemService mensagemService) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
@@ -45,6 +45,7 @@ public class TextractHandler {
         this.municipioService = municipioService;
         //this.textractAdditionalQueryPublisher = textractAdditionalQueryPublisher;
         this.servicoService = servicoService;
+        this.mensagemService = mensagemService;
     }
 
     public void handle(String processId, String content) {
@@ -131,6 +132,16 @@ public class TextractHandler {
                 log.info("Buscar codigo servico LC116");
                 nfse.setServicoLC116(servicoService.getCodigoServicoLC116(nfse.getMunicipio().getCodigo(), nfse.getServico()));
             }
+            if (isInvoiceOutOfDate(estabelecimento, prestador, nfse)) {
+                MensagemEntity mensagem = mensagemService.get("206");
+                nfse.setStatus(UploadStatus.REJECTED);
+                nfse.setMensagem(mensagem);
+
+                uploadEntity.setSituacao(UploadStatus.REJECTED);
+                uploadEntity.setMensagem(mensagem);
+                uploadEntity.setObservacao("Nota fiscal fora do prazo.");
+            }
+
             nfSeService.saveNFSe(nfse);
 
             // Run query in Textract if city requires
@@ -169,6 +180,7 @@ public class TextractHandler {
         }
 
         // Verifica se o prestador tem bloqueio
+        /*
         EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
                 empresaEstabelecimentoPrestadorRepository
                         .findByEmpresaAndEstabelecimentoAndPrestador(
@@ -183,7 +195,7 @@ public class TextractHandler {
             empresaEstabelecimentoPrestador.setEmpresa(estabelecimento.getEmpresaId());
             empresaEstabelecimentoPrestador.setEstabelecimento(estabelecimento.getId());
             empresaEstabelecimentoPrestador.setPrestador(prestador.getId());
-            empresaEstabelecimentoPrestador.setUploadBloqueado(false);
+            empresaEstabelecimentoPrestador.setUploadBloqueado(true);
 
             empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
         }
@@ -207,8 +219,48 @@ public class TextractHandler {
                 return false;
             }
         }
+         */
         return true;
     }
+
+    private boolean isInvoiceOutOfDate(EstabelecimentoEntity estabelecimento, PrestadorEntity prestador, NFSeEntity nfse) {
+        // Verifica se o prestador tem bloqueio
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
+                empresaEstabelecimentoPrestadorRepository
+                        .findByEmpresaAndEstabelecimentoAndPrestador(
+                                estabelecimento.getEmpresaId(),
+                                estabelecimento.getId(),
+                                prestador.getId()
+                        );
+
+        if (empresaEstabelecimentoPrestador == null) {
+            empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity();
+            empresaEstabelecimentoPrestador.setId(UUID.randomUUID().toString());
+            empresaEstabelecimentoPrestador.setEmpresa(estabelecimento.getEmpresaId());
+            empresaEstabelecimentoPrestador.setEstabelecimento(estabelecimento.getId());
+            empresaEstabelecimentoPrestador.setPrestador(prestador.getId());
+            empresaEstabelecimentoPrestador.setUploadBloqueado(true);
+
+            empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
+        }
+
+        if (empresaEstabelecimentoPrestador.isUploadBloqueado()) {
+            log.info("Prestador tem bloqueio ativo na empresa");
+            String[] time = estabelecimento.getHora().split(":");
+            int hour = Integer.parseInt(time[0]);
+            int minute = Integer.parseInt(time[1]);
+            LocalDateTime limitDate = LocalDateTime.of(
+                    LocalDateTime.now().getYear(),
+                    LocalDateTime.now().getMonth(),
+                    Integer.parseInt(estabelecimento.getDia()),
+                    hour,
+                    minute);
+            return nfse.getDhRecepcao().toLocalDate().toEpochDay() > limitDate.toLocalDate().toEpochDay() ||
+                    nfse.getDhEmissao().toLocalDate().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay();
+        }
+        return false;
+    }
+
 
     public void executeAdditionalQuery(NFSeEntity nfSe){
         // Get the latest from the database

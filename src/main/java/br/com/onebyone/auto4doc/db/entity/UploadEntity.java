@@ -62,6 +62,10 @@ public class UploadEntity implements Serializable {
     @Column(name = "observacao")
     private String observacao;
 
+    @OneToOne
+    @JoinColumn(name = "msg_cod", referencedColumnName = "codigo")
+    private MensagemEntity mensagem;
+
     @Column(name = "protocolo")
     private String protocolo;
 

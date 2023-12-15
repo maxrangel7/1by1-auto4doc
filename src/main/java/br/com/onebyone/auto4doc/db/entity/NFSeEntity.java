@@ -51,11 +51,6 @@ public class NFSeEntity implements Serializable, SourceModel {
     @SheetColumnName(name = "Data/Hora Emissão", datePattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dhEmissao;
 
-    @Column(name = "dh_previsao_pagamento")
-    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @SheetColumnName(name = "Data Previsão de Pagamento", datePattern = "yyyy-MM-dd'T'HH:mm")
-    private LocalDateTime dhPrevisaoPagamento;
-
     @Column(name = "dh_recepcao")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @SheetColumnName(name = "Data/Hora Recepção", datePattern = "yyyy-MM-dd'T'HH:mm")
@@ -142,6 +137,10 @@ public class NFSeEntity implements Serializable, SourceModel {
     @Column(name = "caminho_pdf")
     private String caminhoPDF;
 
+    @SheetColumnName(name = "Pedido")
+    @Column(name = "ordem_servico")
+    private String ordemServico;
+
     @Column(name = "status")
     @SheetColumnName(name = "Status")
     @Enumerated(EnumType.STRING)
@@ -156,6 +155,11 @@ public class NFSeEntity implements Serializable, SourceModel {
     @SheetColumnName(name = "Observação")
     private String observacao;
 
+    @Column(name = "dh_previsao_pagamento")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @SheetColumnName(name = "Data Previsão de Pagamento", datePattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime dhPrevisaoPagamento;
+
     @OneToOne
     @JoinColumn(name = "upload_id", referencedColumnName = "id")
     @NotFound(action = NotFoundAction.IGNORE)
@@ -165,10 +169,6 @@ public class NFSeEntity implements Serializable, SourceModel {
     @OneToOne
     @JoinColumn(name = "cod_municipio", referencedColumnName = "codigo")
     private MunicipioEntity municipio;
-
-    @SheetColumnName(name = "Ordem servico")
-    @Column(name = "ordem_servico")
-    private String ordemServico;
 
     @Column(name = "dh_ultima_alteracao_prestador")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
