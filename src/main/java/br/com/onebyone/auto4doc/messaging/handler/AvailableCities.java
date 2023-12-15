@@ -3,6 +3,8 @@ package br.com.onebyone.auto4doc.messaging.handler;
 import java.util.Arrays;
 
 public enum AvailableCities {
+    LONDRINA("Londrina", "4113700", "41", new City4113700Handler()),
+    ESTEIO("Esteio", "4307708", "43", new City4307708Handler()),
     SAO_PAULO("São Paulo", "3550308", "35", new SaoPauloHandler()),
     CAMPINAS("Campinas","3509502", "35", new CampinasHandler()),
     DIADEMA("Diadema","3513801", "35", new City3513801Handler()),
@@ -10,7 +12,6 @@ public enum AvailableCities {
     CAMPO_GRANDE("Campo Grande","5002704", "50", new City5002704Handler()),
     STA_RITA_SAPUCAI("Santa Rita do Sapucai","3159605", "31", new City3159605Handler()),
     CONCEICAO_OUROS("Conceição dos Ouros","3117801", "31", new City3117801Handler()),
-
     LAVRAS("Lavras", "3138203", "31", new City3138203Handler());
 
 
