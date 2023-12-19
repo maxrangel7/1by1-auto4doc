@@ -240,6 +240,109 @@ public class TextractHandlerTest {
         assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
         assertNotNull(uploadArgument.getValue().getProtocolo());
         verify(nfSeService).saveNFSe(nfseArgument.capture());
-        assertEquals("06334530", nfseArgument.getValue().getNumeroNota());
+        assertEquals("833", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerLorena() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentCampinasOk = "29/11/2023, 08:59\n" +
+                "SIAP GEO NFS-e - Nota Fiscal de Serviços Eletrônica\n" +
+                "Número da Nota\n" +
+                "PREFEITURA MUNICIPAL DE LORENA\n" +
+                "38269\n" +
+                "SECRETARIA MUNICIPAL DE FINANÇAS\n" +
+                "Data e Hora de Emissão\n" +
+                "NOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-E\n" +
+                "29/11/2023 08:59:42\n" +
+                "Código de Verificação *\n" +
+                "06QX-U66G\n" +
+                "Série\n" +
+                "NE\n" +
+                "PRESTADOR DE SERVIÇOS\n" +
+                "CPF/CNPJ: 00.365.592/0001-45\n" +
+                "Inscrição Municipal: 18624\n" +
+                "Nome/Razão Social: AMPRO LABORATORIO E ENGENHARIA LTDA\n" +
+                "Endereço: Rua General Góes Monteiro 678 Cruz CEP: 12606490\n" +
+                "Municipio: LORENA\n" +
+                "UF: SP\n" +
+                "E-mail: ontas_receber@amprolab.com.br\n" +
+                "TOMADOR DE SERVIÇOS\n" +
+                "Nome/Razão Social: METAGAL INDUSTRIA E COMERCIO LTDA\n" +
+                "CPF/CNPJ: 59.106.377/0001-72\n" +
+                "Inscrição Municipal:\n" +
+                "Endereço: ROD BR 459 333 - KM 121 DISTRITO INDUSTRIAL CEP: 37540000\n" +
+                "Municipio: SANTA RITA DO SAPUCAI\n" +
+                "UF: MG\n" +
+                "E-mail: infservicos@metagal.com.br\n" +
+                "ITEM DA LISTA DE SERVIÇO DO MUNICÍPIO\n" +
+                "6124001 TESTES E ANALISES TECNICAS\n" +
+                "LISTA DE SERVIÇOS ANEXA À LEI COMPLEMENTAR N° 116, DE 31 DE JULHO DE 2003\n" +
+                "17.08 PERICIAS, LAUDOS, EXAMES TECNICOS E ANALISES TECNICAS.\n" +
+                "DESCRIÇÃO DOS SERVIÇOS PRESTADOS NO DIA 29/11/2023, EM LORENA - SP\n" +
+                "Referente a análises ambientais:\n" +
+                "Laudos:\n" +
+                "12061.2023 Efluente Domestico Bruto R$367,00\n" +
+                "12062.2023 Efluente Doméstico Tratado R$367,00\n" +
+                "Taxa de Amostragem R$ 446,00\n" +
+                "Proposta n° 1620.2023.V2\n" +
+                "Ficha da Coleta n° 3352.2023.V0\n" +
+                "Vencimento: 29/12/2023\n" +
+                "Tomador de Serviço ? NÃO optante pelo Simples Nacional\n" +
+                "ISS Recolhido para o município de Lorena SP.\n" +
+                "PRESTADOR DE SERVIÇOS ? Optante pelo Simples Nacional\n" +
+                "Dados para Depósito: Banco Itaú Ag: 0247 - C/C: 28530-7\n" +
+                "Chave Pix Itaú: 00.365.592/0001-45\n" +
+                "Valor do Serviço\n" +
+                "Deduções\n" +
+                "Desconto Incond.\n" +
+                "Base de Cálculo\n" +
+                "Alíquota (%)\n" +
+                "Valor do ISS (R$)\n" +
+                "R$ $ 1.180,00\n" +
+                "R$ 0,00\n" +
+                "R$ 0,00\n" +
+                "R$ 1.180,00\n" +
+                "5,00\n" +
+                "59,00\n" +
+                "Desconto Cond.\n" +
+                "Retenção INSS\n" +
+                "Retenção PIS\n" +
+                "Retenção COFINS\n" +
+                "Retenção CSLL\n" +
+                "Retenção IRRF\n" +
+                "Outras Retenções\n" +
+                "R$ 0,00\n" +
+                "R$ 0,00\n" +
+                "R$ 0,00\n" +
+                "R$ 0,00\n" +
+                "R$ 0,00\n" +
+                "R$ $ 0,00\n" +
+                "R$ 0,00\n" +
+                "VALOR TOTAL DA NOTA = R$ 1.180,00\n" +
+                "VALOR LÍQUIDO DA NOTA = R$ 1.180,00\n" +
+                "OUTRAS INFORMAÇÕES\n" +
+                "Empresa optante pelo Simples Nacional desde: 2022-01-01\n" +
+                "Alíquota do ISS do Simples Nacional: Anexo III: 5,00%\n" +
+                "*A autenticidade desta Nota Fiscal deverá ser confirmada no site da Prefeitura.\n" +
+                "https://siap.lorena.sp.gov.br/pmlorena/issonline/imprimir/imprimir.nfse_pmlorena.php?hash==AFVxlkVWZ1RhxmRWVVb4NVWWB3VVpmUqNIR... 1/1";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.LORENA.getCityCode(), AvailableCities.LORENA.getName(), AvailableCities.LORENA.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(new UploadEntity()));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentCampinasOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
+
+
 }
