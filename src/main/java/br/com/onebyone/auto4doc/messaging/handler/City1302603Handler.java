@@ -5,7 +5,6 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City1302603Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.SaoPauloDictionary;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -43,7 +42,7 @@ public class City1302603Handler implements CityHandler {
             if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.NUMERO_NOTA)) {
                 int index = i + 1;
                 String numero = null;
-                while (!(TextSimilarityComparator.findSimilarity(SaoPauloDictionary.PRESTADOR_SERVICOS, normalizeString(content.get(index))) > THRESHOLD_COMPARISON)) {
+                while (!(TextSimilarityComparator.findSimilarity(City1302603Dictionary.PRESTADOR_SERVICOS, normalizeString(content.get(index))) > THRESHOLD_COMPARISON)) {
                     numero = content.get(index);
                     indexVisited.add(index);
                     index++;
@@ -63,7 +62,6 @@ public class City1302603Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.CODIGO_VERIFICACAO)) {
-                indexVisited.add(i);
                 int index = i + 2;
                 while (index < content.size()) {
                     if (content.get(index).matches("\\S*")) {
@@ -115,7 +113,6 @@ public class City1302603Handler implements CityHandler {
             }
 
             if ((TextSimilarityComparator.findSimilarity(City1302603Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.DISCRIMINACAO_SERVICOS)) {
-                indexVisited.add(i);
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
                 while (!(TextSimilarityComparator.findSimilarity(City1302603Dictionary.SERVICO, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
@@ -189,7 +186,6 @@ public class City1302603Handler implements CityHandler {
                 indexVisited.add(i + 8);
                 continue;
             }
-
 
             if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.RPS)) {
                 continue;

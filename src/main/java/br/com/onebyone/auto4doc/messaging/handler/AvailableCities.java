@@ -19,7 +19,10 @@ public enum AvailableCities {
     CONCEICAO_OUROS("Conceição dos Ouros","3117801", "31", new City3117801Handler()),
     MANAUS("Manaus","1302603", "13", new City1302603Handler()),
     ITAJUBA("Itajuba","3132404", "31", new City3132404Handler()),
-    LAVRAS("Lavras", "3138203", "31", new City3138203Handler());
+    LAVRAS("Lavras", "3138203", "31", new City3138203Handler()),
+    CABO_SANTO_AGOSTINHO("Cabo de Santo Agostinho", "2602902", "26", new City2602902Handler()),
+    CACHOEIRA_MINAS("Cachoeira de Minas", "3109709", "31", new City3109709Handler()),
+    LORENA("Lorena", "3527207", "35", new City3527207Handler());
 
     private final String name;
     private final String cityCode;
