@@ -3,6 +3,7 @@ package br.com.onebyone.auto4doc.messaging;
 import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
+import br.com.onebyone.auto4doc.messaging.handler.AvailableCities;
 import br.com.onebyone.auto4doc.service.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -218,5 +219,27 @@ public class TextractHandlerTest {
         verify(uploadService).saveUploadData(uploadArgument.capture());
         assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
         assertNotNull(uploadArgument.getValue().getProtocolo());
+    }
+
+    @Test
+    public void testeHandlerCachoeiraMinas() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentCampinasOk = "NFS-e COMPOSTA POR 1 PÁGINA(S)\nPágina de 1\nMUNICIPIO DE CACHOEIRA DE MINAS\nNúmero da NFS-e\n833\nPREFEITURA MUNICIPAL\nCódigo de Verificação de Autenticidade\n6NOWAUE9J\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-e\nData e Hora de Emissão da NFS-e\n06/12/2023 às 08:37:36\nInformações Fiscais\nChave de Acesso\nExigibilidade do ISS\nNúmero do Processo\nMunicípio de Incidência do ISS\nLocal da Prestação\n324000FMD0K4OW3OH47EGE314JHUHZ2S\nExigível\nSANTA RITA DO SAPUCAI-\nSANTA RITA DO SAPUCAI\nMG\nMG\nNúmero do RPS\nSérie do RPS\nTipo do RPS\nData do RPS\nCompetência\n06/12/2023\nPara certificação da autenticidade acesse\nhttp://nfe.sgpcloud.net:9102/issweb,menu\nOptante Simples Nacional\nIncentivo Fiscal\nRegime Especial Tributação\nTipo ISS\nconsultas e informe os dados desta NFS-e.\n1 - Sim\n2-Não\nMicroempresário e Empresa de Pequeno Porte (ME EPP) 03 Sobre Faturamento\nPRESTADOR DE SERVIÇOS\nCPF/CNPJ\nRG/Inscrição Estadual\nInscrição Municipal\nCadastro\nNome/Razão Social\n14.467.885/0001-48\n804\n000005964\nANDREIA ALVES FERNANDES\nLogradouro\nComplemento\nBairro\nSERPA\nserviços de Inst Ind\nRua DO TUCUM, 133\nSANTA BARBARA\nCEP\nCidade\nTelefone\nE-mail\n37545-000\nCACHOEIRA DE MINAS-MG\nTOMADOR DE SERVIÇOS\nCPF/CNPJ/Documento\nRG/Inscrição Estadual\nInscrição Municipal\nNome/Razão Social\n59.106.377/0001-72\n5969141300009\nMETAGAL INDUSTRIA E COMERCIO LTDA\nLogradouro\nComplemento\nBairro\nROD BR 459, 333\nKM 121\nDISTRITO INDUSTRIAL\nCEP/Cod.Postal\nCidade/País\nCod. IBGE\nTelefone\nE-mail\n37540-000\nSANTA RITA DO SAPUCAI MG\n3159605\n35 34719174\ninfservicos@metagal.com.br\nDiscriminação dos Serviços\nQtde.\nUn. Medida Descrição\nVlr. Unitário\nTotal\n1,00\nUN\nFORNWCIMENTO DE MAO DE OBRA\n700,00\nR$ 700,00\nImposto Sobre Serviços de Qualquer Natureza ISS\nConstrução Civil\nLC 116/2003; 17.05\nAlíquota\nAtividade Município\nCódigo CNAE\nCódigo da Obra\nCódigo ART\nFornecimento de mão-de-obra. mesmo em caráter temporário, inclusive de empregados ou\n2,01%\n0000170000005\n8111700\nValor Total dos Serviços\nDesconto Incondicionado\nDeduções Base Cálculo\nBase de Cálculo\nTotal do ISS\nISS Retido\nDesconto Condicionado\nR$ 700,00\nR$ 0,00\nR$ 0,00\nR$ 700,00\nR$ 14,07\n1 Sim\nR$ 0,00\nRetenções de Impostos\nPIS\nCOFINS\nINSS (700,00 x 11,00%)\nIRRF\nCSLL\nOutras Retenções\nR$ 0,00\nR$ 0,00\nR$ 77,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nValor Líquido da NFS-e: R$ 608,93\nVal. Aprox. Tributos:\nInformações Complementares\nNUMERO DE PEDIDO OC0027264 LINHA 30\nRECEBI(EMOS) DE ANDREIA ALVES FERNANDES O SERVIÇO CONSTANTE DA NFS-e DE NÚMERO 833 E CÓDIGO DE VERIFICAÇÃO 6NOWAUE9J\nData\nCPF/RG\nAssinatura\n/\n/\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.CACHOEIRA_MINAS.getCityCode(), AvailableCities.CACHOEIRA_MINAS.getName(), AvailableCities.CACHOEIRA_MINAS.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(new UploadEntity()));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentCampinasOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("06334530", nfseArgument.getValue().getNumeroNota());
     }
 }

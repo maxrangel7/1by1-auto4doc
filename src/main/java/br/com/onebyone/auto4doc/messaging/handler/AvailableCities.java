@@ -15,7 +15,8 @@ public enum AvailableCities {
     LAVRAS("Lavras", "3138203", "31", new City3138203Handler()),
     CABO_SANTO_AGOSTINHO("Cabo de Santo Agostinho", "2602902", "26", new City2602902Handler()),
     CACHOEIRA_MINAS("Cachoeira de Minas", "3109709", "31", new City3109709Handler()),
-    MANAUS("Manaus", "1302603", "13", new City1302603Handler());
+    MANAUS("Manaus", "1302603", "13", new City1302603Handler()),
+    LORENA("Lorena", "3527207", "35", new City3527207Handler());
 
     private final String name;
     private final String cityCode;
