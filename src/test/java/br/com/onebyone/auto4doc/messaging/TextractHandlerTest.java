@@ -344,5 +344,27 @@ public class TextractHandlerTest {
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
 
+    @Test
+    public void testeHandlerCaboSantoAgostinho() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "PREFEITURA DO CABO DE SANTO AGOSTINHO\nN° da Nota\nN° da substituída\n000002094\nSECRETARIA EXECUTIVA DE FINANÇAS E ARRECADAÇÃO\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA - NFS-e\nData de Emissão\nCompetência\n05-12-2023 às 08:55:23\nDEZ/2023\nCodigo de Verificação\nData Prest. de Serviço\nUCAF48971\n05/12/2023\nPRESTADOR SERVIÇOS\nCNPJ:\n17.210.209/0001-82\nInscrição Municipal:\n031.811-6\nRazão social ROMELEVA BRASIL LTDA EPP\nEndereço:\nRUA PALMARES, 242, 54518-260, GARAPU,\nMunicípio:\nCABO DE SANTO AGOSTINHO\nUF:\nPE\nTelefone:\n81-35181095\nE-mail: escritorio_associados@yahoo.com.br\nTOMADOR DE SERVIÇOS\nNome/Razão Social:\nMETAGAL INDUSTRIA E COMERCIO LTDA\nCPF/CNPJ/PAS:\n59.106.377/0001-72\nInscrição Municipal:\nEndereço:\nRODOVIA BR 459, KM121, , 333, 37540000, DISTRITU INDUSTRIAL,\nMunicípio:\nSANTA RITA DO SAPUCAIA\nUF:\nMG\nTelefone:\nE-mail:\nSERVIÇOS\n14.01-LUBRIFICAÇÃO, LIMPEZA, LUSTRAÇÃO, REVISÃO, CARGA E RECARGA, CONSERTO, RESTAURAÇÃO, BLINDAGEM, MANUTENÇÃO E CONSERVAÇÃO DE MÁQUINAS,\nVEÍCULOS APARELHOS. EQUIPAMENTOS, MOTORES ELEVADORES OU DE QUALQUER OBJETO (EXCETO PEÇAS E PARTES EMPREGADAS. QUE FICAM SUJEITAS AO ICMS)\nItem\nDescrição\nQuant\nVLR Unitario\nVALOR TOTAL\n1\nINSPEÇÃO PREVENTIVA E CORRETIVA EM EOUIPAMENTOS - PONTE ROLANTE. OC 0027864\n1.00\n4.828,18\n4.828,18\n2\nINSPEÇÃO PREVENTIVA E CORRETIVA EM EOUIPAMENTOS ELEVADOR. OC 0027864\n1.00\n3.422,54\n3.422,54\nVALOR TOTAL DA NFS-e R$:8.250,72\nDeduções (R$)\nBase Cálculo (R$)\nAlíquota (%)\nValor do ISS (R$)\nOutras retenções(R$)\n0,00\n8.250,72\n5,00\n412,54\n0,00\nINSS (RS)\nIRPJ (RS)\nCSLL (RS)\nCOFINS (R$)\nPIS/PASEP (R$)\n907,58\n0,00\n82,51\n247,52\n53,63\nOUTRAS INFORMAÇÕES\nIss Retido na Fonte!\nLocal da Prestação de Servico: SANTA RITA DO SAPUCAÍ - MINAS GERAIS Natureza da Operação: Tributação\nFora do Município A autenticidade desta NFS-e é verificada na internet. Acesse o endereço http://www.cabo.pe.gov.br e clique\nem Portal do Contribuinte. Na página do Portal do Contribuinte clique em NFS-e e em Verificar autenticidade da NFS-e.\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.CABO_SANTO_AGOSTINHO.getCityCode(), AvailableCities.CABO_SANTO_AGOSTINHO.getName(), AvailableCities.CABO_SANTO_AGOSTINHO.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(new UploadEntity()));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
+
 
 }
