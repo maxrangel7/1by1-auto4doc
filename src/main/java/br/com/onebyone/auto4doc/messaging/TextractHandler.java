@@ -133,13 +133,13 @@ public class TextractHandler {
                 nfse.setServicoLC116(servicoService.getCodigoServicoLC116(nfse.getMunicipio().getCodigo(), nfse.getServico()));
             }
             if (isInvoiceOutOfDate(estabelecimento, prestador, nfse)) {
-                MensagemEntity mensagem = mensagemService.get("206");
+                MensagemEntity mensagem = mensagemService.get("207");
                 nfse.setStatus(UploadStatus.REJECTED);
                 nfse.setMensagem(mensagem);
 
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setMensagem(mensagem);
-                uploadEntity.setObservacao("Nota fiscal fora do prazo.");
+                uploadEntity.setObservacao("Nota fiscal fora do prazo de recepção.");
             }
 
             nfSeService.saveNFSe(nfse);
