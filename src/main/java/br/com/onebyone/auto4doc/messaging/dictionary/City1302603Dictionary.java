@@ -1,16 +1,17 @@
 package br.com.onebyone.auto4doc.messaging.dictionary;
 
 public class City1302603Dictionary {
-    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de serviCos eletrOnica nfse";
+    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal servicos eletronica nfse";
     public static final String NUMERO_NOTA = "numero da nota";
     public static final String DATA_HORA_EMISSAO = "data/hora da emissao";
     public static final String CODIGO_VERIFICACAO = "codigo verificacao";
     public static final String RPS = "rps";
     public static final String PRESTADOR_SERVICOS = "prestador servicos";
-    public static final String TOMADOR_SERVICOS = "tomador servicos";
-    public static final String CPF_CNPJ = "cnpj/cpf";
+    public static final String TOMADOR_SERVICOS = "tomador servico";
+    public static final String CPF_CNPJ = "cpf/cnpj";
     public static final String RAZAO_SOCIAL = "nome tomador servico";
-    public static final String VALOR_TOTAL_NOTA = "valor total da nota =";
+    public static final String VALOR_SERVICO = "valor servico (r$)";
+    public static final String VALOR_NOTA = "valor liquido nota(r$)";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao servico/dados adicionais";
     public static final String TRIBUTAVEL = "tributavel";
     public static final String ISS = "valor do iss(r$)";
@@ -28,5 +29,4 @@ public class City1302603Dictionary {
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String CANCELADA = "indefinido";
     public static final String PEDIDO = "pedido:";
-    public static final String LOCAO_PRESTACAO = "indefinido";
 }

@@ -79,7 +79,7 @@ public class City1302603Handler implements CityHandler {
                 prestador.setNome(content.get(i + 1));
 
                 for (int line = i + 1; line <= numberOfLines; line++) {
-                    if(TextSimilarityComparator.findSimilarity(City1302603Dictionary.CPF_CNPJ, normalizeString(content.get(line))) > THRESHOLD_COMPARISON){
+                    if(normalizeString(content.get(line)).startsWith(City1302603Dictionary.CPF_CNPJ)) {
                         String [] strings = content.get(line).split(" ");
                         String documentValue = strings[1].replaceAll("[^0-9]", "");
                         prestador.setId(documentValue);
@@ -129,9 +129,15 @@ public class City1302603Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.VALOR_TOTAL_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.VALOR_TOTAL_NOTA)) {
-                String[] strings = normalizedContent.split("=");
-                nfse.setValorServico(convertValueToDouble(strings[1]));
+            if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.VALOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.VALOR_SERVICO)) {
+                nfse.setValorServico(convertValueToDouble(content.get(i + 8)));
+                indexVisited.add(i + 8);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.VALOR_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.VALOR_NOTA)) {
+                nfse.setValorNota(convertValueToDouble(content.get(i + 4)));
+                indexVisited.add(i + 4);
                 continue;
             }
 
@@ -207,9 +213,6 @@ public class City1302603Handler implements CityHandler {
             }
 
         }
-
-        if (isInvoice) nfse.setValorNota(nfse.getValorServico());
-
         return isInvoice;
     }
 

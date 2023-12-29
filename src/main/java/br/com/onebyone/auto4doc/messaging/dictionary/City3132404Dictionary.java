@@ -8,9 +8,10 @@ public class City3132404Dictionary {
     public static final String RPS = "rps";
     public static final String PRESTADOR_SERVICOS = "prestador servicos";
     public static final String TOMADOR_SERVICOS = "tomador servicos";
-    public static final String CPF_CNPJ = "cnpj/cpf";
-    public static final String RAZAO_SOCIAL = "razao social/nome";
-    public static final String VALOR_TOTAL_NOTA = "valor servicos r$";
+    public static final String CPF_CNPJ = "cpf / cnpj";
+    public static final String RAZAO_SOCIAL = "nome/razao social";
+    public static final String VALOR_SERVICO = "valor total nota(r$)";
+    public static final String VALOR_LIQUIDO_NOTA = "Valor liquido:";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao servicos";
     public static final String PIS = "pis";
     public static final String COFINS = "cofins";
