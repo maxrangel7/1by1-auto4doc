@@ -256,6 +256,8 @@ public class NFSeService {
             upload.setSituacao(nfSeEntity.getStatus());
             upload.setObservacao(buildUploadMessage(nfSeEntity));
             upload.setDhPrevisaoPagamento(nfSeEntity.getDhPrevisaoPagamento());
+            upload.setMensagem(nfSeEntity.getMensagem());
+            upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
             uploadService.saveUploadData(upload);
         }
         this.nfSeRepository.save(nfSeEntity);
@@ -330,7 +332,7 @@ public class NFSeService {
                         NFSeEntity nfSeEntity = optionalNFSe.get();
                         if (!nfSeEntity.getStatus().equals(status)) {
                             MensagemEntity mensagem = null;
-                            if (codigoMensagem != null && codigoMensagem.length() > 0) {
+                            if (codigoMensagem != null && !codigoMensagem.isEmpty()) {
                                 mensagem = mensagemService.get(codigoMensagem);
                             }
 
@@ -376,7 +378,7 @@ public class NFSeService {
             mensagem = nfSe.getMensagem().getCodigo() + " - " + nfSe.getMensagem().getDescricao();
         }
 
-        if (nfSe.getObservacao() != null && nfSe.getObservacao().length() > 0) {
+        if (nfSe.getObservacao() != null && !nfSe.getObservacao().isEmpty()) {
             if (mensagem != null) {
                 mensagem = mensagem + " " + nfSe.getObservacao();
             } else {
