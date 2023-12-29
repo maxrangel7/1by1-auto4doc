@@ -82,16 +82,19 @@ public class UploadEntity implements Serializable {
     @SheetColumnName(name = "Ordem servico")
     private String ordemServico;
 
+    @Column(name = "editable")
+    private boolean editable;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         UploadEntity that = (UploadEntity) o;
-        return Objects.equals(id, that.id) && Objects.equals(nomeArquivo, that.nomeArquivo) && Objects.equals(dataEnvio, that.dataEnvio) && situacao == that.situacao && Objects.equals(razaoSocial, that.razaoSocial) && Objects.equals(prestador, that.prestador) && Objects.equals(tomador, that.tomador) && Objects.equals(numeroNota, that.numeroNota) && Objects.equals(serieNota, that.serieNota) && Objects.equals(dataEmissao, that.dataEmissao) && Objects.equals(observacao, that.observacao) && Objects.equals(protocolo, that.protocolo) && Objects.equals(usuario, that.usuario) && Objects.equals(dhPrevisaoPagamento, that.dhPrevisaoPagamento);
+        return editable == that.editable && Objects.equals(id, that.id) && Objects.equals(nomeArquivo, that.nomeArquivo) && Objects.equals(dataEnvio, that.dataEnvio) && situacao == that.situacao && Objects.equals(razaoSocial, that.razaoSocial) && Objects.equals(prestador, that.prestador) && Objects.equals(tomador, that.tomador) && Objects.equals(numeroNota, that.numeroNota) && Objects.equals(serieNota, that.serieNota) && Objects.equals(dataEmissao, that.dataEmissao) && Objects.equals(observacao, that.observacao) && Objects.equals(mensagem, that.mensagem) && Objects.equals(protocolo, that.protocolo) && Objects.equals(usuario, that.usuario) && Objects.equals(dhPrevisaoPagamento, that.dhPrevisaoPagamento) && Objects.equals(ordemServico, that.ordemServico);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nomeArquivo, dataEnvio, situacao, razaoSocial, prestador, tomador, numeroNota, serieNota, dataEmissao, observacao, protocolo, usuario, dhPrevisaoPagamento);
+        return Objects.hash(id, nomeArquivo, dataEnvio, situacao, razaoSocial, prestador, tomador, numeroNota, serieNota, dataEmissao, observacao, mensagem, protocolo, usuario, dhPrevisaoPagamento, ordemServico, editable);
     }
 }
