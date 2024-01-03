@@ -40,7 +40,7 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> codigoVerificacao;
     public static volatile SingularAttribute<NFSeEntity, String> caminhoPDF;
     public static volatile SingularAttribute<NFSeEntity, UploadStatus> status;
-    public static volatile SingularAttribute<NFSeEntity, UploadStatus> codigoMensagem;
+    public static volatile SingularAttribute<NFSeEntity, MensagemEntity> codigoMensagem;
     public static volatile SingularAttribute<NFSeEntity, String> observacao;
     public static volatile SingularAttribute<NFSeEntity, UploadEntity> upload;
     public static volatile SingularAttribute<NFSeEntity, MunicipioEntity> municipio;
