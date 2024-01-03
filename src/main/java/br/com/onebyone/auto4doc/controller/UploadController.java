@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateOrdemNumberDTO;
+import br.com.onebyone.auto4doc.db.repository.UploadFilter;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import br.com.onebyone.auto4doc.service.UploadService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
@@ -48,6 +49,27 @@ public class UploadController {
         this.nfseService = nfseService;
         this.uploadService = uploadService;
         this.usuarioService = usuarioService;
+    }
+
+    @ApiOperation(value = "Retorna notas conforme filtro")
+    @GetMapping("/view/search")
+    public ResponseEntity<ResponseDTO> search(Authentication authentication, UploadFilter uploadFilter, Pageable pageable) {
+        UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
+        uploadFilter.setUsuario(usuario.getId());
+
+        Optional<Page<UploadEntity>> nfSeEntities = Optional.ofNullable(uploadService.search(uploadFilter, pageable));
+        if(nfSeEntities.isEmpty()) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(RECORD_NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(nfSeEntities.get())
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @ApiOperation(value = "Enviar notas para arquivo S3")

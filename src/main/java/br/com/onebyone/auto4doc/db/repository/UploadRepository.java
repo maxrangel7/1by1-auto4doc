@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 @Repository
-public interface UploadRepository extends JpaRepository<UploadEntity, UUID> {
+public interface UploadRepository extends JpaRepository<UploadEntity, UUID>, UploadRepositoryQuery {
 
     Page<UploadEntity> findByUsuarioEmail(String email, Pageable pageable);
 }

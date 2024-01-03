@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import br.com.onebyone.auto4doc.db.repository.UploadFilter;
 import br.com.onebyone.auto4doc.db.repository.UploadRepository;
 import br.com.onebyone.auto4doc.util.ProtocolPdfGenerator;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -46,6 +48,10 @@ public class UploadService {
 
     public Page<UploadEntity> findByUsuario(String email, Pageable pageable) {
         return this.uploadRepository.findByUsuarioEmail(email, pageable);
+    }
+
+    public Page<UploadEntity> search(UploadFilter uploadFilter, Pageable pageable) {
+        return uploadRepository.search(uploadFilter, pageable);
     }
 
     public boolean sendNFSeToS3(UsuarioEntity user, MultipartFile[] filesToUpload) {
