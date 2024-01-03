@@ -1,4 +1,11 @@
 ---
+auto4doc:
+  queue:
+    consulta:
+      entrada: auto4doc_prod_textract_query_in
+      saida: auto4doc_prod_textract_query_out
+    entrada: auto4doc_prod_textract_result
+
 server:
   port: 8080
 spring:
@@ -16,6 +23,6 @@ cloud:
   aws:
     s3:
       endpoint: https://s3.us-east-1.amazonaws.com
-      bucketname: //auto4doc-qa
+      bucketname: //auto4doc-prod
     sqs:
       endpoint: https://sqs.us-east-1.amazonaws.com
