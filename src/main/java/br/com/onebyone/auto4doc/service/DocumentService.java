@@ -56,7 +56,7 @@ public class DocumentService {
     }
 
     public File downloadZipFile(Map<String, List<String>> filesToDownload) {
-        File file = new File(String.format("Auto4Doc-%s.zip", dateFormat.format(new Date())));
+        File file = new File(String.format("auto4doc-%s.zip", dateFormat.format(new Date())));
         try (FileOutputStream destino = new FileOutputStream(file);
              ZipOutputStream saida = new ZipOutputStream(new BufferedOutputStream(destino)))
         {
@@ -77,12 +77,12 @@ public class DocumentService {
         return file;
     }
 
-    private void add(String filename, ZipOutputStream output, String bucketName) {
+    private void add(String filename, ZipOutputStream output, String bucketname) {
         int cont;
         byte[] data = new byte[TAMANHO_BUFFER];
 
         File file = new File(filename);
-        S3Object s3Object = amazonS3.getObject(bucketName, filename);
+        S3Object s3Object = amazonS3.getObject(bucketname, filename);
         S3ObjectInputStream inputStream = s3Object.getObjectContent();
         byte[] content;
         try (FileOutputStream fout = new FileOutputStream(file);
