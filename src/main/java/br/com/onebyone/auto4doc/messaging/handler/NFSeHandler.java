@@ -31,7 +31,7 @@ public class NFSeHandler {
                     String city = line.substring(label.length()).trim();
                     AvailableCities availableCity = AvailableCities.getCity(city);
                     if (availableCity == null) {
-                        throw new TextractHandlerException("Cidade ainda não disponível para leitura de notas");
+                        throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
                     }
                     return availableCity.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
                 }

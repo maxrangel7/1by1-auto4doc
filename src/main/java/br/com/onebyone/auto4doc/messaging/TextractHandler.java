@@ -107,7 +107,7 @@ public class TextractHandler {
         filter.setEstabelecimento(estabelecimento.getId());
         filter.setPrestador(prestador.getId());
         filter.setNumeroNota(nfse.getNumeroNota());
-        if (nfSeService.search(filter).size() > 0) {
+        if (!nfSeService.search(filter).isEmpty()) {
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Nota fiscal já recepcionada");
             uploadService.saveUploadData(uploadEntity);
@@ -121,7 +121,7 @@ public class TextractHandler {
         }
 
         try {
-            if (!isEnableToSend(prestador, estabelecimento, nfse, uploadEntity)) return;
+            if (!isEnableToSend(estabelecimento, nfse, uploadEntity)) return;
             log.info("Copiar arquivo de upload para tomador");
             uploadService.copyNFSeToTomador(nfse);
             nfse.setStatus(uploadEntity.getSituacao());
@@ -139,7 +139,7 @@ public class TextractHandler {
 
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setMensagem(mensagem);
-                uploadEntity.setObservacao("Nota fiscal fora do prazo de recepção.");
+                uploadEntity.setObservacao(mensagem.getDescricao());
             }
 
             nfSeService.saveNFSe(nfse);
@@ -159,7 +159,7 @@ public class TextractHandler {
         uploadService.saveUploadData(uploadEntity);
     }
 
-    private boolean isEnableToSend(PrestadorEntity prestador, EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) {
+    private boolean isEnableToSend(EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) {
         // Verifica se a empresa licenciou o município
         EmpresaEntity company = empresaService.getById(estabelecimento.getEmpresaId());
         List<MunicipioEntity> municipioEntityList = company.getMunicipio();
@@ -173,53 +173,12 @@ public class TextractHandler {
             }
         }
         if (!municipioLicenciado) {
-            log.info("Empresa não tem o município cadastrado");
+            log.info("Leitor não habilitado para a prefeitura.");
             uploadEntity.setSituacao(UploadStatus.WAITING);
+            uploadEntity.setObservacao("Leitor não habilitado para a prefeitura.");
             uploadService.saveUploadData(uploadEntity);
             return false;
         }
-
-        // Verifica se o prestador tem bloqueio
-        /*
-        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
-                empresaEstabelecimentoPrestadorRepository
-                        .findByEmpresaAndEstabelecimentoAndPrestador(
-                                estabelecimento.getEmpresaId(),
-                                estabelecimento.getId(),
-                                prestador.getId()
-                        );
-
-        if (empresaEstabelecimentoPrestador == null) {
-            empresaEstabelecimentoPrestador = new EmpresaEstabelecimentoPrestadorEntity();
-            empresaEstabelecimentoPrestador.setId(UUID.randomUUID().toString());
-            empresaEstabelecimentoPrestador.setEmpresa(estabelecimento.getEmpresaId());
-            empresaEstabelecimentoPrestador.setEstabelecimento(estabelecimento.getId());
-            empresaEstabelecimentoPrestador.setPrestador(prestador.getId());
-            empresaEstabelecimentoPrestador.setUploadBloqueado(true);
-
-            empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
-        }
-
-        if (empresaEstabelecimentoPrestador.isUploadBloqueado()) {
-            log.info("Prestador tem bloqueio ativo na empresa");
-            String[] time = estabelecimento.getHora().split(":");
-            int hour = Integer.parseInt(time[0]);
-            int minute = Integer.parseInt(time[1]);
-            LocalDateTime limitDate = LocalDateTime.of(
-                    LocalDateTime.now().getYear(),
-                    LocalDateTime.now().getMonth(),
-                    Integer.parseInt(estabelecimento.getDia()),
-                    hour,
-                    minute);
-            if (nfse.getDhRecepcao().toLocalDate().toEpochDay() > limitDate.toLocalDate().toEpochDay() ||
-                    nfse.getDhEmissao().toLocalDate().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay()) {
-                uploadEntity.setSituacao(UploadStatus.REJECTED);
-                uploadEntity.setObservacao("Nota fiscal fora do prazo");
-                uploadService.saveUploadData(uploadEntity);
-                return false;
-            }
-        }
-         */
         return true;
     }
 
@@ -265,11 +224,13 @@ public class TextractHandler {
     public void executeAdditionalQuery(NFSeEntity nfSe){
         // Get the latest from the database
         MunicipioEntity municipio = municipioService.get(nfSe.getMunicipio().getCodigo());
+/*
         if (municipio.getTextractQuery() != null) {
-            //Map<String, Object> messageHeaders = new HashMap<>();
-            //messageHeaders.put("processId", nfSe.getCaminhoPDF());
-            //this.textractAdditionalQueryPublisher.publish(municipio.getTextractQuery(), messageHeaders);
+            Map<String, Object> messageHeaders = new HashMap<>();
+            messageHeaders.put("processId", nfSe.getCaminhoPDF());
+            this.textractAdditionalQueryPublisher.publish(municipio.getTextractQuery(), messageHeaders);
         }
+*/
     }
 
     public void handleResultQuery(String notaId, String content) {
