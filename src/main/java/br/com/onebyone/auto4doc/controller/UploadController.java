@@ -225,4 +225,65 @@ public class UploadController {
         }
     }
 
+    @ApiOperation(value = "Retorna notas da lista em formato xls")
+    @GetMapping("/view/excel")
+    public ResponseEntity<ByteArrayResource> exportExcel(Authentication authentication, UploadFilter uploadFilter) {
+        UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
+        uploadFilter.setUsuario(usuario.getId());
+
+        try {
+            File file = uploadService.exportExcel(uploadFilter);
+
+            if (file != null) {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
+                ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                        .headers(httpHeaders)
+                        .body(resource);
+
+                Files.delete(file.toPath());
+
+                return responseEntity;
+            }
+            log.error(RECORD_NOT_FOUND);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @ApiOperation(value = "Retornar os arquivos pdfs da lista de notas")
+    @GetMapping("view/pdfs")
+    public ResponseEntity<ByteArrayResource> downloads(Authentication authentication, UploadFilter uploadFilter) {
+        UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
+        uploadFilter.setUsuario(usuario.getId());
+
+        File file = uploadService.downloadNFSe(uploadFilter);
+        if (file != null) {
+            try {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("attachment;filename=\"%s\"", file.getName()));
+
+                Files.delete(file.toPath());
+
+                return ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/zip"))
+                        .headers(httpHeaders)
+                        .body(resource);
+            } catch (IOException | NullPointerException e) {
+                return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }
+        return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
+    }
 }

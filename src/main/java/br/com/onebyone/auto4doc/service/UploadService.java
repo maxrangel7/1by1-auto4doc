@@ -7,6 +7,9 @@ import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.UploadFilter;
 import br.com.onebyone.auto4doc.db.repository.UploadRepository;
+import br.com.onebyone.auto4doc.model.UploadDTO;
+import br.com.onebyone.auto4doc.model.transformation.UploadEntityToUploadDTO;
+import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import br.com.onebyone.auto4doc.util.ProtocolPdfGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -16,16 +19,15 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 @Service
 public class UploadService {
-
+    private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
     private final UploadRepository uploadRepository;
     private final DocumentService documentService;
 
@@ -52,6 +54,10 @@ public class UploadService {
 
     public Page<UploadEntity> search(UploadFilter uploadFilter, Pageable pageable) {
         return uploadRepository.search(uploadFilter, pageable);
+    }
+
+    public List<UploadEntity> search(UploadFilter uploadFilter) {
+        return uploadRepository.search(uploadFilter);
     }
 
     public boolean sendNFSeToS3(UsuarioEntity user, MultipartFile[] filesToUpload) {
@@ -144,5 +150,40 @@ public class UploadService {
 
         documentService.copyFileToBucket(prestadorBucket, prestadorFilename, tomadorBucket, tomadorFilename);
         log.info(String.format("Documento %s copiado para o bucket de tomador", nfSeEntity.getNumeroNota()));
+    }
+
+    public File exportExcel(UploadFilter uploadFilter) throws Exception {
+        List<UploadEntity> uploadEntityList = search(uploadFilter);
+        if (uploadEntityList.isEmpty()) {
+            return null;
+        }
+
+        UploadEntityToUploadDTO uploadEntityToUploadDTO = new UploadEntityToUploadDTO();
+        List<UploadDTO> uploadDTOList = new ArrayList<>();
+        for (UploadEntity upload : uploadEntityList) {
+            uploadDTOList.add(uploadEntityToUploadDTO.transform(upload));
+        }
+        return new ExcelFileCreator().createFile(uploadDTOList,
+                String.format("nfse_%s.xlsx", dateFormat.format(new Date())));
+    }
+
+    public File downloadNFSe(UploadFilter uploadFilter) {
+        List<UploadEntity> uploadEntityList = this.search(uploadFilter);
+
+        if (uploadEntityList == null || uploadEntityList.isEmpty()) return null;
+
+        Map<String, List<String>> filesHashMap = new HashMap<>();
+        List<String> fileList;
+        String bucketName;
+        for (UploadEntity upload : uploadEntityList) {
+            bucketName = awsS3Config.getBaseBucketName() + "/upload";
+
+            fileList = filesHashMap.get(bucketName);
+            if (fileList == null) fileList = new ArrayList<>();
+            fileList.add(upload.getId().toString() + ".pdf");
+
+            filesHashMap.put(bucketName, fileList);
+        }
+        return this.documentService.downloadZipFile(filesHashMap);
     }
 }

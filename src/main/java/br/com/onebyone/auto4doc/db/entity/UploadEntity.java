@@ -1,7 +1,7 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
-import br.com.onebyone.auto4doc.util.SheetColumnName;
+import br.com.onebyone.auto4doc.model.transformation.SourceModel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -21,7 +21,7 @@ import java.util.UUID;
 @EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "upload_tab")
-public class UploadEntity implements Serializable {
+public class UploadEntity implements Serializable, SourceModel {
     private static final long serialVersionUID = 2405172041950251807L;
     @Id
     @Type(type = "uuid-char")
@@ -75,11 +75,9 @@ public class UploadEntity implements Serializable {
 
     @Column(name = "dh_previsao_pagamento")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @SheetColumnName(name = "Data Previsão de Pagamento", datePattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dhPrevisaoPagamento;
 
     @Column(name = "ordem_servico")
-    @SheetColumnName(name = "Ordem servico")
     private String ordemServico;
 
     @Column(name = "editable")
