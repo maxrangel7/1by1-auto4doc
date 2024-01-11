@@ -82,7 +82,7 @@ public class City2602902Handler implements CityHandler {
                         prestador.setId(documentValue);
                         nfse.setPrestador(documentValue);
                     } else if (normalizeString(content.get(line)).contains(City2602902Dictionary.RAZAO_SOCIAL)) {
-                        prestador.setNome(content.get(line).substring(14));
+                        prestador.setNome(content.get(line).substring(13));
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
