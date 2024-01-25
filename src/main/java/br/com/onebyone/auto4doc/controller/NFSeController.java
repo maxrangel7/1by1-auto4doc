@@ -264,7 +264,7 @@ public class NFSeController {
         }
     }
 
-    @ApiOperation(value = "Enviar notas para arquivo S3")
+    @ApiOperation(value = "Atualizar notas por planilha")
     @PostMapping("/status")
     public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload) {
         boolean result = nfseService.updateStatusByWorksheet(fileToUpload);

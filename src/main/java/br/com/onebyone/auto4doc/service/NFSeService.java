@@ -145,12 +145,11 @@ public class NFSeService {
         return tempFile;
     }
 
-    public NFSeEntity saveNFSe(NFSeEntity NFSeEntity) {
+    public void saveNFSe(NFSeEntity NFSeEntity) {
         try {
-            return nfSeRepository.save(NFSeEntity);
+            nfSeRepository.save(NFSeEntity);
         } catch (Exception ex) {
             log.error(ex.getMessage());
-            return null;
         }
     }
 
@@ -181,6 +180,11 @@ public class NFSeService {
         }
         if (nfses == null || nfses.isEmpty()) return null;
 
+        Map<String, List<String>> filesHashMap = getFilesHashMap(nfses);
+        return this.documentService.downloadZipFile(filesHashMap);
+    }
+
+    private Map<String, List<String>> getFilesHashMap(List<NFSeEntity> nfses) {
         Map<String, List<String>> filesHashMap = new HashMap<>();
         List<String> fileList;
         String bucketName;
@@ -193,7 +197,7 @@ public class NFSeService {
 
             filesHashMap.put(bucketName, fileList);
         }
-        return this.documentService.downloadZipFile(filesHashMap);
+        return filesHashMap;
     }
 
     public Page<SumarioEntity> apuracao(EmpresaFilter empresaFilter, Pageable pageable) {
@@ -245,6 +249,7 @@ public class NFSeService {
         nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
         nfSeEntity.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
+        nfSeEntity.setIndIntegrado(nfseToUpdate.getIndIntegrado());
 
         if (nfseToUpdate.getCodigoMensagem() != null) {
             MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
@@ -257,7 +262,11 @@ public class NFSeService {
             upload.setObservacao(buildUploadMessage(nfSeEntity));
             upload.setDhPrevisaoPagamento(nfSeEntity.getDhPrevisaoPagamento());
             upload.setMensagem(nfSeEntity.getMensagem());
-            upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
+            if (!nfSeEntity.getStatus().name().equals("REJECTED")) {
+                upload.setEditable(false);
+            } else {
+                upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
+            }
             uploadService.saveUploadData(upload);
         }
         this.nfSeRepository.save(nfSeEntity);
@@ -369,6 +378,7 @@ public class NFSeService {
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setOrdemServico(dto.getOrdemServico());
         nfse.setDhUltimaAlteracaoPrestador(LocalDateTime.now());
+        nfse.setIndIntegrado("N");
         return nfSeRepository.save(nfse);
     }
 

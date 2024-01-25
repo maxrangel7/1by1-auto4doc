@@ -121,6 +121,20 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
             if (nfSeFilter.getDhUltimaAlteracaoPrestador() != null) {
                 predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_ULTIMA_ALTERACAO_PRESTADOR), nfSeFilter.getDhUltimaAlteracaoPrestador()));
             }
+
+            if (nfSeFilter.getIndBaixado() != null) {
+                String simOuNao;
+                if (nfSeFilter.getIndBaixado().equalsIgnoreCase("S")) simOuNao = "S";
+                else simOuNao = "N";
+                predicates.add(builder.equal(root.get(NFSeEntity_.IND_BAIXADO), simOuNao));
+            }
+
+            if (nfSeFilter.getIndIntegrado() != null) {
+                String simOuNao;
+                if (nfSeFilter.getIndIntegrado().equalsIgnoreCase("S")) simOuNao = "S";
+                else simOuNao = "N";
+                predicates.add(builder.equal(root.get(NFSeEntity_.IND_INTEGRADO), simOuNao));
+            }
         }
         return predicates.toArray(Predicate[]::new);
     }

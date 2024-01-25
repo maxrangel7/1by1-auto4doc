@@ -173,4 +173,10 @@ public class NFSeEntity implements Serializable, SourceModel {
     @Column(name = "dh_ultima_alteracao_prestador")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime dhUltimaAlteracaoPrestador;
+
+    @Column(name = "ind_baixado")
+    private String indBaixado;
+
+    @Column(name = "ind_integrado")
+    private String indIntegrado;
 }

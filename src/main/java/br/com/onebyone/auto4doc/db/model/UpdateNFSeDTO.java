@@ -10,4 +10,6 @@ public class UpdateNFSeDTO {
     private String codigoMensagem;
     private String observacao;
     private LocalDateTime dhPrevisaoPagamento;
+    private String indBaixado;
+    private String indIntegrado;
 }

@@ -26,4 +26,6 @@ public class NFSeFilter {
     private LocalDateTime dhRecAte;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime dhUltimaAlteracaoPrestador;
+    private String indBaixado;
+    private String indIntegrado;
 }
