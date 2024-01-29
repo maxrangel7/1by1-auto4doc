@@ -2,8 +2,14 @@ package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
-import br.com.onebyone.auto4doc.db.model.*;
+import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
+import br.com.onebyone.auto4doc.db.model.ResponseDTO;
+import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
+import br.com.onebyone.auto4doc.model.ConfirmDataContent;
+import br.com.onebyone.auto4doc.model.ConfirmDataRequest;
+import br.com.onebyone.auto4doc.model.ConfirmDataResponse;
 import br.com.onebyone.auto4doc.model.NFSeDTOList;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
@@ -26,8 +32,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Slf4j
 @Api(value = "NFSe")
@@ -280,6 +286,26 @@ public class NFSeController {
                     .message("Erro na Alteração de status da NFS-e.")
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+    }
+
+    @ApiOperation(value = "Retorna lista de notas baixadas para alterar o indicador ind_baixado")
+    @PutMapping("/integration/nfses/confirmDownload")
+    public ResponseEntity<ConfirmDataResponse> confirmDownload(@RequestBody ConfirmDataRequest confirmDataRequest) {
+        ConfirmDataResponse confirmDataResponse = new ConfirmDataResponse();
+        List<ConfirmDataContent> contentList = confirmDataRequest.getConfirmDataContent();
+
+        if ((contentList == null) || contentList.isEmpty()) {
+            confirmDataResponse.setSuccess(false);
+            confirmDataResponse.setErrorMessage("request has empty body");
+            return ResponseEntity.badRequest().body(confirmDataResponse);
+        } else {
+            for (ConfirmDataContent content : contentList) {
+                nfseService.confirmDownload(content.getDownloadedInvoiceId());
+            }
+            confirmDataResponse.setSuccess(true);
+
+            return ResponseEntity.ok(confirmDataResponse);
         }
     }
 }
