@@ -398,9 +398,9 @@ public class NFSeService {
         return mensagem;
     }
 
-    public NFSeEntity confirmDownload(long id) {
+    public void confirmDownload(long id) {
         NFSeEntity nfse = findById(id);
         nfse.setIndBaixado("S");
-        return nfSeRepository.save(nfse);
+        nfSeRepository.save(nfse);
     }
 }
