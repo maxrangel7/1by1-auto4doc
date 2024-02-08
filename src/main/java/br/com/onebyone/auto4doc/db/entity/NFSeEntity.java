@@ -16,6 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import javax.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -137,9 +138,13 @@ public class NFSeEntity implements Serializable, SourceModel {
     @Column(name = "caminho_pdf")
     private String caminhoPDF;
 
-    @SheetColumnName(name = "Pedido")
+    @SheetColumnName(name = "Ordem servico")
     @Column(name = "ordem_servico")
     private String ordemServico;
+
+    @SheetColumnName(name = "Ordem servico linha")
+    @Column(name = "ordem_servico_linha")
+    private String ordemServicoLinha;
 
     @Column(name = "status")
     @SheetColumnName(name = "Status")
@@ -179,4 +184,17 @@ public class NFSeEntity implements Serializable, SourceModel {
 
     @Column(name = "ind_integrado")
     private String indIntegrado;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        NFSeEntity that = (NFSeEntity) o;
+        return Double.compare(valorServico, that.valorServico) == 0 && Double.compare(valorDeducao, that.valorDeducao) == 0 && Double.compare(valorNota, that.valorNota) == 0 && Double.compare(aliqIss, that.aliqIss) == 0 && Double.compare(valorIss, that.valorIss) == 0 && Double.compare(valorPis, that.valorPis) == 0 && Double.compare(valorCofins, that.valorCofins) == 0 && Double.compare(valorCsll, that.valorCsll) == 0 && Double.compare(valorIrrf, that.valorIrrf) == 0 && Double.compare(valorInss, that.valorInss) == 0 && Objects.equals(id, that.id) && Objects.equals(estabelecimento, that.estabelecimento) && Objects.equals(prestador, that.prestador) && Objects.equals(numeroNota, that.numeroNota) && Objects.equals(serie, that.serie) && Objects.equals(dhEmissao, that.dhEmissao) && Objects.equals(dhRecepcao, that.dhRecepcao) && Objects.equals(descricao, that.descricao) && Objects.equals(formaPagamento, that.formaPagamento) && Objects.equals(cancelada, that.cancelada) && Objects.equals(issRetido, that.issRetido) && Objects.equals(servico, that.servico) && Objects.equals(servicoLC116, that.servicoLC116) && Objects.equals(rpsSerie, that.rpsSerie) && Objects.equals(rpsNumero, that.rpsNumero) && Objects.equals(codigoVerificacao, that.codigoVerificacao) && Objects.equals(caminhoPDF, that.caminhoPDF) && Objects.equals(ordemServico, that.ordemServico) && Objects.equals(ordemServicoLinha, that.ordemServicoLinha) && status == that.status && Objects.equals(mensagem, that.mensagem) && Objects.equals(observacao, that.observacao) && Objects.equals(dhPrevisaoPagamento, that.dhPrevisaoPagamento) && Objects.equals(upload, that.upload) && Objects.equals(municipio, that.municipio) && Objects.equals(dhUltimaAlteracaoPrestador, that.dhUltimaAlteracaoPrestador) && Objects.equals(indBaixado, that.indBaixado) && Objects.equals(indIntegrado, that.indIntegrado);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, estabelecimento, prestador, numeroNota, serie, dhEmissao, dhRecepcao, descricao, formaPagamento, cancelada, issRetido, servico, servicoLC116, valorServico, valorDeducao, valorNota, aliqIss, valorIss, valorPis, valorCofins, valorCsll, valorIrrf, valorInss, rpsSerie, rpsNumero, codigoVerificacao, caminhoPDF, ordemServico, ordemServicoLinha, status, mensagem, observacao, dhPrevisaoPagamento, upload, municipio, dhUltimaAlteracaoPrestador, indBaixado, indIntegrado);
+    }
 }

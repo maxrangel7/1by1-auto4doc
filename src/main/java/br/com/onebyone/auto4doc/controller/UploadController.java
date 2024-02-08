@@ -199,6 +199,7 @@ public class UploadController {
             if (uploadEntityOptional.isPresent()) {
                 UploadEntity uploadEntity = uploadEntityOptional.get();
                 uploadEntity.setOrdemServico(dto.getOrdemServico());
+                uploadEntity.setOrdemServicoLinha(dto.getOrdemServicoLinha());
 
                 uploadService.saveUploadData(uploadEntity);
 

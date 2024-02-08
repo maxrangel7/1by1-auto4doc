@@ -80,6 +80,9 @@ public class UploadEntity implements Serializable, SourceModel {
     @Column(name = "ordem_servico")
     private String ordemServico;
 
+    @Column(name = "ordem_servico_linha")
+    private String ordemServicoLinha;
+
     @Column(name = "editable")
     private boolean editable;
 
@@ -87,12 +90,12 @@ public class UploadEntity implements Serializable, SourceModel {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        UploadEntity that = (UploadEntity) o;
-        return editable == that.editable && Objects.equals(id, that.id) && Objects.equals(nomeArquivo, that.nomeArquivo) && Objects.equals(dataEnvio, that.dataEnvio) && situacao == that.situacao && Objects.equals(razaoSocial, that.razaoSocial) && Objects.equals(prestador, that.prestador) && Objects.equals(tomador, that.tomador) && Objects.equals(numeroNota, that.numeroNota) && Objects.equals(serieNota, that.serieNota) && Objects.equals(dataEmissao, that.dataEmissao) && Objects.equals(observacao, that.observacao) && Objects.equals(mensagem, that.mensagem) && Objects.equals(protocolo, that.protocolo) && Objects.equals(usuario, that.usuario) && Objects.equals(dhPrevisaoPagamento, that.dhPrevisaoPagamento) && Objects.equals(ordemServico, that.ordemServico);
+        UploadEntity upload = (UploadEntity) o;
+        return editable == upload.editable && Objects.equals(id, upload.id) && Objects.equals(nomeArquivo, upload.nomeArquivo) && Objects.equals(dataEnvio, upload.dataEnvio) && situacao == upload.situacao && Objects.equals(razaoSocial, upload.razaoSocial) && Objects.equals(prestador, upload.prestador) && Objects.equals(tomador, upload.tomador) && Objects.equals(numeroNota, upload.numeroNota) && Objects.equals(serieNota, upload.serieNota) && Objects.equals(dataEmissao, upload.dataEmissao) && Objects.equals(observacao, upload.observacao) && Objects.equals(mensagem, upload.mensagem) && Objects.equals(protocolo, upload.protocolo) && Objects.equals(usuario, upload.usuario) && Objects.equals(dhPrevisaoPagamento, upload.dhPrevisaoPagamento) && Objects.equals(ordemServico, upload.ordemServico) && Objects.equals(ordemServicoLinha, upload.ordemServicoLinha);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nomeArquivo, dataEnvio, situacao, razaoSocial, prestador, tomador, numeroNota, serieNota, dataEmissao, observacao, mensagem, protocolo, usuario, dhPrevisaoPagamento, ordemServico, editable);
+        return Objects.hash(id, nomeArquivo, dataEnvio, situacao, razaoSocial, prestador, tomador, numeroNota, serieNota, dataEmissao, observacao, mensagem, protocolo, usuario, dhPrevisaoPagamento, ordemServico, ordemServicoLinha, editable);
     }
 }

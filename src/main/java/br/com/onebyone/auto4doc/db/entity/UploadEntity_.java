@@ -27,6 +27,7 @@ public class UploadEntity_ {
     public static volatile SingularAttribute<UploadEntity, UsuarioEntity> usuario;
     public static volatile SingularAttribute<UploadEntity, LocalDateTime> dhPrevisaoPagamento;
     public static volatile SingularAttribute<UploadEntity, String> ordemServico;
+    public static volatile SingularAttribute<UploadEntity, String> ordemServicoLinha;
     public static volatile SingularAttribute<UploadEntity, Boolean> editable;
 
 
@@ -46,6 +47,7 @@ public class UploadEntity_ {
     public static final String USUARIO = "usuario";
     public static final String DH_PREVISAO_PAGAMENTO = "dhPrevisaoPagamento";
     public static final String ORDEM_SERVICO = "ordemServico";
+    public static final String ORDEM_SERVICO_LINHA = "ordemServicoLinha";
     public static final String EDITABLE = "editable";
 }
 

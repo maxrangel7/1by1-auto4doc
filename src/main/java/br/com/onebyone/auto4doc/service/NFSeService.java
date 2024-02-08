@@ -246,11 +246,16 @@ public class NFSeService {
     }
 
     public void updateStatus(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
-        nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
+        if (nfseToUpdate.getStatus() != null) {
+            nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
+        }
         nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
         nfSeEntity.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
-        nfSeEntity.setIndIntegrado(nfseToUpdate.getIndIntegrado());
-
+        if (nfseToUpdate.getIndIntegrado() != null) {
+            nfSeEntity.setIndIntegrado(nfseToUpdate.getIndIntegrado());
+        } else {
+            nfSeEntity.setIndIntegrado("S");
+        }
         if (nfseToUpdate.getCodigoMensagem() != null) {
             MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
             nfSeEntity.setMensagem(mensagemEntity);
@@ -377,6 +382,7 @@ public class NFSeService {
         NFSeEntity nfse = findByUploadId(id);
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setOrdemServico(dto.getOrdemServico());
+        nfse.setOrdemServicoLinha(dto.getOrdemServicoLinha());
         nfse.setDhUltimaAlteracaoPrestador(LocalDateTime.now());
         nfse.setIndIntegrado("N");
         return nfSeRepository.save(nfse);
