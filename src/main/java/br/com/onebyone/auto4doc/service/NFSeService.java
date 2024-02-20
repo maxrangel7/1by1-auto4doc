@@ -381,10 +381,12 @@ public class NFSeService {
     public NFSeEntity updateOrderNumber(UUID id, UpdateOrdemNumberDTO dto) {
         NFSeEntity nfse = findByUploadId(id);
         nfse.setStatus(UploadStatus.RECEIVED);
+        nfse.setMensagem(null);
         nfse.setOrdemServico(dto.getOrdemServico());
         nfse.setOrdemServicoLinha(dto.getOrdemServicoLinha());
         nfse.setDhUltimaAlteracaoPrestador(LocalDateTime.now());
         nfse.setIndIntegrado("N");
+
         return nfSeRepository.save(nfse);
     }
 

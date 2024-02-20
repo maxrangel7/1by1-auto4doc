@@ -154,6 +154,7 @@ public class NFSeEntity implements Serializable, SourceModel {
     @SheetColumnName(name = "Codigo mensagem")
     @OneToOne
     @JoinColumn(name = "codigo_mensagem", referencedColumnName = "codigo")
+    @NotFound(action = NotFoundAction.IGNORE)
     private MensagemEntity mensagem;
 
     @Column(name = "observacao")
