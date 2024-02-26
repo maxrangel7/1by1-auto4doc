@@ -12,7 +12,10 @@ import org.springframework.data.jpa.repository.query.QueryUtils;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
-import javax.persistence.criteria.*;
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -92,12 +95,11 @@ public class UploadRepositoryQueryImpl implements UploadRepositoryQuery {
             }
 
             if (uploadFilter.getSituacao() != null) {
-                UploadStatus uploadStatus = UploadStatus.valueOf(uploadFilter.getSituacao());
-                predicates.add(builder.equal(root.get(UploadEntity_.SITUACAO), uploadStatus));
+                predicates.add(builder.equal(root.get(UploadEntity_.SITUACAO), UploadStatus.valueOf(uploadFilter.getSituacao())));
             }
 
-            if (uploadFilter.getDataEmissaoinicio() != null) {
-                predicates.add(builder.greaterThanOrEqualTo(root.get(UploadEntity_.DATA_EMISSAO), uploadFilter.getDataEmissaoinicio()));
+            if (uploadFilter.getDataEmissaoInicio() != null) {
+                predicates.add(builder.greaterThanOrEqualTo(root.get(UploadEntity_.DATA_EMISSAO), uploadFilter.getDataEmissaoInicio()));
             }
 
             if (uploadFilter.getDataEmissaoFim() != null) {
