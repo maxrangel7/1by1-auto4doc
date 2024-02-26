@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.*;
 
 import static br.com.onebyone.auto4doc.messaging.handler.NFSeHandler.handleInvoiceInformation;
@@ -136,6 +137,8 @@ public class TextractHandler {
                 MensagemEntity mensagem = mensagemService.get("207");
                 nfse.setStatus(UploadStatus.REJECTED);
                 nfse.setMensagem(mensagem);
+                nfse.setIndBaixado("S");
+                nfse.setIndIntegrado("S");
 
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setMensagem(mensagem);
@@ -204,16 +207,19 @@ public class TextractHandler {
         }
 
         if (empresaEstabelecimentoPrestador.isUploadBloqueado()) {
-            log.info("Prestador tem bloqueio ativo na empresa");
             String[] time = estabelecimento.getHora().split(":");
             int hour = Integer.parseInt(time[0]);
             int minute = Integer.parseInt(time[1]);
+            // Return the last day of the month if the day does not exist
+            int adjustedDayOfMonth = adjustDayOfMonth(LocalDateTime.now(), Integer.parseInt(estabelecimento.getDia()));
+
             LocalDateTime limitDate = LocalDateTime.of(
                     LocalDateTime.now().getYear(),
                     LocalDateTime.now().getMonth(),
-                    Integer.parseInt(estabelecimento.getDia()),
+                    adjustedDayOfMonth,
                     hour,
                     minute);
+
             return nfse.getDhRecepcao().toLocalDate().toEpochDay() > limitDate.toLocalDate().toEpochDay() ||
                     nfse.getDhEmissao().toLocalDate().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay();
         }
@@ -242,5 +248,18 @@ public class TextractHandler {
         nfSeEntity.setValorPis(0);
         nfSeEntity.setValorCsll(0);
         nfSeService.saveNFSe(nfSeEntity);
+    }
+
+    private int getLastDayOfMonth(LocalDateTime localDateTime) {
+        YearMonth yearMonth = YearMonth.of(localDateTime.getYear(), localDateTime.getMonth());
+
+        return yearMonth.atEndOfMonth().getDayOfMonth();
+    }
+
+    private int adjustDayOfMonth(LocalDateTime localDateTime, int dayOfMonth) {
+        int lastDayOfMonth = getLastDayOfMonth(localDateTime);
+
+        // Return the last day of the month if the day does not exist
+        return Math.min(dayOfMonth, lastDayOfMonth);
     }
 }
