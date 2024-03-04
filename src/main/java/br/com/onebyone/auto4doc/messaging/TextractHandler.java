@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static br.com.onebyone.auto4doc.messaging.handler.NFSeHandler.handleInvoiceInformation;
@@ -63,12 +64,14 @@ public class TextractHandler {
         NFSeEntity nfse = new NFSeEntity();
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setUpload(uploadEntity);
+        nfse.setProtocoloRecepcao(Generator.getProtocolNumber());
         nfse.setDhRecepcao(uploadEntity.getDataEnvio());
         nfse.setDhUltimaAlteracaoPrestador(nfse.getDhRecepcao());
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setObservacao("Não é um documento fiscal");
+                uploadEntity.setIndExcluir("S");
                 uploadService.saveUploadData(uploadEntity);
                 return;
             }
@@ -108,9 +111,23 @@ public class TextractHandler {
         filter.setEstabelecimento(estabelecimento.getId());
         filter.setPrestador(prestador.getId());
         filter.setNumeroNota(nfse.getNumeroNota());
-        if (!nfSeService.search(filter).isEmpty()) {
-            uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setObservacao("Nota fiscal já recepcionada");
+
+        List<NFSeEntity> listInvoices = nfSeService.search(filter);
+        if (!listInvoices.isEmpty()) {
+            NFSeEntity savedInvoice = listInvoices.get(0);
+
+            uploadEntity.setSituacao(savedInvoice.getStatus());
+            uploadEntity.setMensagem(savedInvoice.getMensagem());
+            uploadEntity.setObservacao(buildUploadMessage(savedInvoice,
+                    "Nota recepcionada em " + savedInvoice.getDhRecepcao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) + "."));
+            uploadEntity.setOrdemServico(savedInvoice.getOrdemServico());
+            uploadEntity.setOrdemServicoLinha(savedInvoice.getOrdemServicoLinha());
+            uploadEntity.setDhPrevisaoPagamento(savedInvoice.getDhPrevisaoPagamento());
+            uploadEntity.setProtocolo(savedInvoice.getProtocoloRecepcao());
+            uploadEntity.setIndEditar("N");
+            uploadEntity.setIndExcluir("S");
+            uploadEntity.setEditable(false);
+
             uploadService.saveUploadData(uploadEntity);
             return;
         }
@@ -143,6 +160,7 @@ public class TextractHandler {
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setMensagem(mensagem);
                 uploadEntity.setObservacao(mensagem.getDescricao());
+                uploadEntity.setIndExcluir("N");
             }
 
             nfSeService.saveNFSe(nfse);
@@ -153,12 +171,14 @@ public class TextractHandler {
             log.error(e.toString());
             uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente");
+            uploadEntity.setIndExcluir("S");
         }
 
         log.info("Atualizando status de upload: " + uploadEntity);
         uploadEntity.setPrestador(prestador);
         uploadEntity.setTomador(estabelecimento);
-        uploadEntity.setProtocolo(Generator.getProtocolNumber());
+        //uploadEntity.setProtocolo(Generator.getProtocolNumber());
+        uploadEntity.setProtocolo(nfse.getProtocoloRecepcao());
         uploadService.saveUploadData(uploadEntity);
     }
 
@@ -179,6 +199,7 @@ public class TextractHandler {
             log.info("Leitor não habilitado para a prefeitura.");
             uploadEntity.setSituacao(UploadStatus.WAITING);
             uploadEntity.setObservacao("Leitor não habilitado para a prefeitura.");
+            uploadEntity.setIndExcluir("N");
             uploadService.saveUploadData(uploadEntity);
             return false;
         }
@@ -261,5 +282,29 @@ public class TextractHandler {
 
         // Return the last day of the month if the day does not exist
         return Math.min(dayOfMonth, lastDayOfMonth);
+    }
+
+    private String buildUploadMessage(NFSeEntity nfSe, String additionalMessage) {
+        String mensagem = null;
+        if (nfSe.getMensagem() != null) {
+            mensagem = nfSe.getMensagem().getCodigo() + " - " + nfSe.getMensagem().getDescricao();
+        }
+
+        if (nfSe.getObservacao() != null && !nfSe.getObservacao().isEmpty()) {
+            if (mensagem != null) {
+                mensagem = mensagem + " " + nfSe.getObservacao();
+            } else {
+                mensagem = nfSe.getObservacao();
+            }
+        }
+
+        if (additionalMessage != null && !additionalMessage.isEmpty()) {
+            if (mensagem != null) {
+                mensagem = mensagem + " " + additionalMessage;
+            } else {
+                mensagem = additionalMessage;
+            }
+        }
+        return mensagem;
     }
 }
