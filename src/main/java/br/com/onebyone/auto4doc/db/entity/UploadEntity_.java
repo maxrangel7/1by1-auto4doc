@@ -29,6 +29,8 @@ public class UploadEntity_ {
     public static volatile SingularAttribute<UploadEntity, String> ordemServico;
     public static volatile SingularAttribute<UploadEntity, String> ordemServicoLinha;
     public static volatile SingularAttribute<UploadEntity, Boolean> editable;
+    public static volatile SingularAttribute<UploadEntity, String> indEditar;
+    public static volatile SingularAttribute<UploadEntity, String> indExcluir;
 
 
     public static final String ID = "id";
@@ -49,5 +51,7 @@ public class UploadEntity_ {
     public static final String ORDEM_SERVICO = "ordemServico";
     public static final String ORDEM_SERVICO_LINHA = "ordemServicoLinha";
     public static final String EDITABLE = "editable";
+    public static final String IND_EDITAR = "indEditar";
+    public static final String IND_EXCLUIR = "indExcluir";
 }
 
