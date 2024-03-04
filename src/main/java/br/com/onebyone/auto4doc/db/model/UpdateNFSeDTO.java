@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 public class UpdateNFSeDTO {
     private String status;
     private String codigoMensagem;
+    private String descricaoMensagem;
     private String observacao;
     private LocalDateTime dhPrevisaoPagamento;
     private String indBaixado;

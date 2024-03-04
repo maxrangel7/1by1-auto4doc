@@ -249,28 +249,41 @@ public class NFSeService {
         if (nfseToUpdate.getStatus() != null) {
             nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         }
+
+        boolean customMessage = false;
+        if (nfseToUpdate.getCodigoMensagem() != null) {
+            MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
+            nfSeEntity.setMensagem(mensagemEntity);
+            if (nfseToUpdate.getCodigoMensagem().equals("999")) customMessage = true;
+        }
+
         nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
         nfSeEntity.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
+
         if (nfseToUpdate.getIndIntegrado() != null) {
             nfSeEntity.setIndIntegrado(nfseToUpdate.getIndIntegrado());
         } else {
             nfSeEntity.setIndIntegrado("S");
         }
-        if (nfseToUpdate.getCodigoMensagem() != null) {
-            MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
-            nfSeEntity.setMensagem(mensagemEntity);
+
+        String observacao = buildUploadMessage(nfSeEntity);
+        if (customMessage) {
+            if (nfseToUpdate.getDescricaoMensagem() != null)
+                observacao = observacao.replace("{0}", nfseToUpdate.getDescricaoMensagem());
         }
 
         UploadEntity upload = nfSeEntity.getUpload();
         if (upload != null) {
             upload.setSituacao(nfSeEntity.getStatus());
-            upload.setObservacao(buildUploadMessage(nfSeEntity));
+            upload.setObservacao(observacao);
             upload.setDhPrevisaoPagamento(nfSeEntity.getDhPrevisaoPagamento());
             upload.setMensagem(nfSeEntity.getMensagem());
             if (!nfSeEntity.getStatus().name().equals("REJECTED")) {
                 upload.setEditable(false);
+                upload.setIndEditar("N");
             } else {
                 upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
+                upload.setIndEditar(nfSeEntity.getMensagem().getCodigo().equals("207") ? "N" : "S");
             }
             uploadService.saveUploadData(upload);
         }
@@ -295,7 +308,7 @@ public class NFSeService {
                     Long id = (long) row.getCell(0).getNumericCellValue();
 
                     // Invoice status
-                    UploadStatus status = UploadStatus.forLabel(row.getCell(27).getStringCellValue());
+                    UploadStatus status = UploadStatus.forLabel(row.getCell(28).getStringCellValue());
                     if (status == null) continue;
 
                     // Pedido
@@ -312,7 +325,7 @@ public class NFSeService {
 
                     // Codigo Mensagem
                     String codigoMensagem = null;
-                    Cell cellCodigoMensagem = row.getCell(28);
+                    Cell cellCodigoMensagem = row.getCell(29);
                     if (cellCodigoMensagem != null && cellCodigoMensagem.getCellType() != CellType.BLANK) {
                         if (cellCodigoMensagem.getCellType() == CellType.NUMERIC) {
                             int intPart = (int) cellCodigoMensagem.getNumericCellValue();
@@ -324,7 +337,7 @@ public class NFSeService {
 
                     // Invoice comment
                     String observacao = null;
-                    Cell cellObservacao = row.getCell(29);
+                    Cell cellObservacao = row.getCell(30);
                     if (cellObservacao != null && cellObservacao.getCellType() != CellType.BLANK) {
                         if (cellObservacao.getCellType() == CellType.NUMERIC) {
                             int intPart = (int) cellObservacao.getNumericCellValue();
@@ -336,7 +349,7 @@ public class NFSeService {
 
                     // Invoice comment
                     LocalDateTime dhPrevisaoPagamento = null;
-                    Cell cellDhPrevisaoPagamento = row.getCell(30);
+                    Cell cellDhPrevisaoPagamento = row.getCell(31);
                     if (cellDhPrevisaoPagamento != null && cellDhPrevisaoPagamento.getCellType() != CellType.BLANK) {
                         dhPrevisaoPagamento = cellDhPrevisaoPagamento.getLocalDateTimeCellValue();
                     }
