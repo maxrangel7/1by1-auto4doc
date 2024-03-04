@@ -67,8 +67,14 @@ public class ProtocolPdfGenerator {
                     "Numero: " + nfseNumero + "\n" +
                     "Série: " + nfseSerie + "\n" +
                     "Emissão: " + (nfseDhEmissao == null ? "" : nfseDhEmissao.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))) + "\n" +
-                    "Tomador: " + tomador;
-
+                    "Tomador: " + tomador +
+                    "\n" +
+                    "\n" +
+                    "Esse protocolo apenas confirma a recepção do documento " +
+                    "\n" +
+                    "pelo Portal." +
+                    "\n" +
+                    "Acompanhe a evolução da situação do documento no painel.";
 
             for (String line : textNL.split("\n")) {
                 contentStream.showText(line);
