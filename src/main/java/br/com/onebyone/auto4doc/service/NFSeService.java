@@ -255,6 +255,8 @@ public class NFSeService {
             MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
             nfSeEntity.setMensagem(mensagemEntity);
             if (nfseToUpdate.getCodigoMensagem().equals("999")) customMessage = true;
+        } else {
+            nfSeEntity.setMensagem(null);
         }
 
         nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
@@ -268,8 +270,10 @@ public class NFSeService {
 
         String observacao = buildUploadMessage(nfSeEntity);
         if (customMessage) {
-            if (nfseToUpdate.getDescricaoMensagem() != null)
+            if (nfseToUpdate.getDescricaoMensagem() != null) {
                 observacao = observacao.replace("{0}", nfseToUpdate.getDescricaoMensagem());
+                nfSeEntity.setObservacao(observacao);
+            }
         }
 
         UploadEntity upload = nfSeEntity.getUpload();
@@ -282,8 +286,10 @@ public class NFSeService {
                 upload.setEditable(false);
                 upload.setIndEditar("N");
             } else {
-                upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
-                upload.setIndEditar(nfSeEntity.getMensagem().getCodigo().equals("207") ? "N" : "S");
+                if (nfSeEntity.getMensagem() != null) {
+                    upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
+                    upload.setIndEditar(nfSeEntity.getMensagem().getCodigo().equals("207") ? "N" : "S");
+                }
             }
             uploadService.saveUploadData(upload);
         }
