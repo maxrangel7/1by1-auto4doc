@@ -29,5 +29,6 @@ public class City3548708Dictionary {
     public static final String ISS_RETIDO = "iss a reter:";
     public static final String OUTRAS_INFORMACOES = "observacoes";
     public static final String CANCELADA = "foi cancelada em";
-    public static final String PEDIDO = "pedido";
+    public static final String ORDEM_COMPRA = "ordem compra";
+    public static final String ORDEM_COMPRA_LINHA = "linha";
 }
