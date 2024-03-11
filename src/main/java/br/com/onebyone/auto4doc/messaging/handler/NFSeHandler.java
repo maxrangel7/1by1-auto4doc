@@ -20,7 +20,7 @@ public class NFSeHandler {
                                              EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
 
-        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio")).collect(Collectors.toList());
+        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse")).collect(Collectors.toList());
 //        if (potentialContent.isEmpty()) {
 //            potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("municipio")).collect(Collectors.toList());
 //        }
@@ -28,7 +28,7 @@ public class NFSeHandler {
         for (String line : potentialContent) {
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
                 if (line.startsWith(label)) {
-                    String city = line.substring(label.length()).trim();
+                    String city = label.equals("danfse") ? "danfse" : line.substring(label.length()).trim();
                     AvailableCities availableCity = AvailableCities.getCity(city);
                     if (availableCity == null) {
                         throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");

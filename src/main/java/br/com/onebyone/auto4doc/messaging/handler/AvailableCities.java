@@ -23,7 +23,8 @@ public enum AvailableCities {
     CABO_SANTO_AGOSTINHO("Cabo de Santo Agostinho", "2602902", "26", new City2602902Handler()),
     CACHOEIRA_MINAS("Cachoeira de Minas", "3109709", "31", new City3109709Handler()),
     LORENA("Lorena", "3527207", "35", new City3527207Handler()),
-    LAURO_FREITAS("Lauro de Freitas", "2919207", "29", new City2919207Handler());
+    LAURO_FREITAS("Lauro de Freitas", "2919207", "29", new City2919207Handler()),
+    DANFSE("DANFSe", "9999999", "99", new DANFSeHandler());
 
     private final String name;
     private final String cityCode;
