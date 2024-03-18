@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3548708Dictionary;
+import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -116,17 +117,10 @@ public class City3548708Handler implements CityHandler {
                 int line = i + 1;
                 while (!(TextSimilarityComparator.findSimilarity(City3548708Dictionary.SERVICO, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
                     // Get ordem compra
-                    String normalizeString = normalizeString(content.get(line));
-                    if (normalizeString.contains(City3548708Dictionary.ORDEM_COMPRA)) {
-                        int startIndexCompra = normalizeString.indexOf(City3548708Dictionary.ORDEM_COMPRA) + City3548708Dictionary.ORDEM_COMPRA.length();
-                        int endIndexCompra = normalizeString.indexOf(City3548708Dictionary.ORDEM_COMPRA_LINHA) - 1;
-                        String ordemCompra = endIndexCompra < 0 ? normalizeString.substring(startIndexCompra) : normalizeString.substring(startIndexCompra, endIndexCompra);
-                        nfse.setOrdemServico(ordemCompra);
-
-                        if (normalizeString.contains(City3548708Dictionary.ORDEM_COMPRA_LINHA)) {
-                            String linha = getLinha(normalizeString);
-                            nfse.setOrdemServicoLinha(linha);
-                        }
+                    OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
+                    if (ordemCompra != null){
+                        nfse.setOrdemServico(ordemCompra.getNumero());
+                        nfse.setOrdemServicoLinha(ordemCompra.getLinha());
                     }
 
                     discriminacao.append(content.get(line));
@@ -252,16 +246,6 @@ public class City3548708Handler implements CityHandler {
                         AvailableCities.SAO_BERNARDO_CAMPO.getName(),
                         AvailableCities.SAO_BERNARDO_CAMPO.getUf(),
                         null));
-    }
-
-    private static String getLinha(String text) {
-        int startIndexLinha = text.indexOf(City3548708Dictionary.ORDEM_COMPRA_LINHA) + City3548708Dictionary.ORDEM_COMPRA_LINHA.length();
-        String resultLinha1 = text.substring(startIndexLinha);
-        String resultLinha2 = resultLinha1.replaceAll("[^a-zA-Z0-9 ]", "");
-        String resultLinha3 = resultLinha2.replaceAll("^\\s*", "");
-
-        int endIndex = resultLinha3.indexOf(" ");
-        return endIndex < 0 ? resultLinha3 : resultLinha3.substring(0,resultLinha3.indexOf(" "));
     }
 
 }

@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City2919207Dictionary;
+import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -116,10 +117,13 @@ public class City2919207Handler implements CityHandler {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
                 while (!(TextSimilarityComparator.findSimilarity(City2919207Dictionary.VALOR_TOTAL_NOTA, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
-                    if (normalizeString(content.get(line)).startsWith(City2919207Dictionary.PEDIDO)) {
-                        String[] strings = normalizeString(content.get(line)).split(":");
-                        nfse.setOrdemServico(strings[1]);
+                    // Get ordem compra
+                    OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
+                    if (ordemCompra != null){
+                        nfse.setOrdemServico(ordemCompra.getNumero());
+                        nfse.setOrdemServicoLinha(ordemCompra.getLinha());
                     }
+
                     discriminacao.append(content.get(line));
                     discriminacao.append("\n");
                     indexVisited.add(line);

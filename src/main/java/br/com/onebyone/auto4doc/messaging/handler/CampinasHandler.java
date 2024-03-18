@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.CampinasDictionary;
+import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -148,6 +149,14 @@ public class CampinasHandler implements CityHandler {
                 while (TextSimilarityComparator.findSimilarity(CampinasDictionary.TRIBUTAVEL, normalizeString(content.get(i + count))) < THRESHOLD_COMPARISON) {
                     if (count == 0) count = 1;
                     builder.append(content.get(i + count));
+
+                    // Get ordem compra
+                    OrdemCompra ordemCompra = getOrdemCompra(content.get(i + count));
+                    if (ordemCompra != null){
+                        nfse.setOrdemServico(ordemCompra.getNumero());
+                        nfse.setOrdemServicoLinha(ordemCompra.getLinha());
+                    }
+
                     if (TextSimilarityComparator.findSimilarity(CampinasDictionary.ISS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.ISS)) {
                         String[] issLine = normalizedContent.split(" ");
                         nfse.setValorPis(convertValueToDouble(issLine[issLine.length - 1]));

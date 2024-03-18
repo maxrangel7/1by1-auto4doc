@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3132404Dictionary;
+import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -117,10 +118,13 @@ public class City3132404Handler implements CityHandler {
             if ((TextSimilarityComparator.findSimilarity(City3132404Dictionary.OUTRAS_INFORMACOES, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City3132404Dictionary.DISCRIMINACAO_SERVICOS)) {
                 int line = i + 1;
                 while (!(TextSimilarityComparator.findSimilarity(City3132404Dictionary.OUTRAS_INFORMACOES_LIMITE, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
-                    if (TextSimilarityComparator.findSimilarity(City3132404Dictionary.PEDIDO, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String[] strings = normalizeString(content.get(line)).split(":");
-                        nfse.setOrdemServico(strings[1]);
+                    // Get ordem compra
+                    OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
+                    if (ordemCompra != null){
+                        nfse.setOrdemServico(ordemCompra.getNumero());
+                        nfse.setOrdemServicoLinha(ordemCompra.getLinha());
                     }
+
                     indexVisited.add(line);
                     line++;
                 }

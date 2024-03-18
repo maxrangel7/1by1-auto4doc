@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3138203Dictionary;
+import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -190,22 +191,27 @@ public class City3138203Handler implements CityHandler {
                 indexVisited.add(i + 1);
             }
 
-/*
             if (TextSimilarityComparator.findSimilarity(City3138203Dictionary.OUTRAS_INFORMACOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3138203Dictionary.OUTRAS_INFORMACOES)) {
-                int localIndex = i + 1;
-                while (localIndex < content.size()) {
-                    indexVisited.add(localIndex);
-                    String normalized = ConvertValues.normalizeString(content.get(localIndex));
-                    if (normalized.contains(City3138203Dictionary.CANCELADA)) {
-                        nfse.setCancelada("S");
-                        break;
-                    }
-                    indexVisited.add(localIndex);
-                    localIndex++;
-                }
                 indexVisited.add(i);
+
+                StringBuilder discriminacao = new StringBuilder();
+                int line = i + 1;
+                while (!(TextSimilarityComparator.findSimilarity(City3138203Dictionary.OUTRAS_INFORMACOES_LIMITE, normalizeString(content.get(line)).split(" = ")[0]) > THRESHOLD_COMPARISON)) {
+                    // Get ordem compra
+                    OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
+                    if (ordemCompra != null){
+                        nfse.setOrdemServico(ordemCompra.getNumero());
+                        nfse.setOrdemServicoLinha(ordemCompra.getLinha());
+                    }
+
+                    discriminacao.append(content.get(line));
+                    discriminacao.append("\n");
+                    indexVisited.add(line);
+                    line++;
+                }
+                nfse.setDescricao(discriminacao.toString());
             }
-*/
+
         }
 
         if (isInvoice) {

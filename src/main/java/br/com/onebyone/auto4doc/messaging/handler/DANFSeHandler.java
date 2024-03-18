@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.DANFSeDictionary;
+import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -238,14 +239,11 @@ public class DANFSeHandler implements CityHandler {
             }
 
             if (normalizedContent.contains(DANFSeDictionary.ORDEM_COMPRA)) {
-                int startIndexCompra = normalizedContent.indexOf("compra") + "compra".length();
-                int endIndexCompra = normalizedContent.indexOf("linha") - 1;
-                String ordemCompra = endIndexCompra < 0 ? normalizedContent.substring(startIndexCompra) : normalizedContent.substring(startIndexCompra, endIndexCompra);
-                nfse.setOrdemServico(ordemCompra);
-
-                if (normalizedContent.contains("linha")) {
-                    String linha = getLinha(normalizedContent);
-                    nfse.setOrdemServicoLinha(linha);
+                // Get ordem compra
+                OrdemCompra ordemCompra = getOrdemCompra(normalizedContent);
+                if (ordemCompra != null){
+                    nfse.setOrdemServico(ordemCompra.getNumero());
+                    nfse.setOrdemServicoLinha(ordemCompra.getLinha());
                 }
             }
         }

@@ -26,6 +26,6 @@ public class City3138203Dictionary {
     public static final String VALOR_ISS = "iss retido(r$)";
     public static final String ISS_RETIDO = "iss reter";
     public static final String OUTRAS_INFORMACOES = "observacoes";
+    public static final String OUTRAS_INFORMACOES_LIMITE = "tributos federais";
     public static final String CANCELADA = "foi cancelada em";
-    public static final String OS = "os grp ";
 }

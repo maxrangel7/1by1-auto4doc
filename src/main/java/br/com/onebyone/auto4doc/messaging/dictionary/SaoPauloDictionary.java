@@ -25,6 +25,4 @@ public class SaoPauloDictionary {
     public static final String VALOR_ISS = "valor iss (r$)";
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String CANCELADA = "foi cancelada em";
-    public static final String ORDEM_COMPRA = "ordem de compra";
-    public static final String ORDEM_COMPRA_LINHA = "linha";
 }
