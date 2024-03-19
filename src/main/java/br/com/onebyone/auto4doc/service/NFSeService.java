@@ -313,75 +313,108 @@ public class NFSeService {
                     // Row ID
                     Long id = (long) row.getCell(0).getNumericCellValue();
 
-                    // Invoice status
-                    UploadStatus status = UploadStatus.forLabel(row.getCell(28).getStringCellValue());
-                    if (status == null) continue;
+                    Optional<NFSeEntity> nfSeEntityOptional = nfSeRepository.findById(id);
+                    if (nfSeEntityOptional.isPresent()) {
+                        boolean changedRecord = false;
+                        NFSeEntity nfSeEntity = nfSeEntityOptional.get();
 
-                    // Pedido
-                    String pedido = null;
-                    Cell cellPedido = row.getCell(26);
-                    if (cellPedido != null && cellPedido.getCellType() != CellType.BLANK) {
-                        if (cellPedido.getCellType() == CellType.NUMERIC) {
-                            int intPart = (int) cellPedido.getNumericCellValue();
-                            pedido = String.valueOf(intPart);
-                        } else if (cellPedido.getCellType() == CellType.STRING) {
-                            pedido = cellPedido.getStringCellValue();
-                        }
-                    }
-
-                    // Codigo Mensagem
-                    String codigoMensagem = null;
-                    Cell cellCodigoMensagem = row.getCell(29);
-                    if (cellCodigoMensagem != null && cellCodigoMensagem.getCellType() != CellType.BLANK) {
-                        if (cellCodigoMensagem.getCellType() == CellType.NUMERIC) {
-                            int intPart = (int) cellCodigoMensagem.getNumericCellValue();
-                            codigoMensagem = String.valueOf(intPart);
-                        } else if (cellCodigoMensagem.getCellType() == CellType.STRING) {
-                            codigoMensagem = cellCodigoMensagem.getStringCellValue();
-                        }
-                    }
-
-                    // Invoice comment
-                    String observacao = null;
-                    Cell cellObservacao = row.getCell(30);
-                    if (cellObservacao != null && cellObservacao.getCellType() != CellType.BLANK) {
-                        if (cellObservacao.getCellType() == CellType.NUMERIC) {
-                            int intPart = (int) cellObservacao.getNumericCellValue();
-                            observacao = String.valueOf(intPart);
-                        } else if (cellObservacao.getCellType() == CellType.STRING) {
-                            observacao = cellObservacao.getStringCellValue();
-                        }
-                    }
-
-                    // Invoice comment
-                    LocalDateTime dhPrevisaoPagamento = null;
-                    Cell cellDhPrevisaoPagamento = row.getCell(31);
-                    if (cellDhPrevisaoPagamento != null && cellDhPrevisaoPagamento.getCellType() != CellType.BLANK) {
-                        dhPrevisaoPagamento = cellDhPrevisaoPagamento.getLocalDateTimeCellValue();
-                    }
-
-                    Optional<NFSeEntity> optionalNFSe = nfSeRepository.findById(id);
-                    if (optionalNFSe.isPresent()) {
-                        NFSeEntity nfSeEntity = optionalNFSe.get();
-                        if (!nfSeEntity.getStatus().equals(status)) {
-                            MensagemEntity mensagem = null;
-                            if (codigoMensagem != null && !codigoMensagem.isEmpty()) {
-                                mensagem = mensagemService.get(codigoMensagem);
-                            }
-
-                            nfSeEntity.setOrdemServico(pedido);
+                        // Invoice status
+                        UploadStatus status = UploadStatus.forLabel(row.getCell(28).getStringCellValue());
+                        if (status != null && !nfSeEntity.getStatus().equals(status)) {
                             nfSeEntity.setStatus(status);
-                            nfSeEntity.setMensagem(mensagem);
-                            nfSeEntity.setObservacao(observacao);
-                            nfSeEntity.setDhPrevisaoPagamento(dhPrevisaoPagamento);
+                            changedRecord = true;
+                        }
 
+                        // Ordem servico
+                        String ordemServico = null;
+                        Cell cellOrdemServico = row.getCell(26);
+                        if (cellOrdemServico != null && cellOrdemServico.getCellType() != CellType.BLANK) {
+                            if (cellOrdemServico.getCellType() == CellType.NUMERIC) {
+                                int intPart = (int) cellOrdemServico.getNumericCellValue();
+                                ordemServico = String.valueOf(intPart);
+                            } else if (cellOrdemServico.getCellType() == CellType.STRING) {
+                                ordemServico = cellOrdemServico.getStringCellValue();
+                            }
+                        }
+                        if (this.notEqual(nfSeEntity.getOrdemServico(), ordemServico)){
+                            nfSeEntity.setOrdemServico(ordemServico);
+                            nfSeEntity.setIndIntegrado("N");
+                            changedRecord = true;
+                        }
+
+                        // Ordem servico linha
+                        String ordemServicoLinha = null;
+                        Cell cellOrdemServicoLinha = row.getCell(27);
+                        if (cellOrdemServicoLinha != null && cellOrdemServicoLinha.getCellType() != CellType.BLANK) {
+                            if (cellOrdemServicoLinha.getCellType() == CellType.NUMERIC) {
+                                int intPart = (int) cellOrdemServicoLinha.getNumericCellValue();
+                                ordemServicoLinha = String.valueOf(intPart);
+                            } else if (cellOrdemServicoLinha.getCellType() == CellType.STRING) {
+                                ordemServicoLinha = cellOrdemServicoLinha.getStringCellValue();
+                            }
+                        }
+                        if (this.notEqual(nfSeEntity.getOrdemServicoLinha(), ordemServicoLinha)){
+                            nfSeEntity.setOrdemServicoLinha(ordemServicoLinha);
+                            nfSeEntity.setIndIntegrado("N");
+                            changedRecord = true;
+                        }
+
+                        // Message
+                        String codigoMensagem = null;
+                        Cell cellCodigoMensagem = row.getCell(29);
+                        if (cellCodigoMensagem != null && cellCodigoMensagem.getCellType() != CellType.BLANK) {
+                            if (cellCodigoMensagem.getCellType() == CellType.NUMERIC) {
+                                int intPart = (int) cellCodigoMensagem.getNumericCellValue();
+                                codigoMensagem = String.valueOf(intPart);
+                            } else if (cellCodigoMensagem.getCellType() == CellType.STRING) {
+                                codigoMensagem = cellCodigoMensagem.getStringCellValue();
+                            }
+                        }
+                        MensagemEntity mensagem = null;
+                        if (codigoMensagem != null && !codigoMensagem.isEmpty()) {
+                            mensagem = mensagemService.get(codigoMensagem);
+                        }
+                        if (this.notEqual(nfSeEntity.getMensagem(), mensagem)){
+                            nfSeEntity.setMensagem(mensagem);
+                            changedRecord = true;
+                        }
+
+                        // Invoice comment
+                        String observacao = null;
+                        Cell cellObservacao = row.getCell(30);
+                        if (cellObservacao != null && cellObservacao.getCellType() != CellType.BLANK) {
+                            if (cellObservacao.getCellType() == CellType.NUMERIC) {
+                                int intPart = (int) cellObservacao.getNumericCellValue();
+                                observacao = String.valueOf(intPart);
+                            } else if (cellObservacao.getCellType() == CellType.STRING) {
+                                observacao = cellObservacao.getStringCellValue();
+                            }
+                        }
+                        if (this.notEqual(nfSeEntity.getObservacao(), observacao)){
+                            nfSeEntity.setObservacao(observacao);
+                            changedRecord = true;
+                        }
+
+                        // Payment forecast
+                        LocalDateTime dhPrevisaoPagamento = null;
+                        Cell cellDhPrevisaoPagamento = row.getCell(31);
+                        if (cellDhPrevisaoPagamento != null && cellDhPrevisaoPagamento.getCellType() != CellType.BLANK) {
+                            dhPrevisaoPagamento = cellDhPrevisaoPagamento.getLocalDateTimeCellValue();
+                        }
+                        if (this.notEqual(nfSeEntity.getDhPrevisaoPagamento(), dhPrevisaoPagamento)){
+                            nfSeEntity.setDhPrevisaoPagamento(dhPrevisaoPagamento);
+                            changedRecord = true;
+                        }
+
+                        if (changedRecord) {
                             UploadEntity upload = nfSeEntity.getUpload();
                             if (upload != null) {
-                                upload.setOrdemServico(pedido);
-                                upload.setSituacao(status);
+                                upload.setOrdemServico(nfSeEntity.getOrdemServico());
+                                upload.setOrdemServicoLinha(nfSeEntity.getOrdemServicoLinha());
+                                upload.setSituacao(nfSeEntity.getStatus());
                                 upload.setObservacao(buildUploadMessage(nfSeEntity));
-                                upload.setMensagem(mensagem);
-                                upload.setDhPrevisaoPagamento(dhPrevisaoPagamento);
+                                upload.setMensagem(nfSeEntity.getMensagem());
+                                upload.setDhPrevisaoPagamento(nfSeEntity.getDhPrevisaoPagamento());
 
                                 uploadService.saveUploadData(upload);
                             }
@@ -429,5 +462,9 @@ public class NFSeService {
         NFSeEntity nfse = findById(id);
         nfse.setIndBaixado("S");
         nfSeRepository.save(nfse);
+    }
+
+    private boolean notEqual(Object obj1, Object obj2) {
+        return !Objects.equals(obj1, obj2);
     }
 }
