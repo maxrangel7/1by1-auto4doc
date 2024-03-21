@@ -416,6 +416,11 @@ public class NFSeService {
                                 upload.setMensagem(nfSeEntity.getMensagem());
                                 upload.setDhPrevisaoPagamento(nfSeEntity.getDhPrevisaoPagamento());
 
+                                if (nfSeEntity.getStatus().name().equals("ACCEPTED")) {
+                                    upload.setIndExcluir("N");
+                                    upload.setIndEditar("N");
+                                    upload.setEditable(false);
+                                }
                                 uploadService.saveUploadData(upload);
                             }
                             nfSeRepository.save(nfSeEntity);
