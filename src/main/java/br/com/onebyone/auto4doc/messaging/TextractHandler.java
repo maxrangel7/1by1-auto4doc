@@ -116,7 +116,7 @@ public class TextractHandler {
         if (!listInvoices.isEmpty()) {
             NFSeEntity savedInvoice = listInvoices.get(0);
 
-            uploadEntity.setSituacao(savedInvoice.getStatus());
+            uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setMensagem(savedInvoice.getMensagem());
             uploadEntity.setObservacao(buildUploadMessage(savedInvoice,
                     "Nota recepcionada em " + savedInvoice.getDhRecepcao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) + "."));
