@@ -17,21 +17,17 @@ public class DANFSeDictionary {
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido nfs-e";
     public static final String TOTAIS_APROXIMADO_TRIBUTOS = "totais aproximados tributos";
     public static final String DISCRIMINACAO_SERVICOS = "descricao servico";
-    public static final String TRIBUTACAO_MUNICIPAL = "tributacao municipal";
-    public static final String TRIBUTACAO_FEDERAL = "tributacao federal";
     public static final String PIS = "pis";
     public static final String COFINS = "cofins";
     public static final String INSS = "cp";
     public static final String IR = "irrf";
     public static final String CSLL = "csll";
-    public static final String CODIGO_SERVICO_NACIONAL = "codigo tributacao nacional";
-    public static final String CODIGO_SERVICO_MUNICIPAL = "codigo tributacao municipal";
+    public static final String CODIGO_SERVICO_NACIONAL = "codigo de tributacao nacional";
+    public static final String CODIGO_SERVICO_MUNICIPAL = "codigo de tributacao municipal";
     public static final String VALOR_TOTAL_DEDUCOES = "total deducoes/reducoes";
     public static final String BASE_CALCULO = "bc issqn";
     public static final String ALIQUOTA_ISSQN = "aliquota aplicada";
     public static final String VALOR_ISS = "issqn apurado";
     public static final String OUTRAS_INFORMACOES = "informacoes complementares";
-    public static final String ORDEM_COMPRA = "pedido";
-    public static final String ORDEM_COMPRA_LINHA = "linha";
     public static final String CANCELADA = "foi cancelada em";
 }
