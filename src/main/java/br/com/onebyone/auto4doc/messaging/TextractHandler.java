@@ -159,7 +159,8 @@ public class TextractHandler {
 
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setMensagem(mensagem);
-                uploadEntity.setObservacao(mensagem.getDescricao());
+                uploadEntity.setObservacao(buildUploadMessage(nfse,null));
+
                 uploadEntity.setIndExcluir("N");
             }
 
