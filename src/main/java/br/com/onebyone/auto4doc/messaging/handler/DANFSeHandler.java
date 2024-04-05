@@ -190,6 +190,7 @@ public class DANFSeHandler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CODIGO_SERVICO_NACIONAL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.CODIGO_SERVICO_NACIONAL)) {
                 nfse.setServico(content.get(i + 4).split(" ")[0]);
+                nfse.setServicoLC116(content.get(i + 4).split(" ")[0].substring(0,5));
                 indexVisited.add(i + 4);
                 continue;
             }

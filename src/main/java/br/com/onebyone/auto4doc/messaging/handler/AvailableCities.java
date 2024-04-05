@@ -24,7 +24,9 @@ public enum AvailableCities {
     CACHOEIRA_MINAS("Cachoeira de Minas", "3109709", "31", new City3109709Handler()),
     LORENA("Lorena", "3527207", "35", new City3527207Handler()),
     LAURO_FREITAS("Lauro de Freitas", "2919207", "29", new City2919207Handler()),
-    DANFSE("DANFSe", "9999999", "99", new DANFSeHandler());
+    DANFSE("DANFSe", "9999999", "99", new DANFSeHandler()),
+    BARUERI("Barueri", "3505708", "SP", new PatternEISSHandler()),
+    SAO_CAETANO_SUL("São Caetano do Sul", "3548807", "SP", new PatternGinfesHandler());
 
     private final String name;
     private final String cityCode;
