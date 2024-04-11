@@ -28,7 +28,5 @@ public class City3513801Dictionary {
     public static final String ISS_RETIDO = "(-) iss retido";
     public static final String OUTRAS_INFORMACOES = "observacoes";
     public static final String CANCELADA = "foi cancelada em";
-    public static final String OS = "os grp ";
     public static final String LOCAO_PRESTACAO = "Local Prestacao";
-
 }
