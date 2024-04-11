@@ -12,6 +12,7 @@ public enum AvailableCities {
     CAIEIRAS("Caieiras","3509007", "35", new City3509007Handler()),
     CAMPINAS("Campinas","3509502", "35", new CampinasHandler()),
     DIADEMA("Diadema","3513801", "35", new City3513801Handler()),
+    //DIADEMA("Diadema","3513801", "35", new PatternGinfesHandler()),
     SAO_BERNARDO_CAMPO("São Bernardo do Campo","3548708", "35", new City3548708Handler()),
     SANTO_ANDRE("Santo Andre","3547809", "35", new City3547809Handler()),
     CAMPO_GRANDE("Campo Grande","5002704", "50", new City5002704Handler()),
@@ -26,7 +27,9 @@ public enum AvailableCities {
     LAURO_FREITAS("Lauro de Freitas", "2919207", "29", new City2919207Handler()),
     DANFSE("DANFSe", "9999999", "99", new DANFSeHandler()),
     BARUERI("Barueri", "3505708", "SP", new PatternEISSHandler()),
-    SAO_CAETANO_SUL("São Caetano do Sul", "3548807", "SP", new PatternGinfesHandler());
+    //SAO_CAETANO_SUL("São Caetano do Sul", "3548807", "SP", new PatternGinfesHandler());
+    SAO_CAETANO_SUL("São Caetano do Sul", "3548807", "SP", new City3548807Handler()),
+    DESCALVADO("Descalvado", "3513702", "SP", new City3513702Handler());
 
     private final String name;
     private final String cityCode;
