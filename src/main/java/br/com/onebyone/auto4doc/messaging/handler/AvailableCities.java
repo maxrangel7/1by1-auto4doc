@@ -29,7 +29,10 @@ public enum AvailableCities {
     BARUERI("Barueri", "3505708", "SP", new PatternEISSHandler()),
     //SAO_CAETANO_SUL("São Caetano do Sul", "3548807", "SP", new PatternGinfesHandler());
     SAO_CAETANO_SUL("São Caetano do Sul", "3548807", "SP", new City3548807Handler()),
-    DESCALVADO("Descalvado", "3513702", "SP", new City3513702Handler());
+    DESCALVADO("Descalvado", "3513702", "SP", new City3513702Handler()),
+    POUSO_ALEGRE("Pouso Alegre", "3152501", "MG", new City3152501Handler()),
+    BELO_HORIZONTE("Belo Horizonte", "3106200", "MG", new City3106200Handler()),
+    BOTUCATU("Botucatu", "3507506", "SP", new City3507506Handler());
 
     private final String name;
     private final String cityCode;
