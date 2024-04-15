@@ -22,6 +22,7 @@ import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Slf4j
@@ -94,30 +95,27 @@ public class UploadService {
     public ByteArrayOutputStream getProtocolPdf(String id) throws Exception {
         UploadEntity upload = uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
 
-        String _prestador;
-        if (upload.getPrestador() != null) _prestador = upload.getPrestador().getNome();
-        else _prestador = "";
+        String prestador = (upload.getPrestador() != null) ? upload.getPrestador().getNome() : "";
 
-        String _tomador;
-        if (upload.getTomador() != null) _tomador = upload.getTomador().getNome();
-        else _tomador = "";
+        String tomador = (upload.getTomador() != null) ? upload.getTomador().getNome() : "";
 
-        String _serie;
-        if (upload.getSerieNota() != null) _serie = upload.getSerieNota();
-        else _serie = "";
+        String serie = (upload.getSerieNota() != null) ? upload.getSerieNota() : "";
 
-        int lenNomePrestador = Math.min(_prestador.length(), 42);
-        int lenNomeTomador = Math.min(_tomador.length(), 42);
+        int lenNomePrestador = Math.min(prestador.length(), 42);
+        int lenNomeTomador = Math.min(tomador.length(), 42);
+
+        LocalDateTime dhEmissao =
+                LocalDateTime.parse(upload.getProtocolo().substring(0, 14),DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
 
         ProtocolPdfGenerator pdf =
                 ProtocolPdfGenerator.builder()
-                        .prestador(_prestador.substring(0,lenNomePrestador))
+                        .prestador(prestador.substring(0,lenNomePrestador))
                         .numero(upload.getProtocolo())
-                        .dhEmissao(upload.getDataEnvio())
+                        .dhEmissao(dhEmissao)
                         .nfseNumero(upload.getNumeroNota())
-                        .nfseSerie(_serie)
+                        .nfseSerie(serie)
                         .nfseDhEmissao(upload.getDataEmissao())
-                        .tomador(_tomador.substring(0,lenNomeTomador))
+                        .tomador(tomador.substring(0,lenNomeTomador))
                         .build();
 
         return pdf.generatePdfInMemory();
