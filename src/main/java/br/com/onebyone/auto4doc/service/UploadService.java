@@ -104,14 +104,14 @@ public class UploadService {
         int lenNomePrestador = Math.min(prestador.length(), 42);
         int lenNomeTomador = Math.min(tomador.length(), 42);
 
-        LocalDateTime dhEmissao =
+        LocalDateTime dhProtocolo =
                 LocalDateTime.parse(upload.getProtocolo().substring(0, 14),DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
 
         ProtocolPdfGenerator pdf =
                 ProtocolPdfGenerator.builder()
                         .prestador(prestador.substring(0,lenNomePrestador))
                         .numero(upload.getProtocolo())
-                        .dhEmissao(dhEmissao)
+                        .dhEmissao(dhProtocolo)
                         .nfseNumero(upload.getNumeroNota())
                         .nfseSerie(serie)
                         .nfseDhEmissao(upload.getDataEmissao())
