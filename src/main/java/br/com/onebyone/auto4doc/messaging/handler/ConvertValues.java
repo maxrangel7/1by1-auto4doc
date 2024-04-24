@@ -20,18 +20,17 @@ public class ConvertValues {
     }
 
     public static double convertValueToDouble(String input, int numberDecimalPlaces) {
-        int[] divider = {10, 100 , 1000, 10000 , 100000};
+        int[] divider = {1, 10, 100 , 1000, 10000 , 100000};
+
         if (input.startsWith("R$")) {
             input = input.replace("R$ ", "");
         }
 
         try {
-            return Double.parseDouble(input.replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / divider[numberDecimalPlaces-1];
+            return Double.parseDouble(input.replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / divider[numberDecimalPlaces];
         } catch (Exception e) {
             log.error(e.getMessage());
             return 0.00;
         }
     }
-
-
 }

@@ -148,7 +148,9 @@ public class TextractHandler {
 
             if (nfse.getServicoLC116() == null) {
                 log.info("Buscar codigo servico LC116");
-                nfse.setServicoLC116(servicoService.getCodigoServicoLC116(nfse.getMunicipio().getCodigo(), nfse.getServico()));
+                if (nfse.getServico() != null) {
+                    nfse.setServicoLC116(servicoService.getCodigoServicoLC116(nfse.getMunicipio().getCodigo(), nfse.getServico()));
+                }
             }
             if (isInvoiceOutOfDate(estabelecimento, prestador, nfse)) {
                 MensagemEntity mensagem = mensagemService.get("207");

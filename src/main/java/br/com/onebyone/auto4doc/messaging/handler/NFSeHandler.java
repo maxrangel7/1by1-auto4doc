@@ -37,7 +37,35 @@ public class NFSeHandler {
                 }
             }
         }
+
+        // Puxadinho factura Argentina
+        List<String> potentialFacturas = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("ovniplast") || it.startsWith("ampacet")).collect(Collectors.toList());
+        for (String lineFactura : potentialFacturas) {
+            for (String label : CommonDictionary.FACTURAS_LABEL) {
+                if (lineFactura.startsWith(label)) {
+                    AvailableCities availableCity = AvailableCities.getCity(label);
+                    if (availableCity == null) {
+                        throw new TextractHandlerException("Diseño de factura no reconocido.");
+                    }
+                    return availableCity.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
+                }
+            }
+        }
+
         return false;
     }
 
+    private static AvailableCities getFactura(List<String> contentLines) {
+        List<String> potentialFacturas = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("ovniplast") || it.startsWith("ampacet")).collect(Collectors.toList());
+        for (String lineFactura : potentialFacturas) {
+            for (String label : CommonDictionary.FACTURAS_LABEL) {
+                if (lineFactura.startsWith(label)) {
+                    String city = lineFactura.substring(label.length()).trim();
+                    AvailableCities availableCity = AvailableCities.getCity(city);
+                    if (availableCity != null) return availableCity;
+                }
+            }
+        }
+        return null;
+    }
 }
