@@ -25,13 +25,21 @@ public class NFSeHandler {
 //            potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("municipio")).collect(Collectors.toList());
 //        }
 
+        int counterPotentialContent = 0;
         for (String line : potentialContent) {
+            counterPotentialContent++;
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
                 if (line.startsWith(label)) {
                     String city = label.equals("danfse") ? "danfse" : line.substring(label.length()).trim();
-                    AvailableCities availableCity = AvailableCities.getCity(city);
+
+                    // Remove UF
+                    String citySemUF = city.split("/")[0];
+
+                    AvailableCities availableCity = AvailableCities.getCity(citySemUF);
                     if (availableCity == null) {
-                        throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
+                        if (counterPotentialContent >= potentialContent.size())
+                            throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
+                        break;
                     }
                     return availableCity.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
                 }

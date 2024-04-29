@@ -36,7 +36,9 @@ public enum AvailableCities {
     COTIA("Cotia", "3513009", "SP", new City3513009Handler()),
     AMPACET("AMPACET", "9000001", "AR", new CityAmpacetHandler()),
     OVNIPLAST("OVNIPLAST", "9000002", "AR", new CityOvniplastHandler()),
-    EMBU_ARTES("Embu das Artes", "3515004", "SP", new City3515004Handler());
+    EMBU_ARTES("Embu das Artes", "3515004", "SP", new City3515004Handler()),
+    GOIANIA("Goiânia", "5208707", "GO", new City5208707Handler()),
+    JARINU("Jarinu", "3525201", "SP", new City3525201Handler());
 
     private final String name;
     private final String cityCode;
