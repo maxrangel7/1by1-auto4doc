@@ -86,6 +86,12 @@ public class TextractHandler {
         log.info(prestador.toString());
         log.info(estabelecimento.toString());
 
+        Optional<PrestadorEntity> optionalPrestador = prestadorService.findById(prestador.getId());
+        if (optionalPrestador.isEmpty()) {
+            log.info("Prestador não existe");
+            prestadorService.save(prestador);
+        }
+
         uploadEntity.setRazaoSocial(estabelecimento.getNome());
         uploadEntity.setPrestador(prestador);
         uploadEntity.setTomador(estabelecimento);
@@ -99,8 +105,10 @@ public class TextractHandler {
 
         Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getId());
         if (optionalEstabelecimento.isEmpty()) {
+            MensagemEntity mensagem = mensagemService.get("003");
+
             uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setObservacao("Estabelecimento não cadastrado");
+            uploadEntity.setObservacao(mensagem.getDescricao() + estabelecimento.getId() + "/" + estabelecimento.getNome());
             uploadEntity.setTomador(null);
             uploadService.saveUploadData(uploadEntity);
             return;
@@ -132,11 +140,6 @@ public class TextractHandler {
             return;
         }
 
-        Optional<PrestadorEntity> optionalPrestador = prestadorService.findById(prestador.getId());
-        if (optionalPrestador.isEmpty()) {
-            log.info("Prestador não existe");
-            prestadorService.save(prestador);
-        }
 
         try {
             if (!isEnableToSend(estabelecimento, nfse, uploadEntity)) return;
