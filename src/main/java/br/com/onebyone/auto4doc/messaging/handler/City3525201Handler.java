@@ -63,7 +63,7 @@ public class City3525201Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(City3525201Dictionary.CODIGO_VERIFICACAO)) {
+            if (TextSimilarityComparator.findSimilarity(City3525201Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3525201Dictionary.CODIGO_VERIFICACAO)) {
                 nfse.setCodigoVerificacao(content.get(i + 1));
                 indexVisited.add(i + 1);
                 continue;
@@ -79,7 +79,7 @@ public class City3525201Handler implements CityHandler{
                         prestador.setId(id);
                         nfse.setPrestador(id);
                     } else if (lineContent.startsWith(City3525201Dictionary.RAZAO_SOCIAL)) {
-                        String[] strings = lineContent.split(":");
+                        String[] strings = content.get(line).split(":");
                         prestador.setNome(strings[1]);
                     }
                     indexVisited.add(line);
@@ -94,8 +94,9 @@ public class City3525201Handler implements CityHandler{
                 int numberOfLines = i + 13;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = normalizeString(content.get(line));
-                    if (TextSimilarityComparator.findSimilarity(City3525201Dictionary.RAZAO_SOCIAL, lineContent) > THRESHOLD_COMPARISON) {
-                        estabelecimento.setNome(content.get(line + 1).replaceAll("^\\s+", ""));
+                    if (lineContent.startsWith(City3525201Dictionary.RAZAO_SOCIAL)) {
+                        String[] strings = content.get(line).split(":");
+                        estabelecimento.setNome(strings[1].replaceAll("^\\s+", ""));
                     } else if (lineContent.startsWith(City3525201Dictionary.CPF_CNPJ)) {
                         String[] strings = lineContent.split(":");
                         String id = strings[1].replaceAll("[^0-9]", "");
@@ -148,7 +149,7 @@ public class City3525201Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3525201Dictionary.ALIQUOTA_ISSQN, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3525201Dictionary.ALIQUOTA_ISSQN)) {
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 4)));
+                nfse.setAliqIss(convertValueToDouble(content.get(i + 4),4));
                 indexVisited.add(i + 4);
                 continue;
             }
@@ -165,7 +166,7 @@ public class City3525201Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(City3525201Dictionary.SERVICO)) {
+            if (TextSimilarityComparator.findSimilarity(City3525201Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3525201Dictionary.SERVICO)) {
                 String[] strings = normalizeString(content.get(i + 1)).split("-");
                 nfse.setServico(strings[0].replaceAll("\\s", ""));
             }
@@ -178,9 +179,9 @@ public class City3525201Handler implements CityHandler{
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.GOIANIA.getCityCode(),
-                        AvailableCities.GOIANIA.getName(),
-                        AvailableCities.GOIANIA.getUf(),
+                        AvailableCities.JARINU.getCityCode(),
+                        AvailableCities.JARINU.getName(),
+                        AvailableCities.JARINU.getUf(),
                         null));
     }
 }
