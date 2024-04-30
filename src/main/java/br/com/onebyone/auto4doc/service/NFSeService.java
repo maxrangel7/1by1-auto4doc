@@ -261,7 +261,7 @@ public class NFSeService {
         }
 
         boolean customMessage = false;
-        if (nfseToUpdate.getCodigoMensagem() != null) {
+        if (nfseToUpdate.getCodigoMensagem() != null && (!nfseToUpdate.getCodigoMensagem().equals("100"))) {
             MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
             nfSeEntity.setMensagem(mensagemEntity);
             if (nfseToUpdate.getCodigoMensagem().equals("999")) customMessage = true;
