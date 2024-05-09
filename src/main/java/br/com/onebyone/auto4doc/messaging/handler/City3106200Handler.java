@@ -214,9 +214,9 @@ public class City3106200Handler implements CityHandler{
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.POUSO_ALEGRE.getCityCode(),
-                        AvailableCities.POUSO_ALEGRE.getName(),
-                        AvailableCities.POUSO_ALEGRE.getUf(),
+                        AvailableCities.BELO_HORIZONTE.getCityCode(),
+                        AvailableCities.BELO_HORIZONTE.getName(),
+                        AvailableCities.BELO_HORIZONTE.getUf(),
                         null));
     }
 }
