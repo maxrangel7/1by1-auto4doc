@@ -5,7 +5,6 @@ public class City3106200Dictionary {
     public static final String NUMERO_NOTA = "n :";
     public static final String DATA_HORA_EMISSAO = "emitida em";
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao";
-    public static final String PRESTADOR_SERVICOS = "";
     public static final String TOMADOR_SERVICOS = "tomador do(s) servico(s)";
     public static final String CPF_CNPJ = "cpf/cnpj:";
     public static final String RAZAO_SOCIAL = "";

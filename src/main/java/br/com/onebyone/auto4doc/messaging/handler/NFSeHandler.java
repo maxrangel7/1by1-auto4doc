@@ -20,7 +20,7 @@ public class NFSeHandler {
                                              EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
 
-        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse")).toList();
+        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse")).collect(Collectors.toList());
 //        if (potentialContent.isEmpty()) {
 //            potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("municipio")).collect(Collectors.toList());
 //        }
@@ -29,6 +29,12 @@ public class NFSeHandler {
         for (String line : potentialContent) {
             counterPotentialContent++;
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
+                for (AvailableCities city : AvailableCities.values()) {
+                    if (line.contains(ConvertValues.normalizeString(city.getName()))) {
+                        return city.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
+                    }
+                }
+
                 if (line.startsWith(label)) {
                     String city = label.equals("danfse") ? "danfse" : line.substring(label.length()).trim();
 
