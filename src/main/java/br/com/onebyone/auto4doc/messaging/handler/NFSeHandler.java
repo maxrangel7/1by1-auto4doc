@@ -20,7 +20,7 @@ public class NFSeHandler {
                                              EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
 
-        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse")).collect(Collectors.toList());
+        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse")).toList();
 //        if (potentialContent.isEmpty()) {
 //            potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("municipio")).collect(Collectors.toList());
 //        }

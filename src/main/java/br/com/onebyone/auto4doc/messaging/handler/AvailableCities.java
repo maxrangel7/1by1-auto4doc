@@ -39,7 +39,8 @@ public enum AvailableCities {
     EMBU_ARTES("Embu das Artes", "3515004", "SP", new City3515004Handler()),
     GOIANIA("Goiânia", "5208707", "GO", new City5208707Handler()),
     JARINU("Jarinu", "3525201", "SP", new City3525201Handler()),
-    PARAISOPOLIS("Paraisópolis", "3147303", "MG", new City3147303Handler());
+    PARAISOPOLIS("Paraisópolis", "3147303", "MG", new City3147303Handler()),
+    SAO_JOSE_DOS_CAMPOS("São José dos Campos", "3549904", "SP", new City3549904Handler());
 
     private final String name;
     private final String cityCode;
