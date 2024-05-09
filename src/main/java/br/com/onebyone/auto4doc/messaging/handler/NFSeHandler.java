@@ -29,6 +29,12 @@ public class NFSeHandler {
         for (String line : potentialContent) {
             counterPotentialContent++;
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
+                for (AvailableCities city : AvailableCities.values()) {
+                    if (line.contains(ConvertValues.normalizeString(city.getName()))) {
+                        return city.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
+                    }
+                }
+
                 if (line.startsWith(label)) {
                     String city = label.equals("danfse") ? "danfse" : line.substring(label.length()).trim();
 

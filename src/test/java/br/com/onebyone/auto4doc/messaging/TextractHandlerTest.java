@@ -366,5 +366,25 @@ public class TextractHandlerTest {
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
 
+    @Test
+    public void testeHandlerSaoJoseDosCampos() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "PREFEITURA DE SÃO JOSÉ DOS CAMPOS\nSECRETARIA DE GESTÃO ADMINISTRATIVA E FINANÇAS\nNota Fiscal de Serviços Eletrônica NFS-e\nPrestador\nDADOS DA NFS-e\nData e Hora de Emissão da NFS-e\nCompetência da NFS-e\nNúmero / Série\nData e Hora do RPS\nNúmero / Série RPS\nCódigo de Verificação\n17/11/2023 16:02:04\n11/2023\n4307 E\n17/11/2023 15:57:44\n1839 / 00000\nrDnFEfRQb\nEMITENTE DA NFS-e\nCPF/CNPJ:\nInscrição Municipal:\n01.760.616/0001-23\n101063\nNome/Razão Social:\nTECMAG PREDITIVA LTDA.\nE-mail:\nEndereço: RUA GUACUI 20 CHÁCARAS REUNIDAS\nMunicípio / País:\nUF:\nCEP:\nTelefone:\nSAO JOSE DOS CAMPOS/BRASIL\nSP\n12238-480\n(\nTOMADOR DO SERVIÇO\nCPF/CNPJ:\nInscrição Municipal:\n59.106.377/0008-49\nNome/Razão Social:\nE-mail:\nMETAGAL INDUSTRIA E COMERCIO LTDA\ninfservicos@metagal.com.br\nEndereço: RUA MECUIO 333 CHACARA EUCLIDES\nMunicípio / País:\nUF:\nCEP:\nTelefone:\nCONCEICAO DOS OUROS / BRASIL\nMG\n37548-000\n3534719129\nDESCRIÇÃO DO SERVICO\nANALISE DE VIBRACAO- EOUIPAMENTOS ROTATIVOS SERVICO DE ANALISE DE VIBRACAO EM ROTA PRE ESTABELEC ; PRPE 3156/23 ;PEDIDO: 0027136 :VENCIMENTO: 13/12/2023\n;REOUISITANTE: REGIVALDO ;TECMAG PREDITIVA ITAU AGENCIA: 1529 CONTA CORRENTE: 35695-6. ;Nao cabe a retençao do CSRF 4,65% (PIS/COFINS/CSLL) segundo\nINSTRUCAO NORMATIVA SRF N 459, DE 17 DE OUTUBRO DE 2004 devido a manutencao feita em carater isolado, como um mero conserto de um bem defeituoso.\nDETALHAMENTO DO SERVIÇO\nCNAE: 662150102 PERITOS DE SEGUROS\nServiço: 1709 PERICIAS, LAUDOS, EXAMES TECNICOS E ANALISES TECNICAS.\nMunicípio da Incidência do ISSQN\nMunicípio / País da Prestação do Serviço\nResponsável pelo recolhimento do ISSQN\nSAO JOSE DOS CAMPOS\nSAO JOSE DOS CAMPOS\nPRESTADOR\nExigibilidade do ISSQN\nSituação do prestador perante o Simples Nacional\nRegime especial de tributação do ISSQN\nExigível\nNÃO OPTANTE\nCALCULO DO ISSQN\nValor Serviço (R$)\nDeduções (R$)\nDesc. Incondicionado (R$)\nBase Cálculo ISSQN (R$)\nAlíquota\nValor ISSQN\n3.750,00\n0,00\n0,00\n3.750,00\n5,000000\n187,50\nRETENÇÕES\nISSQN (R$)\nIRRF (R$)\nPIS (R$)\nCOFINS (R$)\nINSS (R$)\nCSLL (R$)\nOutras Retenções (R$)\n0,00\n56,25\n24,38\n112,50\n0,00\n37,50\n0,00\nVALOR TOTAL DA NOTA\nBase Cálculo ISSQN (R$)\nRetenções (R$)\nDescontos (R$)\nValor Líquido (R$)\n3.750,00\n230,63\n0,00\n3.519,37\nINFORMAÇÕES COMPLEMENTARES\nData de pagamento da NF:\n20/12/2023\nCódigo da Obra:\nNúmero da nota fiscal substituida:\nRegra especial:\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.SAO_JOSE_DOS_CAMPOS.getCityCode(), AvailableCities.SAO_JOSE_DOS_CAMPOS.getName(), AvailableCities.SAO_JOSE_DOS_CAMPOS.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
 
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(new UploadEntity()));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }

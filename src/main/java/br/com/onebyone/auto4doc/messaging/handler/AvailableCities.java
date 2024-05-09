@@ -40,7 +40,8 @@ public enum AvailableCities {
     GOIANIA("Goiânia", "5208707", "GO", new City5208707Handler()),
     JARINU("Jarinu", "3525201", "SP", new City3525201Handler()),
     PARAISOPOLIS("Paraisópolis", "3147303", "MG", new City3147303Handler()),
-    PIRANGUINHO("Piranguinho", "3151008", "MG", new City3151008Handler());
+    PIRANGUINHO("Piranguinho", "3151008", "MG", new City3151008Handler()),
+    SAO_JOSE_DOS_CAMPOS("São José dos Campos", "3549904", "SP", new City3549904Handler());
 
     private final String name;
     private final String cityCode;
