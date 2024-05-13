@@ -78,7 +78,7 @@ public class City3549904Handler implements CityHandler {
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3549904Dictionary.CPF_CNPJ)) {
-                        String document = content.get(line + 2);
+                        String document = content.get(line + 2).replaceAll("[^0-9]", "");
                         prestador.setId(document);
                         nfse.setPrestador(document);
                     } else if (lineContent.startsWith(City3549904Dictionary.RAZAO_SOCIAL)) {
@@ -97,7 +97,7 @@ public class City3549904Handler implements CityHandler {
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3549904Dictionary.CPF_CNPJ)) {
-                        String document = content.get(line + 2);
+                        String document = content.get(line + 2).replaceAll("[^0-9]", "");
                         estabelecimento.setId(document);
                         nfse.setEstabelecimento(document);
                     } else if (lineContent.startsWith(City3549904Dictionary.RAZAO_SOCIAL)) {
@@ -203,9 +203,9 @@ public class City3549904Handler implements CityHandler {
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.PARAISOPOLIS.getCityCode(),
-                        AvailableCities.PARAISOPOLIS.getName(),
-                        AvailableCities.PARAISOPOLIS.getUf(),
+                        AvailableCities.SAO_JOSE_DOS_CAMPOS.getCityCode(),
+                        AvailableCities.SAO_JOSE_DOS_CAMPOS.getName(),
+                        AvailableCities.SAO_JOSE_DOS_CAMPOS.getUf(),
                         null));
     }
 }
