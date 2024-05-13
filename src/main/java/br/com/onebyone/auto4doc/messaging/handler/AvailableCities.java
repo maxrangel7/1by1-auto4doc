@@ -42,7 +42,8 @@ public enum AvailableCities {
     PARAISOPOLIS("Paraisópolis", "3147303", "MG", new City3147303Handler()),
     PIRANGUINHO("Piranguinho", "3151008", "MG", new City3151008Handler()),
     SAO_JOSE_DOS_CAMPOS("São José dos Campos", "3549904", "SP", new City3549904Handler()),
-    RESENDE("Resende", "3304201", "RJ", new City3304201Handler());
+    RESENDE("Resende", "3304201", "RJ", new City3304201Handler()),
+    RIBEIRAO_PRETO("Ribeirão Preto", "3543402", "SP", new City3543402Handler());
 
     private final String name;
     private final String cityCode;
