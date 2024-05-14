@@ -124,7 +124,7 @@ public class City3304201Handler implements CityHandler{
                     line++;
                 }
                 nfse.setDescricao(discriminacao.toString());
-                nfse.setServicoLC116(content.get(i + 8));
+                nfse.setServico(content.get(i + 8));
                 indexVisited.add(i + 8);
                 continue;
             }
