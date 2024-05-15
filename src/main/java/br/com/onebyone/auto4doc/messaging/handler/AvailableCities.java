@@ -47,7 +47,8 @@ public enum AvailableCities {
     RESENDE("Resende", "3304201", "RJ", new City3304201Handler()),
     RIBEIRAO_PRETO("Ribeirão Preto", "3543402", "SP", new City3543402Handler()),
     MAUA("Mauá", "3529401", "SP", new City3529401Handler()),
-    CAÇAPAVA("Caçapava", "3508504", "SP", new City3508504Handler());
+    CAÇAPAVA("Caçapava", "3508504", "SP", new City3508504Handler()),
+    EXTREMA("Extrema", "3125101", "SP", new City3125101Handler());
 
     private final String name;
     private final String cityCode;
