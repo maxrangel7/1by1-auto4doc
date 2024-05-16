@@ -49,7 +49,8 @@ public enum AvailableCities {
     MAUA("Mauá", "3529401", "SP", new City3529401Handler()),
     CAÇAPAVA("Caçapava", "3508504", "SP", new City3508504Handler()),
     EXTREMA("Extrema", "3125101", "MG", new City3125101Handler()),
-    INDAIATUBA("Indaiatuba", "3520509", "SP", new City3520509Handler());
+    INDAIATUBA("Indaiatuba", "3520509", "SP", new City3520509Handler()),
+    RIBEIRAO_PIRES("Ribeirão Pires", "3543303", "SP", new City3543303Handler());
 
     private final String name;
     private final String cityCode;
