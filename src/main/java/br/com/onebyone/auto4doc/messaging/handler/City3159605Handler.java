@@ -38,7 +38,7 @@ public class City3159605Handler implements CityHandler{
                 continue;
             }
 
-            if (CommonDictionary.NFSE_LABEL.contains(normalizedContent)) {
+            if (City3159605Dictionary.NOTA_FISCAL_SERVICOS.contains(normalizedContent)) {
                 isInvoice = true;
             }
 
