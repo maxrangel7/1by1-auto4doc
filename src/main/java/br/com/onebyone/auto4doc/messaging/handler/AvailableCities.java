@@ -51,7 +51,8 @@ public enum AvailableCities {
     EXTREMA("Extrema", "3125101", "MG", new City3125101Handler()),
     INDAIATUBA("Indaiatuba", "3520509", "SP", new City3520509Handler()),
     RIBEIRAO_PIRES("Ribeirão Pires", "3543303", "SP", new City3543303Handler()),
-    VARGINHA("Varginha", "3170701", "MG", new City3170701Handler());
+    VARGINHA("Varginha", "3170701", "MG", new City3170701Handler()),
+    FLORIANOPOLIS("Florianópolis", "4205407", "SC", new City4205407Handler());
 
     private final String name;
     private final String cityCode;
