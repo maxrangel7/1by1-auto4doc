@@ -183,9 +183,9 @@ public class City3508504Handler implements CityHandler{
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.CAÇAPAVA.getCityCode(),
-                        AvailableCities.CAÇAPAVA.getName(),
-                        AvailableCities.CAÇAPAVA.getUf(),
+                        AvailableCities.CACAPAVA.getCityCode(),
+                        AvailableCities.CACAPAVA.getName(),
+                        AvailableCities.CACAPAVA.getUf(),
                         null));
     }
 }
