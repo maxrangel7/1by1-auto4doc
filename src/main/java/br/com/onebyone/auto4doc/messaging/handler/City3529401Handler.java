@@ -143,24 +143,28 @@ public class City3529401Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.PIS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3529401Dictionary.PIS)) {
+                if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.COFINS, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON ) continue;
                 nfse.setValorPis(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.COFINS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3529401Dictionary.COFINS)) {
+                if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.IR, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON ) continue;
                 nfse.setValorCofins(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.IR, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3529401Dictionary.IR)) {
+                if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.INSS, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON ) continue;
                 nfse.setValorIrrf(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.INSS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3529401Dictionary.INSS)) {
+                if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.CSLL, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON ) continue;
                 nfse.setValorInss(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
                 continue;
