@@ -15,8 +15,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalizeString;
