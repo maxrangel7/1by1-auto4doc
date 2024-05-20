@@ -10,9 +10,11 @@ public class City4205407Dictionary {
     public static final String TOMADOR_SERVICOS = "dados do tomador";
     public static final String RAZAO_SOCIAL = "nome/razao social";
     public static final String CPF_CNPJ_TOMADOR = "cpf/cnpj/outros";
+    public static final String DADOS_SERVICO = "dados do(s) servico(s)";
     public static final String CODIGO_SERVICO = "cod. atividade";
     public static final String DESCRICAO_SERVICOS = "(descricao cnae) descricao do servico";
     public static final String CALCULO_IMPOSTO = "calulo do imposto";
-    public static final String VALOR_ISS = "valor do issqn";
+    public static final String ISS_VALOR = "valor do issqn";
+    public static final String ISS_ALIQUOTA = "aliq.";
     public static final String VALOR_SERVICO_NOTA = "valor total dos servicos";
 }

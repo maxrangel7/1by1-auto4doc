@@ -20,10 +20,7 @@ public class NFSeHandler {
                                              EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
 
-        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse")).collect(Collectors.toList());
-//        if (potentialContent.isEmpty()) {
-//            potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("municipio")).collect(Collectors.toList());
-//        }
+        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse") || it.startsWith("danfps-e")).collect(Collectors.toList());
 
         int counterPotentialContent = 0;
         for (String line : potentialContent) {
@@ -36,12 +33,18 @@ public class NFSeHandler {
                 }
 
                 if (line.startsWith(label)) {
-                    String city = label.equals("danfse") ? "danfse" : line.substring(label.length()).trim();
+                    String city;
+                    if (label.equals("danfse")) {
+                        city = "danfse";
+                    } else {
+                        if (label.equals("danfps-e")) {
+                            city = "danfpse";
+                        } else {
+                            city = line.substring(label.length()).trim();
+                        }
+                    }
 
-                    // Remove UF
-                    String citySemUF = city.split("/")[0];
-
-                    AvailableCities availableCity = AvailableCities.getCity(citySemUF);
+                    AvailableCities availableCity = AvailableCities.getCity(city);
                     if (availableCity == null) {
                         if (counterPotentialContent >= potentialContent.size())
                             throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
