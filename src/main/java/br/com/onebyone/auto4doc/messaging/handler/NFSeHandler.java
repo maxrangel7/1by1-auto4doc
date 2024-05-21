@@ -8,6 +8,8 @@ import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class NFSeHandler {
@@ -26,12 +28,6 @@ public class NFSeHandler {
         for (String line : potentialContent) {
             counterPotentialContent++;
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
-                for (AvailableCities city : AvailableCities.values()) {
-                    if (line.contains(ConvertValues.normalizeString(city.getName()))) {
-                        return city.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
-                    }
-                }
-
                 if (line.startsWith(label)) {
                     String city;
                     if (label.equals("danfse")) {
@@ -40,7 +36,8 @@ public class NFSeHandler {
                         if (label.equals("danfps-e")) {
                             city = "danfpse";
                         } else {
-                            city = line.substring(label.length()).trim();
+                            city = extractCity(label);
+                            if (city == null) city = line.substring(label.length()).trim();
                         }
                     }
 
@@ -84,5 +81,22 @@ public class NFSeHandler {
             }
         }
         return null;
+    }
+
+    private static String extractCity(String text) {
+        String[] patterns = {
+                " de (.*?) - estado",
+                " de (.*?)/"
+        };
+
+        String result = null;
+        for (String pattern : patterns) {
+            Pattern p = Pattern.compile(pattern);
+            Matcher m = p.matcher(text);
+            if(m.find()) {
+                result = m.group(1).replaceAll("\\s+","");
+            }
+        }
+        return result;
     }
 }
