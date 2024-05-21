@@ -36,7 +36,7 @@ public class NFSeHandler {
                         if (label.equals("danfps-e")) {
                             city = "danfpse";
                         } else {
-                            city = extractCity(label);
+                            city = extractCity(line);
                             if (city == null) city = line.substring(label.length()).trim();
                         }
                     }
