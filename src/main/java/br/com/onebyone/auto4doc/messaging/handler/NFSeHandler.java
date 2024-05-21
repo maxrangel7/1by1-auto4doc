@@ -8,6 +8,8 @@ import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class NFSeHandler {
@@ -20,28 +22,26 @@ public class NFSeHandler {
                                              EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
 
-        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse")).collect(Collectors.toList());
-//        if (potentialContent.isEmpty()) {
-//            potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("municipio")).collect(Collectors.toList());
-//        }
+        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse") || it.startsWith("danfps-e")).collect(Collectors.toList());
 
         int counterPotentialContent = 0;
         for (String line : potentialContent) {
             counterPotentialContent++;
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
-                for (AvailableCities city : AvailableCities.values()) {
-                    if (line.contains(ConvertValues.normalizeString(city.getName()))) {
-                        return city.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
-                    }
-                }
-
                 if (line.startsWith(label)) {
-                    String city = label.equals("danfse") ? "danfse" : line.substring(label.length()).trim();
+                    String city;
+                    if (label.equals("danfse")) {
+                        city = "danfse";
+                    } else {
+                        if (label.equals("danfps-e")) {
+                            city = "danfpse";
+                        } else {
+                            city = extractCity(label);
+                            if (city == null) city = line.substring(label.length()).trim();
+                        }
+                    }
 
-                    // Remove UF
-                    String citySemUF = city.split("/")[0];
-
-                    AvailableCities availableCity = AvailableCities.getCity(citySemUF);
+                    AvailableCities availableCity = AvailableCities.getCity(city);
                     if (availableCity == null) {
                         if (counterPotentialContent >= potentialContent.size())
                             throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
@@ -81,5 +81,22 @@ public class NFSeHandler {
             }
         }
         return null;
+    }
+
+    private static String extractCity(String text) {
+        String[] patterns = {
+                " de (.*?) - estado",
+                " de (.*?)/"
+        };
+
+        String result = null;
+        for (String pattern : patterns) {
+            Pattern p = Pattern.compile(pattern);
+            Matcher m = p.matcher(text);
+            if(m.find()) {
+                result = m.group(1).replaceAll("\\s+","");
+            }
+        }
+        return result;
     }
 }
