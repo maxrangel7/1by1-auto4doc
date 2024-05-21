@@ -55,7 +55,8 @@ public enum AvailableCities {
     NITEROI("Niteroi", "3303302", "RJ", new City3303302Handler()),
     FLORIANOPOLIS("Florianópolis", "4205407", "SC", new City4205407Handler()),
     ITAUNA("Itaúna", "3133808", "MG", new City3133808Handler()),
-    CAMPESTRE("Campestre", "3111002", "MG", new City3111002Handler());
+    CAMPESTRE("Campestre", "3111002", "MG", new City3111002Handler()),
+    TAUBATE("Taubaté", "3554102", "SP", new City3554102Handler());
 
     private final String name;
     private final String cityCode;
