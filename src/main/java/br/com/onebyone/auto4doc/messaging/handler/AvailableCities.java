@@ -56,6 +56,7 @@ public enum AvailableCities {
     FLORIANOPOLIS("Florianópolis", "4205407", "SC", new City4205407Handler()),
     ITAUNA("Itaúna", "3133808", "MG", new City3133808Handler()),
     CAMPESTRE("Campestre", "3111002", "MG", new City3111002Handler()),
+    TAUBATE("Taubaté", "3554102", "SP", new City3554102Handler()),
     DANFPSE("danfpse", "4205407", "SC", new City4205407Handler());
 
     private final String name;
