@@ -10,7 +10,7 @@ public class City3554102Dictionary {
     public static final String CPF_CNPJ = "cnpj/cpf:";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
-    public static final String PROCESSO = "processo executado por:";
+    public static final String DOCUMENTO_EMITIDO = "documento emitido por optante do simples nacional, de acordo com a l.c. 123/2006.";
     public static final String CODIGO_SERVICO = "codigo do servico";
     public static final String INSS = "inss(rs)";
     public static final String IR = "ir(r$)";
@@ -20,5 +20,5 @@ public class City3554102Dictionary {
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes (r$)";
     public static final String ALIQUOTA_ISS = "aliquota(%)";
     public static final String ISS = "valor iss(r$)";
-    public static final String VALOR_LIQUIDO_TOTAL = "valor liquido da nota r$";
+    public static final String VALOR_LIQUIDO_TOTAL = "valor liquido da nota";
 }

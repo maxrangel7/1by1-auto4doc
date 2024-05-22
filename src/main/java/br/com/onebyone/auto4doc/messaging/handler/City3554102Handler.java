@@ -56,7 +56,7 @@ public class City3554102Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.contains(City3554102Dictionary.DATA_HORA_EMISSAO)) {
+            if (normalizedContent.startsWith(City3554102Dictionary.DATA_HORA_EMISSAO)) {
                 try {
                     String dhEmisssao = normalizedContent.split(": ")[1];
                     nfse.setDhEmissao(LocalDateTime.parse(dhEmisssao, dateFormat));
@@ -109,7 +109,7 @@ public class City3554102Handler implements CityHandler{
             if ((TextSimilarityComparator.findSimilarity(City3554102Dictionary.DESCRICAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City3554102Dictionary.DESCRICAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(TextSimilarityComparator.findSimilarity(City3554102Dictionary.PROCESSO, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
+                while (!(TextSimilarityComparator.findSimilarity(City3554102Dictionary.DOCUMENTO_EMITIDO, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
@@ -169,7 +169,7 @@ public class City3554102Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3554102Dictionary.ALIQUOTA_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3554102Dictionary.ALIQUOTA_ISS)) {
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 6)));
+                nfse.setAliqIss(convertValueToDouble(content.get(i + 6), 4));
                 indexVisited.add(i + 6);
                 continue;
             }
@@ -180,8 +180,8 @@ public class City3554102Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.contains(City3554102Dictionary.VALOR_LIQUIDO_TOTAL)) {
-                String valorNota = normalizedContent.split("R$")[1];
+            if (normalizedContent.startsWith(City3554102Dictionary.VALOR_LIQUIDO_TOTAL)) {
+                String valorNota = normalizedContent.split("valor liquido da nota")[1];
                 nfse.setValorNota(convertValueToDouble(valorNota));
             }
         }
