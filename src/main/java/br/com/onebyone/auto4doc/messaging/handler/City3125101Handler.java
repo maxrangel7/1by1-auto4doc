@@ -41,7 +41,7 @@ public class City3125101Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3125101Dictionary.NUMERO_NOTA)) {
-                String[] strings = normalizedContent.split(":");
+                String[] strings = normalizedContent.split(": ");
                 nfse.setNumeroNota(strings[1]);
                 nfse.setCancelada("N");
                 continue;
@@ -57,6 +57,12 @@ public class City3125101Handler implements CityHandler{
                     }
                     index++;
                 }
+            }
+
+            if (normalizedContent.startsWith(City3125101Dictionary.RPS_NUMERO)) {
+                String rpsNumero = normalizedContent.split("serie")[0].replaceAll("[^0-9]", "");
+                nfse.setRpsNumero(rpsNumero);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3125101Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3125101Dictionary.DATA_HORA_EMISSAO)) {
