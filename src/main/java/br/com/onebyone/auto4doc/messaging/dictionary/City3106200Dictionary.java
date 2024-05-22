@@ -15,4 +15,5 @@ public class City3106200Dictionary {
     public static final String ALIQUOTA_ISSQN = "(x) aliquota";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido";
     public static final String VALOR_ISS = "(=)valor do iss";
+    public static final String OUTRAS_INFORMACOES = "outras informacoes";
 }

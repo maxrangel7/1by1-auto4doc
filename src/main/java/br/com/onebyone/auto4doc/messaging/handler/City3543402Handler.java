@@ -39,6 +39,11 @@ public class City3543402Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543402Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
             }
+            if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.SERIE_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543402Dictionary.SERIE_NOTA)) {
+                nfse.setSerie(content.get(i + 5).split("Eletrônica")[1]);
+                indexVisited.add(i + 5);
+                continue;
+            }
 
             if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543402Dictionary.NUMERO_NOTA)) {
                 nfse.setNumeroNota(content.get(i + 2));

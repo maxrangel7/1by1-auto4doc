@@ -22,7 +22,7 @@ public class NFSeHandler {
                                              EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
 
-        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura") || it.startsWith("municipio") || it.startsWith("danfse") || it.startsWith("danfps-e")).collect(Collectors.toList());
+        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura")  || it.startsWith("municipio") || it.startsWith("danfse") || it.startsWith("danfps-e")).collect(Collectors.toList());
 
         int counterPotentialContent = 0;
         for (String line : potentialContent) {
@@ -87,7 +87,9 @@ public class NFSeHandler {
         String[] patterns = {
                 " de (.*?) - estado",
                 " de (.*?)/",
-                " de (.*?)secretaria"
+                " de (.*?) secretaria",
+                " de (.*?) -",
+                " de (.*?) mg"
         };
 
         String result = null;
@@ -96,6 +98,7 @@ public class NFSeHandler {
             Matcher m = p.matcher(text);
             if(m.find()) {
                 result = m.group(1).replaceAll("\\s+$", "");
+                break;
             }
         }
         return result;

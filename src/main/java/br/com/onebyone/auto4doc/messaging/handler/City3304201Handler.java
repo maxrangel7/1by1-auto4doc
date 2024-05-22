@@ -64,6 +64,9 @@ public class City3304201Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3304201Dictionary.NUMERO_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3304201Dictionary.NUMERO_RPS)) {
+                if (TextSimilarityComparator.findSimilarity(City3304201Dictionary.NUMERO_NOTA_SUBSTITUIDA, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) continue;
+                nfse.setRpsNumero(content.get(i + 1));
+                indexVisited.add(i + 1);
                 continue;
             }
 
@@ -125,6 +128,7 @@ public class City3304201Handler implements CityHandler{
                 }
                 nfse.setDescricao(discriminacao.toString());
                 nfse.setServico(content.get(i + 8));
+                nfse.setAliqIss(convertValueToDouble(content.get(i + 13).split("x")[1]));
                 indexVisited.add(i + 8);
                 continue;
             }
@@ -156,6 +160,12 @@ public class City3304201Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3304201Dictionary.CSLL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3304201Dictionary.CSLL)) {
                 nfse.setValorCsll(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3304201Dictionary.FORMA_PAGAMENTO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3304201Dictionary.FORMA_PAGAMENTO)) {
+                nfse.setFormaPagamento(content.get(i + 8));
+                indexVisited.add(i + 8);
                 continue;
             }
 

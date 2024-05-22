@@ -70,11 +70,12 @@ public class City3170701Handler implements CityHandler{
                 continue;
             }
 
-            // if (TextSimilarityComparator.findSimilarity(City3170701Dictionary.NUMERO_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3170701Dictionary.NUMERO_RPS)) {
-            //    nfse.setRpsNumero(content.get(i + 1));
-            //    indexVisited.add(i + 1);
-            //    continue;
-            // }
+            if (TextSimilarityComparator.findSimilarity(City3170701Dictionary.NUMERO_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3170701Dictionary.NUMERO_RPS)) {
+                if (TextSimilarityComparator.findSimilarity(City3170701Dictionary.LOCAL_PRESTACAO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) continue;
+                nfse.setRpsNumero(content.get(i + 1));
+                indexVisited.add(i + 1);
+                continue;
+            }
 
             if (TextSimilarityComparator.findSimilarity(City3170701Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3170701Dictionary.PRESTADOR_SERVICOS)) {
                 int numberOfLines = i + 17;
