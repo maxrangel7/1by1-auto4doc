@@ -86,7 +86,8 @@ public class NFSeHandler {
     private static String extractCity(String text) {
         String[] patterns = {
                 " de (.*?) - estado",
-                " de (.*?)/"
+                " de (.*?)/",
+                " de (.*?)secretaria"
         };
 
         String result = null;
@@ -94,7 +95,7 @@ public class NFSeHandler {
             Pattern p = Pattern.compile(pattern);
             Matcher m = p.matcher(text);
             if(m.find()) {
-                result = m.group(1).replaceAll("\\s+","");
+                result = m.group(1).replaceAll("\\s+$", "");
             }
         }
         return result;
