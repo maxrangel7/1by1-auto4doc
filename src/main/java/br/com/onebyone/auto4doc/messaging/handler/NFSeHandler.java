@@ -24,9 +24,7 @@ public class NFSeHandler {
 
         List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura")  || it.startsWith("municipio") || it.startsWith("danfse") || it.startsWith("danfps-e")).collect(Collectors.toList());
 
-        int counterPotentialContent = 0;
         for (String line : potentialContent) {
-            counterPotentialContent++;
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
                 if (line.startsWith(label)) {
                     String city;
@@ -43,9 +41,7 @@ public class NFSeHandler {
 
                     AvailableCities availableCity = AvailableCities.getCity(city);
                     if (availableCity == null) {
-                        if (counterPotentialContent >= potentialContent.size())
-                            throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
-                        break;
+                        throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
                     }
                     return availableCity.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
                 }
@@ -89,7 +85,8 @@ public class NFSeHandler {
                 " de (.*?)/",
                 " de (.*?) secretaria",
                 " de (.*?) -",
-                " de (.*?) mg"
+                " de (.*?) mg",
+                " de (.*?) sp"
         };
 
         String result = null;
