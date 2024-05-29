@@ -96,11 +96,11 @@ public class UsuarioService {
         usuario.setNome(usuarioExterno.getNome());
         usuario.setEmpresaUsuarioExterno(usuarioExterno.getEmpresa());
         usuario.setEmail(usuarioExterno.getEmail());
+        usuario.setNotifica(usuarioExterno.isNotifica());
 
         // Default
         usuario.setPerfil(10);
         usuario.setAtivo(true);
-        usuario.setNotifica(false);
         usuario.setExterno(true);
         usuario.setTermoUsoAceito(true);
         usuario.setDhTermoUsoAceito(LocalDate.now());
