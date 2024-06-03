@@ -34,6 +34,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.mail.MessagingException;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
@@ -53,18 +54,21 @@ public class NFSeService {
     private final DocumentService documentService;
     private final UploadService uploadService;
     private final MensagemService mensagemService;
+    private final EmailSenderService emailSenderService;
+
 
     private final AwsS3Config awsS3Config;
 
     public NFSeService(EstabelecimentoRepository estabelecimentoRepository, NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
-                       DocumentService documentService, UploadService uploadService, MensagemService mensagemService, AwsS3Config awsS3Config) {
+                       DocumentService documentService, UploadService uploadService, MensagemService mensagemService, EmailSenderService emailSenderService, AwsS3Config awsS3Config) {
         this.estabelecimentoRepository = estabelecimentoRepository;
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
         this.documentService = documentService;
         this.uploadService = uploadService;
         this.mensagemService = mensagemService;
+        this.emailSenderService = emailSenderService;
         this.awsS3Config = awsS3Config;
     }
 
@@ -255,7 +259,7 @@ public class NFSeService {
         return this.nfSeRepository.findByUploadId(id).orElseThrow(IllegalArgumentException::new);
     }
 
-    public void updateStatus(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException {
+    public void updateStatus(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException, MessagingException {
         if (nfseToUpdate.getStatus() != null) {
             nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         }
@@ -299,6 +303,22 @@ public class NFSeService {
                 if (nfSeEntity.getMensagem() != null) {
                     upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
                     upload.setIndEditar(nfSeEntity.getMensagem().getCodigo().equals("207") ? "N" : "S");
+                }
+
+                // send email to supplier
+                if (upload.getUsuario().isNotifica()) {
+                    String subject = "Auto4Doc - Atualização da situação da nota";
+                    Map<String, Object> templateModel = new HashMap<>();
+                    templateModel.put("nome", upload.getUsuario().getNome());
+                    templateModel.put("nota", upload.getNumeroNota());
+                    templateModel.put("emissao", upload.getDataEmissao());
+                    templateModel.put("tomador", upload.getTomador().getNome());
+                    templateModel.put("tomador_cnpj", upload.getTomador().getId());
+                    templateModel.put("status", upload.getSituacao().getLabel());
+                    templateModel.put("observacao", upload.getObservacao());
+                    emailSenderService.sendMessageUsingThymeleafTemplate(
+                            upload.getUsuario().getEmail(),
+                            subject, "notificacao-nota", templateModel);
                 }
             }
             uploadService.saveUploadData(upload);

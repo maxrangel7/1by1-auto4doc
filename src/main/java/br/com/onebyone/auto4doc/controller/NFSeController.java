@@ -27,6 +27,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.mail.MessagingException;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -261,7 +262,7 @@ public class NFSeController {
                     .content(nfse)
                     .build();
             return ResponseEntity.ok(response);
-        } catch(IllegalArgumentException e) {
+        } catch(IllegalArgumentException | MessagingException e) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
                     .message(RECORD_NOT_FOUND)
