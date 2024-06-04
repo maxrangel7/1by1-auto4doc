@@ -42,9 +42,9 @@ public class City4106902Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City4106902Dictionary.RPS)) {
-                String[] strings = normalizedContent.split(",");
-                nfse.setRpsNumero(strings[1].replaceAll("[^0-9]", ""));
-                nfse.setRpsSerie(strings[2].replaceAll("[^0-9]", ""));
+                String[] strings = normalizedContent.split(" ");
+                nfse.setRpsNumero(strings[2].replaceAll("[^0-9]", ""));
+                nfse.setRpsSerie(strings[4].replaceAll("[^0-9]", ""));
                 continue;
             }
 
@@ -99,7 +99,13 @@ public class City4106902Handler implements CityHandler{
                         String nome = content.get(line).split(":")[1].replaceAll("^\\s+", "");
                         estabelecimento.setNome(nome);
                     } else if (lineContent.startsWith(City4106902Dictionary.CPF_CNPJ)) {
-                        String cpfCnpj = content.get(line).split(" ")[3].replaceAll("[^0-9]", "");
+                        String[] strings = content.get(line).split(" ");
+                        String cpfCnpj;
+                        if (strings.length > 3) {
+                            cpfCnpj = strings[3].replaceAll("[^0-9]", "");
+                        } else {
+                            cpfCnpj = content.get(line + 1).split(" ")[0].replaceAll("[^0-9]", "");
+                        }
                         estabelecimento.setId(cpfCnpj);
                         nfse.setEstabelecimento(cpfCnpj);
                     }
@@ -155,7 +161,8 @@ public class City4106902Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City4106902Dictionary.VALOR_TOTAL_NOTA)) {
-                double valor = convertValueToDouble(normalizedContent.split(" ")[4]);
+                String[] strings = normalizedContent.split(" ");
+                double valor = convertValueToDouble(strings[strings.length - 1]);
                 nfse.setValorNota(valor);
                 nfse.setValorServico(valor);
                 continue;
