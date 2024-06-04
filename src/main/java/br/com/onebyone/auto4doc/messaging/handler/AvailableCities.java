@@ -58,7 +58,8 @@ public enum AvailableCities {
     CAMPESTRE("Campestre", "3111002", "MG", new City3111002Handler()),
     TAUBATE("Taubaté", "3554102", "SP", new City3554102Handler()),
     DANFPSE("danfpse", "4205407", "SC", new City4205407Handler()),
-    CURITIBA("Curitiba", "4106902", "PR", new City4106902Handler());
+    CURITIBA("Curitiba", "4106902", "PR", new City4106902Handler()),
+    ITUPEVA("Itupeva", "3524006", "SP", new City3524006Handler());
 
     private final String name;
     private final String cityCode;
