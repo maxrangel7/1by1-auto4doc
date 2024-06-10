@@ -62,7 +62,8 @@ public enum AvailableCities {
     ITUPEVA("Itupeva", "3524006", "SP", new City3524006Handler()),
     RIO_DE_JANEIRO("Rio de Janeiro", "3304557", "RJ", new City3304557Handler()),
     JACAREI("Jacareí", "3524402", "SP", new City3524402Handler()),
-    SANTOS("Santos", "3548500", "SP", new City3548500Handler());
+    SANTOS("Santos", "3548500", "SP", new City3548500Handler()),
+    COLOMBO("Colombo", "4105805", "PR", new City4105805Handler());
 
     private final String name;
     private final String cityCode;
