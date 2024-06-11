@@ -4,7 +4,6 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3304557Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City4105805Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -42,11 +41,6 @@ public class City4105805Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City4105805Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4105805Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City4105805Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4105805Dictionary.NUMERO_NOTA)) {
-
-                continue;
             }
 
             if (normalizedContent.startsWith(City4105805Dictionary.CPF_CNPJ_PRESTADOR)) {
