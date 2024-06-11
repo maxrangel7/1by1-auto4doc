@@ -74,6 +74,13 @@ public class City2507507Handler implements CityHandler{
                 continue;
             }
 
+            if (TextSimilarityComparator.findSimilarity(City2507507Dictionary.NUMERO_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2507507Dictionary.NUMERO_RPS)) {
+                if (TextSimilarityComparator.findSimilarity(City2507507Dictionary.PRESTADOR_SERVICOS, normalizeString(content.get(i + 6))) > THRESHOLD_COMPARISON) continue;
+                nfse.setRpsNumero(content.get(i + 6));
+                indexVisited.add(i + 6);
+                continue;
+            }
+
             if (TextSimilarityComparator.findSimilarity(City2507507Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2507507Dictionary.PRESTADOR_SERVICOS)) {
                 int numberOfLines = i + 34;
                 for (int line = i + 1; line <= numberOfLines; line++) {

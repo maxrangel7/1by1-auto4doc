@@ -180,9 +180,9 @@ public class City4318705Handler implements CityHandler {
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.SAO_LEOPODO.getCityCode(),
-                        AvailableCities.SAO_LEOPODO.getName(),
-                        AvailableCities.SAO_LEOPODO.getUf(),
+                        AvailableCities.SAO_LEOPOLDO.getCityCode(),
+                        AvailableCities.SAO_LEOPOLDO.getName(),
+                        AvailableCities.SAO_LEOPOLDO.getUf(),
                         null));
     }
 }
