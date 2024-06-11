@@ -63,13 +63,6 @@ public class City1501402Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(City1501402Dictionary.NUMERO_NOTA)) {
-                String[] strings = normalizedContent.split("n: :");
-                nfse.setNumeroNota(strings[1]);
-                nfse.setCancelada("N");
-                continue;
-            }
-
             if (TextSimilarityComparator.findSimilarity(City1501402Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1501402Dictionary.PRESTADOR_SERVICOS)) {
                 int numberOfLines = i + 15;
                 for (int line = i + 1; line <= numberOfLines; line++) {

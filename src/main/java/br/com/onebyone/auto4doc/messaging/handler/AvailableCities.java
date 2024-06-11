@@ -66,7 +66,8 @@ public enum AvailableCities {
     COLOMBO("Colombo", "4105805", "PR", new City4105805Handler()),
     SOROCABA("Sorocaba", "3552205", "SP", new City3552205Handler()),
     PORTO_ALEGRE("Porto Alegre", "4314902", "RS", new City4314902Handler()),
-    BELEM("Belém", "1501402", "PA", new City1501402Handler());
+    BELEM("Belém", "1501402", "PA", new City1501402Handler()),
+    JOAO_PESSOA("João Pessoa", "2507507", "PB", new City2507507Handler());
 
     private final String name;
     private final String cityCode;
