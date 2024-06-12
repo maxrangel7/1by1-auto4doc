@@ -14,6 +14,8 @@ import br.com.onebyone.auto4doc.model.UsuarioDTO;
 import br.com.onebyone.auto4doc.model.UsuarioExternoDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -25,6 +27,7 @@ import javax.mail.MessagingException;
 import java.io.File;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -67,7 +70,12 @@ public class UsuarioService {
         permissao.setId(usuarioDTO.getPerfil());
         usuario.setPermissao(Collections.singleton(permissao));
 
-        UsuarioEntity usuarioCriado = usuarioRepository.save(usuario);
+        UsuarioEntity usuarioCriado;
+        try {
+            usuarioCriado = usuarioRepository.save(usuario);
+        } catch (Exception e) {
+            throw new RuntimeException(NestedExceptionUtils.getMostSpecificCause(e).getMessage());
+        }
 
         // Generate list of EstabelecimentoEntity
         for (EstabelecimentoDTO estabelecimento : usuarioDTO.getEstabelecimentos()) {

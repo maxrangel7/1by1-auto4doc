@@ -59,7 +59,7 @@ public class UsuarioController {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message(UNEXPECTED_ERROR)
+                    .message(e.getMessage())
                     .build();
             return ResponseEntity.internalServerError().body(response);
         }
