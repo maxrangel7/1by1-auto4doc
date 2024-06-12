@@ -188,9 +188,11 @@ public class City3303906Handler implements CityHandler{
                 indexVisited.add(i + 1);
                 continue;
             }
+
             if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.VALOR_TOTAL_DEDUCOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.VALOR_TOTAL_DEDUCOES)) {
                 nfse.setValorDeducao(convertValueToDouble(content.get(i + 4)));
                 indexVisited.add(i + 4);
+                continue;
             }
 
             if (normalizedContent.startsWith(City3303906Dictionary.CODIGO_VERIFICACAO)) {
