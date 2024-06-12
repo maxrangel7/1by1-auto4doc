@@ -72,7 +72,8 @@ public enum AvailableCities {
     PORTO_ALEGRE("Porto Alegre", "4314902", "RS", new City4314902Handler()),
     BELEM("Belém", "1501402", "PA", new City1501402Handler()),
     JOAO_PESSOA("João Pessoa", "2507507", "PB", new City2507507Handler()),
-    PETROPOLIS("Petrópolis", "3303906", "RJ", new City3303906Handler());
+    PETROPOLIS("Petrópolis", "3303906", "RJ", new City3303906Handler()),
+    SINOP("Sinop", "5107909", "MT", new City5107909Handler());
 
     private final String name;
     private final String cityCode;

@@ -86,7 +86,8 @@ public class NFSeHandler {
                 " de (.*?) secretaria",
                 " de (.*?) -",
                 " de (.*?) mg",
-                " de (.*?) sp"
+                " de (.*?) sp",
+                " de (.*?) mt"
         };
 
         String result = null;
