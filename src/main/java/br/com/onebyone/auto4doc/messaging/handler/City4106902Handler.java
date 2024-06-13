@@ -96,7 +96,14 @@ public class City4106902Handler implements CityHandler{
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = ConvertValues.normalizeString(content.get(line));
                     if (lineContent.contains(City4106902Dictionary.RAZAO_SOCIAL)) {
-                        String nome = content.get(line).split(":")[1].replaceAll("^\\s+", "");
+                        String nome;
+                        String[] strings = content.get(line).split(":");
+                        if (strings.length > 1) {
+                            nome = content.get(line).split(":")[1].replaceAll("^\\s+", "");
+                        } else {
+                            nome = content.get(line + 1);
+                            indexVisited.add(line + 1);
+                        }
                         estabelecimento.setNome(nome);
                     } else if (lineContent.startsWith(City4106902Dictionary.CPF_CNPJ)) {
                         String[] strings = content.get(line).split(" ");
