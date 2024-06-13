@@ -22,11 +22,14 @@ public class NFSeHandler {
                                              EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
 
-        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura")  || it.startsWith("municipio") || it.startsWith("danfse") || it.startsWith("danfps-e")).collect(Collectors.toList());
+        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura")  || it.startsWith("municipio") || it.startsWith("danfse") || it.startsWith("danfps-e") || it.contains("prefeitura")).collect(Collectors.toList());
 
         for (String line : potentialContent) {
+            // First - All character except alphabetic and white-space
+            // Second - Remove white-space from the beginning
+            line = line.replaceAll("[^\\p{Alpha} ]", "").replaceAll("^\\s+", "");
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
-                if (line.startsWith(label)) {
+                if (line.contains(label)) {
                     String city;
                     if (label.equals("danfse")) {
                         city = "danfse";

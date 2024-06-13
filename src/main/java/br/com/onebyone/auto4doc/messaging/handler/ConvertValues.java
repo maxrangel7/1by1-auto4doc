@@ -20,14 +20,10 @@ public class ConvertValues {
     }
 
     public static double convertValueToDouble(String input, int numberDecimalPlaces) {
-        int[] divider = {1, 10, 100 , 1000, 10000 , 100000};
-
-        if (input.startsWith("R$")) {
-            input = input.replace("R$ ", "");
-        }
+        int[] divider = {1, 10, 100 , 1000, 10000 , 100000, 1000000, 10000000, 100000000, 1000000000};
 
         try {
-            return Double.parseDouble(input.replaceAll("[,.]", "").replaceAll("[^0-9]", "")) / divider[numberDecimalPlaces];
+            return Double.parseDouble(input.replaceAll("[^0-9]", "")) / divider[numberDecimalPlaces];
         } catch (Exception e) {
             log.error(e.getMessage());
             return 0.00;

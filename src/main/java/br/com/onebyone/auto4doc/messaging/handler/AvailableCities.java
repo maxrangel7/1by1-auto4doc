@@ -74,7 +74,9 @@ public enum AvailableCities {
     JOAO_PESSOA("João Pessoa", "2507507", "PB", new City2507507Handler()),
     PETROPOLIS("Petrópolis", "3303906", "RJ", new City3303906Handler()),
     SINOP("Sinop", "5107909", "MT", new City5107909Handler()),
-    CAMPO_BOM("Campo Bom", "4303905", "RS", new City4303905Handler());
+    CAMPO_BOM("Campo Bom", "4303905", "RS", new City4303905Handler()),
+    CASCAVEL("Cascavel", "4104808", "PR", new City4104808Handler()),
+    VALINHOS("Valinhos", "3556206", "SP", new City3556206Handler());
 
     private final String name;
     private final String cityCode;
@@ -95,5 +97,4 @@ public enum AvailableCities {
                 .findFirst()
                 .orElse(null);
     }
-
 }
