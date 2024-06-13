@@ -75,6 +75,8 @@ public enum AvailableCities {
     PETROPOLIS("Petrópolis", "3303906", "RJ", new City3303906Handler()),
     SINOP("Sinop", "5107909", "MT", new City5107909Handler()),
     CAMPO_BOM("Campo Bom", "4303905", "RS", new City4303905Handler()),
+    CASCAVEL("Cascavel", "4104808", "PR", new City4104808Handler()),
+    VALINHOS("Valinhos", "3556206", "SP", new City3556206Handler()),
     CAJAMAR("Cajamar", "3509205", "SP", new City3509205Handler()),
     OSASCO("Osasco", "3534401", "SP", new City3534401Handler()),
     MACEIO("Maceió", "2704302", "AL", new City2704302Handler()),
@@ -99,5 +101,4 @@ public enum AvailableCities {
                 .findFirst()
                 .orElse(null);
     }
-
 }

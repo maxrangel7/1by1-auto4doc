@@ -76,10 +76,24 @@ public class City4106902Handler implements CityHandler{
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = ConvertValues.normalizeString(content.get(line));
                     if (lineContent.startsWith(City4106902Dictionary.RAZAO_SOCIAL)) {
-                        String nome = content.get(line).split(":")[1].replaceAll("^\\s+", "");
+                        String nome;
+                        String[] strings = content.get(line).split(":");
+                        if (strings.length > 1) {
+                            nome = content.get(line).split(":")[1].replaceAll("^\\s+", "");
+                        } else {
+                            nome = content.get(line + 1);
+                            indexVisited.add(line + 1);
+                        }
                         prestador.setNome(nome);
                     } else if (lineContent.startsWith(City4106902Dictionary.CPF_CNPJ)) {
-                        String cpfCnpj = content.get(line).split(" ")[3].replaceAll("[^0-9]", "");
+                        String cpfCnpj;
+                        String[] strings = content.get(line).split(":");
+                        if (strings.length > 1) {
+                            cpfCnpj = strings[1].split(" ")[0].replaceAll("[^0-9]", "");
+                        } else {
+                            cpfCnpj = content.get(line + 1).replaceAll("[^0-9]", "");
+                            indexVisited.add(line + 1);
+                        }
                         prestador.setId(cpfCnpj);
                         nfse.setPrestador(cpfCnpj);
                     }
@@ -96,7 +110,14 @@ public class City4106902Handler implements CityHandler{
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = ConvertValues.normalizeString(content.get(line));
                     if (lineContent.contains(City4106902Dictionary.RAZAO_SOCIAL)) {
-                        String nome = content.get(line).split(":")[1].replaceAll("^\\s+", "");
+                        String nome;
+                        String[] strings = content.get(line).split(":");
+                        if (strings.length > 1) {
+                            nome = content.get(line).split(":")[1].replaceAll("^\\s+", "");
+                        } else {
+                            nome = content.get(line + 1);
+                            indexVisited.add(line + 1);
+                        }
                         estabelecimento.setNome(nome);
                     } else if (lineContent.startsWith(City4106902Dictionary.CPF_CNPJ)) {
                         String[] strings = content.get(line).split(" ");
