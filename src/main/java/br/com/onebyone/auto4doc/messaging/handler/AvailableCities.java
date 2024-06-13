@@ -75,7 +75,8 @@ public enum AvailableCities {
     PETROPOLIS("Petrópolis", "3303906", "RJ", new City3303906Handler()),
     SINOP("Sinop", "5107909", "MT", new City5107909Handler()),
     CAMPO_BOM("Campo Bom", "4303905", "RS", new City4303905Handler()),
-    CAJAMAR("Cajamar", "3509205", "SP", new City3509205Handler());
+    CAJAMAR("Cajamar", "3509205", "SP", new City3509205Handler()),
+    OSASCO("Osasco", "3534401", "SP", new City3534401Handler());
 
     private final String name;
     private final String cityCode;
