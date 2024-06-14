@@ -80,7 +80,8 @@ public enum AvailableCities {
     CAJAMAR("Cajamar", "3509205", "SP", new City3509205Handler()),
     OSASCO("Osasco", "3534401", "SP", new City3534401Handler()),
     MACEIO("Maceió", "2704302", "AL", new City2704302Handler()),
-    ARIQUEMES("Ariquemes", "1100023", "RO", new City1100023Handler());
+    ARIQUEMES("Ariquemes", "1100023", "RO", new City1100023Handler()),
+    RECIFE("Recife", "2611606", "PE", new City2611606Handler());
 
     private final String name;
     private final String cityCode;
