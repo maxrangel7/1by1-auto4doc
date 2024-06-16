@@ -411,4 +411,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerAnapolis() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "Prefeitura Municipal de Anápolis\nSecretaria Municipal da Fazenda\nnotaanápolis\nCódigo de Autenticidade\nD7 5D 8A\nwww.anapolis.go.gov.br\nDjeimison Gomes da Silva 35819050860\nDclima Refrigeracao Industrial\nDCLIMA\nRua RA 5 ,S/N QD. 16: LT. 19: CASA 27 Residencial Araguaia\nCEP: 75.071-405 Anápolis GO\nEmail: gomesdjeimison@gmail.com\nCNPJ: 40.415.814/0001-01 Inscrição Municipal: 100337\nNota Fiscal de Serviço Eletrônica\nData de Emissão\nNatureza da Operação\nProcesso\n14/08/2023 14:51:00\nTributação no Municipio\nNúmero da Nota Fiscal\nNúmero do RPS\nSérie do RPS\nData Emissão do RPS\n57\n60\n8\n14/08/2023 14:51:00\nConsulte a autenticidade deste documento acessando o site: http://www.notaanapolis.com.br/\nDados do Tomador\nCPF/CNPJ\nRazão Social\nInsc. Municipal\n33.284.522/0006-26\nJOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\nEndereço\nNúmero\nComplemento\nBairro\nRodovia Presidente Dutra\nEugênio de Mello\nCEP\nCidade / UF\nTelefone\nE-mail\n12.247-901\nSão José dos Campos / SP\n-\nDescrição dos Serviços\nALUGUEL DE (04) CILINDROS DE FERRO 60KG PARA RECOLHIMENTO DE FLUIDO REFRIGERANTE CONSIDERANDO CADA UNIDADE AO VALOR DE\n(48,00 REAIS) TOTALIZANDO 192 REAIS o DIA LOCADO.\no\nVALOR TOTAL DA PROPOSTA CONSISTE NA DATA DE INICIO DIA 01/06/2023 E TERMINO DIA 11/07/2023.\nVALOR REFERENTE A 41 DIAS DE LOCACAO = 7872,00 REAIS\nOV 505201260\nITEM: ATI170-00006\nORDEM DE COMPRA: 640032\nCOMPRADOR: FABRICIO CUSTODIO BERNA\nTributação ISSQN\nCódigo Tributação Município\nItem LC 116/2003\nCNAE\n13741 7739.0.99.001.1 Aluguel de Outra...\n03 Serviços prestados mediante...\n7739-0/99 Aluguel de outras má...\nMunicípio Tributação ISS\nAlíquota\nValor ISS\nISS Retido\nAnápolis / GO\n3,12%\nR$ 245,61\nNão\nBase de Cálculo\nDedução Base de Calculo\nDesconto Condicionado\nDesconto Incondicionado\nValor Serviços\nR$ 7.872,00\nR$ $ 0,00\nR$ 0,00\nR$ 0,00\nR$ 7.872,00\nRetenções de Impostos\nPIS\nCOFINS\nINSS\nIRRF\nCSLL\nISS Retido\nOutras\nR$ $ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nValor da Nota Fiscal\nValor dos Serviços\nRetenções\nDescontos\nValor Líquido\nR$ 7.872,00\nR$ 0,00\nR$ 0,00\nR$ 7.872,00\nOutras Informações\n<br>I-\"DOCUMENTO EMITIDO POR ME OU EPP OPTANTE PELO SIMPLES NACIONAL\": e <br> II-\"NÃO GERA DIREITO A CRÉDITO FISCAL DE\nIPI.<<br>Acesse o link www.issnetonline.com.br/anapolis/notaanapolina/Default.aspx e participe do Programa Nota Premiada e concorra a pr\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ANAPOLIS.getCityCode(), AvailableCities.ANAPOLIS.getName(), AvailableCities.ANAPOLIS.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }

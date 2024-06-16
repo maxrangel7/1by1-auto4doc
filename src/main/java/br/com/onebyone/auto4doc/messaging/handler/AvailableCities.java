@@ -85,7 +85,8 @@ public enum AvailableCities {
     VILA_VELHA("Vila Velha", "3205200", "ES", new City3205200Handler()),
     CANOAS("Canoas", "4304606", "RS", new City4304606Handler()),
     PALMAS("Palmas", "1721000", "TO", new City1721000Handler()),
-    PINDAMONHANGABA("Pindamonhangaba", "3538006", "SP", new City3538006Handler());
+    PINDAMONHANGABA("Pindamonhangaba", "3538006", "SP", new City3538006Handler()),
+    ANAPOLIS("Anapolis", "5201108", "GO", new City5201108Handler());
 
     private final String name;
     private final String cityCode;
