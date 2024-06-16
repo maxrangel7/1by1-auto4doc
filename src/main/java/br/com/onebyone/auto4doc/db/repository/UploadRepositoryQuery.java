@@ -1,6 +1,5 @@
 package br.com.onebyone.auto4doc.db.repository;
 
-import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

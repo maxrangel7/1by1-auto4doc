@@ -387,4 +387,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerPindamonhangaba() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "13/05/2024, 16:31\nSIAP GEO NFS-e Nota Fiscal de Serviços Eletrônica\nNúmero da Nota\nPREFEITURA MUNICIPAL DE\n713\nPINDAMONHANGABA\nData e Hora de Emissão\nSECRETARIA MUNICIPAL DE FINANÇAS\n13/05/2024 16:27:31\nCódigo de Verificação *\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-E\nCK7X-DLXA\nSérie\nNE\nPRESTADOR DE SERVIÇOS\nCPF/CNPJ: 05.570.172/0001-14\nInscrição Municipal: 10639\nNome/Razão Social: MANDAGLIO CONSTRUTORA E INCORPORADORA LTDA\nEndereço: Rua JULIO CABRAL 19 TABAU CEP: 12403100\nMunicipio: PINDAMONHANGABA\nUF: SP\nEmail: suprimentos@mandaglioengenharia.com.br\nTOMADOR DE SERVIÇOS\nNome/Razão Social: JOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\nCPF/CNPJ: 33.284.522/0006-26\nInscrição Municipal:\nEndereço: Rodovia PRESIDENTE DUTRA KM 141 S/N EUGÊNIO DE MELLO CEP: 12247901\nMunicipio: SAO JOSE DOS CAMPOS\nUF: SP\nEmail: jch-brasil-nfe@jci-hitachi.com\nITEM DA LISTA DE SERVIÇO DO MUNICÍPIO\n178 CONSTRUÇÃO CIVIL\nLISTA DE SERVIÇOS ANEXA À LEI COMPLEMENTAR Nº 116, DE 31 DE JULHO DE 2003\n7.02\nExecução, Por Administração, Empreitada Ou Subempreitada, De Obras De Construção Civil, Hidráulica Ou Elétrica E\nDe Outras Obras Semelhantes, Inclusive Sondagem, Perfuração De Poços, Escavação, Drenagem E Irrigação, Terraplanagem,\nPavimentação, Concretagem E A Instalação E Montagem De Produtos, Peças E Equipamentos (Exceto o Fornecimento De\nMercadorias Produzidas Pelo Prestador De Serviços Fora Do Local Da Prestação Dos Serviços, Que Fica Sujeito Ao Icms)\nDESCRIÇÃO DOS SERVIÇOS PRESTADOS NO DIA 13/05/2024, EM SAO JOSE DOS CAMPOS - SP\nITEM 01 COD PAS227-00007 SERVIÇO REFERENTE A OBRA DO YPE (MPLANTAÇÃO DO SISTEMA RPFM)\nEMPREEND.: 1836 MEDIÇÃO: BM 07 ORDEM COMPRA: 642526 DE 13/05/2024\nDeduções:\n6.197,61 Materiais / Equipamentos Próprios / de Terceiros /Outros\n6.197,60 M.O. Direta / Indireta ( Base de Cálculo INSS)\n12.395,21 TOTAL\nCondições de Pagto: 30 Dias da emissão da NF VENCTO NF 12/06/2024 PAGTO CLIENTE 15/06/2024\nVr Liquido R$ 11.527,54\nDados Bancários p/ Deposito: BANCO: TOPÁZIO S/A (082) AGÊNCIA 0001 CTA CORRENT: 6760219-3\nNOTA FISCAL EMITIDA CONFORME INSTR NORMATIVA DA SRF Nº1867 DE 25JAN2019 ART117 PAR III e ART 122 PAR III §2º\nPIS/COFINS: 0,00\nCSLL: 0,00\nINSS: 681,74\nIRRF: 0,00\nVALOR TOTAL DA NOTA = R$ 12.395,21\nValor Total das Deduções (R$)\nBase de Cálculo (R$)\nAlíquota (%)\nValor do ISS (R$)\nCrédito (R$)\n6.197,61\n6.197,60\n3,00\n185,93\n0,00\nOUTRAS INFORMAÇÕES\nRetenção no Município de SAO JOSE DOS CAMPOS SP pelo Tomador: JOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\n*A autenticidade desta Nota Fiscal deverá ser confirmada no site da Prefeitura.\nhttps://siapegov.pindamonhangaba.sp.gov.br/pmpinda/issonline/imprimir/imprimir.nfse_pmpinda.php?hash==AFVx4mVGpVYWxmSWN2R1VW...12\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.PINDAMONHANGABA.getCityCode(), AvailableCities.SAO_JOSE_DOS_CAMPOS.getName(), AvailableCities.SAO_JOSE_DOS_CAMPOS.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }
