@@ -81,6 +81,10 @@ public enum AvailableCities {
     OSASCO("Osasco", "3534401", "SP", new City3534401Handler()),
     MACEIO("Maceió", "2704302", "AL", new City2704302Handler()),
     ARIQUEMES("Ariquemes", "1100023", "RO", new City1100023Handler()),
+    RECIFE("Recife", "2611606", "PE", new City2611606Handler()),
+    VILA_VELHA("Vila Velha", "3205200", "ES", new City3205200Handler()),
+    CANOAS("Canoas", "4304606", "RS", new City4304606Handler()),
+    PALMAS("Palmas", "1721000", "TO", new City1721000Handler()),
     PINDAMONHANGABA("Pindamonhangaba", "3538006", "SP", new City3538006Handler());
 
     private final String name;
