@@ -435,4 +435,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerAtibaia() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "PREFEITURA DA ESTÂNCIA DE ATIBAIA\nN° Nota (Nova Versão)\n416\nSECRETARIA DE PLANEJAMENTO E FINANÇAS\nData de Emissão\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA\n09/JAN/2024\nCódigo de Verificação\n13:15:06\n9332638ZPI\nCompetência\n01/2024\nPRESTADOR DE SERVIÇOS\nRazão Social/Nome: RAS PUBLICAÇÕES EIRELI\nCNPJ/CPF: 29.852.041/0001-98\nInsc. Municipal: 54951\nInsc. Estadual:\nEndereço: RUA VIENA, 36\nCEP: 12.947-793\nComplemento: Não Informado\nBairro: PARQUE ARCO IRIS\nMunicípio: ATIBAIA\nUF: SP\nPaís: BRASIL\nE-mail: contato.legal@qualitycontsp.com.br\nTelefone: (11)3794-1822\nTOMADOR DE SERVIÇOS\nRazão Social/Nome: JOHNSON CONTROLS HITACHI AR CONDICIONADO LTDA\nCNPJ/CPF: 33.284.522/0006-26\nInsc. Municipal:\nInsc. Estadual: 645.030.312-\nEndereço: RODOVIA PRESIDENTE DUTRA, SN\nCEP: 12.247-901\nComplemento: KM 141\nBairro: EUGÊNIO DE MELO\nMunicípio: SÃO JOSE DOS CAMPOS\nUF: SP\nPaís: BRASIL\nE-mail:\nTelefone: (12) 3906-2113\nDISCRIMINAÇÃO DOS SERVIÇOS\nCAMPANHA DE ADS\nVeículo: ANUÁRIO CASA E MERCADO (formatos impresso e digital)\nFormato: Página Simples (225 X 300 mm)\nINFORMAÇÕES COMPLEMENTARES\nPO 641208\nPagamento 120dd\nVencimento- 07/05/2024\nDADOS BANCÁRIOS PARA DEPÓSITO:\nRAS PUBLICAÇÕES LTDA CNPJ 29.852.041/0001-98\nBANCO ITAÚ\nAG. 0428 CC 12438-2\nVALOR TOTAL DA NOTA = R$ 4.900,00\nLocal da Prestação de Serviço: ATIBAIA SP\nCódigo do Serviço:\nAtiv. Serviço: 17.06 Propaganda e publicidade, inclusive promoção de vendas, planejamento de campanhas ou\nValor do INSS Retido (R$)\nValor do IRRF Retido (R$)\nValor do CSLL Retido (R$)\nValor do PIS Retido (R$)\nValor do COFINS Retido\n0,00\n0,00\n0,00\n0,00\n(R$)\n0,00\nVlr Deduções (R$)\nVlr. Desc. Incondicional\nBase de Cálculo do ISS\nAlíquota\nValor do ISS (R$)\nValor Líquido da Nota\n(R$)\n0,00\n(R$)\n4.900,00\n2,00\n98,00\n(R$)\n4.900,00\nOUTRAS INFORMAÇÕES\no ISSQN desta NFS-e será recolhido pelo PRESTADOR.\nA autenticação desta NFS-e poderá ser confirmada na página da Prefeitura da Estância de\nCódigo de Verificação:\nAtibaia, no Endereço:\n9332638ZPI\nhttp://prefeituradeatibaia.com.br/ clique no link NF-e\nNúmero da Nota:\n416\nLocal\nData\nAssinatura\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ATIBAIA.getCityCode(), AvailableCities.ATIBAIA.getName(), AvailableCities.ATIBAIA.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }

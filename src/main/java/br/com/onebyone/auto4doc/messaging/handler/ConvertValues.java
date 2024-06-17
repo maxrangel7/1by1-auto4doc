@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.messaging.handler;
 
+import br.com.onebyone.auto4doc.util.MonthName;
 import lombok.extern.slf4j.Slf4j;
 
 import java.text.Normalizer;
@@ -28,5 +29,12 @@ public class ConvertValues {
             log.error(e.getMessage());
             return 0.00;
         }
+    }
+
+    public static String convertShortMonthName(String date) {
+        String[] splitDate = date.split("/");
+        String monthName = MonthName.valueOf(splitDate[1]).getName();
+        splitDate[1] = monthName;
+        return String.format("%s/%s/%s", splitDate[0], splitDate[1], splitDate[2]);
     }
 }
