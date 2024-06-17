@@ -89,7 +89,7 @@ public enum AvailableCities {
     PINDAMONHANGABA("Pindamonhangaba", "3538006", "SP", new City3538006Handler()),
     ANAPOLIS("Anapolis", "5201108", "GO", new City5201108Handler()),
     ATIBAIA("Atibaia", "3504107", "SP", new City3504107Handler()),
-    ASSIS("Assis", "3504008", "SP", new City3504008Handler());
+    ASSIS("Assis", "3504008", "SP", new City3504008Handler()),;
 
     private final String name;
     private final String cityCode;

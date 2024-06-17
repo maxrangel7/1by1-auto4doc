@@ -5,65 +5,104 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.TextractHandlerException;
 import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import static java.util.stream.Collectors.toMap;
 
 public class NFSeHandler {
 
+    private static final Integer MAX_ATTEMPTS_CITY = 5;
     private static final String BREAK_LINE = "\n";
 
     public static Boolean handleInvoiceInformation(String content,
                                                    NFSeEntity nfse,
                                                    PrestadorEntity prestador,
                                                    EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
-        List<String> contentLines = Arrays.stream(content.split(BREAK_LINE)).collect(Collectors.toList());
+        String[] linesAsArray = content.split(BREAK_LINE);
+        Map<Integer, String> contentLines = IntStream
+                .range(0, linesAsArray.length)
+                .boxed()
+                .collect(toMap(i -> i, i -> linesAsArray[i]));
 
-        List<String> potentialContent = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("prefeitura")  || it.startsWith("municipio") || it.startsWith("danfse") || it.startsWith("pm")  || it.contains("prefeitura")).collect(Collectors.toList());
+        Map<Integer, String> potentialContent = contentLines
+                .keySet()
+                .stream()
+                .filter(key -> {
+                    String toFilter = ConvertValues.normalizeString(contentLines.get(key));
+                    return toFilter.startsWith("prefeitura")
+                            || toFilter.startsWith("pm")
+                            || toFilter.startsWith("municipio")
+                            || toFilter.startsWith("danfse")
+                            || toFilter.startsWith("danfps-e")
+                            || toFilter.contains("prefeitura");
+                })
+                .collect(Collectors.toMap(Function.identity(), index -> ConvertValues.normalizeString(contentLines.get(index))));
 
-        for (String line : potentialContent) {
+        for (Integer key : potentialContent.keySet()) {
             // First - All character except alphabetic and white-space
             // Second - Remove white-space from the beginning
+            String line = potentialContent.get(key);
             line = line.replaceAll("[^\\p{Alpha} ]", "").replaceAll("^\\s+", "");
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
                 if (line.contains(label)) {
                     String city;
+                    AvailableCities availableCity = null;
                     if (label.equals("danfse")) {
                         city = "danfse";
+                    } else if (label.equals("danfps-e")) {
+                        city = "danfpse";
                     } else {
-                        if (label.equals("danfps-e")) {
-                            city = "danfpse";
-                        } else {
-                            city = extractCity(line);
-                            if (city == null) city = line.substring(label.length()).trim();
+                        city = extractCity(line);
+                        if (city == null) {
+                            city = line.substring(label.length()).trim();
+                            availableCity = AvailableCities.getCity(city);
                         }
                     }
 
-                    AvailableCities availableCity = AvailableCities.getCity(city);
+                    if (StringUtils.isBlank(city)) {
+                        for (int i = 0; i < MAX_ATTEMPTS_CITY; i++) {
+                            availableCity = AvailableCities.getCity(
+                                    ConvertValues.normalizeString(contentLines.get(key + i))
+                            );
+                            if(availableCity != null) {
+                                break;
+                            }
+                        }
+                    }
+
                     if (availableCity == null) {
                         throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
                     }
-                    return availableCity.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
+                    return availableCity.getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
                 }
             }
         }
 
         // Puxadinho factura Argentina
-        List<String> potentialFacturas = contentLines.stream().map(ConvertValues::normalizeString).filter(it -> it.startsWith("ovniplast") || it.startsWith("ampacet")).collect(Collectors.toList());
-        for (String lineFactura : potentialFacturas) {
-            for (String label : CommonDictionary.FACTURAS_LABEL) {
-                if (lineFactura.startsWith(label)) {
-                    AvailableCities availableCity = AvailableCities.getCity(label);
-                    if (availableCity == null) {
-                        throw new TextractHandlerException("Diseño de factura no reconocido.");
-                    }
-                    return availableCity.getCityHandler().handle(contentLines, nfse, prestador, estabelecimento);
-                }
-            }
-        }
+        // List<String> potentialFacturas = contentLines.values()
+        //        .stream()
+        //        .map(ConvertValues::normalizeString)
+        //        .filter(it -> it.startsWith("ovniplast") || it.startsWith("ampacet")).toList());
+        //for (String lineFactura : potentialFacturas) {
+        //    for (String label : CommonDictionary.FACTURAS_LABEL) {
+        //        if (lineFactura.startsWith(label)) {
+        //            AvailableCities availableCity = AvailableCities.getCity(label);
+        //            if (availableCity == null) {
+        //                throw new TextractHandlerException("Diseño de factura no reconocido.");
+        //            }
+        //            return availableCity.getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
+        //        }
+        //    }
+        //}
 
         return false;
     }
@@ -84,6 +123,7 @@ public class NFSeHandler {
 
     private static String extractCity(String text) {
         String[] patterns = {
+                " de (.*?)",
                 " de (.*?) - estado",
                 " de (.*?)/",
                 " de (.*?) secretaria",
@@ -97,7 +137,7 @@ public class NFSeHandler {
         for (String pattern : patterns) {
             Pattern p = Pattern.compile(pattern);
             Matcher m = p.matcher(text);
-            if(m.find()) {
+            if (m.find()) {
                 result = m.group(1).replaceAll("\\s+$", "");
                 break;
             }
