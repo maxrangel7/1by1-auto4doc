@@ -62,7 +62,7 @@ public class NFSeHandler {
                         city = "danfpse";
                     } else {
                         city = extractCity(line);
-                        if (city == null) {
+                        if (city == null || city.isEmpty()) {
                             city = line.substring(label.length()).trim();
                             availableCity = AvailableCities.getCity(city);
                         }
