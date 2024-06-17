@@ -88,7 +88,8 @@ public enum AvailableCities {
     SAO_JOSE("São José", "4216602", "SC", new City4216602Handler()),
     PINDAMONHANGABA("Pindamonhangaba", "3538006", "SP", new City3538006Handler()),
     ANAPOLIS("Anapolis", "5201108", "GO", new City5201108Handler()),
-    ATIBAIA("Atibaia", "3504107", "SP", new City3504107Handler());
+    ATIBAIA("Atibaia", "3504107", "SP", new City3504107Handler()),
+    ASSIS("Assis", "3504008", "SP", new City3504008Handler());
 
     private final String name;
     private final String cityCode;
