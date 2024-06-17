@@ -4,7 +4,6 @@ import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.service.DocumentService;
-import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;

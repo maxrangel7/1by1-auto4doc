@@ -387,4 +387,76 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerPindamonhangaba() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "13/05/2024, 16:31\nSIAP GEO NFS-e Nota Fiscal de Serviços Eletrônica\nNúmero da Nota\nPREFEITURA MUNICIPAL DE\n713\nPINDAMONHANGABA\nData e Hora de Emissão\nSECRETARIA MUNICIPAL DE FINANÇAS\n13/05/2024 16:27:31\nCódigo de Verificação *\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-E\nCK7X-DLXA\nSérie\nNE\nPRESTADOR DE SERVIÇOS\nCPF/CNPJ: 05.570.172/0001-14\nInscrição Municipal: 10639\nNome/Razão Social: MANDAGLIO CONSTRUTORA E INCORPORADORA LTDA\nEndereço: Rua JULIO CABRAL 19 TABAU CEP: 12403100\nMunicipio: PINDAMONHANGABA\nUF: SP\nEmail: suprimentos@mandaglioengenharia.com.br\nTOMADOR DE SERVIÇOS\nNome/Razão Social: JOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\nCPF/CNPJ: 33.284.522/0006-26\nInscrição Municipal:\nEndereço: Rodovia PRESIDENTE DUTRA KM 141 S/N EUGÊNIO DE MELLO CEP: 12247901\nMunicipio: SAO JOSE DOS CAMPOS\nUF: SP\nEmail: jch-brasil-nfe@jci-hitachi.com\nITEM DA LISTA DE SERVIÇO DO MUNICÍPIO\n178 CONSTRUÇÃO CIVIL\nLISTA DE SERVIÇOS ANEXA À LEI COMPLEMENTAR Nº 116, DE 31 DE JULHO DE 2003\n7.02\nExecução, Por Administração, Empreitada Ou Subempreitada, De Obras De Construção Civil, Hidráulica Ou Elétrica E\nDe Outras Obras Semelhantes, Inclusive Sondagem, Perfuração De Poços, Escavação, Drenagem E Irrigação, Terraplanagem,\nPavimentação, Concretagem E A Instalação E Montagem De Produtos, Peças E Equipamentos (Exceto o Fornecimento De\nMercadorias Produzidas Pelo Prestador De Serviços Fora Do Local Da Prestação Dos Serviços, Que Fica Sujeito Ao Icms)\nDESCRIÇÃO DOS SERVIÇOS PRESTADOS NO DIA 13/05/2024, EM SAO JOSE DOS CAMPOS - SP\nITEM 01 COD PAS227-00007 SERVIÇO REFERENTE A OBRA DO YPE (MPLANTAÇÃO DO SISTEMA RPFM)\nEMPREEND.: 1836 MEDIÇÃO: BM 07 ORDEM COMPRA: 642526 DE 13/05/2024\nDeduções:\n6.197,61 Materiais / Equipamentos Próprios / de Terceiros /Outros\n6.197,60 M.O. Direta / Indireta ( Base de Cálculo INSS)\n12.395,21 TOTAL\nCondições de Pagto: 30 Dias da emissão da NF VENCTO NF 12/06/2024 PAGTO CLIENTE 15/06/2024\nVr Liquido R$ 11.527,54\nDados Bancários p/ Deposito: BANCO: TOPÁZIO S/A (082) AGÊNCIA 0001 CTA CORRENT: 6760219-3\nNOTA FISCAL EMITIDA CONFORME INSTR NORMATIVA DA SRF Nº1867 DE 25JAN2019 ART117 PAR III e ART 122 PAR III §2º\nPIS/COFINS: 0,00\nCSLL: 0,00\nINSS: 681,74\nIRRF: 0,00\nVALOR TOTAL DA NOTA = R$ 12.395,21\nValor Total das Deduções (R$)\nBase de Cálculo (R$)\nAlíquota (%)\nValor do ISS (R$)\nCrédito (R$)\n6.197,61\n6.197,60\n3,00\n185,93\n0,00\nOUTRAS INFORMAÇÕES\nRetenção no Município de SAO JOSE DOS CAMPOS SP pelo Tomador: JOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\n*A autenticidade desta Nota Fiscal deverá ser confirmada no site da Prefeitura.\nhttps://siapegov.pindamonhangaba.sp.gov.br/pmpinda/issonline/imprimir/imprimir.nfse_pmpinda.php?hash==AFVx4mVGpVYWxmSWN2R1VW...12\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.PINDAMONHANGABA.getCityCode(), AvailableCities.SAO_JOSE_DOS_CAMPOS.getName(), AvailableCities.SAO_JOSE_DOS_CAMPOS.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
+
+    @Test
+    public void testeHandlerAnapolis() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "Prefeitura Municipal de Anápolis\nSecretaria Municipal da Fazenda\nnotaanápolis\nCódigo de Autenticidade\nD7 5D 8A\nwww.anapolis.go.gov.br\nDjeimison Gomes da Silva 35819050860\nDclima Refrigeracao Industrial\nDCLIMA\nRua RA 5 ,S/N QD. 16: LT. 19: CASA 27 Residencial Araguaia\nCEP: 75.071-405 Anápolis GO\nEmail: gomesdjeimison@gmail.com\nCNPJ: 40.415.814/0001-01 Inscrição Municipal: 100337\nNota Fiscal de Serviço Eletrônica\nData de Emissão\nNatureza da Operação\nProcesso\n14/08/2023 14:51:00\nTributação no Municipio\nNúmero da Nota Fiscal\nNúmero do RPS\nSérie do RPS\nData Emissão do RPS\n57\n60\n8\n14/08/2023 14:51:00\nConsulte a autenticidade deste documento acessando o site: http://www.notaanapolis.com.br/\nDados do Tomador\nCPF/CNPJ\nRazão Social\nInsc. Municipal\n33.284.522/0006-26\nJOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\nEndereço\nNúmero\nComplemento\nBairro\nRodovia Presidente Dutra\nEugênio de Mello\nCEP\nCidade / UF\nTelefone\nE-mail\n12.247-901\nSão José dos Campos / SP\n-\nDescrição dos Serviços\nALUGUEL DE (04) CILINDROS DE FERRO 60KG PARA RECOLHIMENTO DE FLUIDO REFRIGERANTE CONSIDERANDO CADA UNIDADE AO VALOR DE\n(48,00 REAIS) TOTALIZANDO 192 REAIS o DIA LOCADO.\no\nVALOR TOTAL DA PROPOSTA CONSISTE NA DATA DE INICIO DIA 01/06/2023 E TERMINO DIA 11/07/2023.\nVALOR REFERENTE A 41 DIAS DE LOCACAO = 7872,00 REAIS\nOV 505201260\nITEM: ATI170-00006\nORDEM DE COMPRA: 640032\nCOMPRADOR: FABRICIO CUSTODIO BERNA\nTributação ISSQN\nCódigo Tributação Município\nItem LC 116/2003\nCNAE\n13741 7739.0.99.001.1 Aluguel de Outra...\n03 Serviços prestados mediante...\n7739-0/99 Aluguel de outras má...\nMunicípio Tributação ISS\nAlíquota\nValor ISS\nISS Retido\nAnápolis / GO\n3,12%\nR$ 245,61\nNão\nBase de Cálculo\nDedução Base de Calculo\nDesconto Condicionado\nDesconto Incondicionado\nValor Serviços\nR$ 7.872,00\nR$ $ 0,00\nR$ 0,00\nR$ 0,00\nR$ 7.872,00\nRetenções de Impostos\nPIS\nCOFINS\nINSS\nIRRF\nCSLL\nISS Retido\nOutras\nR$ $ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nValor da Nota Fiscal\nValor dos Serviços\nRetenções\nDescontos\nValor Líquido\nR$ 7.872,00\nR$ 0,00\nR$ 0,00\nR$ 7.872,00\nOutras Informações\n<br>I-\"DOCUMENTO EMITIDO POR ME OU EPP OPTANTE PELO SIMPLES NACIONAL\": e <br> II-\"NÃO GERA DIREITO A CRÉDITO FISCAL DE\nIPI.<<br>Acesse o link www.issnetonline.com.br/anapolis/notaanapolina/Default.aspx e participe do Programa Nota Premiada e concorra a pr\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ANAPOLIS.getCityCode(), AvailableCities.ANAPOLIS.getName(), AvailableCities.ANAPOLIS.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
+
+    @Test
+    public void testeHandlerAtibaia() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "PREFEITURA DA ESTÂNCIA DE ATIBAIA\nN° Nota (Nova Versão)\n416\nSECRETARIA DE PLANEJAMENTO E FINANÇAS\nData de Emissão\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA\n09/JAN/2024\nCódigo de Verificação\n13:15:06\n9332638ZPI\nCompetência\n01/2024\nPRESTADOR DE SERVIÇOS\nRazão Social/Nome: RAS PUBLICAÇÕES EIRELI\nCNPJ/CPF: 29.852.041/0001-98\nInsc. Municipal: 54951\nInsc. Estadual:\nEndereço: RUA VIENA, 36\nCEP: 12.947-793\nComplemento: Não Informado\nBairro: PARQUE ARCO IRIS\nMunicípio: ATIBAIA\nUF: SP\nPaís: BRASIL\nE-mail: contato.legal@qualitycontsp.com.br\nTelefone: (11)3794-1822\nTOMADOR DE SERVIÇOS\nRazão Social/Nome: JOHNSON CONTROLS HITACHI AR CONDICIONADO LTDA\nCNPJ/CPF: 33.284.522/0006-26\nInsc. Municipal:\nInsc. Estadual: 645.030.312-\nEndereço: RODOVIA PRESIDENTE DUTRA, SN\nCEP: 12.247-901\nComplemento: KM 141\nBairro: EUGÊNIO DE MELO\nMunicípio: SÃO JOSE DOS CAMPOS\nUF: SP\nPaís: BRASIL\nE-mail:\nTelefone: (12) 3906-2113\nDISCRIMINAÇÃO DOS SERVIÇOS\nCAMPANHA DE ADS\nVeículo: ANUÁRIO CASA E MERCADO (formatos impresso e digital)\nFormato: Página Simples (225 X 300 mm)\nINFORMAÇÕES COMPLEMENTARES\nPO 641208\nPagamento 120dd\nVencimento- 07/05/2024\nDADOS BANCÁRIOS PARA DEPÓSITO:\nRAS PUBLICAÇÕES LTDA CNPJ 29.852.041/0001-98\nBANCO ITAÚ\nAG. 0428 CC 12438-2\nVALOR TOTAL DA NOTA = R$ 4.900,00\nLocal da Prestação de Serviço: ATIBAIA SP\nCódigo do Serviço:\nAtiv. Serviço: 17.06 Propaganda e publicidade, inclusive promoção de vendas, planejamento de campanhas ou\nValor do INSS Retido (R$)\nValor do IRRF Retido (R$)\nValor do CSLL Retido (R$)\nValor do PIS Retido (R$)\nValor do COFINS Retido\n0,00\n0,00\n0,00\n0,00\n(R$)\n0,00\nVlr Deduções (R$)\nVlr. Desc. Incondicional\nBase de Cálculo do ISS\nAlíquota\nValor do ISS (R$)\nValor Líquido da Nota\n(R$)\n0,00\n(R$)\n4.900,00\n2,00\n98,00\n(R$)\n4.900,00\nOUTRAS INFORMAÇÕES\no ISSQN desta NFS-e será recolhido pelo PRESTADOR.\nA autenticação desta NFS-e poderá ser confirmada na página da Prefeitura da Estância de\nCódigo de Verificação:\nAtibaia, no Endereço:\n9332638ZPI\nhttp://prefeituradeatibaia.com.br/ clique no link NF-e\nNúmero da Nota:\n416\nLocal\nData\nAssinatura\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ATIBAIA.getCityCode(), AvailableCities.ATIBAIA.getName(), AvailableCities.ATIBAIA.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }
