@@ -83,7 +83,8 @@ public enum AvailableCities {
     ARIQUEMES("Ariquemes", "1100023", "RO", new City1100023Handler()),
     VILA_VELHA("Vila Velha", "3205200", "ES", new City3205200Handler()),
     CANOAS("Canoas", "4304606", "RS", new City4304606Handler()),
-    PALMAS("Palmas", "1721000", "TO", new City1721000Handler());
+    PALMAS("Palmas", "1721000", "TO", new City1721000Handler()),
+    SAO_JOSE("São José", "4216602", "SC", new City4216602Handler());
 
     private final String name;
     private final String cityCode;
