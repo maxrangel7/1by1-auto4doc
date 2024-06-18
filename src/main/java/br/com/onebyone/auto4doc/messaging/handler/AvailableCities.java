@@ -94,7 +94,8 @@ public enum AvailableCities {
     CAMPO_LIMPO_PAULISTA("Campo Limpo Paulista", "3509601", "SP", new City3509601Handler()),
     ITU("Itu", "3523909", "SP", new City3523909Handler()),
     ALMIRANTE_TAMANDARE("Almirante Tamandaré", "4100400", "PR", new City4100400Handler()),
-    ITAPECERICA_DA_SERRA("Itapecerica da Serra", "3522208", "SP", new City3522208Handler());
+    ITAPECERICA_DA_SERRA("Itapecerica da Serra", "3522208", "SP", new City3522208Handler()),
+    GUARATINGUETA("Guaratinguetá", "3518404", "SP", new City3518404Handler());
 
     private final String name;
     private final String cityCode;
