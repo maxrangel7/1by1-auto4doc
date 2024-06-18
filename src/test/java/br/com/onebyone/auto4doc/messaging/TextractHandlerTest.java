@@ -483,4 +483,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerItapecericaDaSerra() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "N° Nota/Série\nPREFEITURA MUNICIPAL DE ITAPECERICA DA SERRA\n3841/A\nSECRETARIA MUNICIPAL DE FINANÇAS\nN° RPS:\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA\n3852\nData de Emissão\nCódigo de Verificação\n06/MAI/2024 16:54:29\n8556195A6V\nCompetência\n06/05/2024\nPRESTADOR DE SERVIÇOS\nRazão Social/Nome: CONECTA TREINE LTDA\nCNPJ/CPF: 43.474.245/0001-63\nInsc. Municipal: 33895\nInsc. Estadual:\nEndereço: MAJOR TELLES/RUA, 38\nComplemento: ANDAR 1 CONJ 12\nBairro: CENTRO\nCEP: 06.850-001\nMunicípio: ITAPECERICA DA SERRA\nUF: SP\nPaís: BRASIL\nE-mail: FINANCEIRO2@CONECTATREINE.COM.BR\nTelefone: 1159900462\nTOMADOR DE SERVIÇOS\nRazão Social/Nome: JOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA.\nCNPJ/CPF: 33.284.522/0006-26\nInsc. Municipal: 0\nInsc. Estadual: 645030312114\nEndereço: ROD PRESIDENTE DUTRA, S/N\nComplemento: KM 141\nBairro: EUGENIO DE MELO\nCEP: 12.247-901\nMunicípio: Sao Jose dos Campos\nUF: SP\nPaís: Brasil\nE-mail: mbc-pagamentos-hitachi-br@jci.com\nTelefone:\nDISCRIMINAÇÃO DOS SERVIÇOS\nNR 11 Transporte, Movimentacao, Armazenagem e Manusejo de Materiais - 8 horas In Company Talha e Ponte Rolante\n1 Turma I 10 Alunos Data do Treinamento: 02/05/2024 Pedido de Compras: 642250\nDADOS BANCARIOS: BANCO ITAU AG: 7243 C/C: 99672-0\nVencimento: 05/08/2024\nTrib aprox R$ 270,35 Federal e R$ 100,50 Municipal Fonte: IBPT/empresometro.com.br 244637 - Tabela: NBS\nINFORMAÇÕES COMPLEMENTARES\nVALOR TOTAL DA NOTA = R$ 2.010,00\nLocal da Prestação de Serviços: ITAPECERICA DA SERRA SP\nValor Aprox. dos TributosR$ 0,00\n(0%) Fonte IBPT\nCódigo do Serviço:\nCNAE: 0802 - Serviço: 8,02 Outros serviços de instrução, treinamento, orientação pedagógica e educacional, avaliação\nValor do INSS Retido (R$)\nValor do IRRF Retido (R$)\nValor do CSLL Retido (R$)\nValor do PIS Retido (R$)\nValor do COFINS Retido\n0,00\n30,15\n20,10\n13,07\n(R$)\n60,30\nVlr Deduções (R$)\nOutras Retenções (R$)\nBase de Cálculo do\nAlíquota\nValor do ISS (R$)\nValor Líquido da Nota\n0,00\n0,00\nISS (R$)\n2.010,00\n2,00\n40,20\n(R$)\n1.886,38\nOUTRAS INFORMAÇÕES\no ISSQN desta NFS-e será recolhido pelo PRESTADOR.\nA\nautenticação da NFS-e pode ser confirmada no Site: itapecerica.sp.gov.br/ RECEBEMOS DO(A)\nCódigo de Verificação:\nCONECTA TREINE LTDAOS SERVIÇOS CONSTANTES NA NFS-e\n8556195A6V\nNúmero da Nota/Série:\n3841/A\nLocal\nData\nAssinatura\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ITAPECERICA_DA_SERRA.getCityCode(), AvailableCities.ITAPECERICA_DA_SERRA.getName(), AvailableCities.ITAPECERICA_DA_SERRA.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }
