@@ -459,4 +459,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerAlmiranteTamandare() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "Esta nota fiscal não foi assinada digitalmente.\nPágina 1/1\nNúmero do RPS\nNúmero da nota\nPREFEITURA MUNICIPAL DE ALMIRANTE TAMANDARÉ\n174\nSECRETARIA MUNICIPAL DE FAZENDA.\nData da emissão da nota\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-e\n03/04/2023 13:40:43\nData do fato gerador\n03/04/2023 13:40:43\nCódigo de verificação\nZFIA13VLN\nPRESTADOR DE SERVIÇOS\nNome fantasia:\nNome/Razão social: PERFECTIO CONSULTORIA EIRELI\nInscrição estadual:\nCPF/CNPJ: 19.315.911/0001-36 Inscrição municipal: 8908846\nTelefone: (41) 4042-0600\nEndereço: R GRAZIELE WOLF Número: 00300 Bairro: Tanguá CEP: 83508-505\nComplemento: CASA 04\nCelular:(41) 99927-8900\nMunicípio: Almirante Tamandaré\nUF: PR\nE-mail: carlos@perfectioconsultoria.com.br\nSite:\nTOMADOR DE SERVIÇOS\nNome fantasia: Johnson Controls-Hitachi\nNome/Razão social: Johnson Controls Hitachi Ar Condicionado do Brasil Ltda\nCPF/CNPJ: 33.284.522/0006-26\nInscrição municipal:\nInscrição estadual: 645030312114\nEndereço: Rodovia Presidente Dutra Número: Km 141 Bairro: Eugênio de Melo CEP: 12247-820\nComplemento:\nMunicípio: São José dos Campos\nUF:SP\nE-mail: fabricio.bernardes@jci-hitachi.com\nTelefone: (51) 2102-6282\nCelular: (51) 98182-7595\nDISCRIMINAÇÃO DOS SERVIÇOS\nValor unitário\nQtd\nValor do serviço\nBase de cálculo (%)\nISS\nRESCISÃO CONTRATUAL DO REPRESENTANTE\n180.313,3500\n1,0000\n180.313,3500\n180.313,35x2,17 = 3.912,80\nPERFECTIO. Código do Item: DES199-00034. Ordem de\nCompra 598969\nForma de Pagamento\nParcela Vencimento Tipo\nValor (R$)\nParcela Vencimento Tipo\nValor (R$)\nParcela Vencimento Tipo\nValor (R$)\n1\nÀ vista\n180.313,35\nRETENÇÕES FEDERAIS\nPIS/PASEP\nCOFINS\nINSS\nIR\nCSLL\nOutras retenções\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nValor bruto = R$ 180.313,35\nValor líquido = R$ 180.313,35\nCrédito tributário = R$ 0,00\nCódigos dos serviços:\n10.09 - Representação de qualquer natureza, inclusive comercial.\nDesc. condicionado(R$)\nDesc. incondicionado(R$)\nDeduções(R$)\nBase de cálculo(R$)\nValor ISS(R$)\n0,00\n0,00\n0,00\n180.313,35\n3.912,80\nOUTRAS INFORMAÇÕES\nNatureza da operação: Tributação no município\nSituação tributária do ISSQN: Normal\nLocal da prestação do serviço: Almirante Tamandaré\nCódigo tributário municipal n. 106/2022. Código de posturas 13/2009.\nPrestador de serviços optante pelo Simples Nacional. Alíquota do ISS 2.17%\no\ncrédito gerado estará disponível somente após o recolhimento do Simples Nacional.\nVerificar autenticidade\nSituação desta NFS-e: Normal\nDocumento emitido por ME ou EPP optante pelo simples Nacional.\nValor aproximado do tributo federal - R$ 24.252,15 (13,45%), estadual - R$ 0,00 (0,00%), municipal - R$ 7.392,85 (4,10%) com base\nna Lei 12.741/2012 e no Decreto 8.264/2014 - Fonte: IBPT\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ALMIRANTE_TAMANDARE.getCityCode(), AvailableCities.ALMIRANTE_TAMANDARE.getName(), AvailableCities.ALMIRANTE_TAMANDARE.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }

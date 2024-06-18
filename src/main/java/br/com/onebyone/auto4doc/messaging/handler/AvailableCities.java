@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.messaging.handler;
 
+import br.com.onebyone.auto4doc.util.MonthName;
 import lombok.Getter;
 
 import java.util.Arrays;
@@ -90,7 +91,9 @@ public enum AvailableCities {
     ANAPOLIS("Anapolis", "5201108", "GO", new City5201108Handler()),
     ATIBAIA("Atibaia", "3504107", "SP", new City3504107Handler()),
     ASSIS("Assis", "3504008", "SP", new City3504008Handler()),
-    CAMPO_LIMPO_PAULISTA("Campo Limpo Paulista", "3509601", "SP", new City3509601Handler());
+    CAMPO_LIMPO_PAULISTA("Campo Limpo Paulista", "3509601", "SP", new City3509601Handler()),
+    ALMIRANTE_TAMANDARE("Almirante Tamandaré", "4100400", "PR", new City4100400Handler()),
+    ;
 
     private final String name;
     private final String cityCode;
