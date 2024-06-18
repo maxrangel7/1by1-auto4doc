@@ -144,7 +144,7 @@ public class City3504107Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3504107Dictionary.COFINS) && labelVisited.add(City3504107Dictionary.COFINS)) {
-                nfse.setValorPis(convertValueToDouble(content.get(i + 6)));
+                nfse.setValorCofins(convertValueToDouble(content.get(i + 6)));
                 indexVisited.add(i+6);
             }
 
