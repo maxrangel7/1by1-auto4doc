@@ -9,6 +9,7 @@ public class DANFSeDictionary {
     public static final String DPS_SERIE = "serie dps";
     public static final String PRESTADOR_SERVICO = "emitente nfs-e";
     public static final String TOMADOR_SERVICO = "tomador servico";
+    public static final String INTERMEDIARIO_SERVICO = "intermediario servico";
     public static final String MUNICIPIO_PRESTADOR_SERVICO = "municipio";
     public static final String CPF_CNPJ = "cnpj / cpf / nif";
     public static final String RAZAO_SOCIAL = "nome / nome empresarial";
