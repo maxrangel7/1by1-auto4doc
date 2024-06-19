@@ -95,7 +95,9 @@ public enum AvailableCities {
     ITU("Itu", "3523909", "SP", new City3523909Handler()),
     ALMIRANTE_TAMANDARE("Almirante Tamandaré", "4100400", "PR", new City4100400Handler()),
     ITAPECERICA_DA_SERRA("Itapecerica da Serra", "3522208", "SP", new City3522208Handler()),
-    GUARATINGUETA("Guaratinguetá", "3518404", "SP", new City3518404Handler());
+    GUARATINGUETA("Guaratinguetá", "3518404", "SP", new City3518404Handler()),
+    CACHOEIRINHA("Cachoeirinha", "4303103", "RS", new City4303103Handler()),
+    CARUARU("Caruaru", "2604106", "PE", new City2604106Handler());
 
     private final String name;
     private final String cityCode;
