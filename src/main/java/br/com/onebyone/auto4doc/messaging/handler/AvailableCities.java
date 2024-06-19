@@ -99,7 +99,8 @@ public enum AvailableCities {
     CACHOEIRINHA("Cachoeirinha", "4303103", "RS", new City4303103Handler()),
     CARUARU("Caruaru", "2604106", "PE", new City2604106Handler()),
     MONTEIRO_LOBATO("Monteiro Lobato", "3531704", "SP", new City3531704Handler()),
-    MOSSORO("Mossoró", "2408003", "RN", new City2408003Handler());
+    MOSSORO("Mossoró", "2408003", "RN", new City2408003Handler()),
+    PALHOCA("Palhoça", "4211900", "SC", new City4211900Handler());
 
     private final String name;
     private final String cityCode;
