@@ -20,4 +20,5 @@ public class City4216602Dictionary {
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido =";
     public static final String CODIGO_SERVICO = "codigo dos servicos:";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes(r$)";
-    public static final String VALOR_ISS = "valor iss(r$)";}
+    public static final String VALOR_ISS = "valor iss(r$)";
+}

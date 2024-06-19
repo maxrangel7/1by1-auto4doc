@@ -91,7 +91,18 @@ public enum AvailableCities {
     ATIBAIA("Atibaia", "3504107", "SP", new City3504107Handler()),
     CUIABA("Cuiabá", "5103403", "MT", new City5103403Handler()),
     DISTRITO_FEDERAL("Distrito Federal", "5300108", "DF", new City5300108Handler()),
-    FOZ_IGUACU("Foz do Iguaçu", "4108304", "PR", new City4108304Handler());
+    FOZ_IGUACU("Foz do Iguaçu", "4108304", "PR", new City4108304Handler()),
+    ASSIS("Assis", "3504008", "SP", new City3504008Handler()),
+    CAMPO_LIMPO_PAULISTA("Campo Limpo Paulista", "3509601", "SP", new City3509601Handler()),
+    ITU("Itu", "3523909", "SP", new City3523909Handler()),
+    ALMIRANTE_TAMANDARE("Almirante Tamandaré", "4100400", "PR", new City4100400Handler()),
+    ITAPECERICA_DA_SERRA("Itapecerica da Serra", "3522208", "SP", new City3522208Handler()),
+    GUARATINGUETA("Guaratinguetá", "3518404", "SP", new City3518404Handler()),
+    CACHOEIRINHA("Cachoeirinha", "4303103", "RS", new City4303103Handler()),
+    CARUARU("Caruaru", "2604106", "PE", new City2604106Handler()),
+    MONTEIRO_LOBATO("Monteiro Lobato", "3531704", "SP", new City3531704Handler()),
+    MOSSORO("Mossoró", "2408003", "RN", new City2408003Handler()),
+    PALHOCA("Palhoça", "4211900", "SC", new City4211900Handler());
 
     private final String name;
     private final String cityCode;

@@ -5,8 +5,6 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City4216602Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City4303905Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City4304606Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -59,7 +57,7 @@ public class City4216602Handler implements CityHandler{
                 }
                 nfse.setNumeroNota(content.get(i + 3));
                 nfse.setCancelada("N");
-                indexVisited.add(i + 2);
+                indexVisited.add(i + 3);
                 continue;
             }
 
@@ -185,7 +183,6 @@ public class City4216602Handler implements CityHandler{
 
             if (normalizedContent.startsWith(City4216602Dictionary.VALOR_LIQUIDO_NOTA)) {
                 nfse.setValorNota(convertValueToDouble(normalizedContent.split("=")[1]));
-                indexVisited.add(i + 5);
                 continue;
             }
 

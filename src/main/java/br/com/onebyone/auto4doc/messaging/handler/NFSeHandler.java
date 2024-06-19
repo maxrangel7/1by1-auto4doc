@@ -39,6 +39,8 @@ public class NFSeHandler {
                 .filter(key -> {
                     String toFilter = ConvertValues.normalizeString(contentLines.get(key));
                     return toFilter.startsWith("prefeitura")
+                            || toFilter.startsWith("turistica")
+                            || toFilter.startsWith("pm")
                             || toFilter.startsWith("municipio")
                             || toFilter.startsWith("danfse")
                             || toFilter.startsWith("danfps-e")
@@ -68,7 +70,7 @@ public class NFSeHandler {
                         availableCity = AvailableCities.getCity(city);
                     } else {
                         city = extractCity(line);
-                        if (city == null) {
+                        if (city == null || city.isEmpty()) {
                             city = line.substring(label.length()).trim();
                             availableCity = AvailableCities.getCity(city);
                         }
@@ -100,21 +102,21 @@ public class NFSeHandler {
         }
 
         // Puxadinho factura Argentina
-        List<String> potentialFacturas = contentLines.values()
-                .stream()
-                .map(ConvertValues::normalizeString)
-                .filter(it -> it.startsWith("ovniplast") || it.startsWith("ampacet")).collect(Collectors.toList());
-        for (String lineFactura : potentialFacturas) {
-            for (String label : CommonDictionary.FACTURAS_LABEL) {
-                if (lineFactura.startsWith(label)) {
-                    AvailableCities availableCity = AvailableCities.getCity(label);
-                    if (availableCity == null) {
-                        throw new TextractHandlerException("Diseño de factura no reconocido.");
-                    }
-                    return availableCity.getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
-                }
-            }
-        }
+        // List<String> potentialFacturas = contentLines.values()
+        //        .stream()
+        //        .map(ConvertValues::normalizeString)
+        //        .filter(it -> it.startsWith("ovniplast") || it.startsWith("ampacet")).toList());
+        //for (String lineFactura : potentialFacturas) {
+        //    for (String label : CommonDictionary.FACTURAS_LABEL) {
+        //        if (lineFactura.startsWith(label)) {
+        //            AvailableCities availableCity = AvailableCities.getCity(label);
+        //            if (availableCity == null) {
+        //                throw new TextractHandlerException("Diseño de factura no reconocido.");
+        //            }
+        //            return availableCity.getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
+        //        }
+        //    }
+        //}
 
         return false;
     }
@@ -135,6 +137,7 @@ public class NFSeHandler {
 
     private static String extractCity(String text) {
         String[] patterns = {
+                " de (.*?)",
                 " de (.*?) - estado",
                 " de (.*?)/",
                 " de (.*?) secretaria",

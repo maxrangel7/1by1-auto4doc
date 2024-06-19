@@ -459,4 +459,76 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerAlmiranteTamandare() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "Esta nota fiscal não foi assinada digitalmente.\nPágina 1/1\nNúmero do RPS\nNúmero da nota\nPREFEITURA MUNICIPAL DE ALMIRANTE TAMANDARÉ\n174\nSECRETARIA MUNICIPAL DE FAZENDA.\nData da emissão da nota\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-e\n03/04/2023 13:40:43\nData do fato gerador\n03/04/2023 13:40:43\nCódigo de verificação\nZFIA13VLN\nPRESTADOR DE SERVIÇOS\nNome fantasia:\nNome/Razão social: PERFECTIO CONSULTORIA EIRELI\nInscrição estadual:\nCPF/CNPJ: 19.315.911/0001-36 Inscrição municipal: 8908846\nTelefone: (41) 4042-0600\nEndereço: R GRAZIELE WOLF Número: 00300 Bairro: Tanguá CEP: 83508-505\nComplemento: CASA 04\nCelular:(41) 99927-8900\nMunicípio: Almirante Tamandaré\nUF: PR\nE-mail: carlos@perfectioconsultoria.com.br\nSite:\nTOMADOR DE SERVIÇOS\nNome fantasia: Johnson Controls-Hitachi\nNome/Razão social: Johnson Controls Hitachi Ar Condicionado do Brasil Ltda\nCPF/CNPJ: 33.284.522/0006-26\nInscrição municipal:\nInscrição estadual: 645030312114\nEndereço: Rodovia Presidente Dutra Número: Km 141 Bairro: Eugênio de Melo CEP: 12247-820\nComplemento:\nMunicípio: São José dos Campos\nUF:SP\nE-mail: fabricio.bernardes@jci-hitachi.com\nTelefone: (51) 2102-6282\nCelular: (51) 98182-7595\nDISCRIMINAÇÃO DOS SERVIÇOS\nValor unitário\nQtd\nValor do serviço\nBase de cálculo (%)\nISS\nRESCISÃO CONTRATUAL DO REPRESENTANTE\n180.313,3500\n1,0000\n180.313,3500\n180.313,35x2,17 = 3.912,80\nPERFECTIO. Código do Item: DES199-00034. Ordem de\nCompra 598969\nForma de Pagamento\nParcela Vencimento Tipo\nValor (R$)\nParcela Vencimento Tipo\nValor (R$)\nParcela Vencimento Tipo\nValor (R$)\n1\nÀ vista\n180.313,35\nRETENÇÕES FEDERAIS\nPIS/PASEP\nCOFINS\nINSS\nIR\nCSLL\nOutras retenções\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nValor bruto = R$ 180.313,35\nValor líquido = R$ 180.313,35\nCrédito tributário = R$ 0,00\nCódigos dos serviços:\n10.09 - Representação de qualquer natureza, inclusive comercial.\nDesc. condicionado(R$)\nDesc. incondicionado(R$)\nDeduções(R$)\nBase de cálculo(R$)\nValor ISS(R$)\n0,00\n0,00\n0,00\n180.313,35\n3.912,80\nOUTRAS INFORMAÇÕES\nNatureza da operação: Tributação no município\nSituação tributária do ISSQN: Normal\nLocal da prestação do serviço: Almirante Tamandaré\nCódigo tributário municipal n. 106/2022. Código de posturas 13/2009.\nPrestador de serviços optante pelo Simples Nacional. Alíquota do ISS 2.17%\no\ncrédito gerado estará disponível somente após o recolhimento do Simples Nacional.\nVerificar autenticidade\nSituação desta NFS-e: Normal\nDocumento emitido por ME ou EPP optante pelo simples Nacional.\nValor aproximado do tributo federal - R$ 24.252,15 (13,45%), estadual - R$ 0,00 (0,00%), municipal - R$ 7.392,85 (4,10%) com base\nna Lei 12.741/2012 e no Decreto 8.264/2014 - Fonte: IBPT\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ALMIRANTE_TAMANDARE.getCityCode(), AvailableCities.ALMIRANTE_TAMANDARE.getName(), AvailableCities.ALMIRANTE_TAMANDARE.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
+
+    @Test
+    public void testeHandlerItapecericaDaSerra() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "N° Nota/Série\nPREFEITURA MUNICIPAL DE ITAPECERICA DA SERRA\n3841/A\nSECRETARIA MUNICIPAL DE FINANÇAS\nN° RPS:\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA\n3852\nData de Emissão\nCódigo de Verificação\n06/MAI/2024 16:54:29\n8556195A6V\nCompetência\n06/05/2024\nPRESTADOR DE SERVIÇOS\nRazão Social/Nome: CONECTA TREINE LTDA\nCNPJ/CPF: 43.474.245/0001-63\nInsc. Municipal: 33895\nInsc. Estadual:\nEndereço: MAJOR TELLES/RUA, 38\nComplemento: ANDAR 1 CONJ 12\nBairro: CENTRO\nCEP: 06.850-001\nMunicípio: ITAPECERICA DA SERRA\nUF: SP\nPaís: BRASIL\nE-mail: FINANCEIRO2@CONECTATREINE.COM.BR\nTelefone: 1159900462\nTOMADOR DE SERVIÇOS\nRazão Social/Nome: JOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA.\nCNPJ/CPF: 33.284.522/0006-26\nInsc. Municipal: 0\nInsc. Estadual: 645030312114\nEndereço: ROD PRESIDENTE DUTRA, S/N\nComplemento: KM 141\nBairro: EUGENIO DE MELO\nCEP: 12.247-901\nMunicípio: Sao Jose dos Campos\nUF: SP\nPaís: Brasil\nE-mail: mbc-pagamentos-hitachi-br@jci.com\nTelefone:\nDISCRIMINAÇÃO DOS SERVIÇOS\nNR 11 Transporte, Movimentacao, Armazenagem e Manusejo de Materiais - 8 horas In Company Talha e Ponte Rolante\n1 Turma I 10 Alunos Data do Treinamento: 02/05/2024 Pedido de Compras: 642250\nDADOS BANCARIOS: BANCO ITAU AG: 7243 C/C: 99672-0\nVencimento: 05/08/2024\nTrib aprox R$ 270,35 Federal e R$ 100,50 Municipal Fonte: IBPT/empresometro.com.br 244637 - Tabela: NBS\nINFORMAÇÕES COMPLEMENTARES\nVALOR TOTAL DA NOTA = R$ 2.010,00\nLocal da Prestação de Serviços: ITAPECERICA DA SERRA SP\nValor Aprox. dos TributosR$ 0,00\n(0%) Fonte IBPT\nCódigo do Serviço:\nCNAE: 0802 - Serviço: 8,02 Outros serviços de instrução, treinamento, orientação pedagógica e educacional, avaliação\nValor do INSS Retido (R$)\nValor do IRRF Retido (R$)\nValor do CSLL Retido (R$)\nValor do PIS Retido (R$)\nValor do COFINS Retido\n0,00\n30,15\n20,10\n13,07\n(R$)\n60,30\nVlr Deduções (R$)\nOutras Retenções (R$)\nBase de Cálculo do\nAlíquota\nValor do ISS (R$)\nValor Líquido da Nota\n0,00\n0,00\nISS (R$)\n2.010,00\n2,00\n40,20\n(R$)\n1.886,38\nOUTRAS INFORMAÇÕES\no ISSQN desta NFS-e será recolhido pelo PRESTADOR.\nA\nautenticação da NFS-e pode ser confirmada no Site: itapecerica.sp.gov.br/ RECEBEMOS DO(A)\nCódigo de Verificação:\nCONECTA TREINE LTDAOS SERVIÇOS CONSTANTES NA NFS-e\n8556195A6V\nNúmero da Nota/Série:\n3841/A\nLocal\nData\nAssinatura\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ITAPECERICA_DA_SERRA.getCityCode(), AvailableCities.ITAPECERICA_DA_SERRA.getName(), AvailableCities.ITAPECERICA_DA_SERRA.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
+
+    @Test
+    public void testeHandlerMonteiroLobato() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "NFS-e COMPOSTA POR PÁGINA(S)\nPágina de 1\nPM DE MONTEIRO LOBATO\nNúmero da NFS-e\n368\nPMML\nCódigo de Verificação de Autenticidade\nKD0DTEZSK\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-e\nData e Hora de Emissão da NFS-e\n03/11/2023 às 10:36:43\nInformações Fiscais\nChave de Acesso\nExigibilidade do ISS\nNúmero do Processo\nMunicípio de Incidência do ISS\nLocal da Prestação\n166519GLGZXPF5Y7HDPNUU00Y08W2Q7V\nExigível\nMONTEIRO LOBATO-SP\n1058 BRASIL\nNúmero do RPS\nSérie do RPS\nTipo do RPS\nData do RPS\nCompetência\n03/11/2023\nPara certificação da autenticidade acesse\nhttp://pmml.dyndns.org:5661/issweb,menu\nOptante Simples Nacional\nIncentivo Fiscal\nRegime Especial Tributação\nTipo ISS\nconsultas e informe os dados desta NFS-e.\n1 - Sim\n2-Não\nMicroempresário e Empresa de Pequeno Porte (ME EPP) 03 Sobre Faturamento\nPRESTADOR DE SERVIÇOS\nCPF/CNPJ\nRG/Inscrição Estadual\nInscrição Municipal\nCadastro\nNome/Razão Social\n12.698.093/0001-59\n055/2010\n000004811\nTRANSCAR ALUGUEL DE VEICULOS LTDA ME\nLogradouro\nComplemento\nBairro\nRUA LUIZ PAULO LARAY. 10\nCENTRO\nCEP\nCidade\nTelefone\nE-mail\n12250-000\nMonteiro Lobato-SP\n0030184191\nTOMADOR DE SERVIÇOS\nCPF/CNPJ/Documento\nRG/Inscrição Estadual\nInscrição Municipal\nNome/Razão Social\n33.284.522/0006-26\n645030312114\nJOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\nLogradouro\nComplemento\nBairro\nROD PRESIDENTE DUTRA, SN\nKM 141\nEUGENIO DE MELO\nCEP/Cod.Postal\nCidade/País\nCod. IBGE\nTelefone\nE-mail\n12247-901\nSAO JOSE DOS CAMPOS SP\n3549904\nDiscriminação dos Serviços\nQtde.\nUn. Medida\nDescrição\nVlr. Unitário\nTotal\n1,00\nUN\nREF PO 640640\n450,20\nR$ 450.20\nDES138-00001 TRANSPORTE FUNCIONARIOS 450.20\nTRASLADO AEROPORTO DE GUARULHOS PARA EUGENIO DE MELO ESTACIONAMENTO INCLUSO SR GILSOMAR\nGABRIEL 27 OUT 2023\nImposto Sobre Serviços de Qualquer Natureza ISS\nConstrução Civil\nLC 116/2003; 16.02\nAlíquota\nAtividade Município\nCódigo CNAE\nCódigo da Obra\nCódigo ART\nOutros serviços de transporte de natureza municipal\n2,00%\n0000160000002\nValor Total dos Serviços\nDesconto Incondicionado\nDeduções Base Cálculo\nBase de Cálculo\nTotal do ISS\nISS Retido\nDesconto Condicionado\nR$ 450,20\nR$ 0,00\nR$ 0,00\nR$ 450,20\nR$ 9,00\nNão\nR$ 0,00\nRetenções de Impostos\nPIS\nCOFINS\nINSS\nIRRF\nCSLL\nOutras Retenções\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nValor Líquido da NFS-e: R$ 450,20\nVal. Aprox. Tributos:\nInformações Complementares\nAgradecemos pela Preferencia Transcar Agora é TripAdvisor Recommended Acesse nosso site www.transcartur.com.br\nFATURAS: DEPÓSITO Venc: 03/02/2023 R$ 450.20 Doc: 0311202301 Obs: DEPÓSITO R$ 450,20\nObs: BANCO DO BRASIL AGENCIA 6739-3\nCC 18882-4\nVALOR APROXIMADO SIMPLES NACIONAL IMP.A DESTACAR: PIS. COFINS, CSL. IRRF. ISS E INSS R$46,23\nRECEBI(EMOS) DE TRANSCAR ALUGUEL DE VEICULOS LTDA ME o SERVIÇO CONSTANTE DA NFS-e DE NÚMERO 368 E CÓDIGO DE VERIFICAÇÃO KD0DTEZSK.\nData\nCPF/RG\nAssinatura\n/\n/\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.MONTEIRO_LOBATO.getCityCode(), AvailableCities.MONTEIRO_LOBATO.getName(), AvailableCities.MONTEIRO_LOBATO.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }
