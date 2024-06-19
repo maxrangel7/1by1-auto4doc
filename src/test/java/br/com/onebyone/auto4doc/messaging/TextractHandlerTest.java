@@ -507,4 +507,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerMonteiroLobato() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "NFS-e COMPOSTA POR PÁGINA(S)\nPágina de 1\nPM DE MONTEIRO LOBATO\nNúmero da NFS-e\n368\nPMML\nCódigo de Verificação de Autenticidade\nKD0DTEZSK\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-e\nData e Hora de Emissão da NFS-e\n03/11/2023 às 10:36:43\nInformações Fiscais\nChave de Acesso\nExigibilidade do ISS\nNúmero do Processo\nMunicípio de Incidência do ISS\nLocal da Prestação\n166519GLGZXPF5Y7HDPNUU00Y08W2Q7V\nExigível\nMONTEIRO LOBATO-SP\n1058 BRASIL\nNúmero do RPS\nSérie do RPS\nTipo do RPS\nData do RPS\nCompetência\n03/11/2023\nPara certificação da autenticidade acesse\nhttp://pmml.dyndns.org:5661/issweb,menu\nOptante Simples Nacional\nIncentivo Fiscal\nRegime Especial Tributação\nTipo ISS\nconsultas e informe os dados desta NFS-e.\n1 - Sim\n2-Não\nMicroempresário e Empresa de Pequeno Porte (ME EPP) 03 Sobre Faturamento\nPRESTADOR DE SERVIÇOS\nCPF/CNPJ\nRG/Inscrição Estadual\nInscrição Municipal\nCadastro\nNome/Razão Social\n12.698.093/0001-59\n055/2010\n000004811\nTRANSCAR ALUGUEL DE VEICULOS LTDA ME\nLogradouro\nComplemento\nBairro\nRUA LUIZ PAULO LARAY. 10\nCENTRO\nCEP\nCidade\nTelefone\nE-mail\n12250-000\nMonteiro Lobato-SP\n0030184191\nTOMADOR DE SERVIÇOS\nCPF/CNPJ/Documento\nRG/Inscrição Estadual\nInscrição Municipal\nNome/Razão Social\n33.284.522/0006-26\n645030312114\nJOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\nLogradouro\nComplemento\nBairro\nROD PRESIDENTE DUTRA, SN\nKM 141\nEUGENIO DE MELO\nCEP/Cod.Postal\nCidade/País\nCod. IBGE\nTelefone\nE-mail\n12247-901\nSAO JOSE DOS CAMPOS SP\n3549904\nDiscriminação dos Serviços\nQtde.\nUn. Medida\nDescrição\nVlr. Unitário\nTotal\n1,00\nUN\nREF PO 640640\n450,20\nR$ 450.20\nDES138-00001 TRANSPORTE FUNCIONARIOS 450.20\nTRASLADO AEROPORTO DE GUARULHOS PARA EUGENIO DE MELO ESTACIONAMENTO INCLUSO SR GILSOMAR\nGABRIEL 27 OUT 2023\nImposto Sobre Serviços de Qualquer Natureza ISS\nConstrução Civil\nLC 116/2003; 16.02\nAlíquota\nAtividade Município\nCódigo CNAE\nCódigo da Obra\nCódigo ART\nOutros serviços de transporte de natureza municipal\n2,00%\n0000160000002\nValor Total dos Serviços\nDesconto Incondicionado\nDeduções Base Cálculo\nBase de Cálculo\nTotal do ISS\nISS Retido\nDesconto Condicionado\nR$ 450,20\nR$ 0,00\nR$ 0,00\nR$ 450,20\nR$ 9,00\nNão\nR$ 0,00\nRetenções de Impostos\nPIS\nCOFINS\nINSS\nIRRF\nCSLL\nOutras Retenções\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nValor Líquido da NFS-e: R$ 450,20\nVal. Aprox. Tributos:\nInformações Complementares\nAgradecemos pela Preferencia Transcar Agora é TripAdvisor Recommended Acesse nosso site www.transcartur.com.br\nFATURAS: DEPÓSITO Venc: 03/02/2023 R$ 450.20 Doc: 0311202301 Obs: DEPÓSITO R$ 450,20\nObs: BANCO DO BRASIL AGENCIA 6739-3\nCC 18882-4\nVALOR APROXIMADO SIMPLES NACIONAL IMP.A DESTACAR: PIS. COFINS, CSL. IRRF. ISS E INSS R$46,23\nRECEBI(EMOS) DE TRANSCAR ALUGUEL DE VEICULOS LTDA ME o SERVIÇO CONSTANTE DA NFS-e DE NÚMERO 368 E CÓDIGO DE VERIFICAÇÃO KD0DTEZSK.\nData\nCPF/RG\nAssinatura\n/\n/\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.MONTEIRO_LOBATO.getCityCode(), AvailableCities.MONTEIRO_LOBATO.getName(), AvailableCities.MONTEIRO_LOBATO.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }
