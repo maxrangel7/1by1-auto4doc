@@ -12,16 +12,19 @@ public class CommonDictionary {
             "nota fiscal de servicos eletronica nfs-e");
     public static final List<String> TOWN_HALL_LABEL = List.of(
             "prefeitura municipal de",
+            "turistica de",
             "prefeitura municipal",
             "prefeitura do municipio de",
             "prefeitura da cidade do",
             "municipio de",
             "prefeitura do",
             "prefeitura de",
-            "pm de",
             "danfse",
             "prefeitura da estancia turistica de",
-            "danfps-e", "prefeitura da estancia de", "pm de");
+            "danfps-e",
+            "prefeitura da estancia de",
+            "prefeitura municipal da estancia turistica de",
+            "pm de");
     public static final List<String> FACTURAS_LABEL = List.of("ovniplast", "ampacet");
     public static final String ORDEM_COMPRA = "ordem compra";
     public static final String ORDEM_COMPRA_LINHA = "linha";

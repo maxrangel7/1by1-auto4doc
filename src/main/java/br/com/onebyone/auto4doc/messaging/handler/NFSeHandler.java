@@ -39,6 +39,7 @@ public class NFSeHandler {
                 .filter(key -> {
                     String toFilter = ConvertValues.normalizeString(contentLines.get(key));
                     return toFilter.startsWith("prefeitura")
+                            || toFilter.startsWith("turistica")
                             || toFilter.startsWith("pm")
                             || toFilter.startsWith("municipio")
                             || toFilter.startsWith("danfse")
@@ -52,6 +53,8 @@ public class NFSeHandler {
             // Second - Remove white-space from the beginning
             String line = potentialContent.get(key);
             line = line.replaceAll("[^\\p{Alpha} ]", "").replaceAll("^\\s+", "");
+            int town_hall_label_size = CommonDictionary.TOWN_HALL_LABEL.size();
+            int town_hall_label_counter = 0;
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
                 if (line.contains(label)) {
                     String city;
@@ -80,6 +83,7 @@ public class NFSeHandler {
                     }
 
                     if (availableCity == null) {
+                        if (town_hall_label_counter < town_hall_label_size) break;
                         throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
                     }
                     return availableCity.getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);

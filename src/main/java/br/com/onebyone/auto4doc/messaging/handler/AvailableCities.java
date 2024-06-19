@@ -92,8 +92,10 @@ public enum AvailableCities {
     ATIBAIA("Atibaia", "3504107", "SP", new City3504107Handler()),
     ASSIS("Assis", "3504008", "SP", new City3504008Handler()),
     CAMPO_LIMPO_PAULISTA("Campo Limpo Paulista", "3509601", "SP", new City3509601Handler()),
+    ITU("Itu", "3523909", "SP", new City3523909Handler()),
     ALMIRANTE_TAMANDARE("Almirante Tamandaré", "4100400", "PR", new City4100400Handler()),
     ITAPECERICA_DA_SERRA("Itapecerica da Serra", "3522208", "SP", new City3522208Handler()),
+    GUARATINGUETA("Guaratinguetá", "3518404", "SP", new City3518404Handler()),
     MONTEIRO_LOBATO("Monteiro Lobato", "3531704", "SP", new City3531704Handler()),
     ;
 
