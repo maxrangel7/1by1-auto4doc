@@ -1,6 +1,5 @@
 package br.com.onebyone.auto4doc.messaging.handler;
 
-import br.com.onebyone.auto4doc.util.MonthName;
 import lombok.Getter;
 
 import java.util.Arrays;
@@ -90,6 +89,9 @@ public enum AvailableCities {
     PINDAMONHANGABA("Pindamonhangaba", "3538006", "SP", new City3538006Handler()),
     ANAPOLIS("Anapolis", "5201108", "GO", new City5201108Handler()),
     ATIBAIA("Atibaia", "3504107", "SP", new City3504107Handler()),
+    CUIABA("Cuiabá", "5103403", "MT", new City5103403Handler()),
+    DISTRITO_FEDERAL("Distrito Federal", "5300108", "DF", new City5300108Handler()),
+    FOZ_IGUACU("Foz do Iguaçu", "4108304", "PR", new City4108304Handler()),
     ASSIS("Assis", "3504008", "SP", new City3504008Handler()),
     CAMPO_LIMPO_PAULISTA("Campo Limpo Paulista", "3509601", "SP", new City3509601Handler()),
     ITU("Itu", "3523909", "SP", new City3523909Handler()),
@@ -103,7 +105,8 @@ public enum AvailableCities {
     PALHOCA("Palhoça", "4211900", "SC", new City4211900Handler()),
     NATAL("Natal", "2408102", "RN", new City2408102Handler()),
     PORTO_VELHO("Porto Velho", "1100205", "RO", new City1100205Handler()),
-    ARROIO_DO_MEIO("Arroio do Meio", "4301008", "RS", new City4301008Handler());
+    ARROIO_DO_MEIO("Arroio do Meio", "4301008", "RS", new City4301008Handler()),
+    JUNDIAI("Jundiaí", "3525904", "SP", new City3525904Handler());
 
     private final String name;
     private final String cityCode;

@@ -25,7 +25,8 @@ public class CommonDictionary {
             "prefeitura da estancia de",
             "prefeitura municipal da estancia turistica de",
             "pm de",
-            "turistica de");
+            "turistica de",
+            "governo do");
     public static final List<String> FACTURAS_LABEL = List.of("ovniplast", "ampacet");
     public static final String ORDEM_COMPRA = "ordem compra";
     public static final String ORDEM_COMPRA_LINHA = "linha";

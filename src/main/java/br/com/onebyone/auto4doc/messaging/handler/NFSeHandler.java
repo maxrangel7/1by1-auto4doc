@@ -44,6 +44,7 @@ public class NFSeHandler {
                             || toFilter.startsWith("municipio")
                             || toFilter.startsWith("danfse")
                             || toFilter.startsWith("danfps-e")
+                            || toFilter.startsWith("governo")
                             || toFilter.contains("prefeitura");
                 })
                 .collect(Collectors.toMap(Function.identity(), index -> ConvertValues.normalizeString(contentLines.get(index))));
@@ -56,13 +57,17 @@ public class NFSeHandler {
             int town_hall_label_size = CommonDictionary.TOWN_HALL_LABEL.size();
             int town_hall_label_counter = 0;
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
-                if (line.contains(label)) {
+                town_hall_label_counter = town_hall_label_counter + 1;
+                // if (line.contains(label)) {
+                if (line.startsWith(label)) {
                     String city;
                     AvailableCities availableCity = null;
                     if (label.equals("danfse")) {
                         city = "danfse";
+                        availableCity = AvailableCities.getCity(city);
                     } else if (label.equals("danfps-e")) {
                         city = "danfpse";
+                        availableCity = AvailableCities.getCity(city);
                     } else {
                         city = extractCity(line);
                         if (city == null || city.isEmpty()) {
@@ -73,9 +78,14 @@ public class NFSeHandler {
 
                     if (StringUtils.isBlank(city)) {
                         for (int i = 0; i < MAX_ATTEMPTS_CITY; i++) {
-                            availableCity = AvailableCities.getCity(
-                                    ConvertValues.normalizeString(contentLines.get(key + i))
-                            );
+                            String normalizedString = ConvertValues.normalizeString(contentLines.get(key + i));
+                            String cityName = extractCity(normalizedString);
+                            if (StringUtils.isBlank(cityName)) {
+                                cityName = normalizedString;
+                            }
+                            availableCity = AvailableCities.getCity(cityName);
+
+                            // availableCity = AvailableCities.getCity(ConvertValues.normalizeString(contentLines.get(key + i)));
                             if(availableCity != null) {
                                 break;
                             }
@@ -135,7 +145,8 @@ public class NFSeHandler {
                 " de (.*?) -",
                 " de (.*?) mg",
                 " de (.*?) sp",
-                " de (.*?) mt"
+                " de (.*?) mt",
+                "(.*?) / mt",
         };
 
         String result = null;
