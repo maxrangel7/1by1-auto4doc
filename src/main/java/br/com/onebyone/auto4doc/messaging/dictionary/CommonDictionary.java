@@ -12,6 +12,7 @@ public class CommonDictionary {
             "nota fiscal de servicos eletronica nfs-e");
     public static final List<String> TOWN_HALL_LABEL = List.of(
             "prefeitura municipal de",
+            "prefeitura municipal do",
             "prefeitura municipal",
             "prefeitura do municipio de",
             "prefeitura da cidade do",
