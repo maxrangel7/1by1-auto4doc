@@ -353,14 +353,16 @@ public class NFSeService {
                             boolean changedRecord = false;
 
                             // Ordem servico
-                            String ordemServico = getValueWorksheetCell(row.getCell(31)).split("\\.")[0];
+                            String ordemServico = getValueWorksheetCell(row.getCell(31));
+                            if (ordemServico != null) ordemServico = ordemServico.split("\\.")[0];
                             if (this.notEqual(nfSeEntity.getOrdemServico(), ordemServico)){
                                 nfSeEntity.setOrdemServico(ordemServico);
                                 changedRecord = true;
                             }
 
                             // Ordem servico linha
-                            String ordemServicoLinha = getValueWorksheetCell(row.getCell(32)).split("\\.")[0];
+                            String ordemServicoLinha = getValueWorksheetCell(row.getCell(32));
+                            if (ordemServicoLinha != null) ordemServicoLinha = ordemServicoLinha.split("\\.")[0];
                             if (this.notEqual(nfSeEntity.getOrdemServicoLinha(), ordemServicoLinha)){
                                 nfSeEntity.setOrdemServicoLinha(ordemServicoLinha);
                                 changedRecord = true;
@@ -375,12 +377,13 @@ public class NFSeService {
 
                             // Message
                             MensagemEntity mensagem = null;
-                            String codigoMensagem = getValueWorksheetCell(row.getCell(34)).split("\\.")[0];
+                            String codigoMensagem = getValueWorksheetCell(row.getCell(34));
+                            if (codigoMensagem != null) codigoMensagem = codigoMensagem.split("\\.")[0];
                             if (codigoMensagem != null && !codigoMensagem.isEmpty()) {
                                 mensagem = mensagemService.get(codigoMensagem);
                                 if (mensagem == null) {
                                     mensagem = nfSeEntity.getMensagem();
-                                    log.info("Código mensagem " + codigoMensagem + "inexistente. Alteração não realizada.");
+                                    log.info("Código mensagem {} inexistente. Alteração não realizada.", codigoMensagem);
                                 }
                             }
                             if (this.notEqual(nfSeEntity.getMensagem(), mensagem)){
@@ -403,6 +406,9 @@ public class NFSeService {
                                     nfSeEntity.setDhPrevisaoPagamento(dhPrevisaoPagamento);
                                     changedRecord = true;
                                 }
+                            } else {
+                                nfSeEntity.setDhPrevisaoPagamento(null);
+                                changedRecord = true;
                             }
 
                             // IndBaixado
