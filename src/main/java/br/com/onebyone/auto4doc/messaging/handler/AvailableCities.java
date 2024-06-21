@@ -106,7 +106,8 @@ public enum AvailableCities {
     NATAL("Natal", "2408102", "RN", new City2408102Handler()),
     PORTO_VELHO("Porto Velho", "1100205", "RO", new City1100205Handler()),
     ARROIO_DO_MEIO("Arroio do Meio", "4301008", "RS", new City4301008Handler()),
-    JUNDIAI("Jundiaí", "3525904", "SP", new City3525904Handler());
+    JUNDIAI("Jundiaí", "3525904", "SP", new City3525904Handler()),
+    SALVADOR("Salvador", "2927408", "BA", new City2927408Handler());
 
     private final String name;
     private final String cityCode;
