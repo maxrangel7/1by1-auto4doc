@@ -153,7 +153,7 @@ public class City1100205Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City1100205Dictionary.VALOR_TOTAL_DEDUCOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1100205Dictionary.VALOR_TOTAL_DEDUCOES)) {
                 if (TextSimilarityComparator.findSimilarity(City1100205Dictionary.DESCONTO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) {
-                    nfse.setValorIss(convertValueToDouble(content.get(i + 6)));
+                    nfse.setValorDeducao(convertValueToDouble(content.get(i + 6)));
                     indexVisited.add(i + 6);
                     continue;
                 }
@@ -164,7 +164,7 @@ public class City1100205Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City1100205Dictionary.ALIQUOTA_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1100205Dictionary.ALIQUOTA_ISS)) {
                 if (TextSimilarityComparator.findSimilarity(City1100205Dictionary.DESCONTO, normalizeString(content.get(i - 2))) > THRESHOLD_COMPARISON) {
-                    nfse.setValorIss(convertValueToDouble(content.get(i + 6)));
+                    nfse.setAliqIss(convertValueToDouble(content.get(i + 6)));
                     indexVisited.add(i + 6);
                     continue;
                 }

@@ -13,13 +13,13 @@ public class City4301008Dictionary {
     public static final String DESCRICAO_SERVICOS = "discriminacao do servico";
     public static final String VALOR_SERVICO_NOTA = "servicos (r$)";
     public static final String VALOR_TOTAL_DEDUCOES = "deducao(r$)";
+    public static final String VALOR_ISS = "valor do iss(r$)";
     public static final String VALOR_LIQUIDO_NOTA = "liquido(r$)";
     public static final String PIS = "pis(r$)";
     public static final String COFINS = "cofins(r$)";
     public static final String CSLL = "c.s.l.l(r$)";
     public static final String IRRF = "irrf(r$)";
     public static final String INSS = "inss(r$)";
-    public static final String VALOR_ISS = "iss retido(r$)";
-    public static final String FORMA_PAGAMENTO = "forma de pagamento:";
+    public static final String ISS_RETIDO = "iss retido(r$)";
     public static final String NUMERO_RPS = "esta nota equivale ao rps n";
 }
