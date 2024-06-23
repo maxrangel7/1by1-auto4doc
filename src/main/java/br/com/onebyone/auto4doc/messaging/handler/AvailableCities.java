@@ -110,6 +110,7 @@ public enum AvailableCities {
     SALVADOR("Salvador", "2927408", "BA", new City2927408Handler()),
     TERESINA("Teresina", "2211001", "PI", new City2211001Handler()),
     PIRAPORA_BOM_JESUS("Pirapora do Bom Jesus", "3539103", "SP", new City3539103Handler()),
+    SUMARE("Sumaré", "3552403", "SP", new City3552403Handler()),
     ;
 
     private final String name;
