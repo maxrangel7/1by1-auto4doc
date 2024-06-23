@@ -531,4 +531,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerPiraporaBomJesus() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "PREFEITURA MUNICIPAL DE PIRAPORA DO BOM JESUS\nNúmero da Nota Fiscal\n7868\nSérie: E\nData Emissão: 02/05/2024\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-E\nCertificação: EDEE413A07\nDADOS DO PRESTADOR\nNome/Razão Social: SILCON AMBIENTAL PIRAPORA LTDA\nNome Fantasia: SILCON PIRAPORA\nCNPJ/CPF: 50.856.251/0012-01\nSILCON\nInsc. Municipal:\n7503\nInsc. Estadual:\n540.015.360.119\nEndereço: ESTRADA EST JOSE PEDRO\nN°:\n920\nBairro: SITIO CARACOL\nCompl.:\nsustech ecosystem\nMunicípio: PIRAPORA DO BOM JESUS\nUF:\nSP\nCEP:\n06550-000\nE-mail: fiscal@silcon.com.br\nTelefone: 112128-5771\nDADOS DO TOMADOR\nNome/Razão Social:\nJOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\nCNPJ/CPF:\n33.284.522/0006-26\nInsc. Municipal:\nInsc. Estadual:\nEndereço: RODOVIA PRESIDENTE DUTRA\nN°: 0\nBairro: EUGENIO DE MELO\nCompl.:\nKM 141\nMunicípio: SÃO JOSÉ DOS CAMPOS\nUF:\nSP\nCEP:\n12247-901\nE-mail: juliana.moraes@jci-hitachi.com\nTelefone:\nDISCRIMINAÇÃO DO SERVIÇO\nTDU TON\nPO 641105 VENCIMENTO: 05/08/2024\nTON 60,380 VALOR REFERENTE A DESSORÇÃO TÉRMICA 04/2024 300,000 18.114,00\nItem\nTributável\nQtde.\nVI. Unitário R$\nTotal R$\nTDU TON\nSim\n1,00\n18.114,00\n18.114,00\nValor Tributável:\nValor não Tributável:\nVALOR BRUTO DA NOTA\n18.114,00\nR$ 18.114,00\nR$ 0,00\nValor Total das Deduções:\nDesconto Incondicionado:\nDesconto Condicionado:\nBase de Cálculo:\nAlíquota:\nValor do ISS:\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 18.114,00\n2,0000%\nR$ 362,28\nPIS: %\nCOFINS: %\nINSS: %\nIR: %\nCSLL: %\nOutras Retenções:\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 0,00\nValor Aproximado de Impostos:\nFederais: R$ 0,00 Estaduais: $ 0,00 Municipais R$ 362,28\nVALOR LÍQUIDO DA NOTA\n18.114,00\nENQUADRAMENTO DO SERVICO\nAtividade: 7.09 Varrição, coleta, remoção, incineração, tratamento, reciclagem, separação e destinação final de lixo, rejeitos e outros resíduos quaisquer.\nOUTRAS INFORMAÇÕES\nMês de Competência:\n05/2024\nLocal do Recolhimento:\nPirapora do Bom Jesus\nData Geração: 03/05/2024 09:59:53\nRecolhimento: Sem Retenção\nTributação:\nN° RPS:\n8008\nCNAE:\nSérie RPS:\n1\nObservações:\nImpresso em: 03/05/2024 09:59:53\no conteúdo deste documento fiscal é de inteira responsabilidade do emissor.\nRecebi(emos) de: SILCON AMBIENTAL PIRAPORA LTDA\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA\nOs serviços constantes nesta Nota Fiscal de Serviços Eletrônica.\nNúmero: 7868\n/\n/\nCertificação\nData\nAssinatura do Recebedor\nEDEE413A07\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.PIRAPORA_BOM_JESUS.getCityCode(), AvailableCities.PIRAPORA_BOM_JESUS.getName(), AvailableCities.PIRAPORA_BOM_JESUS.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }
