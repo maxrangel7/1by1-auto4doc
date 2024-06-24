@@ -555,4 +555,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerItapevi() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "PREFEITURA DO MUNICIPIO DE ITAPEVI\n06694-120 - RUA PADRE MANFREDO SCHUBIGER - JARDIM NOVA ITAPEVI ITAPEVI - SP\nNota Fiscal de Serviços Eletrônica NFS-e\nNúmero RPS:\nNúmero Nota Fiscal:\nData Emissão:\nChave:\nCA\n62\n14/04/2023\nVMGL-ZTIM\nCA PINHEIRO SERVICOS DE MANUTENCAO EM\nGERAL LTDA\nRUA JESUINO JOAQUIM DA SILVA, 74 - NOVA ITAPEVI CIDADE SAUDE\nITAPEVI SP CEP: 06694-230\nCNPJ/CPF:02.192.907/0001-25\nInscr. Estadual/RG: NAO INFORMADO\nPINHEIRO\nEmail: sandro@imscontabil.com.br\nTelefone: (11) 4163-6899\nCCM 36436\nInscr. Munícipal: 100008681\nLocal do Serviço: 2 - SERVIÇO PRESTADO FORA DO MUNICÍPIO\nNatureza Operação: Prestação de Serviços\nCompetência: 04/2023\nMun. Prestação do Serviço: São José dos Campos SP\nAtividade: 14.02 - Assistência técnica.\nNota Fiscal Fatura\nFatura Nro\n62\nValor R$\n1.200,00\nVencimento\nÀ vista\nDados do Tomador de Serviço\nJOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\nRODOVIA PRESIDENTE DUTRA KM 141, 0 EUGENIO DE MELO\nSão José dos Campos SP - Brasil CEP: 12247901\nCNPJ/CPF: 33.284.522/0006-26\nInscrição Estadual/RG: 645030312114\nInscrição Municipal:\nE-mail: fabricio.bernardes@jci-hitachi.com\nEnd. Cobrança:\nDados do Intermediário\nCNPJ/CPF:\nInscrição Estadual/RG:\nInscrição Municipal:\nCEP:\nValor por\nextenso\nHUM MIL E DUZENTOS REAIS\nQtd\nUn Discriminação dos Serviços\nValor Unitário\nValor Total\n1\nServiço tecnico de manutenção em pistola de pintura Encore Nordson\n1.200,00\n1.200,00\nPEDIDO DE COMPRA 598368\nObservação:\nTotal dos Serviços\n1.200,00\nTotal de Deduções\n0,00\nISS SEM RETENÇÃO\n2,00%\n24,00\nDesc. Incondicionado\n0,00\nForma de Pagamento: À vista\nDesc. Condicionado\n0,00\nTotal da Nota\nRETENÇÕES\nTotal Liquido\n1.200,00\nISS\nIRRF\nPIS\nCOFINS\nCSLL\nINSS\nOUTROS\n0,00\n0,00\n0,00\n0,00\n0,00\n0,00\n0,00\n1.200,00\nA validação dessa nota pode ser realizada no endereço: www.itapevi.sp.gov.br\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ITAPEVI.getCityCode(), AvailableCities.ITAPEVI.getName(), AvailableCities.ITAPEVI.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }
