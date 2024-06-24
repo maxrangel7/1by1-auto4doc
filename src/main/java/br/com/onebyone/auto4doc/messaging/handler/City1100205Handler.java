@@ -73,10 +73,7 @@ public class City1100205Handler implements CityHandler{
                         prestador.setNome(content.get(line).split(": ")[1]);
                         indexVisited.add(line);
                     } else if (lineContent.contains(City1100205Dictionary.CPF_CNPJ)) {
-                        String prestadorId = content.get(line).replaceAll("[^0-9]", "");
-                        if (prestadorId.length() > 14) {
-                            prestadorId = prestadorId.substring(prestadorId.length() - 14);
-                        }
+                        String prestadorId = content.get(line).split("CPF/CNPJ:")[1].replaceAll("[^0-9]", "");
                         prestador.setId(prestadorId);
                         nfse.setPrestador(prestadorId);
                         indexVisited.add(line);
@@ -97,10 +94,7 @@ public class City1100205Handler implements CityHandler{
                         estabelecimento.setNome(content.get(line).split(": ")[1]);
                         indexVisited.add(line);
                     } else if (lineContent.contains(City1100205Dictionary.CPF_CNPJ)) {
-                        String estabelecimentoId = content.get(line).replaceAll("[^0-9]", "");
-                        if (estabelecimentoId.length() > 14) {
-                            estabelecimentoId = estabelecimentoId.substring(estabelecimentoId.length() - 14);
-                        }
+                        String estabelecimentoId = content.get(line).split("CPF/CNPJ:")[1].replaceAll("[^0-9]", "");
                         estabelecimento.setId(estabelecimentoId);
                         nfse.setEstabelecimento(estabelecimentoId);
                         indexVisited.add(line);

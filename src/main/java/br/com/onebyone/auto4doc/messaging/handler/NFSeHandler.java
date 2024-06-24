@@ -73,6 +73,8 @@ public class NFSeHandler {
                         if (city == null || city.isEmpty()) {
                             city = line.substring(label.length()).trim();
                             availableCity = AvailableCities.getCity(city);
+                        } else {
+                            availableCity = AvailableCities.getCity(city);
                         }
                     }
 
@@ -96,6 +98,7 @@ public class NFSeHandler {
                         if (town_hall_label_counter < town_hall_label_size) break;
                         throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
                     }
+
                     return availableCity.getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
                 }
             }
@@ -137,8 +140,7 @@ public class NFSeHandler {
 
     private static String extractCity(String text) {
         String[] patterns = {
-                " de (.*?)",
-                " do (.*?)",
+                "municipal de (.*?) rj",
                 " de (.*?) - estado",
                 " de (.*?)/",
                 " de (.*?) secretaria",
@@ -147,6 +149,8 @@ public class NFSeHandler {
                 " de (.*?) sp",
                 " de (.*?) mt",
                 "(.*?) / mt",
+                " de (.*?)",
+                " do (.*?)",
         };
 
         String result = null;

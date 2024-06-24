@@ -108,7 +108,8 @@ public enum AvailableCities {
     ARROIO_DO_MEIO("Arroio do Meio", "4301008", "RS", new City4301008Handler()),
     JUNDIAI("Jundiaí", "3525904", "SP", new City3525904Handler()),
     SALVADOR("Salvador", "2927408", "BA", new City2927408Handler()),
-    TERESINA("Teresina", "2211001", "PI", new City2211001Handler());
+    TERESINA("Teresina", "2211001", "PI", new City2211001Handler()),
+    DUQUE_DE_CAXIAS("Duque de Caxias", "3301702", "RJ", new City3301702Handler());
 
     private final String name;
     private final String cityCode;
