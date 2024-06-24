@@ -531,4 +531,52 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerSumare() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "45787660000100 - Prefeitura do Município de Sumaré\nDATA DO CADASTRO 20/05/2024 16:55:02\nREFRIPLAY MARKETING DIGITAL EIRELI\nNOTA FISCAL\nNÚMERO\nSÉRIE\nELETRÔNICA DE\nCNPJ : 28.981.657/0001-04 I. Mun. 48182.01-8 I. Est. : Isento\nSERVIÇO\n00000118\nNFE\nTelefone (19)339584-47\nESTRADA MUNICIPAL TEODOR CONDIEV, 970 sala 301 JARDIM\nCÓDIGO DE AUTENTICIDADE\nSumaré SP\nCEP:\n045781657000197660000010040010004528981186\nE-mail : fiscal2@gscontabil.com.br\nConsulte a Autenticidade em : sumare.sigissweb.com\nREMETENTE / DESTINATÁRIO\nNOME / RAZÃO SOCIAL\nC.N.P.J. C.P.F.\nINS. MUNICIPAL\nINSCRIÇÃO ESTADUAL\nJOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA.\n33.284.522/0006-26\n645030312114\nENDEREÇO\nBAIRRO / DISTRITO\nMUNICÍPIO\nUF\nROD PRESIDENTE DUTRA, KM 141, 158\nJD MOTORAMA\nSão José dos Campos\nSP\nCEP\nTELEFONE / FAX\nE-MAIL\n12224-300\n0123851702\nDATA EMISSÃO\nFORMA DE PAGAMENTO\n20/05/2024\nDESCRIÇÃO DO(S) SERVIÇO(S).\nPedido 642388\nPrestação de serviços - Ativação QR Code\nVencimento 25/08/2024\nCLASSIFICAÇÃO DO SERVIÇO\n1.05 - Licenciamento ou cessão de direito de uso de programas de computação.\nVALOR POR EXTENSO\nVALOR BRUTO DA NOTA FISCAL\nquatrocentos e cinquenta reais\nR$ 450,00\nDEDUÇÕES\nVALOR DO(S) SERVIÇO(S)\nR$ 0,00\nR$ 450,00\nINSTRUÇÃO DE RETENÇÃO DO ISS\nALIQUOTA ISS(%)\nVALOR I.S.S.\nVALOR LÍQUIDO A RECEBER\no ISS NÃO DEVE SER RETIDO\n2,000000000\nR$ 9,00\nR$ 450,00\nINFORMAÇÕES ADICIONAIS\nNota Fiscal Eletrônica Autorizada pelo Decreto n° 7525 de 20/05/2008\nEmpresa enquadrada no Regime de Apuração Variável.\nConf. Lei Federal 12741/12 a Carga Tributária Aproximada desta NF é de 13,45% Federal (IBPT) e de 2.0% Municipal, perfazendo o valor de R$ 69,53\nRECEBEMOS DE 28981657000104 - REFRIPLAY MARKETING DIGITAL EIRELI os SERVIÇOS CONSTANTES NA NOTA FISCAL INDICADA AO LADO.\nIDENTIFICAÇÃO E ASSINATURA DO RECEBEDOR\nN° 00000118\nDATA DE RECEBIMENTO\nSÉRIE NFE\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.SUMARE.getCityCode(), AvailableCities.SUMARE.getName(), AvailableCities.SUMARE.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
+
+    @Test
+    public void testeHandlerItapevi() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "PREFEITURA DO MUNICIPIO DE ITAPEVI\n06694-120 - RUA PADRE MANFREDO SCHUBIGER - JARDIM NOVA ITAPEVI ITAPEVI - SP\nNota Fiscal de Serviços Eletrônica NFS-e\nNúmero RPS:\nNúmero Nota Fiscal:\nData Emissão:\nChave:\nCA\n62\n14/04/2023\nVMGL-ZTIM\nCA PINHEIRO SERVICOS DE MANUTENCAO EM\nGERAL LTDA\nRUA JESUINO JOAQUIM DA SILVA, 74 - NOVA ITAPEVI CIDADE SAUDE\nITAPEVI SP CEP: 06694-230\nCNPJ/CPF:02.192.907/0001-25\nInscr. Estadual/RG: NAO INFORMADO\nPINHEIRO\nEmail: sandro@imscontabil.com.br\nTelefone: (11) 4163-6899\nCCM 36436\nInscr. Munícipal: 100008681\nLocal do Serviço: 2 - SERVIÇO PRESTADO FORA DO MUNICÍPIO\nNatureza Operação: Prestação de Serviços\nCompetência: 04/2023\nMun. Prestação do Serviço: São José dos Campos SP\nAtividade: 14.02 - Assistência técnica.\nNota Fiscal Fatura\nFatura Nro\n62\nValor R$\n1.200,00\nVencimento\nÀ vista\nDados do Tomador de Serviço\nJOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA\nRODOVIA PRESIDENTE DUTRA KM 141, 0 EUGENIO DE MELO\nSão José dos Campos SP - Brasil CEP: 12247901\nCNPJ/CPF: 33.284.522/0006-26\nInscrição Estadual/RG: 645030312114\nInscrição Municipal:\nE-mail: fabricio.bernardes@jci-hitachi.com\nEnd. Cobrança:\nDados do Intermediário\nCNPJ/CPF:\nInscrição Estadual/RG:\nInscrição Municipal:\nCEP:\nValor por\nextenso\nHUM MIL E DUZENTOS REAIS\nQtd\nUn Discriminação dos Serviços\nValor Unitário\nValor Total\n1\nServiço tecnico de manutenção em pistola de pintura Encore Nordson\n1.200,00\n1.200,00\nPEDIDO DE COMPRA 598368\nObservação:\nTotal dos Serviços\n1.200,00\nTotal de Deduções\n0,00\nISS SEM RETENÇÃO\n2,00%\n24,00\nDesc. Incondicionado\n0,00\nForma de Pagamento: À vista\nDesc. Condicionado\n0,00\nTotal da Nota\nRETENÇÕES\nTotal Liquido\n1.200,00\nISS\nIRRF\nPIS\nCOFINS\nCSLL\nINSS\nOUTROS\n0,00\n0,00\n0,00\n0,00\n0,00\n0,00\n0,00\n1.200,00\nA validação dessa nota pode ser realizada no endereço: www.itapevi.sp.gov.br\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.ITAPEVI.getCityCode(), AvailableCities.ITAPEVI.getName(), AvailableCities.ITAPEVI.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }

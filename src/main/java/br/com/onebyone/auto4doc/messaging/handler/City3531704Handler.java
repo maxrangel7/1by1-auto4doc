@@ -114,7 +114,7 @@ public class City3531704Handler implements CityHandler {
             if ((TextSimilarityComparator.findSimilarity(City3531704Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent.split("no dia")[0])) > THRESHOLD_COMPARISON && labelVisited.add(City3531704Dictionary.DISCRIMINACAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (TextSimilarityComparator.findSimilarity(City3531704Dictionary.IMPOSTO_ISS, normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
+                while (TextSimilarityComparator.findSimilarity(City3531704Dictionary.IMPOSTO_ISS, normalizeString(content.get(line))) < THRESHOLD_COMPARISON) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null) {
