@@ -113,7 +113,8 @@ public enum AvailableCities {
     PIRAPORA_BOM_JESUS("Pirapora do Bom Jesus", "3539103", "SP", new City3539103Handler()),
     SUMARE("Sumaré", "3552403", "SP", new City3552403Handler()),
     ITAPEVI("Itapevi", "3522505", "SP", new City3522505Handler()),
-    MOGI_DAS_CRUZES("Mogi das Cruzes", "3530607", "SP", new City3530607Handler());
+    MOGI_DAS_CRUZES("Mogi das Cruzes", "3530607", "SP", new City3530607Handler()),
+    JAMBEIRO("Jambeiro", "3524907", "SP", new City3524907Handler());
 
     private final String name;
     private final String cityCode;
