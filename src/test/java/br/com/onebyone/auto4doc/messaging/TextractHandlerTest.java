@@ -579,4 +579,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerPiracicaba() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "PREFEITURA DO MUNICÍPIO DE PIRACICABA\nNúmero da Nota Fiscal\nSECRETARIA MUNICIPAL DE FINANÇAS\n20949\nDIVISÃO DE FISCALIZAÇÃO\nSérie: E\nDEPARTAMENTO DE ADMINISTRAÇÃO FAZENDÁRIA\nData Emissão:\n04/04/2024\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-E\nCertificação:\n67797-728FF\nDADOS DO PRESTADOR\nNome/Razão Social: SGS DO BRASIL LTDA\nNome Fantasia:\nCNPJ/CPF: 33.182.809/0071-43\nSGS\nInsc. Municipal:\n632391\nInsc. Estadual:\nEndereço: JOAO LEONARDO FUSTAINO\nN°:\n201\nBairro: UNINORTE\nCompl.: PREDIO 01 SALA 01\nMunicipio: PIRACICABA\nUF: SP CEP: 13413-102\nE-mail: br finance tax@sgs.com\nTelefone: 1138838800\nDADOS DO TOMADOR\nNome/Razão Social: JOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL\nCNPJ/CPF: 33.284.522/0006-26\nInsc. Municipal:\nInsc. Estadual:\nEndereço: RODOVIA PRESIDENTE DUTRA\nN°:\nS/N\nBairro: EUGENIO DE MELO\nCompl.: KM 141\nMunicipio: SÃO JOSÉ DOS CAMPOS\nUF:\nSP\nCEP: 12247-901\nE-mail: camila.moura-ext@jci-hitachi.com\nTelefone:\nDISCRIMINAÇÃO DO SERVIÇO\nNOSSOS HONORARIOS POR SERVICOS PRESTADOSIPROPOSTA L 1484255IENSAIO DE EFICIENCIA EM AR CONDICIONADO INT EXT RPC36F3P/RPC36F3L|ORDEM DE\nCOMPRA 641111|BOLETO VENCIMENTO: 03/07/2024|CONFORME LEI 12.741/2012, A CARGA TRIBUTARIA E R$ 712,50|PIS R$32,50 ALIQUOTA 1,65%|COFINS R$150,00\nALIQUOTA 7,60%|ISS R$250,00 ALIQUOTA 5,00%\nItem\nTributável\nQtde.\nVI. Unitário R$\nTotal R$\nNOSSOS HONORARIOS POR SERVICOS PRESTADOSIPROPOSTA L 1484255|ENSAIO DE EFICIENCIA EM AR\nSim\n1,00\n5000,0000\n5.000,00\nCONDICIONA\nValor Tributável:\nValor não Tributável:\nVALOR BRUTO DA NOTA\nR$ 5.000,00\nR$ 0,00\nR$ 5.000,00\nValor Total das Deduções:\nDesconto Incondicionado:\nDesconto Condicionado:\nBase de Cálculo:\nAlíquota:\nValor do ISS:\nR$ 0,00\nR$ 0,00\nR$ 0,00\nR$ 5.000,00\n5,0000%\nR$ 250,00\nPIS: %\nCOFINS: %\nINSS: %\nIR: %\nCSLL: %\nOutras Retenções:\nR$ 32,50\nR$ 150,00\nR$ $ 0,00\nR$ 75,00\nR$ 50,00\nR$ 0,00\nValor Aproximado de Impostos: Federais R$ 0,00 Estaduais R$ 0,00 Municipais R$ 0,00\nVALOR LÍQUIDO DA NOTA\nR$ 4.692,50\nENQUADRAMENTO DO SERVIÇO\n17.09 Perícias, laudos, exames técnicos e análises técnicas.\nOUTRAS INFORMAÇÕES\nMês de Competência: 04/2024\nLocal do Recolhimento: PIRACICABA/SP\nDt\n04/04/2024 04:07:01\nRecolhimento: Sem Retenção\nTributação: Tributação por Faturamento (Variável)\nCompetencia:\nCNAE: 7120100\nObservações:\no conteúdo deste documento fiscal é de inteira responsabilidade do emissor.\nImpresso em: 05/04/2024 às 10:51:30\nRecebi(emos) de: SGS DO BRASIL LTDA\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA\nOs serviços constantes nesta Nota Fiscal de Serviços Eletrônica.\nNúmero: 20949\n/\n/\nCertificação\nData\nAssinatura do Recebedor\n67797-728FF\n";
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.PIRACICABA.getCityCode(), AvailableCities.PIRACICABA.getName(), AvailableCities.PIRACICABA.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }
