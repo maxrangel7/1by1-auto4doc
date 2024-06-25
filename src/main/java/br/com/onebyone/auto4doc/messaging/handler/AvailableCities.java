@@ -115,6 +115,7 @@ public enum AvailableCities {
     ITAPEVI("Itapevi", "3522505", "SP", new City3522505Handler()),
     MOGI_DAS_CRUZES("Mogi das Cruzes", "3530607", "SP", new City3530607Handler()),
     PIRACICABA("Piracicaba", "3538709", "SP", new City3538709Handler()),
+    UBERLANDIA("Uberlandia", "3170206", "MG", new City3170206Handler()),
     ;
 
     private final String name;
