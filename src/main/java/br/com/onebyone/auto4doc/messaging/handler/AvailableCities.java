@@ -109,9 +109,11 @@ public enum AvailableCities {
     JUNDIAI("Jundiaí", "3525904", "SP", new City3525904Handler()),
     SALVADOR("Salvador", "2927408", "BA", new City2927408Handler()),
     TERESINA("Teresina", "2211001", "PI", new City2211001Handler()),
+    DUQUE_DE_CAXIAS("Duque de Caxias", "3301702", "RJ", new City3301702Handler()),
     PIRAPORA_BOM_JESUS("Pirapora do Bom Jesus", "3539103", "SP", new City3539103Handler()),
     SUMARE("Sumaré", "3552403", "SP", new City3552403Handler()),
     ITAPEVI("Itapevi", "3522505", "SP", new City3522505Handler()),
+    MOGI_DAS_CRUZES("Mogi das Cruzes", "3530607", "SP", new City3530607Handler()),
     PIRACICABA("Piracicaba", "3538709", "SP", new City3538709Handler()),
     ;
 

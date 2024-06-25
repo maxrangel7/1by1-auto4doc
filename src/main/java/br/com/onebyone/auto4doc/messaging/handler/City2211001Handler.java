@@ -153,7 +153,7 @@ public class City2211001Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City2211001Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2211001Dictionary.VALOR_ISS)) {
-                if (content.get(i + 4).equals("r$ *")) continue;
+                if (content.get(i + 4).equals("R$ *")) continue;
                 nfse.setValorIss(convertValueToDouble(content.get(i + 4)));
                 indexVisited.add(i + 4);
                 continue;
