@@ -62,7 +62,12 @@ public class City4208203Handler implements CityHandler{
 
             if (normalizedContent.startsWith(City4208203Dictionary.NUMERO_SERIE_RPS)) {
                 String rpsNumero = normalizedContent.split("serie")[0].replaceAll("[^0-9]", "");
+                String rpsSerie = normalizedContent.substring(
+                        normalizedContent.indexOf("serie") + "serie".length(),
+                        normalizedContent.indexOf(",")
+                ).trim().replaceAll("[^a-z]", "");
                 nfse.setRpsNumero(rpsNumero);
+                nfse.setRpsSerie(rpsSerie);
                 continue;
             }
 

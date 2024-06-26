@@ -118,7 +118,8 @@ public enum AvailableCities {
     PIRACICABA("Piracicaba", "3538709", "SP", new City3538709Handler()),
     UBERLANDIA("Uberlandia", "3170206", "MG", new City3170206Handler()),
     ITAJAI("Itajaí", "4208203", "SC", new City4208203Handler()),
-    PIRAPOZINHO("Pirapozinho", "3539202", "SP", new City3539202Handler());
+    PIRAPOZINHO("Pirapozinho", "3539202", "SP", new City3539202Handler()),
+    ARACAJU("Aracaju", "2800308", "SE", new City2800308Handler());
 
     private final String name;
     private final String cityCode;
