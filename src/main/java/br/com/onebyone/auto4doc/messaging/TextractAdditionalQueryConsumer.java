@@ -19,8 +19,8 @@ public class TextractAdditionalQueryConsumer {
 
     @SqsListener(value = "${auto4doc.queue.consulta.saida}", deletionPolicy = SqsMessageDeletionPolicy.ON_SUCCESS)
     public void updateNFSeFromSQS(@Payload JsonNode json, @Header(name = "processId") String processId) {
-        log.info("Resultado da consulta - processo " + processId);
-        if (json.size() > 0) {
+        log.info("Resultado da consulta - processo {}", processId);
+        if (!json.isEmpty()) {
             textractHandler.handleResultQuery(processId, json.get("content").asText());
         }
     }
