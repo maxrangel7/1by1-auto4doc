@@ -296,10 +296,10 @@ public class NFSeService {
             upload.setObservacao(observacao);
             upload.setDhPrevisaoPagamento(nfSeEntity.getDhPrevisaoPagamento());
             upload.setMensagem(nfSeEntity.getMensagem());
-            if (!nfSeEntity.getStatus().name().equals("REJECTED")) {
+            if (nfSeEntity.getStatus().name().equals("ACCEPTED")) {
                 upload.setEditable(false);
                 upload.setIndEditar("N");
-            } else {
+            } else if (nfSeEntity.getStatus().name().equals("REJECTED")){
                 if (nfSeEntity.getMensagem() != null) {
                     upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
                     upload.setIndEditar(nfSeEntity.getMensagem().getCodigo().equals("207") ? "N" : "S");
@@ -443,6 +443,31 @@ public class NFSeService {
                                         upload.setIndExcluir("N");
                                         upload.setIndEditar("N");
                                         upload.setEditable(false);
+                                    } else if (nfSeEntity.getStatus().name().equals("REJECTED")){
+                                        if (nfSeEntity.getMensagem() != null) {
+                                            upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
+                                            upload.setIndEditar(nfSeEntity.getMensagem().getCodigo().equals("207") ? "N" : "S");
+                                        }
+
+                                        // send email to supplier
+                                        if (upload.getUsuario().isNotifica()) {
+                                            String subject = "Auto4Doc - Atualização da situação da nota";
+                                            Map<String, Object> templateModel = new HashMap<>();
+                                            templateModel.put("nome", upload.getUsuario().getNome());
+                                            templateModel.put("nota", upload.getNumeroNota());
+                                            templateModel.put("emissao", upload.getDataEmissao());
+                                            templateModel.put("tomador", upload.getTomador().getNome());
+                                            templateModel.put("tomador_cnpj", upload.getTomador().getId());
+                                            templateModel.put("status", upload.getSituacao().getLabel());
+                                            templateModel.put("observacao", upload.getObservacao());
+                                            try {
+                                                emailSenderService.sendMessageUsingThymeleafTemplate(
+                                                        upload.getUsuario().getEmail(),
+                                                        subject, "notificacao-nota", templateModel);
+                                            } catch (MessagingException e) {
+                                                throw new RuntimeException(e);
+                                            }
+                                        }
                                     }
                                     uploadService.saveUploadData(upload);
                                 }
