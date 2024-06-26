@@ -114,9 +114,10 @@ public enum AvailableCities {
     SUMARE("Sumaré", "3552403", "SP", new City3552403Handler()),
     ITAPEVI("Itapevi", "3522505", "SP", new City3522505Handler()),
     MOGI_DAS_CRUZES("Mogi das Cruzes", "3530607", "SP", new City3530607Handler()),
+    JAMBEIRO("Jambeiro", "3524907", "SP", new City3524907Handler()),
     PIRACICABA("Piracicaba", "3538709", "SP", new City3538709Handler()),
     UBERLANDIA("Uberlandia", "3170206", "MG", new City3170206Handler()),
-    ;
+    PIRAPOZINHO("Pirapozinho", "3539202", "SP", new City3539202Handler());
 
     private final String name;
     private final String cityCode;
