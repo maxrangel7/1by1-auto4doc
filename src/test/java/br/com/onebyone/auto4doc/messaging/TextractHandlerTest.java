@@ -627,4 +627,28 @@ public class TextractHandlerTest {
         verify(nfSeService).saveNFSe(nfseArgument.capture());
         assertEquals("38269", nfseArgument.getValue().getNumeroNota());
     }
+
+    @Test
+    public void testeHandlerPirapozinho() {
+        TextractHandler handler = new TextractHandler(prestadorService, estabelecimentoService, nfSeService, uploadService, empresaEstabelecimentoPrestadorRepository, empresaService, municipioService, servicoService, mensagemService);
+        String contentOk = "NFS-e COMPOSTA POR PÁGINA(S)\nPágina de 1\nMUNICIPIO DE PIRAPOZINHO\nNúmero da NFS-e\n2536\nPREFEITURA MUNICIPAL DE PIRAPOZINHO\nCódigo de Verificação de Autenticidade\n0B91CKRQR\nNOTA FISCAL DE SERVIÇOS ELETRÔNICA NFS-e\nData e Hora de Emissão da NFS-e\n16/01/2024 às 10:09:43\nInformações Fiscais\nChave de Acesso\nExigibilidade do ISS\nNúmero do Processo\nMunicípio de Incidência do ISS\nLocal da Prestação\n6718010LC2GM37PMASET841T4NBJZPCE\nExigível\nPIRAPOZINHO-SP\nPIRAPOZINHO SP\nNúmero do RPS\nSérie do RPS\nTipo do RPS\nData do RPS\nCompetência\n16/01/2024\nPara certificação da autenticidade acesse\nhttp://186.227.40.20:8080/issweb,menu\nOptante Simples Nacional\nIncentivo Fiscal\nRegime Especial Tributação\nTipo ISS\nconsultas e informe os dados desta NFS-e.\n2 Não\n2-Não\nMicroempresário e Empresa de Pequeno Porte (ME EPP) 03 Sobre Faturamento\nPRESTADOR DE SERVIÇOS\nCPF/CNPJ\nRG/Inscrição Estadual\nInscrição Municipal\nCadastro\nNome/Razão Social\nEX\n15.733.562/0001-11\n541.022.021.115\n9201\n000005327\nENGETEX INSPEÇÕES LTDA\nENGETEX\nLogradouro\nComplemento\nBairro\nRUARUATIRADENTES, 00665\nFUNDOS\nCENTRO\nCEP\nCidade\nTelefone\nE-mail\n19200-000\nPIRAPOZINHO-SP\nlucas.zarpelon@hotmail.com\nTOMADOR DE SERVIÇOS\nCPF/CNPJ/Documento\nRG/Inscrição Estadual\nInscrição Municipal\nNome/Razão Social\n33.284.522/0006-26\n645.030.312.114\nJOHNSON CONTROLS-HITACHI AR CONDICIONADO DO BRASIL LTDA.\nLogradouro\nComplemento\nBairro\nROD PRESIDENTE DUTRA, KM 141 S/N, 0\nEUGÊNIO DE MELO\nCEP/Cod.Postal\nCidade/País\nCod. IBGE\nTelefone\nE-mail\n12247-901\nSAO JOSE DOS CAMPOS SP\n3549904\n12 39051218\nmarcelo.calanca@jci.com\nDiscriminação dos Serviços\nQtde.\nUn. Medida Descrição\nVlr. Unitário\nTotal\n1,00\nUN\nMANUTENÇÃO DA INTEGRIDADE FÍSICA DOS VASOS DE PRESSÃO. CONFORME NR-13 ORDEM DE COMPRA N° 599715\n17.730,00\nR$ 17.730,00\nImposto Sobre Serviços de Qualquer Natureza ISS\nConstrução Civil\nLO 116/2003; 07.01\nAlíquota\nAtividade Município\nCódigo CNAE\nCódigo da Obra\nCódigo ART\nEngenharia, agronomia, agrimensura, arqu\n2.00%\n0000070000001\n3311200\nValor Total dos Serviços\nDesconto Incondicionado\nDeduções Base Cálculo\nBase de Cálculo\nTotal do ISS\nISS Retido\nDesconto Condicionado\nR$ 17.730,00\nR$ 0,00\nR$ 0,00\nR$ 17.730,00\nR$ 354,60\n2 Não\nR$ 0,00\nRetenções de Impostos\nPIS\n(17,730.00 X 0.65%)\nCOFINS\n(17,730.00 x 3.00%)\nINSS\nIRRF (17,730.00 x 1.50%)\nCSLL (17,730.00 x 1.00%)\nOutras Retenções\nR$ 115,25\nR$ 531,90\nR$ $ 0,00\nR$ 265,95\nR$ 177,30\nR$ 0,00\nValor Líquido da NFS-e: R$ 16.639,60\nVal. Aprox. Tributos: Federal (13,45%) R$2.384,68 Estadual (0,00%) R$0,00 Municipal (4,19%) R$742,89\nInformações Complementares\nORDEM DE COMPRA N° 599715\nCONDIÇÃO DE PAGAMENTO: 90DDL / VENCIMENTO: 15/04/2023\nBANCO PARA PAGAMENTO DE TITULARIDADE DA ENGETEX INSPEÇÕES LTDA:\nSICREDI: BANCO 748 / AGÊNCIA 0728 / CONTA CORRENTE 75160-0\nRECEBI(EMOS) DE ENGETEX INSPEÇÕES LTDA o SERVIÇO CONSTANTE DA NFS-e DE NÚMERO 2536 E CÓDIGO DE VERIFICAÇÃO 0B91CKRQR\nData\nCPF/RG\nAssinatura\n/\n/\n" ;
+        UUID processId = UUID.randomUUID();
+        List<MunicipioEntity> cities = List.of(new MunicipioEntity(AvailableCities.PIRAPOZINHO.getCityCode(), AvailableCities.PIRAPOZINHO.getName(), AvailableCities.PIRAPOZINHO.getUf(), null));
+        EmpresaEntity company = new EmpresaEntity();
+        company.setMunicipio(cities);
+        UploadEntity uploadEntity = new UploadEntity();
+        uploadEntity.setDataEnvio(LocalDateTime.now());
+
+        when(empresaService.getById(any())).thenReturn(company);
+        when(estabelecimentoService.findById(any())).thenReturn(Optional.of(estabelecimento));
+        when(uploadService.findById(processId)).thenReturn(Optional.of(uploadEntity));
+        when(uploadService.saveUploadData(any())).thenReturn(any());
+        handler.handle(processId.toString(), contentOk);
+
+        verify(uploadService).saveUploadData(uploadArgument.capture());
+        assertEquals(UploadStatus.RECEIVED, uploadArgument.getValue().getSituacao());
+        assertNotNull(uploadArgument.getValue().getProtocolo());
+        verify(nfSeService).saveNFSe(nfseArgument.capture());
+        assertEquals("38269", nfseArgument.getValue().getNumeroNota());
+    }
 }
