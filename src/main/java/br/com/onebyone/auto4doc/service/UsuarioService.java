@@ -179,6 +179,10 @@ public class UsuarioService {
         return usuarioRepository.findAllByEmpresa(codigo, pageable);
     }
 
+    public List<UsuarioEntity> listAllByEmpresa(String codigo) {
+        return usuarioRepository.listAllByEmpresa(codigo);
+    }
+
     public UsuarioEntity findById(Integer id) {
         return usuarioRepository.findById(id).orElse(null);
     }

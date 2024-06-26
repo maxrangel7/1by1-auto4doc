@@ -10,13 +10,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
+import javax.mail.MessagingException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 import static br.com.onebyone.auto4doc.messaging.handler.NFSeHandler.handleInvoiceInformation;
 
@@ -29,31 +28,33 @@ public class TextractHandler {
     private final UploadService uploadService;
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
     private final EmpresaService empresaService;
-    private final MunicipioService municipioService;
     private final ServicoService servicoService;
-
     private final MensagemService mensagemService;
+    private final UsuarioService usuarioService;
+    private final EmailSenderService emailSenderService;
+    private final UfService ufService;
 
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
                            NFSeService nfSeService,
                            UploadService uploadService,
                            EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository,
-                           EmpresaService empresaService, MunicipioService municipioService, ServicoService servicoService, MensagemService mensagemService) {
+                           EmpresaService empresaService, ServicoService servicoService, MensagemService mensagemService, UsuarioService usuarioService, EmailSenderService emailSenderService, UfService ufService) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
         this.uploadService = uploadService;
         this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
         this.empresaService = empresaService;
-        this.municipioService = municipioService;
-        //this.textractAdditionalQueryPublisher = textractAdditionalQueryPublisher;
         this.servicoService = servicoService;
         this.mensagemService = mensagemService;
+        this.usuarioService = usuarioService;
+        this.emailSenderService = emailSenderService;
+        this.ufService = ufService;
     }
 
     public void handle(String processId, String content) {
-        log.info("Recebendo mensagem " + processId);
+        log.info("Recebendo mensagem {}", processId);
         Optional<UploadEntity> optionalUploadEntity = uploadService.findById(UUID.fromString(processId.replace("upload/", "")));
         if (optionalUploadEntity.isEmpty()) {
             log.error("Não há upload pendente para essa mensagem");
@@ -182,7 +183,7 @@ public class TextractHandler {
             uploadEntity.setIndExcluir("S");
         }
 
-        log.info("Atualizando status de upload: " + uploadEntity);
+        log.info("Atualizando status de upload: {}", uploadEntity);
         uploadEntity.setPrestador(prestador);
         uploadEntity.setTomador(estabelecimento);
         //uploadEntity.setProtocolo(Generator.getProtocolNumber());
@@ -192,8 +193,8 @@ public class TextractHandler {
 
     private boolean isEnableToSend(EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) {
         // Verifica se a empresa licenciou o município
-        EmpresaEntity company = empresaService.getById(estabelecimento.getEmpresaId());
-        List<MunicipioEntity> municipioEntityList = company.getMunicipio();
+        EmpresaEntity empresa = empresaService.getById(estabelecimento.getEmpresaId());
+        List<MunicipioEntity> municipioEntityList = empresa.getMunicipio();
         boolean municipioLicenciado = false;
         if (municipioEntityList != null) {
             for (MunicipioEntity element : municipioEntityList) {
@@ -205,6 +206,31 @@ public class TextractHandler {
         }
         if (!municipioLicenciado) {
             log.info("Leitor não habilitado para a prefeitura.");
+
+            // Get uf
+            UfEntity uf = ufService.get(nfse.getMunicipio().getUf());
+
+            // Send e-mail to user with supervisor profile
+            List<UsuarioEntity> usuarioEntityList = usuarioService.listAllByEmpresa(empresa.getCpfCnpj());
+            for (UsuarioEntity usuario : usuarioEntityList) {
+                if (usuario.getPerfil() > 25) {
+                    Map<String, Object> templateModel = new HashMap<>();
+                    templateModel.put("municipio", nfse.getMunicipio().getNome());
+                    templateModel.put("uf", uf.getSigla());
+                    templateModel.put("usuario", usuario.getNome());
+                    try {
+                        emailSenderService.sendMessageUsingThymeleafTemplate(
+                                usuario.getEmail(),
+                                "Auto4Doc - Prefeitura não habilitada",
+                                "prefeitura-nao-habilitada",
+                                templateModel
+                        );
+                    } catch (MessagingException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            }
+
             uploadEntity.setSituacao(UploadStatus.WAITING);
             uploadEntity.setObservacao("Leitor não habilitado para a prefeitura.");
             uploadEntity.setIndExcluir("N");
@@ -253,19 +279,6 @@ public class TextractHandler {
                     nfse.getDhEmissao().toLocalDate().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay();
         }
         return false;
-    }
-
-
-    public void executeAdditionalQuery(NFSeEntity nfSe){
-        // Get the latest from the database
-        MunicipioEntity municipio = municipioService.get(nfSe.getMunicipio().getCodigo());
-/*
-        if (municipio.getTextractQuery() != null) {
-            Map<String, Object> messageHeaders = new HashMap<>();
-            messageHeaders.put("processId", nfSe.getCaminhoPDF());
-            this.textractAdditionalQueryPublisher.publish(municipio.getTextractQuery(), messageHeaders);
-        }
-*/
     }
 
     public void handleResultQuery(String notaId, String content) {

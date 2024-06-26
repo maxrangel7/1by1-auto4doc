@@ -25,7 +25,7 @@ public class EmailSenderService {
     }
 
     public void sendMessageUsingThymeleafTemplate(
-            String to,
+            String mailTo,
             String subject,
             String template,
             Map<String, Object> templateModel) throws MessagingException {
@@ -34,17 +34,17 @@ public class EmailSenderService {
         thymeleafContext.setVariables(templateModel);
         String htmlBody = templateEngine.process(template, thymeleafContext);
 
-        sendHtmlMessage(to, subject, htmlBody);
+        sendHtmlMessage(mailTo, subject, htmlBody);
     }
 
-    private void sendHtmlMessage(String to, String subject, String htmlBody) throws MessagingException {
+    private void sendHtmlMessage(String mailTo, String subject, String htmlBody) throws MessagingException {
         MimeMessage message = emailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message,true, StandardCharsets.UTF_8.name());
 
         //helper.addAttachment("template-cover.png", new ClassPathResource("javabydeveloper-email.PNG"));
 
         helper.setFrom(mailFrom);
-        helper.setTo(to);
+        helper.setTo(mailTo);
         helper.setSubject(subject);
         helper.setText(htmlBody, true);
         emailSender.send(message);
