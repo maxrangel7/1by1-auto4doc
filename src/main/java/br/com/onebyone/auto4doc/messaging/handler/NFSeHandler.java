@@ -61,7 +61,7 @@ public class NFSeHandler {
                 // if (line.contains(label)) {
                 if (line.startsWith(label)) {
                     String city;
-                    AvailableCities availableCity = null;
+                    AvailableCities availableCity;
                     if (label.equals("danfse")) {
                         city = "danfse";
                         availableCity = AvailableCities.getCity(city);
@@ -72,20 +72,18 @@ public class NFSeHandler {
                         city = extractCity(line);
                         if (city == null || city.isEmpty()) {
                             city = line.substring(label.length()).trim();
-                            availableCity = AvailableCities.getCity(city);
-                        } else {
-                            availableCity = AvailableCities.getCity(city);
                         }
+                        availableCity = AvailableCities.getCity(city);
                     }
 
                     if (StringUtils.isBlank(city)) {
                         for (int i = 0; i < MAX_ATTEMPTS_CITY; i++) {
                             String normalizedString = ConvertValues.normalizeString(contentLines.get(key + i));
-                            String cityName = extractCity(normalizedString);
-                            if (StringUtils.isBlank(cityName)) {
-                                cityName = normalizedString;
+                            city = extractCity(normalizedString);
+                            if (StringUtils.isBlank(city)) {
+                                city = normalizedString;
                             }
-                            availableCity = AvailableCities.getCity(cityName);
+                            availableCity = AvailableCities.getCity(city);
 
                             // availableCity = AvailableCities.getCity(ConvertValues.normalizeString(contentLines.get(key + i)));
                             if(availableCity != null) {
@@ -95,11 +93,14 @@ public class NFSeHandler {
                     }
 
                     if (availableCity == null) {
-                        if (town_hall_label_counter < town_hall_label_size) break;
-                        throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
+                        if (!StringUtils.isBlank(city)) {
+                            throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
+                        } else {
+                            if (town_hall_label_counter < town_hall_label_size) break;
+                        }
+                    } else {
+                        return availableCity.getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
                     }
-
-                    return availableCity.getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
                 }
             }
         }

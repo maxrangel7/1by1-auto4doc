@@ -117,7 +117,9 @@ public enum AvailableCities {
     JAMBEIRO("Jambeiro", "3524907", "SP", new City3524907Handler()),
     PIRACICABA("Piracicaba", "3538709", "SP", new City3538709Handler()),
     UBERLANDIA("Uberlandia", "3170206", "MG", new City3170206Handler()),
-    PIRAPOZINHO("Pirapozinho", "3539202", "SP", new City3539202Handler());
+    PIRAPOZINHO("Pirapozinho", "3539202", "SP", new City3539202Handler()),
+    SAO_GONCALO("São Gonçalo", "3304904", "RJ", new City3304904Handler()),
+    BLUMENAU("Blumenau", "4202404", "SC", new City4202404Handler());
 
     private final String name;
     private final String cityCode;
