@@ -122,7 +122,8 @@ public enum AvailableCities {
     ARACAJU("Aracaju", "2800308", "SE", new City2800308Handler()),
     CORNELIO_PROCOPIO("Cornélio Procópio", "4106407", "PR", new City4106407Handler()),
     CAMPO_FORMOSO("Campo Formoso", "2906006", "BA", new City2906006Handler()),
-    POCOS_DE_CALDAS("Poços de Caldas", "3151800", "MG", new City3151800Handler());
+    POCOS_DE_CALDAS("Poços de Caldas", "3151800", "MG", new City3151800Handler()),
+    SAO_JOSE_DO_RIO_PRETO("São José do Rio Preto", "3549805", "SP", new City3549805Handler());
 
     private final String name;
     private final String cityCode;
