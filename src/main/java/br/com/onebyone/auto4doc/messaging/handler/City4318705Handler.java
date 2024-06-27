@@ -157,8 +157,9 @@ public class City4318705Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City4318705Dictionary.SERVICO)) {
-                String[] strings = normalizedContent.split(":");
-                nfse.setServico(strings[1].substring(1,5).replaceAll("[^0-9]", ""));
+                String servico = normalizedContent.split(":")[1].substring(1,5).replaceAll("[^0-9]", "");
+                nfse.setServico(servico);
+                nfse.setServicoLC116(servico);
                 continue;
             }
 

@@ -193,8 +193,9 @@ public class City3170206Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3170206Dictionary.SERVICO) && labelVisited.add(City3170206Dictionary.SERVICO)) {
-                String[] strings = content.get(i).split(" ");
-                nfse.setServico(strings[1]);
+                String servico = content.get(i).split(" ")[1];
+                nfse.setServico(servico);
+                nfse.setServicoLC116(servico);
                 continue;
             }
 
@@ -216,9 +217,9 @@ public class City3170206Handler implements CityHandler {
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.PIRACICABA.getCityCode(),
-                        AvailableCities.PIRACICABA.getName(),
-                        AvailableCities.PIRACICABA.getUf(),
+                        AvailableCities.UBERLANDIA.getCityCode(),
+                        AvailableCities.UBERLANDIA.getName(),
+                        AvailableCities.UBERLANDIA.getUf(),
                         null));
     }
 

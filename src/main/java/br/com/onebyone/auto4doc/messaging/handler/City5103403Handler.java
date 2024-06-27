@@ -183,7 +183,9 @@ public class City5103403Handler implements CityHandler {
 
             if (normalizedContent.startsWith(City5103403Dictionary.SERVICO)) {
                 // Remove white-space from the beginning
-                nfse.setServico(normalizedContent.split(":")[1].replaceAll("^\\s+", "").substring(0,4));
+                String servico = normalizedContent.split(":")[1].replaceAll("^\\s+", "").substring(0,4);
+                nfse.setServico(servico);
+                nfse.setServicoLC116(servico);
             }
         }
         return isInvoice;

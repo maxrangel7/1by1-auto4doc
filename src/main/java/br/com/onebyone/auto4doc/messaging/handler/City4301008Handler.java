@@ -124,6 +124,7 @@ public class City4301008Handler implements CityHandler{
                 }
                 nfse.setDescricao(discriminacao.toString());
                 nfse.setServico(content.get(i + 8).replaceAll("[^0-9.]", ""));
+                nfse.setServicoLC116(content.get(i + 8).replaceAll("[^0-9.]", ""));
                 nfse.setAliqIss(convertValueToDouble(content.get(i + 13), 4));
                 indexVisited.add(i + 8);
                 indexVisited.add(i + 13);

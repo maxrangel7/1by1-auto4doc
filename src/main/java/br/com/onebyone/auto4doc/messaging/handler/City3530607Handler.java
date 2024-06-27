@@ -102,6 +102,7 @@ public class City3530607Handler implements CityHandler{
             if (normalizedContent.startsWith(City3530607Dictionary.CODIGO_SERVICO)) {
                 String codigoServico = normalizedContent.split(": ")[1].replaceAll("[^0-9.]", "");
                 nfse.setServico(codigoServico);
+                nfse.setServicoLC116(codigoServico);
                 continue;
             }
 
