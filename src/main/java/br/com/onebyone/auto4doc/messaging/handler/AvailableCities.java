@@ -117,7 +117,12 @@ public enum AvailableCities {
     JAMBEIRO("Jambeiro", "3524907", "SP", new City3524907Handler()),
     PIRACICABA("Piracicaba", "3538709", "SP", new City3538709Handler()),
     UBERLANDIA("Uberlandia", "3170206", "MG", new City3170206Handler()),
+    ITAJAI("Itajaí", "4208203", "SC", new City4208203Handler()),
     PIRAPOZINHO("Pirapozinho", "3539202", "SP", new City3539202Handler()),
+    ARACAJU("Aracaju", "2800308", "SE", new City2800308Handler()),
+    CORNELIO_PROCOPIO("Cornélio Procópio", "4106407", "PR", new City4106407Handler()),
+    CAMPO_FORMOSO("Campo Formoso", "2906006", "BA", new City2906006Handler()),
+    POCOS_DE_CALDAS("Poços de Caldas", "3151800", "MG", new City3151800Handler()),
     SAO_GONCALO("São Gonçalo", "3304904", "RJ", new City3304904Handler()),
     BLUMENAU("Blumenau", "4202404", "SC", new City4202404Handler());
 
