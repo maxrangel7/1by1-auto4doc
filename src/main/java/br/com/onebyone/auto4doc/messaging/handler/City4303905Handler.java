@@ -125,7 +125,6 @@ public class City4303905Handler implements CityHandler{
                     line++;
                 }
                 nfse.setDescricao(discriminacao.toString());
-                nfse.setServicoLC116(content.get(i + 10));
                 nfse.setAliqIss(convertValueToDouble(content.get(i + 11)));
                 nfse.setValorIss(convertValueToDouble(content.get(i + 16)));
                 continue;
@@ -182,6 +181,7 @@ public class City4303905Handler implements CityHandler{
             if (normalizedContent.startsWith(City4303905Dictionary.CODIGO_SERVICO)) {
                 String codigoServico = normalizedContent.split(": ")[1].replaceAll("[^0-9]", "");
                 nfse.setServico(codigoServico);
+                nfse.setServicoLC116(codigoServico);
                 indexVisited.add(i + 1);
                 continue;
             }

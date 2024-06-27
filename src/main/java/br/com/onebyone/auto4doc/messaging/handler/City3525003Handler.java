@@ -187,7 +187,9 @@ public class City3525003Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3525003Dictionary.SERVICO)) {
-                nfse.setServico(normalizedContent.split(" ")[1]);
+                String servico = normalizedContent.split(" ")[1];
+                nfse.setServico(servico);
+                nfse.setServicoLC116(servico);
             }
         }
         return isInvoice;

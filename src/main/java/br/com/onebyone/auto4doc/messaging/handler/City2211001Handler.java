@@ -160,7 +160,9 @@ public class City2211001Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City2211001Dictionary.CODIGO_SERVICO)) {
-                nfse.setServico(normalizedContent.split("-")[0].replaceAll("[^0-9]", ""));
+                String servico = normalizedContent.split("-")[0].replaceAll("[^0-9]", "");
+                nfse.setServico(servico);
+                nfse.setServicoLC116(servico);
             }
         }
 

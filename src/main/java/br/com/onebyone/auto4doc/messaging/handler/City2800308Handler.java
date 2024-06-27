@@ -103,7 +103,9 @@ public class City2800308Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2800308Dictionary.CODIGO_SERVICO)) {
-                nfse.setServico(content.get(i + 1).replaceAll("[^0-9]", ""));
+                String servico = content.get(i + 1).replaceAll("[^0-9]", "");
+                nfse.setServico(servico);
+                nfse.setServicoLC116(servico);
                 indexVisited.add(i + 1);
                 continue;
             }

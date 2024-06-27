@@ -128,12 +128,12 @@ public class City3151800Handler implements CityHandler{
                     codigoServico = codigoServico.substring(0, 5);
                     nfse.setServico(codigoServico);
                     indexVisited.add(i + 1);
-                    continue;
                 } else {
                     nfse.setServico(content.get(i + 1).replaceAll("[^0-9.]", ""));
                     indexVisited.add(i + 1);
-                    continue;
                 }
+                nfse.setServicoLC116(codigoServico);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3151800Dictionary.DESCRICAO_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3151800Dictionary.DESCRICAO_SERVICOS)) {
