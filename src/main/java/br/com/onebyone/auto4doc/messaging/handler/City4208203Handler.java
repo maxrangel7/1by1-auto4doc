@@ -28,8 +28,6 @@ public class City4208203Handler implements CityHandler{
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
-        prestador.setNome(content.get(0));
-
         boolean isInvoice = false;
 
         for (int i = 0; i < content.size(); i++) {
