@@ -126,7 +126,8 @@ public enum AvailableCities {
     SAO_JOSE_DO_RIO_PRETO("São José do Rio Preto", "3549805", "SP", new City3549805Handler()),
     SAO_GONCALO("São Gonçalo", "3304904", "RJ", new City3304904Handler()),
     BLUMENAU("Blumenau", "4202404", "SC", new City4202404Handler()),
-    ITAPOA("Itapoa", "4208450", "SC", new City4208450Handler());
+    ITAPOA("Itapoa", "4208450", "SC", new City4208450Handler()),
+    VOLTA_REDONDA("Volta Redonda", "3306305", "RJ", new City3306305Handler());
 
     private final String name;
     private final String cityCode;

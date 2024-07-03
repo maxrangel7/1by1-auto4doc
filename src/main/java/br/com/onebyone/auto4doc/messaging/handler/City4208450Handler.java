@@ -75,7 +75,7 @@ public class City4208450Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4208450Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4208450Dictionary.TOMADOR_SERVICOS)) {
-                int numberOfLines = i + 15;
+                int numberOfLines = i + 21;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     if (TextSimilarityComparator.findSimilarity(City4208450Dictionary.RAZAO_SOCIAL_TOMADOR, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(content.get(line + 2));
