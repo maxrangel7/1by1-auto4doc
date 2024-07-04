@@ -41,9 +41,11 @@ public class City3304557Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3304557Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3304557Dictionary.NUMERO_NOTA)) {
-                nfse.setNumeroNota(content.get(i + 2));
+                int index = i + 1;
+                if (normalizeString(content.get(index)).startsWith("prefeitura")) index++;
+                nfse.setNumeroNota(content.get(index));
                 nfse.setCancelada("N");
-                indexVisited.add(i + 2);
+                indexVisited.add(index);
             }
 
             if (TextSimilarityComparator.findSimilarity(City3304557Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3304557Dictionary.DATA_HORA_EMISSAO)) {
@@ -132,7 +134,7 @@ public class City3304557Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3304557Dictionary.VALOR_TOTAL)) {
-                String valorNota = normalizedContent.split("=")[1];
+                String valorNota = normalizedContent.split("r\\$")[1];
                 nfse.setValorNota(convertValueToDouble(valorNota));
                 nfse.setValorServico(convertValueToDouble(valorNota));
                 continue;
