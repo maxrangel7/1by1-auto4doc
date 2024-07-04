@@ -212,9 +212,9 @@ public class City3518404Handler implements CityHandler{
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.GUARATINGUETA.getCityCode(),
-                        AvailableCities.GUARATINGUETA.getName(),
-                        AvailableCities.GUARATINGUETA.getUf(),
+                        AvailableCities.COLOMBO.getCityCode(),
+                        AvailableCities.COLOMBO.getName(),
+                        AvailableCities.COLOMBO.getUf(),
                         null));
     }
 }
