@@ -63,19 +63,37 @@ public class City3549904Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549904Dictionary.NUMERO_NOTA)) {
                 if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) {
-                    var splitValues = content.get(i + 4).split(" ");
+                    if (content.get(i + 4).contains("/")) {
+                        var splitValues = content.get(i + 4).split("/");
+                        nfse.setNumeroNota(splitValues[0]);
+                        nfse.setSerie(splitValues[1]);
+                        nfse.setCancelada("N");
+                        indexVisited.add(i + 4);
+                        continue;
+                    } else {
+                        var splitValues = content.get(i + 4).split(" ");
+                        nfse.setNumeroNota(splitValues[0]);
+                        nfse.setSerie(splitValues[1]);
+                        nfse.setCancelada("N");
+                        indexVisited.add(i + 4);
+                        continue;
+                    }
+                }
+                if (content.get(i + 6).contains("/")) {
+                    var splitValues = content.get(i + 6).split("/");
                     nfse.setNumeroNota(splitValues[0]);
                     nfse.setSerie(splitValues[1]);
                     nfse.setCancelada("N");
-                    indexVisited.add(i + 4);
+                    indexVisited.add(i + 6);
+                    continue;
+                } else {
+                    var splitValues = content.get(i + 6).split(" ");
+                    nfse.setNumeroNota(splitValues[0]);
+                    nfse.setSerie(splitValues[1]);
+                    nfse.setCancelada("N");
+                    indexVisited.add(i + 6);
                     continue;
                 }
-                var splitValues = content.get(i + 6).split(" ");
-                nfse.setNumeroNota(splitValues[0]);
-                nfse.setSerie(splitValues[1]);
-                nfse.setCancelada("N");
-                indexVisited.add(i + 6);
-                continue;
             }
 
 
