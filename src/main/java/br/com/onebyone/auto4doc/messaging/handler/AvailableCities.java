@@ -26,7 +26,7 @@ public enum AvailableCities {
     LORENA("Lorena", "3527207", "35", new City3527207Handler()),
     LAURO_FREITAS("Lauro de Freitas", "2919207", "29", new City2919207Handler()),
     DANFSE("DANFSe", "6100001", "61", new DANFSeHandler()),
-    BARUERI("Barueri", "3505708", "SP", new PatternEISSHandler()),
+    BARUERI("Barueri", "3505708", "SP", new City3505708Handler()),
     //SAO_CAETANO_SUL("São Caetano do Sul", "3548807", "SP", new PatternGinfesHandler());
     SAO_CAETANO_SUL("São Caetano do Sul", "3548807", "SP", new City3548807Handler()),
     DESCALVADO("Descalvado", "3513702", "SP", new City3513702Handler()),
