@@ -133,7 +133,7 @@ public class SaoPauloHandler implements CityHandler {
 
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(TextSimilarityComparator.findSimilarity(SaoPauloDictionary.VALOR_TOTAL_SERVICO, normalizeString(content.get(line)).split(" = ")[0]) > THRESHOLD_COMPARISON)) {
+                while (!(normalizeString(content.get(line)).startsWith(SaoPauloDictionary.VALOR_TOTAL_SERVICO))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
@@ -150,8 +150,8 @@ public class SaoPauloHandler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.VALOR_TOTAL_SERVICO, normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.VALOR_TOTAL_SERVICO)) {
-                nfse.setValorServico(convertValueToDouble(normalizedContent));
+            if (normalizedContent.startsWith(SaoPauloDictionary.VALOR_TOTAL_SERVICO)) {
+                nfse.setValorServico(convertValueToDouble(normalizedContent.split("r\\$")[1]));
                 continue;
             }
 
