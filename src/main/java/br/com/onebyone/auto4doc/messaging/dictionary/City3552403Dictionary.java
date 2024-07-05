@@ -5,7 +5,7 @@ public class City3552403Dictionary {
     public static final String NOTA_FISCAL_SERVICO = "nota fiscal";
     public static final String NUMERO_NOTA = "numero";
     public static final String SERIE = "serie";
-    public static final String CPF_CNPJ_PRESTADOR = "cnpj :";
+    public static final String CPF_CNPJ_PRESTADOR = "cnpj";
     public static final String CODIGO_VERIFICACAO = "codigo de autenticidade";
     public static final String TOMADOR_SERVICOS = "remetente / destinatario";
     public static final String RAZAO_SOCIAL = "nome / razao social";
