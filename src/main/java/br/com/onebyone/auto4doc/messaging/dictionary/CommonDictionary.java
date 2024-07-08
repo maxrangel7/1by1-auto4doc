@@ -11,6 +11,8 @@ public class CommonDictionary {
             "documento auxiliar da nfs-e",
             "nota fiscal de servicos eletronica nfs-e");
     public static final List<String> TOWN_HALL_LABEL = List.of(
+            "danfse",
+            "danfps-e",
             "prefeitura municipal da estancia turistica de",
             "prefeitura municipal de",
             "prefeitura municipal do",
@@ -23,8 +25,6 @@ public class CommonDictionary {
             "prefeitura de",
             "municipio de",
             "municipio ",
-            "danfse",
-            "danfps-e",
             "pm de",
             "turistica de",
             "governo do");
