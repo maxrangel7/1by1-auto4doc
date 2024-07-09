@@ -78,7 +78,7 @@ public class City3304557Handler implements CityHandler{
                         prestador.setId(prestadorId);
                         nfse.setPrestador(prestadorId);
                     } else if (lineContent.startsWith(City3304557Dictionary.RAZAO_SOCIAL)) {
-                        String prestadorName = content.get(line).split(":")[1];
+                        String prestadorName = content.get(line).split(":")[1].stripLeading();
                         prestador.setNome(prestadorName);
                         indexVisited.add(line);
                     }
@@ -100,7 +100,7 @@ public class City3304557Handler implements CityHandler{
                         nfse.setEstabelecimento(estabelecimentoId);
                         indexVisited.add(line);
                     } else if (lineContent.startsWith(City3304557Dictionary.RAZAO_SOCIAL)) {
-                        String estabelecimentoName = content.get(line).split(":")[1];
+                        String estabelecimentoName = content.get(line).split(":")[1].stripLeading();
                         estabelecimento.setNome(estabelecimentoName);
                         indexVisited.add(line);
                     }

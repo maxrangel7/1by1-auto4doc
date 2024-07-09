@@ -265,9 +265,13 @@ public class NFSeService {
         }
 
         boolean customMessage = false;
+        boolean sendMail = false;
         if (nfseToUpdate.getCodigoMensagem() != null && (!nfseToUpdate.getCodigoMensagem().equals("100"))) {
             MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
-            nfSeEntity.setMensagem(mensagemEntity);
+            if (this.notEqual(nfSeEntity.getMensagem(), mensagemEntity)) {
+                nfSeEntity.setMensagem(mensagemEntity);
+                sendMail = true;
+            }
             if (nfseToUpdate.getCodigoMensagem().equals("999")) customMessage = true;
         } else {
             nfSeEntity.setMensagem(null);
@@ -299,26 +303,26 @@ public class NFSeService {
             if (nfSeEntity.getStatus().name().equals("ACCEPTED")) {
                 upload.setEditable(false);
                 upload.setIndEditar("N");
-            } else if (nfSeEntity.getStatus().name().equals("REJECTED")){
+            } else if (nfSeEntity.getStatus().name().equals("REJECTED")) {
                 if (nfSeEntity.getMensagem() != null) {
                     upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
                     upload.setIndEditar(nfSeEntity.getMensagem().getCodigo().equals("207") ? "N" : "S");
-                }
 
-                // send email to supplier
-                if (upload.getUsuario().isNotifica()) {
-                    String subject = "Auto4Doc - Atualização da situação da nota";
-                    Map<String, Object> templateModel = new HashMap<>();
-                    templateModel.put("nome", upload.getUsuario().getNome());
-                    templateModel.put("nota", upload.getNumeroNota());
-                    templateModel.put("emissao", upload.getDataEmissao());
-                    templateModel.put("tomador", upload.getTomador().getNome());
-                    templateModel.put("tomador_cnpj", upload.getTomador().getId());
-                    templateModel.put("status", upload.getSituacao().getLabel());
-                    templateModel.put("observacao", upload.getObservacao());
-                    emailSenderService.sendMessageUsingThymeleafTemplate(
-                            upload.getUsuario().getEmail(),
-                            subject, "notificacao-nota", templateModel);
+                    // send email to supplier
+                    if (upload.getUsuario().isNotifica() && sendMail) {
+                        String subject = "Auto4Doc - Atualização da situação da nota";
+                        Map<String, Object> templateModel = new HashMap<>();
+                        templateModel.put("nome", upload.getUsuario().getNome());
+                        templateModel.put("nota", upload.getNumeroNota());
+                        templateModel.put("emissao", upload.getDataEmissao());
+                        templateModel.put("tomador", upload.getTomador().getNome());
+                        templateModel.put("tomador_cnpj", upload.getTomador().getId());
+                        templateModel.put("status", upload.getSituacao().getLabel());
+                        templateModel.put("observacao", upload.getObservacao());
+                        emailSenderService.sendMessageUsingThymeleafTemplate(
+                                upload.getUsuario().getEmail(),
+                                subject, "notificacao-nota", templateModel);
+                    }
                 }
             }
             uploadService.saveUploadData(upload);
@@ -351,11 +355,12 @@ public class NFSeService {
                         String modificar = getValueWorksheetCell(row.getCell(30));
                         if (modificar.equals("S")) {
                             boolean changedRecord = false;
+                            boolean sendEmail = false;
 
                             // Ordem servico
                             String ordemServico = getValueWorksheetCell(row.getCell(31));
                             if (ordemServico != null) ordemServico = ordemServico.split("\\.")[0];
-                            if (this.notEqual(nfSeEntity.getOrdemServico(), ordemServico)){
+                            if (this.notEqual(nfSeEntity.getOrdemServico(), ordemServico)) {
                                 nfSeEntity.setOrdemServico(ordemServico);
                                 changedRecord = true;
                             }
@@ -363,7 +368,7 @@ public class NFSeService {
                             // Ordem servico linha
                             String ordemServicoLinha = getValueWorksheetCell(row.getCell(32));
                             if (ordemServicoLinha != null) ordemServicoLinha = ordemServicoLinha.split("\\.")[0];
-                            if (this.notEqual(nfSeEntity.getOrdemServicoLinha(), ordemServicoLinha)){
+                            if (this.notEqual(nfSeEntity.getOrdemServicoLinha(), ordemServicoLinha)) {
                                 nfSeEntity.setOrdemServicoLinha(ordemServicoLinha);
                                 changedRecord = true;
                             }
@@ -386,14 +391,15 @@ public class NFSeService {
                                     log.info("Código mensagem {} inexistente. Alteração não realizada.", codigoMensagem);
                                 }
                             }
-                            if (this.notEqual(nfSeEntity.getMensagem(), mensagem)){
+                            if (this.notEqual(nfSeEntity.getMensagem(), mensagem)) {
+                                sendEmail = true;
                                 nfSeEntity.setMensagem(mensagem);
                                 changedRecord = true;
                             }
 
                             // Invoice comment
                             String observacao = getValueWorksheetCell(row.getCell(36));
-                            if (this.notEqual(nfSeEntity.getObservacao(), observacao)){
+                            if (this.notEqual(nfSeEntity.getObservacao(), observacao)) {
                                 nfSeEntity.setObservacao(observacao);
                                 changedRecord = true;
                             }
@@ -402,7 +408,7 @@ public class NFSeService {
                             String previsaoPagamento = getValueWorksheetCell(row.getCell(37));
                             if (previsaoPagamento != null) {
                                 LocalDateTime dhPrevisaoPagamento = LocalDateTime.parse(previsaoPagamento);
-                                if (this.notEqual(nfSeEntity.getDhPrevisaoPagamento(), dhPrevisaoPagamento)){
+                                if (this.notEqual(nfSeEntity.getDhPrevisaoPagamento(), dhPrevisaoPagamento)) {
                                     nfSeEntity.setDhPrevisaoPagamento(dhPrevisaoPagamento);
                                     changedRecord = true;
                                 }
@@ -414,7 +420,7 @@ public class NFSeService {
                             // IndBaixado
                             String indBaixado = getValueWorksheetCell(row.getCell(38));
                             if (indBaixado.equalsIgnoreCase("S") || indBaixado.equalsIgnoreCase("N")) {
-                                if (this.notEqual(nfSeEntity.getIndBaixado(), indBaixado)){
+                                if (this.notEqual(nfSeEntity.getIndBaixado(), indBaixado)) {
                                     nfSeEntity.setIndBaixado(indBaixado.toUpperCase());
                                     changedRecord = true;
                                 }
@@ -423,7 +429,7 @@ public class NFSeService {
                             // IndIntegrado
                             String indIntegrado = getValueWorksheetCell(row.getCell(39));
                             if (indIntegrado.equalsIgnoreCase("S") || indIntegrado.equalsIgnoreCase("N")) {
-                                if (this.notEqual(nfSeEntity.getIndIntegrado(), indIntegrado)){
+                                if (this.notEqual(nfSeEntity.getIndIntegrado(), indIntegrado)) {
                                     nfSeEntity.setIndIntegrado(indIntegrado.toUpperCase());
                                     changedRecord = true;
                                 }
@@ -443,31 +449,32 @@ public class NFSeService {
                                         upload.setIndExcluir("N");
                                         upload.setIndEditar("N");
                                         upload.setEditable(false);
-                                    } else if (nfSeEntity.getStatus().name().equals("REJECTED")){
+                                    } else if (nfSeEntity.getStatus().name().equals("REJECTED")) {
                                         if (nfSeEntity.getMensagem() != null) {
                                             upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
                                             upload.setIndEditar(nfSeEntity.getMensagem().getCodigo().equals("207") ? "N" : "S");
-                                        }
 
-                                        // send email to supplier
-                                        if (upload.getUsuario().isNotifica()) {
-                                            String subject = "Auto4Doc - Atualização da situação da nota";
-                                            Map<String, Object> templateModel = new HashMap<>();
-                                            templateModel.put("nome", upload.getUsuario().getNome());
-                                            templateModel.put("nota", upload.getNumeroNota());
-                                            templateModel.put("emissao", upload.getDataEmissao());
-                                            templateModel.put("tomador", upload.getTomador().getNome());
-                                            templateModel.put("tomador_cnpj", upload.getTomador().getId());
-                                            templateModel.put("status", upload.getSituacao().getLabel());
-                                            templateModel.put("observacao", upload.getObservacao());
-                                            try {
-                                                emailSenderService.sendMessageUsingThymeleafTemplate(
-                                                        upload.getUsuario().getEmail(),
-                                                        subject, "notificacao-nota", templateModel);
-                                            } catch (MessagingException e) {
-                                                throw new RuntimeException(e);
+                                            // send email to supplier
+                                            if (upload.getUsuario().isNotifica() && sendEmail) {
+                                                String subject = "Auto4Doc - Atualização da situação da nota";
+                                                Map<String, Object> templateModel = new HashMap<>();
+                                                templateModel.put("nome", upload.getUsuario().getNome());
+                                                templateModel.put("nota", upload.getNumeroNota());
+                                                templateModel.put("emissao", upload.getDataEmissao());
+                                                templateModel.put("tomador", upload.getTomador().getNome());
+                                                templateModel.put("tomador_cnpj", upload.getTomador().getId());
+                                                templateModel.put("status", upload.getSituacao().getLabel());
+                                                templateModel.put("observacao", upload.getObservacao());
+                                                try {
+                                                    emailSenderService.sendMessageUsingThymeleafTemplate(
+                                                            upload.getUsuario().getEmail(),
+                                                            subject, "notificacao-nota", templateModel);
+                                                } catch (MessagingException e) {
+                                                    throw new RuntimeException(e);
+                                                }
                                             }
                                         }
+
                                     }
                                     uploadService.saveUploadData(upload);
                                 }
@@ -496,7 +503,7 @@ public class NFSeService {
         return nfSeRepository.save(nfse);
     }
 
-    private String buildUploadMessage( NFSeEntity nfSe) {
+    private String buildUploadMessage(NFSeEntity nfSe) {
         String mensagem = null;
         if (nfSe.getMensagem() != null) {
             mensagem = nfSe.getMensagem().getCodigo() + " - " + nfSe.getMensagem().getDescricao();
