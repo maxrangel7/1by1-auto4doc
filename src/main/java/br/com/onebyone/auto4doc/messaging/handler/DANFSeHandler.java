@@ -153,7 +153,8 @@ public class DANFSeHandler implements CityHandler {
                     if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.RAZAO_SOCIAL, normalizedString) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(content.get(line + 2));
                     }
-                    if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CPF_CNPJ, normalizedString) > THRESHOLD_COMPARISON) {
+                    //if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CPF_CNPJ, normalizedString) > THRESHOLD_COMPARISON) {
+                    if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CPF_CNPJ, normalizedString) > 0.74) {
                         String idTomador = content.get(line + 3).replaceAll("[^0-9]", "");
                         estabelecimento.setId(idTomador);
                         nfse.setEstabelecimento(idTomador);
