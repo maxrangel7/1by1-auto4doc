@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3117900Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3303906Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -70,10 +71,18 @@ public class City3303906Handler implements CityHandler{
                         prestador.setNome(content.get(line + 2));
                         indexVisited.add(line + 2);
                     } else if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.CPF_CNPJ, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String prestadorId = content.get(line + 6).replaceAll("[^0-9]", "");
-                        prestador.setId(prestadorId);
-                        nfse.setPrestador(prestadorId);
-                        indexVisited.add(line + 6);
+                        if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.TELEFONE, normalizeString(content.get(line + 4))) > THRESHOLD_COMPARISON) {
+                            String prestadorId = content.get(line + 6).replaceAll("[^0-9]", "");
+                            prestador.setId(prestadorId);
+                            nfse.setPrestador(prestadorId);
+                            indexVisited.add(line + 6);
+                        } else {
+                            String prestadorId = content.get(line + 3).replaceAll("[^0-9]", "");
+                            prestador.setId(prestadorId);
+                            nfse.setPrestador(prestadorId);
+                            indexVisited.add(line + 3);
+                        }
+
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
