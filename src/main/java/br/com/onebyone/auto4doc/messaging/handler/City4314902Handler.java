@@ -75,8 +75,15 @@ public class City4314902Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City4314902Dictionary.NUMERO_NOTA)) {
-                String[] strings = normalizedContent.split("n: :");
-                nfse.setNumeroNota(strings[1]);
+                String strings = normalizedContent.split(" ")[1].replaceAll("[^0-9/]", "");
+                nfse.setNumeroNota(strings);
+                nfse.setCancelada("N");
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City4314902Dictionary.NUMERO_NOTA_2)) {
+                String strings = normalizedContent.split(":")[1].replaceAll("[^0-9/]", "");
+                nfse.setNumeroNota(strings);
                 nfse.setCancelada("N");
                 continue;
             }
