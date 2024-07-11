@@ -10,7 +10,7 @@ public class City3554102Dictionary {
     public static final String CPF_CNPJ = "cnpj/cpf:";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
-    public static final String DOCUMENTO_EMITIDO = "documento emitido por optante do simples nacional, de acordo com a l.c. 123/2006.";
+    public static final String DESCRICAO_SERVICOS_LIMITE = "processo executado por:";
     public static final String CODIGO_SERVICO = "codigo do servico";
     public static final String INSS = "inss(rs)";
     public static final String IR = "ir(r$)";

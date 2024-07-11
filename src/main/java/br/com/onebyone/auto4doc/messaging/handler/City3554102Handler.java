@@ -74,7 +74,7 @@ public class City3554102Handler implements CityHandler{
                         String prestadorNome = content.get(line).split(":")[1];
                         prestador.setNome(prestadorNome);
                     } else if (lineContent.startsWith(City3554102Dictionary.CPF_CNPJ)) {
-                        String prestadorId = content.get(line).split("IM:")[0].replaceAll("[^0-9]", "");
+                        String prestadorId = content.get(line).split("M:")[0].replaceAll("[^0-9]", "");
                         prestador.setId(prestadorId);
                         nfse.setPrestador(prestadorId);
                     }
@@ -91,10 +91,10 @@ public class City3554102Handler implements CityHandler{
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = ConvertValues.normalizeString(content.get(line));
                     if (lineContent.startsWith(City3554102Dictionary.RAZAO_SOCIAL)) {
-                        String estabelecimentoNome = content.get(line).split(":")[1];
+                        String estabelecimentoNome = content.get(line).split(": ")[1];
                         estabelecimento.setNome(estabelecimentoNome);
                     } else if (lineContent.startsWith(City3554102Dictionary.CPF_CNPJ)) {
-                        String estabelecimentoId = content.get(line).split("IM:")[0].replaceAll("[^0-9]", "");
+                        String estabelecimentoId = content.get(line).split("M:")[0].replaceAll("[^0-9]", "");
                         estabelecimento.setId(estabelecimentoId);
                         nfse.setEstabelecimento(estabelecimentoId);
                     }
@@ -109,7 +109,7 @@ public class City3554102Handler implements CityHandler{
             if ((TextSimilarityComparator.findSimilarity(City3554102Dictionary.DESCRICAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City3554102Dictionary.DESCRICAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(TextSimilarityComparator.findSimilarity(City3554102Dictionary.DOCUMENTO_EMITIDO, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
+                while (!(normalizeString(content.get(line)).startsWith(City3554102Dictionary.DESCRICAO_SERVICOS_LIMITE))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){

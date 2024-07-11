@@ -144,6 +144,7 @@ public class NFSeHandler {
                 "(.*?) v1.0",
                 "municipal de (.*?) rj",
                 " de (.*?) - estado",
+                " de (.*?) estado de sao paulo",
                 " de (.*?)/",
                 " de (.*?) secretaria",
                 " de (.*?) -",
