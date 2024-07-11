@@ -23,6 +23,20 @@ public class ConvertValues {
     public static double convertValueToDouble(String input, int numberDecimalPlaces) {
         int[] divider = {1, 10, 100 , 1000, 10000 , 100000, 1000000, 10000000, 100000000, 1000000000};
 
+        // Remove blank spaces beginning string
+        input = input.stripLeading();
+
+        // Remove currency
+        if (input.startsWith("R$") || input.startsWith("r$")) {
+            input = input.replace("R$ ", "");
+            input = input.replace("r$ ", "");
+        }
+
+        // If it has alphabetic characters, it returns zero
+        if (input.matches(".*[a-zA-Z]+.*")) {
+            return 0.00;
+        }
+
         try {
             return Double.parseDouble(input.replaceAll("[^0-9]", "")) / divider[numberDecimalPlaces];
         } catch (Exception e) {
