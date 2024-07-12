@@ -5,11 +5,9 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3505708Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3549904Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
@@ -92,10 +90,17 @@ public class City3505708Handler implements CityHandler {
 
                 int numberOfLines = i + 12;
                 for (int line = i + 1; line <= numberOfLines; line++) {
-                    if (TextSimilarityComparator.findSimilarity(City3505708Dictionary.CNPJ_CPF,ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String documentValue = content.get(line + 1).replaceAll("[^0-9]", "");
-                        prestador.setId(documentValue);
-                        nfse.setPrestador(documentValue);
+                    String normalizedString = normalizeString(content.get(line));
+                    if (normalizedString.startsWith(City3505708Dictionary.CNPJ_CPF)) {
+                        String cpfCnpj;
+                        String[] strings = content.get(line).split(" ");
+                        if (strings.length > 1) {
+                            cpfCnpj = strings[1].replaceAll("[^0-9]", "");
+                        } else {
+                            cpfCnpj = content.get(line + 1).replaceAll("[^0-9]", "");
+                        }
+                        prestador.setId(cpfCnpj);
+                        nfse.setPrestador(cpfCnpj);
                         indexVisited.add(line + 3);
                     }
                     indexVisited.add(line);
