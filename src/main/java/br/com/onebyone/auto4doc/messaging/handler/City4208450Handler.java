@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3117900Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City4208450Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -57,8 +58,13 @@ public class City4208450Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4208450Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4208450Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 3));
-                indexVisited.add(i + 3);
+                if (TextSimilarityComparator.findSimilarity(City4208450Dictionary.DATA_HORA_EMISSAO, normalizeString(content.get(i + 7))) > THRESHOLD_COMPARISON) {
+                    nfse.setCodigoVerificacao(content.get(i + 3));
+                    indexVisited.add(i + 3);
+                    continue;
+                }
+                nfse.setCodigoVerificacao(content.get(i + 2));
+                indexVisited.add(i + 2);
                 continue;
             }
 
@@ -101,7 +107,9 @@ public class City4208450Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4208450Dictionary.ALIQUOTA_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4208450Dictionary.ALIQUOTA_ISS)) {
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 7), 4));
+                String aliquota = content.get(i + 7);
+                aliquota = aliquota.substring(0, 6);
+                nfse.setAliqIss(convertValueToDouble(aliquota, 4));
                 indexVisited.add(i + 7);
                 continue;
             }
