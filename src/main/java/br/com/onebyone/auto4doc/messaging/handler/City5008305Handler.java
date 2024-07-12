@@ -82,11 +82,11 @@ public class City5008305Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City5008305Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5008305Dictionary.PRESTADOR_SERVICOS)) {
                 int numberOfLines = i + 23;
                 for (int line = i + 1; line <= numberOfLines; line++) {
-                    if (TextSimilarityComparator.findSimilarity(City5008305Dictionary.CPF_CNPJ_PRESTADOR,ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String prestadorId = content.get(line + 5).replaceAll("[^0-9]", "");
+                    if (TextSimilarityComparator.findSimilarity(City5008305Dictionary.RAZAO_SOCIAL,ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
+                        String prestadorId = content.get(line + 1).replaceAll("[^0-9]", "");
                         prestador.setId(prestadorId);
                         nfse.setPrestador(prestadorId);
-                        indexVisited.add(line + 5);
+                        indexVisited.add(line + 1);
                     } else if (TextSimilarityComparator.findSimilarity(City5008305Dictionary.LOGRADOURO,ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         prestador.setNome(content.get(line - 1));
                         indexVisited.add(line - 1);
