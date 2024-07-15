@@ -197,13 +197,14 @@ public class DANFSeHandler implements CityHandler {
                 int line = i + 1;
                 while (!(TextSimilarityComparator.findSimilarity(DANFSeDictionary.TOTAIS_APROXIMADO_TRIBUTOS, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
                     if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.VALOR_SERVICO, normalizeString(content.get(line))) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.VALOR_SERVICO)) {
-                        double valor = convertValueToDouble(normalizeString(content.get(line + 4)));
+                        double valor = convertValueToDouble(content.get(line + 4));
                         nfse.setValorServico(valor);
                         nfse.setValorNota(valor);
                         indexVisited.add(line + 4);
                     }
                     line++;
                 }
+                nfse.setValorNota(convertValueToDouble(content.get(line - 1)));
                 continue;
             }
 
@@ -281,23 +282,9 @@ public class DANFSeHandler implements CityHandler {
     }
 
     private String extractCity(String text) {
-        String[] patterns = {
-                "(.*?) -",
-                "(.*?) mg",
-                "(.*?) sp",
-                "(.*?) mt"
-        };
+        // Remove special characters
+        String result = text.replaceAll("[-+.^:,]","");
 
-        String result = null;
-        for (String pattern : patterns) {
-            Pattern p = Pattern.compile(pattern);
-            Matcher m = p.matcher(text);
-            if (m.find()) {
-                result = m.group(1).replaceAll("\\s+$", "");
-                break;
-            }
-        }
-        return result;
+        return result.substring(0, text.length() - 3).stripTrailing();
     }
-
 }
