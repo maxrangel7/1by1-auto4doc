@@ -52,7 +52,7 @@ public class City3306305Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3306305Dictionary.SERIE_NOTA)) {
-                nfse.setSerie(normalizedContent.split(": ")[1]);
+                nfse.setSerie(content.get(i).split(": ")[1]);
                 continue;
             }
 

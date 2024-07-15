@@ -41,12 +41,12 @@ public class City3554102Handler implements CityHandler{
                 isInvoice = true;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3554102Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3554102Dictionary.NUMERO_NOTA)) {
-                int index = i + 2;
-                nfse.setNumeroNota(content.get(index).replaceAll("[^0-9]", ""));
-                nfse.setSerie(content.get(index).replaceAll("[^A-Z]", ""));
+            if (normalizedContent.startsWith(City3554102Dictionary.NUMERO_NOTA)) {
+                String[] strings = content.get(i + 2).split(" ");
+                nfse.setNumeroNota(strings[0]);
+                nfse.setSerie(strings[1]);
                 nfse.setCancelada("N");
-                indexVisited.add(index);
+                indexVisited.add(i + 2);
                 continue;
             }
 
@@ -180,8 +180,14 @@ public class City3554102Handler implements CityHandler{
                 continue;
             }
 
+            if (TextSimilarityComparator.findSimilarity(City3554102Dictionary.VALOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3554102Dictionary.VALOR_SERVICO)) {
+                nfse.setValorServico(convertValueToDouble(content.get(i + 6)));
+                indexVisited.add(i + 6);
+                continue;
+            }
+
             if (normalizedContent.startsWith(City3554102Dictionary.VALOR_LIQUIDO_TOTAL)) {
-                String valorNota = normalizedContent.split("valor liquido da nota")[1];
+                String valorNota = normalizedContent.split("r\\$")[1];
                 nfse.setValorNota(convertValueToDouble(valorNota));
             }
         }
