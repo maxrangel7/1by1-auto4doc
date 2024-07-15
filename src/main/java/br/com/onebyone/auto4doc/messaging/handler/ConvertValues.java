@@ -28,8 +28,8 @@ public class ConvertValues {
 
         // Remove currency
         if (input.startsWith("R$") || input.startsWith("r$")) {
-            input = input.replace("R$ ", "");
-            input = input.replace("r$ ", "");
+            input = input.replace("R$", "");
+            input = input.replace("r$", "");
         }
 
         // If it has alphabetic characters, it returns zero
