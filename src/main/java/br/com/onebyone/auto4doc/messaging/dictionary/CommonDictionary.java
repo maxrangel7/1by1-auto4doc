@@ -13,6 +13,7 @@ public class CommonDictionary {
     public static final List<String> TOWN_HALL_LABEL = List.of(
             "danfse",
             "danfps-e",
+            "danfpse",
             "prefeitura municipal da estancia turistica de",
             "prefeitura municipal de",
             "prefeitura municipal do",

@@ -65,7 +65,7 @@ public class NFSeHandler {
                     if (label.equals("danfse")) {
                         city = "danfse";
                         availableCity = AvailableCities.getCity(city);
-                    } else if (label.equals("danfps-e")) {
+                    } else if (label.equals("danfps-e") || label.equals("danfpse")) {
                         city = "danfpse";
                         availableCity = AvailableCities.getCity(city);
                     } else {
