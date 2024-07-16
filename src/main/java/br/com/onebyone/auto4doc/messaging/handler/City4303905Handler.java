@@ -40,18 +40,27 @@ public class City4303905Handler implements CityHandler{
                 isInvoice = true;
             }
 
+            if (TextSimilarityComparator.findSimilarity(City4303905Dictionary.NOTA_FISCAL_FATURA_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4303905Dictionary.NOTA_FISCAL_SERVICOS)) {
+                isInvoice = true;
+            }
+
             if (TextSimilarityComparator.findSimilarity(City4303905Dictionary.NUMERO_SERIE_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4303905Dictionary.NUMERO_SERIE_NOTA)) {
-                nfse.setNumeroNota(content.get(i + 2).split("/")[0]);
-                nfse.setSerie(content.get(i + 2).split("/")[1]);
+                int index = i + 1;
+                String s = content.get(index);
+                if (normalizeString(content.get(index)).startsWith("municipio")) index = index + 1;
+                String[] strings = content.get(index).split("/");
+                nfse.setNumeroNota(strings[0].replaceAll("\\s+", ""));
+                nfse.setSerie(strings[1].replaceAll("\\s+", ""));
                 nfse.setCancelada("N");
-                indexVisited.add(i + 2);
+                indexVisited.add(i + 1);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City4303905Dictionary.NUMERO_SERIE_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4303905Dictionary.NUMERO_SERIE_RPS)) {
-                if (TextSimilarityComparator.findSimilarity(City4303905Dictionary.NOTA_FISCAL_SERVICOS, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) continue;
-                nfse.setRpsNumero(content.get(i + 1).split("/")[0]);
-                nfse.setRpsSerie(content.get(i + 1).split("/")[1]);
+                if (normalizeString(content.get(i + 1)).startsWith("nota fiscal")) continue;
+                String[] strings = content.get(i + 1).split("/");
+                nfse.setRpsNumero(strings[0]);
+                nfse.setRpsSerie(strings[1]);
                 indexVisited.add(i + 1);
                 continue;
             }

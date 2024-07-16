@@ -53,9 +53,10 @@ public class City4209102Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City4209102Dictionary.RPS)) {
-                String[] strings = normalizedContent.split(" ");
+                String[] strings = content.get(i).split(" ");
                 nfse.setRpsNumero(strings[4]);
-                nfse.setRpsSerie(strings[6]);
+                // Remove special characters
+                nfse.setRpsSerie(strings[6].replaceAll("[-+.^:,]",""));
                 continue;
             }
 
@@ -139,7 +140,7 @@ public class City4209102Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City4209102Dictionary.VALOR_TOTAL_NOTA)) {
-                String[] strings = normalizedContent.split(" = ");
+                String[] strings = normalizedContent.split("r\\$");
                 double vlr = convertValueToDouble(strings[1]);
                 nfse.setValorServico(vlr);
                 nfse.setValorNota(vlr);

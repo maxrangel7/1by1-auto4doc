@@ -42,7 +42,7 @@ public class City3509007Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3509007Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3509007Dictionary.NUMERO_NOTA)) {
                 String[] strings = content.get(i + 1).split("/");
-                nfse.setNumeroNota(strings[0]);
+                nfse.setNumeroNota(strings[0].replaceAll("[^0-9]", ""));
                 nfse.setSerie(strings[1]);
                 indexVisited.add(i + 1);
                 continue;
@@ -80,8 +80,7 @@ public class City3509007Handler implements CityHandler {
                         prestador.setId(cpf_cnpj);
                         nfse.setPrestador(cpf_cnpj);
                     } else if (normalizeString(content.get(line)).startsWith(City3509007Dictionary.RAZAO_SOCIAL))  {
-                        String [] strings = content.get(line).split(": ");
-                        prestador.setNome(strings[1]);
+                        prestador.setNome(content.get(line).substring(13).stripLeading());
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
@@ -96,7 +95,7 @@ public class City3509007Handler implements CityHandler {
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String s = ConvertValues.normalizeString(content.get(line));
                     if (s.startsWith(City3509007Dictionary.RAZAO_SOCIAL)) {
-                        estabelecimento.setNome(content.get(line).substring(13));
+                        estabelecimento.setNome(content.get(line).substring(13).stripLeading());
                     } else if (s.startsWith(City3509007Dictionary.CPF_CNPJ)) {
                         String documentValue = content.get(line + 1).replaceAll("[^0-9]", "");
                         estabelecimento.setId(documentValue);
@@ -136,11 +135,6 @@ public class City3509007Handler implements CityHandler {
             if (normalizedContent.startsWith(City3509007Dictionary.VALOR_SERVICO) && labelVisited.add(City3509007Dictionary.VALOR_SERVICO)) {
                 String[] strings = normalizedContent.split("=");
                 nfse.setValorServico(convertValueToDouble(strings[1]));
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City3509007Dictionary.VALOR_NOTA) && labelVisited.add(City3509007Dictionary.VALOR_NOTA)) {
-                String[] strings = normalizedContent.split(":");
                 nfse.setValorNota(convertValueToDouble(strings[1]));
                 continue;
             }
