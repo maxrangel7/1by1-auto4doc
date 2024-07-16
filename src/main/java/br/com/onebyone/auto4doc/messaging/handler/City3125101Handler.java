@@ -40,23 +40,13 @@ public class City3125101Handler implements CityHandler{
                 isInvoice = true;
             }
 
-            if (normalizedContent.startsWith(City3125101Dictionary.NUMERO_NOTA)) {
-                String[] strings = normalizedContent.split(": ");
-                nfse.setNumeroNota(strings[1]);
-                nfse.setCancelada("N");
-                continue;
-            }
-
             if (TextSimilarityComparator.findSimilarity(City3125101Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3125101Dictionary.CODIGO_VERIFICACAO)) {
-                int index = i + 1;
-                while (index < content.size()) {
-                    if (content.get(index).matches("\\S*")) {
-                        nfse.setCodigoVerificacao(content.get(index));
-                        indexVisited.add(index);
-                        break;
-                    }
-                    index++;
-                }
+                nfse.setCodigoVerificacao(content.get(i + 1));
+                nfse.setNumeroNota(content.get(i - 3));
+                nfse.setCancelada("N");
+                indexVisited.add(i - 3);
+                indexVisited.add(i + 1);
+                continue;
             }
 
             if (normalizedContent.startsWith(City3125101Dictionary.RPS_NUMERO)) {
