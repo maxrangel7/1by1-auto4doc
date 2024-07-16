@@ -21,7 +21,7 @@ public class City3543303Dictionary {
     public static final String DETALHE_VALORES = "detalhamento de valores prestador dos servicos";
     public static final String VALOR_SERVICO_NOTA = "valor dos servicos r$";
     public static final String VALOR_TOTAL_DEDUCOES = "(-) deducoes permitidas em lei";
-    public static final String DESCONTO = "(-) desconto incondicionado";
+    public static final String DESCONTO = "(-) desconto condicionado";
     public static final String ALIQUOTA_ISS = "(x) aliquota %";
     public static final String ISS_RETIDO = "ss a reter:";
     public static final String VALOR_LIQUIDO_NOTA = "(=) valor liquido";

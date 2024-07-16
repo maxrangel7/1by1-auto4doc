@@ -130,7 +130,8 @@ public enum AvailableCities {
     VOLTA_REDONDA("Volta Redonda", "3306305", "RJ", new City3306305Handler()),
     TRES_LAGOAS("Três Lagoas", "5008305", "MS", new City5008305Handler()),
     CONGONHAL("Congonhal", "3117900", "MG", new City3117900Handler()),
-    OLINDA("Olinda", "2609600", "PE", new City2609600Handler());
+    OLINDA("Olinda", "2609600", "PE", new City2609600Handler()),
+    SUZANO("Suzano", "3552502", "SP", new City3552502Handler());
 
     private final String name;
     private final String cityCode;
