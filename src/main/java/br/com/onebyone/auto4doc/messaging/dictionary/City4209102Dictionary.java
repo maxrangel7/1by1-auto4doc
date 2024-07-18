@@ -20,5 +20,5 @@ public class City4209102Dictionary {
     public static final String SERVICO = "codigo do servico";
     public static final String ALIQUOTA_ISSQN = "aliquota iss (%)";
     public static final String VALOR_ISS = "valor do iss (r$)";
-    public static final String RPS = "conversao do rps";
+    public static final String RPS = "(conversao do rps";
 }

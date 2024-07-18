@@ -9,7 +9,6 @@ public class City3509007Dictionary {
     public static final String TOMADOR_SERVICOS = "tomador";
     public static final String CPF_CNPJ = "cnpj";
     public static final String RAZAO_SOCIAL = "razao social";
-    public static final String VALOR_NOTA = "valor documento r$";
     public static final String VALOR_SERVICO = "valor total da nota";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao servico";
     public static final String DISCRIMINACAO_SERVICOS_LIMITE = "deducao / outras informacoes";
@@ -21,5 +20,4 @@ public class City3509007Dictionary {
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String CANCELADA = "indefinido";
     public static final String PEDIDO = "pedido:";
-    public static final String LOCAO_PRESTACAO = "local de incidencia do issqn";
 }

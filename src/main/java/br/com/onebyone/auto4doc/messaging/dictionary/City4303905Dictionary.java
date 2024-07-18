@@ -1,7 +1,8 @@
 package br.com.onebyone.auto4doc.messaging.dictionary;
 
 public class City4303905Dictionary {
-    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal fatura de servicos eletronica nffs-e";
+    public static final String NOTA_FISCAL_FATURA_SERVICOS = "nota fiscal fatura de servicos eletronica nffs-e";
+    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servicos eletronica nfs-e";
     public static final String NUMERO_SERIE_NOTA = "numero / serie nfs-e";
     public static final String NUMERO_SERIE_RPS = "numero / serie rps";
     public static final String DATA_HORA_EMISSAO = "data de emissao";
