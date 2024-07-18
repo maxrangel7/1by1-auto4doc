@@ -151,7 +151,13 @@ public class SaoPauloHandler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(SaoPauloDictionary.VALOR_TOTAL_SERVICO)) {
-                nfse.setValorServico(convertValueToDouble(normalizedContent.split("r\\$")[1]));
+                nfse.setValorServico(convertValueToDouble(normalizedContent.split("=")[1]));
+                nfse.setValorNota(convertValueToDouble(normalizedContent.split("=")[1]));
+                continue;
+            }
+
+            if (normalizedContent.startsWith(SaoPauloDictionary.VALOR_TOTAL_NOTA)) {
+                nfse.setValorNota(convertValueToDouble(normalizedContent.split("=")[1]));
                 continue;
             }
 
@@ -225,9 +231,6 @@ public class SaoPauloHandler implements CityHandler {
                 indexVisited.add(i);
             }
         }
-
-        if (isInvoice) nfse.setValorNota(nfse.getValorServico()-nfse.getValorDeducao());
-
         return isInvoice;
     }
 
