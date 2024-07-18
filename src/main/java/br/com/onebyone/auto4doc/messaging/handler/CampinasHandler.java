@@ -48,6 +48,7 @@ public class CampinasHandler implements CityHandler {
                         //nfse.setNumeroNota(Long.valueOf(content.get(index)));
                         nfse.setNumeroNota(content.get(index));
                         indexVisited.add(index);
+                        nfse.setCancelada("N");
                         break;
                     }
                     index++;
@@ -80,22 +81,6 @@ public class CampinasHandler implements CityHandler {
                     }
                     index++;
                 }
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.RPS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.RPS)) {
-                String[] rpsLine = normalizedContent.split("\\W+");
-                for (String item : rpsLine) {
-                    if (item.matches("\\d+")) {
-                        if (nfse.getRpsNumero().isEmpty()) {
-                            nfse.setRpsNumero(item);
-                        } else {
-                            nfse.setRpsSerie(item);
-                            break;
-                        }
-                    }
-                }
-                indexVisited.add(i);
                 continue;
             }
 
@@ -157,19 +142,6 @@ public class CampinasHandler implements CityHandler {
                         nfse.setOrdemServicoLinha(ordemCompra.getLinha());
                     }
 
-                    if (TextSimilarityComparator.findSimilarity(CampinasDictionary.ISS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.ISS)) {
-                        String[] issLine = normalizedContent.split(" ");
-                        nfse.setValorPis(convertValueToDouble(issLine[issLine.length - 1]));
-                    }
-                    if (TextSimilarityComparator.findSimilarity(CampinasDictionary.PIS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.PIS)) {
-                        String[] pisLine = normalizedContent.split(" ");
-                        nfse.setValorPis(convertValueToDouble(pisLine[pisLine.length - 1]));
-                    }
-                    if (TextSimilarityComparator.findSimilarity(CampinasDictionary.COFINS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.COFINS)) {
-                        String[] cofinsLine = normalizedContent.split(" ");
-                        nfse.setValorCofins(convertValueToDouble(cofinsLine[cofinsLine.length - 1]));
-                    }
-
                     indexVisited.add(i);
                     count++;
                 }
@@ -178,25 +150,46 @@ public class CampinasHandler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.VALOR_TOTAL_NOTA, normalizedContent.split(" = ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.VALOR_TOTAL_NOTA)) {
-                nfse.setValorServico(convertValueToDouble(normalizedContent));
-                indexVisited.add(i);
+            if (normalizedContent.startsWith(CampinasDictionary.PIS)) {
+                nfse.setValorPis(convertValueToDouble(content.get(i + 5)));
+                indexVisited.add(i + 5);
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.SERVICO, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.SERVICO)) {
-                nfse.setServico(normalizedContent.split(" ")[1]);
-                indexVisited.add(i);
+            if (normalizedContent.startsWith(CampinasDictionary.COFINS)) {
+                nfse.setValorCofins(convertValueToDouble(content.get(i + 5)));
+                indexVisited.add(i + 5);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(CampinasDictionary.INSS)) {
+                nfse.setValorInss(convertValueToDouble(content.get(i + 5)));
+                indexVisited.add(i + 5);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(CampinasDictionary.IR)) {
+                nfse.setValorIrrf(convertValueToDouble(content.get(i + 5)));
+                indexVisited.add(i + 5);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(CampinasDictionary.CSLL)) {
+                nfse.setValorCsll(convertValueToDouble(content.get(i + 5)));
+                indexVisited.add(i + 5);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(CampinasDictionary.VALOR_TOTAL_NOTA)) {
+                String valor = normalizedContent.split(" = ")[1];
+                nfse.setValorServico(convertValueToDouble(valor));
+                nfse.setValorNota(convertValueToDouble(valor));
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(CampinasDictionary.VALOR_TOTAL_DEDUCOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.VALOR_TOTAL_DEDUCOES)) {
                 nfse.setValorDeducao(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.BASE_CALCULO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.BASE_CALCULO)) {
                 continue;
             }
 
@@ -209,46 +202,12 @@ public class CampinasHandler implements CityHandler {
             if (TextSimilarityComparator.findSimilarity(CampinasDictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
+                continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.PIS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.PIS)) {
-                nfse.setValorPis(convertValueToDouble(content.get(i + 5)));
+            if (normalizedContent.startsWith(CampinasDictionary.SERVICO)) {
+                nfse.setServico(content.get(i + 1).replaceAll("[^0-9.]", ""));
                 indexVisited.add(i + 5);
-            }
-
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.COFINS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.COFINS)) {
-                nfse.setValorCofins(convertValueToDouble(content.get(i + 5)));
-                indexVisited.add(i + 5);
-            }
-
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.INSS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.INSS)) {
-                nfse.setValorInss(convertValueToDouble(content.get(i + 5)));
-                indexVisited.add(i + 5);
-            }
-
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.IR, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.IR)) {
-                nfse.setValorInss(convertValueToDouble(content.get(i + 5)));
-                indexVisited.add(i + 5);
-            }
-
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.CSLL, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.CSLL)) {
-                nfse.setValorCsll(convertValueToDouble(content.get(i + 5)));
-                indexVisited.add(i + 5);
-            }
-
-            if (TextSimilarityComparator.findSimilarity(CampinasDictionary.OUTRAS_INFORMACOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(CampinasDictionary.OUTRAS_INFORMACOES)) {
-                int localIndex = i + 1;
-                while (localIndex < content.size()) {
-                    indexVisited.add(localIndex);
-                    String normalized = ConvertValues.normalizeString(content.get(localIndex));
-                    if (normalized.contains(CampinasDictionary.CANCELADA)) {
-                        nfse.setCancelada("S");
-                        break;
-                    }
-                    indexVisited.add(localIndex);
-                    localIndex++;
-                }
-                indexVisited.add(i);
             }
         }
         return isInvoice;
