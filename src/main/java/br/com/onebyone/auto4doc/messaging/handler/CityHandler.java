@@ -35,7 +35,8 @@ public interface CityHandler {
                 String resultLinha3 = resultLinha2.replaceAll("^\\s*", "");
 
                 int endIndexLinha = resultLinha3.indexOf(" ");
-                ordemCompra.setLinha(endIndexLinha < 0 ? resultLinha3 : resultLinha3.substring(0,endIndexLinha));
+                String linha = endIndexLinha < 0 ? resultLinha3 : resultLinha3.substring(0,endIndexLinha);
+                ordemCompra.setLinha(linha.length() > 4 ? linha.substring(linha.length() - 4) : linha);
             }
         }
         return ordemCompra;

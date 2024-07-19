@@ -15,6 +15,7 @@ public class City4211900Dictionary {
     public static final String DESCRICAO_SERVICOS = "descricao do servico:";
     public static final String BASE_CALCULO = "base de calculo";
     public static final String VALOR_ISS = "valor issqn";
+    public static final String VALOR_ISS_RETIDO = "valor issrf";
     public static final String VALOR_TOTAL_NOTA = "valor total";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido";
     public static final String IRRF = "ir";
@@ -22,5 +23,5 @@ public class City4211900Dictionary {
     public static final String CSLL = "csll";
     public static final String COFINS = "cofins";
     public static final String PIS = "pis";
-    public static final String CODIGO_SERVICO_LC_116 = "descricao dos subitens da lista de servico em acordo com a lei complementar 116/03";
+    public static final String CODIGO_SERVICO_LC_116 = "descricao dos subitens da lista";
 }
