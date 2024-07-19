@@ -48,9 +48,15 @@ public class City4105805Handler implements CityHandler{
                 nfse.setPrestador(prestadorId);
 
                 if (i > 0) {
-                    nfse.setNumeroNota(content.get(i - 1));
-                    nfse.setCancelada("N");
-                    indexVisited.add(i - 1);
+                    if (content.get(i - 1).contains("***")) {
+                        nfse.setNumeroNota(content.get(i - 2));
+                        nfse.setCancelada("N");
+                        indexVisited.add(i - 2);
+                    } else {
+                        nfse.setNumeroNota(content.get(i - 1));
+                        nfse.setCancelada("N");
+                        indexVisited.add(i - 1);
+                    }
                 }
                 continue;
             }

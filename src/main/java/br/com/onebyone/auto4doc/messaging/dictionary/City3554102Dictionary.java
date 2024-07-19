@@ -18,7 +18,7 @@ public class City3554102Dictionary {
     public static final String COFINS = "cofins (r$)";
     public static final String CSLL = "csll(r$)";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes (r$)";
-    public static final String ALIQUOTA_ISS = "aliquota(%)";
+    public static final String ALIQUOTA_ISS = "aliquota";
     public static final String ISS = "valor iss(r$)";
     public static final String VALOR_LIQUIDO_TOTAL = "valor liquido da nota";
     public static final String VALOR_SERVICO = "valor total (r$)";
