@@ -103,6 +103,14 @@ public class PrestadorService {
         return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa, page);
     }
 
+    public List<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento) {
+        return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento);
+    }
+
+    public List<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresa(String empresa) {
+        return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa);
+    }
+
     public File exportByEmpresaEstabelecimento(List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores) throws Exception {
         String filename = String.format("prestadores_%s.xlsx", dateFormat.format(new Date()));
         return new ExcelFileCreator().createFile(prestadores, filename);

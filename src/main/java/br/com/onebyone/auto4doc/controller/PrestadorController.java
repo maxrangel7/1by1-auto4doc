@@ -64,6 +64,47 @@ public class PrestadorController {
         }
     }
 
+    @GetMapping("/empresa/{empresa}")
+    public ResponseEntity<ResponseDTO> getPrestadorByEmpresa(
+            @PathVariable  String empresa) {
+        ResponseDTO response;
+        try {
+            List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresa(empresa);
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(prestadores)
+                    .build();
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro ao obter dados")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    @GetMapping("/empresa/{empresa}/estabelecimento/{estabelecimento}")
+    public ResponseEntity<ResponseDTO> getPrestadorByEmpresaEstabelecimento(
+            @PathVariable  String empresa,
+            @PathVariable  String estabelecimento) {
+        ResponseDTO response;
+        try {
+            List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento);
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(prestadores)
+                    .build();
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro ao obter dados")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
     @GetMapping
     public ResponseEntity<ResponseDTO> getPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
