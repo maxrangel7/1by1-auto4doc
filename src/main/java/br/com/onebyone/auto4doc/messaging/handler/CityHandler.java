@@ -12,33 +12,45 @@ import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalize
 
 public interface CityHandler {
     double THRESHOLD_COMPARISON = 0.80;
+
     boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento);
 
     void setCity(NFSeEntity nfse);
+
     default OrdemCompra getOrdemCompra(String text){
         OrdemCompra ordemCompra = null;
 
-        String normalizeString = normalizeString(text);
-        if (normalizeString.contains(CommonDictionary.ORDEM_COMPRA)) {
+        String normalizedText = normalizeString(text);
+        if (normalizedText.contains(CommonDictionary.ORDEM_COMPRA)) {
             ordemCompra = new OrdemCompra();
 
-            int startIndexCompra = normalizeString.indexOf(CommonDictionary.ORDEM_COMPRA) + CommonDictionary.ORDEM_COMPRA.length();
-            int endIndexCompra = normalizeString.indexOf(CommonDictionary.ORDEM_COMPRA_LINHA) - 1;
-            String numeroOrdemCompra = endIndexCompra < 0 ? text.substring(startIndexCompra) : text.substring(startIndexCompra, endIndexCompra);
+            // text from the purchase order
+            String textFromOrdemCompra = text.substring(normalizedText.indexOf(CommonDictionary.ORDEM_COMPRA));
+            String normalizedTextFromOrdemCompra = normalizeString(textFromOrdemCompra);
+          
+            int startIndexCompra = normalizedTextFromOrdemCompra.indexOf(CommonDictionary.ORDEM_COMPRA) + CommonDictionary.ORDEM_COMPRA.length();
+            int endIndexCompra = normalizedTextFromOrdemCompra.indexOf(CommonDictionary.ORDEM_COMPRA_LINHA) - 1;
+
+            String numeroOrdemCompra = endIndexCompra < 0 ? textFromOrdemCompra.substring(startIndexCompra) : textFromOrdemCompra.substring(startIndexCompra, endIndexCompra);
 
             ordemCompra.setNumero(numeroOrdemCompra.replaceAll("[^a-zA-Z0-9]", ""));
 
-            if (normalizeString.contains(CommonDictionary.ORDEM_COMPRA_LINHA)) {
-                int startIndexLinha = normalizeString.indexOf(CommonDictionary.ORDEM_COMPRA_LINHA) + CommonDictionary.ORDEM_COMPRA_LINHA.length();
-                String resultLinha1 = text.substring(startIndexLinha);
-                String resultLinha2 = resultLinha1.replaceAll("[^a-zA-Z0-9 ]", "");
-                String resultLinha3 = resultLinha2.replaceAll("^\\s*", "");
-
-                int endIndexLinha = resultLinha3.indexOf(" ");
-                String linha = endIndexLinha < 0 ? resultLinha3 : resultLinha3.substring(0,endIndexLinha);
+            if (normalizedTextFromOrdemCompra.contains(CommonDictionary.ORDEM_COMPRA_LINHA)) {
+                String linha = getlinha(normalizedTextFromOrdemCompra, textFromOrdemCompra);
                 ordemCompra.setLinha(linha.length() > 4 ? linha.substring(linha.length() - 4) : linha);
             }
         }
         return ordemCompra;
+    }
+
+    private static String getlinha(String normalizedTextFromOrdemCompra, String textFromOrdemCompra) {
+        int startIndexLinha = normalizedTextFromOrdemCompra.indexOf(CommonDictionary.ORDEM_COMPRA_LINHA) + CommonDictionary.ORDEM_COMPRA_LINHA.length();
+        String resultLinha1 = textFromOrdemCompra.substring(startIndexLinha);
+        String resultLinha2 = resultLinha1.replaceAll("[^a-zA-Z0-9 ]", "");
+        String resultLinha3 = resultLinha2.replaceAll("^\\s*", "");
+
+        int endIndexLinha = resultLinha3.indexOf(" ");
+
+        return endIndexLinha < 0 ? resultLinha3 : resultLinha3.substring(0,endIndexLinha);
     }
 }
