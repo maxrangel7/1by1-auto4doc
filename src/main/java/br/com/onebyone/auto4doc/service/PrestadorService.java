@@ -3,9 +3,11 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.db.entity.EmpresaEstabelecimentoPrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.model.PrestadorPorEmpresaEstabelecimentoInteface;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
 import br.com.onebyone.auto4doc.db.repository.PrestadorPorEmpresaEstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.PrestadorRepository;
+import br.com.onebyone.auto4doc.model.EmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -103,16 +105,45 @@ public class PrestadorService {
         return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa, page);
     }
 
-    public List<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento) {
-        return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento);
-    }
-
-    public List<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresa(String empresa) {
-        return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa);
-    }
-
     public File exportByEmpresaEstabelecimento(List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores) throws Exception {
         String filename = String.format("prestadores_%s.xlsx", dateFormat.format(new Date()));
         return new ExcelFileCreator().createFile(prestadores, filename);
     }
+
+    public List<EmpresaEstabelecimentoPrestadorDTO> findByEmpresa(String empresa) {
+        List<PrestadorPorEmpresaEstabelecimentoInteface> list = prestadorPorEmpresaEstabelecimentoRepository.listByEmpresa(empresa);
+
+        List<EmpresaEstabelecimentoPrestadorDTO> dtoList = new ArrayList<>();
+        for (PrestadorPorEmpresaEstabelecimentoInteface prestadorPorEmpresaInteface : list) {
+            EmpresaEstabelecimentoPrestadorDTO dto =
+                    EmpresaEstabelecimentoPrestadorDTO
+                            .builder()
+                            .empresa(prestadorPorEmpresaInteface.getEmpresa())
+                            .prestador(prestadorPorEmpresaInteface.getPrestador())
+                            .prestadorNome(prestadorPorEmpresaInteface.getPrestadorNome())
+                            .build();
+            dtoList.add(dto);
+        }
+        return dtoList;
+    }
+
+    public List<EmpresaEstabelecimentoPrestadorDTO> findByEmpresaAndEstabelecimento(String empresa, String estabelecimento) {
+        List<PrestadorPorEmpresaEstabelecimentoInteface> list = prestadorPorEmpresaEstabelecimentoRepository.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
+
+        List<EmpresaEstabelecimentoPrestadorDTO> dtoList = new ArrayList<>();
+        for (PrestadorPorEmpresaEstabelecimentoInteface prestadorPorEmpresaInteface : list) {
+            EmpresaEstabelecimentoPrestadorDTO dto =
+                    EmpresaEstabelecimentoPrestadorDTO
+                            .builder()
+                            .empresa(prestadorPorEmpresaInteface.getEmpresa())
+                            .estabelecimento(prestadorPorEmpresaInteface.getEstabelecimento())
+                            .prestador(prestadorPorEmpresaInteface.getPrestador())
+                            .prestadorNome(prestadorPorEmpresaInteface.getPrestadorNome())
+                            .build();
+            dtoList.add(dto);
+        }
+        return dtoList;
+    }
+
+
 }

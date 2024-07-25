@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.model.EmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.model.UpdateEmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.service.PrestadorService;
 import io.swagger.annotations.Api;
@@ -65,11 +66,11 @@ public class PrestadorController {
     }
 
     @GetMapping("/empresa/{empresa}")
-    public ResponseEntity<ResponseDTO> getPrestadorByEmpresa(
+    public ResponseEntity<ResponseDTO> findByEmpresa(
             @PathVariable  String empresa) {
         ResponseDTO response;
         try {
-            List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresa(empresa);
+            List<EmpresaEstabelecimentoPrestadorDTO> prestadores = prestadorService.findByEmpresa(empresa);
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(prestadores)
@@ -85,12 +86,12 @@ public class PrestadorController {
     }
 
     @GetMapping("/empresa/{empresa}/estabelecimento/{estabelecimento}")
-    public ResponseEntity<ResponseDTO> getPrestadorByEmpresaEstabelecimento(
+    public ResponseEntity<ResponseDTO> findByEmpresaAndEstabelecimento(
             @PathVariable  String empresa,
             @PathVariable  String estabelecimento) {
         ResponseDTO response;
         try {
-            List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento);
+            List<EmpresaEstabelecimentoPrestadorDTO> prestadores = prestadorService.findByEmpresaAndEstabelecimento(empresa, estabelecimento);
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(prestadores)
