@@ -14,8 +14,10 @@ import java.util.List;
 @Repository
 public interface PrestadorPorEmpresaEstabelecimentoRepository extends JpaRepository<PrestadorPorEmpresaEstabelecimentoEntity, String> {
     Page<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresa(String empresa, Pageable pageable);
+    List<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresa(String empresa);
 
     Page<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresaAndEstabelecimento(String empresa, String estabelecimento, Pageable pageable);
+    List<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresaAndEstabelecimento(String empresa, String estabelecimento);
 
     Page<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresaAndEstabelecimentoAndNomeContaining(String empresa, String estabelecimento, String prestador, Pageable pageable);
 
