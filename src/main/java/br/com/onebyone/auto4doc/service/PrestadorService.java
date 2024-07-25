@@ -105,6 +105,29 @@ public class PrestadorService {
         return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa, page);
     }
 
+    public List<EmpresaEstabelecimentoPrestadorDTO> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento) {
+        List<PrestadorPorEmpresaEstabelecimentoInteface> list;
+        if (estabelecimento != null) {
+            list = prestadorPorEmpresaEstabelecimentoRepository.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
+        } else {
+            list = prestadorPorEmpresaEstabelecimentoRepository.listByEmpresa(empresa);
+        }
+
+        List<EmpresaEstabelecimentoPrestadorDTO> dtoList = new ArrayList<>();
+        for (PrestadorPorEmpresaEstabelecimentoInteface prestadorPorEmpresaInteface : list) {
+            EmpresaEstabelecimentoPrestadorDTO dto =
+                    EmpresaEstabelecimentoPrestadorDTO
+                            .builder()
+                            .empresa(prestadorPorEmpresaInteface.getEmpresa())
+                            .estabelecimento(prestadorPorEmpresaInteface.getEstabelecimento())
+                            .prestador(prestadorPorEmpresaInteface.getPrestador())
+                            .prestadorNome(prestadorPorEmpresaInteface.getPrestadorNome())
+                            .build();
+            dtoList.add(dto);
+        }
+        return dtoList;
+    }
+
     public File exportByEmpresaEstabelecimento(List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores) throws Exception {
         String filename = String.format("prestadores_%s.xlsx", dateFormat.format(new Date()));
         return new ExcelFileCreator().createFile(prestadores, filename);

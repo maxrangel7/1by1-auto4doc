@@ -114,7 +114,8 @@ public class PrestadorController {
             Pageable page) {
         ResponseDTO response;
         try {
-            Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, search, page);
+            // Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, search, page);
+            List<EmpresaEstabelecimentoPrestadorDTO> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento);
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(prestadores)
