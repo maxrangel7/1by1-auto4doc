@@ -62,10 +62,19 @@ public class City3106200Handler implements CityHandler{
                 prestador.setNome(content.get(i + 5).replaceAll("[^A-Z]", ""));
                 indexVisited.add(i + 5);
 
-                String prestadorId = content.get(i + 6).split(":")[1].replaceAll("[^0-9]", "");
-                prestador.setId(prestadorId);
-                nfse.setPrestador(prestadorId);
-                indexVisited.add(i + 6);
+                int numberOfLines = i + 14;
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    String lineContent = normalizeString(content.get(line));
+                    if (lineContent.startsWith(City3106200Dictionary.CPF_CNPJ)) {
+                        String prestadorId = content.get(line).split(":")[1].replaceAll("[^0-9]", "");
+                        prestador.setId(prestadorId);
+                        nfse.setPrestador(prestadorId);
+
+                    }
+                    if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
+                        break;
+                    }
+                }
                 continue;
             }
 
@@ -147,7 +156,7 @@ public class City3106200Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3106200Dictionary.ALIQUOTA_ISSQN, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3106200Dictionary.ALIQUOTA_ISSQN)) {
                 if (TextSimilarityComparator.findSimilarity(City3106200Dictionary.VALOR_LIQUIDO_NOTA, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) continue;
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 1)));
+                nfse.setAliqIss(convertValueToDouble(content.get(i + 1),0));
                 indexVisited.add(i + 1);
                 continue;
             }
