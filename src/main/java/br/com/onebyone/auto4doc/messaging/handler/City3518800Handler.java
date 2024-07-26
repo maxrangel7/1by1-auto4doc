@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3518800Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3552502Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -58,7 +59,7 @@ public class City3518800Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.CODIGO_VERIFICACAO)) {
                 indexVisited.add(i);
-                int index = i + 3;
+                int index = i + 1;
                 while (index < content.size()) {
                     if (content.get(index).matches("\\S*")) {
                         nfse.setCodigoVerificacao(content.get(index));
@@ -137,6 +138,11 @@ public class City3518800Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.VALOR_LIQUIDO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.VALOR_LIQUIDO_NOTA)) {
+                if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.VALOR_ISS, normalizeString(content.get(i + 2))) > THRESHOLD_COMPARISON) {
+                    nfse.setValorNota(convertValueToDouble(content.get(i + 1)));
+                    indexVisited.add(i + 1);
+                    continue;
+                }
                 nfse.setValorNota(convertValueToDouble(content.get(i + 2)));
                 indexVisited.add(i + 2);
                 continue;
