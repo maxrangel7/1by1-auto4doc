@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City5300108Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
+import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -54,17 +55,36 @@ public class City5300108Handler implements CityHandler {
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String normalizeString = normalizeString(content.get(line));
                     if (normalizeString.contains(City5300108Dictionary.PRESTADOR_CPF_CNPJ)) {
-                        String cpfCnpj = normalizeString.split(" ")[4].replaceAll("[^0-9]", "");
+                        String[] strings = normalizeString.split(" ");
+                        String cpfCnpj;
+                        if (strings.length > 4) {
+                            cpfCnpj = normalizeString.split(" ")[4].replaceAll("[^0-9]", "");
+                        } else {
+                            cpfCnpj = content.get(line + 2).replaceAll("[^0-9]", "");
+                        }
                         prestador.setId(cpfCnpj);
                         nfse.setPrestador(cpfCnpj);
                     } else if (TextSimilarityComparator.findSimilarity(City5300108Dictionary.DATA_HORA_EMISSAO, normalizeString) > THRESHOLD_COMPARISON) {
-                        try {
-                            nfse.setDhEmissao(LocalDate.parse(content.get(line + 3), dateFormat).atStartOfDay());
-                        } catch (Exception e) {
-                            log.error(e.getMessage());
+                        int totalLines = line + 4;
+                        for (int index = line + 1; index <= totalLines; index++) {
+                            DateValidatorUsingDateTimeFormatter validatorUsingDateTimeFormatter =
+                                    new DateValidatorUsingDateTimeFormatter(dateFormat);
+                            if (validatorUsingDateTimeFormatter.isValid(content.get(index))) {
+                                nfse.setDhEmissao(LocalDate.parse(content.get(index), dateFormat).atStartOfDay());
+                                break;
+                            }
+
                         }
                     } else if (TextSimilarityComparator.findSimilarity(City5300108Dictionary.CODIGO_VERIFICACAO, normalizeString) > THRESHOLD_COMPARISON) {
-                        nfse.setCodigoVerificacao(content.get(line + 3));
+                        int totalLines = line + 4;
+                        for (int index = line + 1; index <= totalLines; index++) {
+                            String s = content.get(index);
+                            if (s.matches("^[A-Z0-9]+$")) {
+                                nfse.setCodigoVerificacao(content.get(index));
+                                break;
+                            }
+                        }
+                        // nfse.setCodigoVerificacao(content.get(line + 3));
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome())
@@ -84,7 +104,13 @@ public class City5300108Handler implements CityHandler {
                     if (TextSimilarityComparator.findSimilarity(City5300108Dictionary.RAZAO_SOCIAL, normalizeString) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(content.get(line - 1));
                     } else if (normalizeString.startsWith(City5300108Dictionary.TOMADOR_CPF_CNPJ)) {
-                        String cpfCnpj = normalizeString.split(":")[1].replaceAll("[^0-9]", "");
+                        String[] strings = normalizeString.split(":");
+                        String cpfCnpj;
+                        if (strings.length > 1) {
+                            cpfCnpj = strings[1].replaceAll("[^0-9]", "");
+                        } else {
+                            cpfCnpj = content.get(line + 1).replaceAll("[^0-9]", "");
+                        }
                         estabelecimento.setId(cpfCnpj);
                         nfse.setEstabelecimento(cpfCnpj);
                     }

@@ -4,8 +4,6 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.City2408102Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3549805Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3549904Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -63,37 +61,29 @@ public class City3549904Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549904Dictionary.NUMERO_NOTA)) {
                 if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) {
+                    String[] splitValues;
                     if (content.get(i + 4).contains("/")) {
-                        var splitValues = content.get(i + 4).split("/");
-                        nfse.setNumeroNota(splitValues[0]);
-                        nfse.setSerie(splitValues[1]);
-                        nfse.setCancelada("N");
-                        indexVisited.add(i + 4);
-                        continue;
+                        splitValues = content.get(i + 4).split("/");
                     } else {
-                        var splitValues = content.get(i + 4).split(" ");
-                        nfse.setNumeroNota(splitValues[0]);
-                        nfse.setSerie(splitValues[1]);
-                        nfse.setCancelada("N");
-                        indexVisited.add(i + 4);
-                        continue;
+                        splitValues = content.get(i + 4).split(" ");
                     }
+                    nfse.setNumeroNota(splitValues[0]);
+                    nfse.setSerie(splitValues[1]);
+                    nfse.setCancelada("N");
+                    indexVisited.add(i + 4);
+                    continue;
                 }
+                String[] splitValues;
                 if (content.get(i + 6).contains("/")) {
-                    var splitValues = content.get(i + 6).split("/");
-                    nfse.setNumeroNota(splitValues[0]);
-                    nfse.setSerie(splitValues[1]);
-                    nfse.setCancelada("N");
-                    indexVisited.add(i + 6);
-                    continue;
+                    splitValues = content.get(i + 6).split("/");
                 } else {
-                    var splitValues = content.get(i + 6).split(" ");
-                    nfse.setNumeroNota(splitValues[0]);
-                    nfse.setSerie(splitValues[1]);
-                    nfse.setCancelada("N");
-                    indexVisited.add(i + 6);
-                    continue;
+                    splitValues = content.get(i + 6).split(" ");
                 }
+                nfse.setNumeroNota(splitValues[0]);
+                nfse.setSerie(splitValues[1]);
+                nfse.setCancelada("N");
+                indexVisited.add(i + 6);
+                continue;
             }
 
 
@@ -169,7 +159,7 @@ public class City3549904Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3549904Dictionary.CODIGO_SERVICO) && labelVisited.add(City3549904Dictionary.CODIGO_SERVICO)) {
-                nfse.setServico(normalizedContent.split(": ")[1].replaceAll("[^0-9]", ""));
+                nfse.setServico(normalizedContent.split(" ")[1].replaceAll("[^0-9]", ""));
                 continue;
             }
 
