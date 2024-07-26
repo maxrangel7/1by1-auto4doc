@@ -122,7 +122,7 @@ public class City1100023Handler implements CityHandler{
             if ((TextSimilarityComparator.findSimilarity(City1100023Dictionary.DESCRICAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City1100023Dictionary.DESCRICAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(normalizeString(content.get(line)).contains(City1100023Dictionary.DESCRICAO_SERVICOS_LIMITE))) {
+                while (!(normalizeString(content.get(line)).startsWith(City1100023Dictionary.DESCRICAO_SERVICOS_LIMITE))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
