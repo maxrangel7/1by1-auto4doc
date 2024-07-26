@@ -15,7 +15,7 @@ public class City1100023Dictionary {
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String CPF_CNPJ_TOMADOR = "cpf/cnpj/documento";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
-    public static final String DESCRICAO_SERVICOS_LIMITE = "imposto sobre servicos de qualquer natureza - iss";
+    public static final String DESCRICAO_SERVICOS_LIMITE = "imposto sobre servicos de qualquer natureza";
     public static final String CODIGO_SERVICO_LC_116 = "lc 116/2003:";
     public static final String ALIQUOTA_ISS = "aliquota";
     public static final String CODIGO_SERVICO = "atividade municipio";
