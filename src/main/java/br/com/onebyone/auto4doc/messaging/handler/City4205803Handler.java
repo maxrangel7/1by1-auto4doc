@@ -91,10 +91,22 @@ public class City4205803Handler implements CityHandler{
                             indexVisited.add(line + 3);
                             continue;
                         }
+                        if (content.get(line + 2).equals("do")) {
+                            estabelecimento.setNome(content.get(line + 3));
+                            indexVisited.add(line + 3);
+                            continue;
+                        }
                         estabelecimento.setNome(content.get(line + 2));
                         indexVisited.add(line + 2);
                     } else if (TextSimilarityComparator.findSimilarity(City4205803Dictionary.CPF_CNPJ_TOMADOR, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         if (content.get(line + 1).equals("de")) {
+                            String estabelecimentoId = content.get(line + 3).replaceAll("[^0-9]", "");
+                            estabelecimento.setId(estabelecimentoId);
+                            nfse.setEstabelecimento(estabelecimentoId);
+                            indexVisited.add(line + 3);
+                            continue;
+                        }
+                        if (content.get(line + 1).equals("do")) {
                             String estabelecimentoId = content.get(line + 3).replaceAll("[^0-9]", "");
                             estabelecimento.setId(estabelecimentoId);
                             nfse.setEstabelecimento(estabelecimentoId);
