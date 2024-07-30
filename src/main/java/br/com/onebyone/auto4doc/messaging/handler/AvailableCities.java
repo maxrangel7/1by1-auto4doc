@@ -134,7 +134,9 @@ public enum AvailableCities {
     SUZANO("Suzano", "3552502", "SP", new City3552502Handler()),
     ARAGUAINA("Araguaína", "1702109", "TO", new City1702109Handler()),
     GARUVA("Garuva", "4205803", "SC", new City4205803Handler()),
-    CARAPICUIBA("Carapicuíba", "3510609", "SP", new City3510609Handler());
+    CARAPICUIBA("Carapicuíba", "3510609", "SP", new City3510609Handler()),
+    ARUJA("Arujá", "3503901", "SP", new City3503901Handler());
+
 
     private final String name;
     private final String cityCode;
