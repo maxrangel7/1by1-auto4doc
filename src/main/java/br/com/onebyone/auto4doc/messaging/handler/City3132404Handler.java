@@ -41,9 +41,15 @@ public class City3132404Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3132404Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3132404Dictionary.NUMERO_NOTA)) {
-                String[] strings = content.get(i + 1).split(" / ");
-                nfse.setNumeroNota(strings[0]);
-                nfse.setSerie(strings[1]);
+                if (content.get(i + 1).contains("/")) {
+                    String[] strings = content.get(i + 1).split(" / ");
+                    nfse.setNumeroNota(strings[0]);
+                    nfse.setSerie(strings[1]);
+                    indexVisited.add(i + 1);
+                    continue;
+                }
+                nfse.setNumeroNota(content.get(i + 1).replaceAll("[^0-9]", ""));
+                nfse.setSerie(content.get(i + 1).replaceAll("[^A-Za-z]", ""));
                 indexVisited.add(i + 1);
                 continue;
             }
