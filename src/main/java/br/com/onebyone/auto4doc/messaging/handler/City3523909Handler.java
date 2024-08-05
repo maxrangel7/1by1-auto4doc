@@ -10,7 +10,6 @@ import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
@@ -59,13 +58,13 @@ public class City3523909Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3523909Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3523909Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 3));
-                indexVisited.add(i + 3);
+                nfse.setCodigoVerificacao(content.get(i + 1));
+                indexVisited.add(i + 1);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3523909Dictionary.NUMERO_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3523909Dictionary.NUMERO_RPS)) {
-                if (TextSimilarityComparator.findSimilarity(City3523909Dictionary.PRESTADOR_SERVICOS, normalizeString(content.get(i + 3))) > THRESHOLD_COMPARISON) continue;
+                if (TextSimilarityComparator.findSimilarity(City3523909Dictionary.NF_SUBSTITUIDA, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) continue;
                 nfse.setRpsNumero(content.get(i + 1));
                 indexVisited.add(i + 1);
                 continue;
@@ -191,10 +190,11 @@ public class City3523909Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3523909Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3523909Dictionary.ISS_RETIDO)) {
-                if ("( ) Sim (X) Não".equals(content.get(i + 1))) {
-                    nfse.setIssRetido("N");
-                } else if ("(X) Sim ( ) Não".equals(content.get(i + 1))) {
+                double issRetido = convertValueToDouble(content.get(i + 1));
+                if (issRetido > 0) {
                     nfse.setIssRetido("S");
+                } else {
+                    nfse.setIssRetido("N");
                 }
                 indexVisited.add(i + 1);
                 continue;
