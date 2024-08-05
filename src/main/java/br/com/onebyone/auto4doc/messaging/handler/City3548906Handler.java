@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3510609Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3548906Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -15,21 +16,22 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
-import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
-import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalizeString;
+import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.*;
+import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertShortMonthName;
 
 @Slf4j
 public class City3548906Handler implements CityHandler{
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
-        DateTimeFormatter dateTimeFormatter =
-                new DateTimeFormatterBuilder().parseCaseInsensitive()
-                        .appendPattern("dd/MMM/yyyy HH:mm:ss")
-                        .toFormatter();
-
+        Locale brazilLocale = new Locale("pt", "BR");
+        DateTimeFormatter dateTimeFormatter = new DateTimeFormatterBuilder()
+                .parseCaseInsensitive()
+                .appendPattern("dd/MMMM/yyyy HH:mm:ss")
+                .toFormatter(brazilLocale);
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
@@ -78,8 +80,25 @@ public class City3548906Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.DATA_HORA_EMISSAO)) {
+                if (content.get(i + 2).contains("-")) {
+                    try {
+                        String date = content.get(i + 2);
+                        date = convertShortMonthName(date.split("-")[0]);
+                        String hour = content.get(i + 2).split("-")[1];
+                        String stringDate = date + " " + hour;
+                        nfse.setDhEmissao(LocalDateTime.parse(stringDate, dateTimeFormatter));
+                        indexVisited.add(i + 2);
+                    } catch (Exception e) {
+                        log.error(e.getMessage());
+                    }
+                    continue;
+                }
                 try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 2), dateTimeFormatter));
+                    String date = content.get(i + 2);
+                    date = convertShortMonthName(date.substring(0, 11));
+                    String hour = content.get(i + 2).substring(12, 20);
+                    String stringDate = date + " " + hour;
+                    nfse.setDhEmissao(LocalDateTime.parse(stringDate, dateTimeFormatter));
                     indexVisited.add(i + 2);
                 } catch (Exception e) {
                     log.error(e.getMessage());
