@@ -151,18 +151,21 @@ public class SaoPauloHandler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(SaoPauloDictionary.VALOR_TOTAL_SERVICO)) {
-                nfse.setValorServico(convertValueToDouble(normalizedContent.split("=")[1]));
-                nfse.setValorNota(convertValueToDouble(normalizedContent.split("=")[1]));
+                String regexString = normalizedContent.contains("=") ? "=" : ":";
+                double valor = convertValueToDouble(normalizedContent.split(regexString)[1]);
+                nfse.setValorServico(valor);
+                nfse.setValorNota(valor);
                 continue;
             }
 
             if (normalizedContent.startsWith(SaoPauloDictionary.VALOR_TOTAL_NOTA)) {
-                nfse.setValorNota(convertValueToDouble(normalizedContent.split("=")[1]));
+                String regexString = normalizedContent.contains("=") ? "=" : ":";
+                nfse.setValorNota(convertValueToDouble(normalizedContent.split(regexString)[1]));
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.CODIGO_SERVICO)) {
-                log.info("Codigo Servico: " + content.get(i + 1));
+                log.info("Codigo Servico: {}", content.get(i + 1));
                 nfse.setServico(content.get(i + 1).split(" ")[0]);
                 indexVisited.add(i + 1);
                 continue;
@@ -186,34 +189,37 @@ public class SaoPauloHandler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
-                //indexVisited.add(i + 5);
+                indexVisited.add(i + 5);
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.PIS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.PIS)) {
-                nfse.setValorPis(convertValueToDouble(content.get(i + 5)));
+                //nfse.setValorPis(convertValueToDouble(content.get(i + 5)));
                 //indexVisited.add(i + 5);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.COFINS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.COFINS)) {
-                nfse.setValorCofins(convertValueToDouble(content.get(i + 5)));
+                //nfse.setValorCofins(convertValueToDouble(content.get(i + 5)));
                 //indexVisited.add(i + 5);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.INSS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.INSS)) {
-                if (content.get(i + 4).contains("PIS")) {
-                    nfse.setValorInss(convertValueToDouble(content.get(i + 5)));
-                    //indexVisited.add(i + 5);
-                }
+                //nfse.setValorInss(convertValueToDouble(content.get(i + 5)));
+                //indexVisited.add(i + 5);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.IR, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.IR)) {
-                nfse.setValorIrrf(convertValueToDouble(content.get(i + 5)));
+                //nfse.setValorIrrf(convertValueToDouble(content.get(i + 5)));
                 //indexVisited.add(i + 5);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.CSLL, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.CSLL)) {
-                nfse.setValorCsll(convertValueToDouble(content.get(i + 5)));
+                //nfse.setValorCsll(convertValueToDouble(content.get(i + 5)));
                 //indexVisited.add(i + 5);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.OUTRAS_INFORMACOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.OUTRAS_INFORMACOES)) {
