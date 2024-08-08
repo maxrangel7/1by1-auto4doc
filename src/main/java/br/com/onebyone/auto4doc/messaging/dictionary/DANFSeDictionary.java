@@ -13,9 +13,9 @@ public class DANFSeDictionary {
     public static final String MUNICIPIO_PRESTADOR_SERVICO = "municipio";
     public static final String CPF_CNPJ = "cnpj / cpf / nif";
     public static final String RAZAO_SOCIAL = "nome / nome empresarial";
-    public static final String VALOR_TOTAL_NOTA = "valor total nfs-e";
-    public static final String VALOR_SERVICO = "valor servico";
-    public static final String VALOR_LIQUIDO_NOTA = "valor liquido nfs-e";
+    public static final String VALOR_TOTAL_NOTA = "valor total da nfs-e";
+    public static final String VALOR_SERVICO = "valor do servico";
+    public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nfs-e";
     public static final String TOTAIS_APROXIMADO_TRIBUTOS = "totais aproximados tributos";
     public static final String DISCRIMINACAO_SERVICOS = "descricao servico";
     public static final String PIS = "pis";

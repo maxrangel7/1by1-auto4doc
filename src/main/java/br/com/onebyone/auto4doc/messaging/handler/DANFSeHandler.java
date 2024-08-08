@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3552502Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.DANFSeDictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
@@ -246,8 +247,10 @@ public class DANFSeHandler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.COFINS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.COFINS)) {
+                if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.VALOR_TOTAL_NOTA, normalizeString(content.get(i + 4))) > THRESHOLD_COMPARISON) continue;
                 nfse.setValorCofins(convertValueToDouble(content.get(i + 4)));
                 indexVisited.add(i + 4);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.INSS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.INSS)) {
