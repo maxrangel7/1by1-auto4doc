@@ -11,8 +11,8 @@ public class SaoPauloDictionary {
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao servicos";
     public static final String CPF_CNPJ = "CPF/CNPJ";
     public static final String RAZAO_SOCIAL = "nome/razao social";
-    public static final String VALOR_TOTAL_SERVICO = "valor total do servico =";
-    public static final String VALOR_TOTAL_NOTA = "valor total recebido =";
+    public static final String VALOR_TOTAL_SERVICO = "valor total do servico";
+    public static final String VALOR_TOTAL_NOTA = "valor total recebido";
     public static final String ISS = "iss";
     public static final String PIS = "pis/pasep";
     public static final String COFINS = "cofins";
