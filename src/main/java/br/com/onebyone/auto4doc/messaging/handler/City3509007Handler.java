@@ -75,11 +75,18 @@ public class City3509007Handler implements CityHandler {
             if (TextSimilarityComparator.findSimilarity(City3509007Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3509007Dictionary.PRESTADOR_SERVICOS)) {
                 int numberOfLines = i + 12;
                 for (int line = i + 1; line <= numberOfLines; line++) {
-                    if (TextSimilarityComparator.findSimilarity(City3509007Dictionary.CPF_CNPJ, normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String cpf_cnpj = content.get(line + 1).replaceAll("[^0-9]", "");
+                    String normalizedString = normalizeString(content.get(line));
+                    if (normalizedString.startsWith(City3509007Dictionary.CPF_CNPJ)) {
+                        String cpf_cnpj = content.get(line);
+                        if (cpf_cnpj.contains(":")) {
+                            cpf_cnpj = cpf_cnpj.split(":")[1].replaceAll("[^0-9]", "");
+                        } else {
+                            cpf_cnpj = content.get(line + 1).replaceAll("[^0-9]", "");
+                        }
+
                         prestador.setId(cpf_cnpj);
                         nfse.setPrestador(cpf_cnpj);
-                    } else if (normalizeString(content.get(line)).startsWith(City3509007Dictionary.RAZAO_SOCIAL))  {
+                    } else if (normalizedString.startsWith(City3509007Dictionary.RAZAO_SOCIAL))  {
                         prestador.setNome(content.get(line).substring(13).stripLeading());
                     }
                     indexVisited.add(line);

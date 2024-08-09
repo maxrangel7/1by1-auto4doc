@@ -7,6 +7,7 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3117900Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City4208450Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
+import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -69,27 +70,15 @@ public class City4208450Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4208450Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4208450Dictionary.DATA_HORA_EMISSAO)) {
-                try {
-                    if (content.get(i + 1).equals("submitted")) {
-                        String dataEmissao = content.get(i + 2) + ' ' + content.get(i + 3);
-                        nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
-                        indexVisited.add(i + 2);
-                        indexVisited.add(i + 3);
+                int numberOfLines = i + 3;
+                DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    if (dateValidator.isValid(content.get(line))) {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(line), dateFormat));
+                        indexVisited.add(line);
+                        break;
                     }
-
-                    if (content.get(i + 1).equals("currence")) {
-                        String dataEmissao = content.get(i + 2) + ' ' + content.get(i + 3);
-                        nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
-                        indexVisited.add(i + 2);
-                        indexVisited.add(i + 3);
-                    }
-
-                        String dataEmissao = content.get(i + 1) + ' ' + content.get(i + 2);
-                        nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
-                        indexVisited.add(i + 1);
-                        indexVisited.add(i + 2);
-                } catch (Exception e) {
-                    log.error(e.getMessage());
+                    indexVisited.add(line);
                 }
                 continue;
             }
