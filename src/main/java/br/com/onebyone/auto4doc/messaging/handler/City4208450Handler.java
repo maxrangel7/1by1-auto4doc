@@ -75,12 +75,19 @@ public class City4208450Handler implements CityHandler{
                         nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
                         indexVisited.add(i + 2);
                         indexVisited.add(i + 3);
-                    } else {
+                    }
+
+                    if (content.get(i + 1).equals("currence")) {
+                        String dataEmissao = content.get(i + 2) + ' ' + content.get(i + 3);
+                        nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
+                        indexVisited.add(i + 2);
+                        indexVisited.add(i + 3);
+                    }
+
                         String dataEmissao = content.get(i + 1) + ' ' + content.get(i + 2);
                         nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
                         indexVisited.add(i + 1);
                         indexVisited.add(i + 2);
-                    }
                 } catch (Exception e) {
                     log.error(e.getMessage());
                 }
