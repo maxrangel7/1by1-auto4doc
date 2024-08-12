@@ -174,9 +174,16 @@ public class City3538006Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3538006Dictionary.SERVICO) && labelVisited.add(City3538006Dictionary.SERVICO)) {
-                String servico = content.get(i+1).split(" - ")[0];
-                nfse.setServico(servico);
-                nfse.setServicoLC116(servico);
+                if (content.get(i + 1).contains("-")) {
+                    String servico = content.get(i + 1).split(" - ")[0];
+                    nfse.setServico(servico);
+                    nfse.setServicoLC116(servico);
+                } else {
+                    String servico = content.get(i + 1).replaceAll("[^0-9.]", "");
+                    nfse.setServico(servico);
+                    nfse.setServicoLC116(servico);
+                }
+
             }
         }
         return isInvoice;
