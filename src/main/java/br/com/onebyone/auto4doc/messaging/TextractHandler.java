@@ -103,8 +103,10 @@ public class TextractHandler {
         uploadEntity.setDataEmissao(nfse.getDhEmissao());
         uploadEntity.setSituacao(UploadStatus.RECEIVED);
 
+        // Change slash to underline
+        String numeroNota = nfse.getNumeroNota().replaceAll("/", "_");
         // File name concatenates CNPJ prestador and invoice number
-        nfse.setCaminhoPDF("nfse_" + prestador.getId() + "_" + StringUtils.leftPad(nfse.getNumeroNota(),9, "0") + ".pdf");
+        nfse.setCaminhoPDF("nfse_" + prestador.getId() + "_" + StringUtils.leftPad(numeroNota,9, "0") + ".pdf");
 
         Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getId());
         if (optionalEstabelecimento.isEmpty()) {
