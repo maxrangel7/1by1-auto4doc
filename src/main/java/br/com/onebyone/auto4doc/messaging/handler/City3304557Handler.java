@@ -57,19 +57,8 @@ public class City3304557Handler implements CityHandler{
                 }
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3304557Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3304557Dictionary.CODIGO_VERIFICACAO)) {
-                int index = i + 3;
-                while (index < content.size()) {
-                    if (content.get(index).matches("\\S*")) {
-                        nfse.setCodigoVerificacao(content.get(index));
-                        indexVisited.add(index);
-                        break;
-                    }
-                    index++;
-                }
-            }
-
             if (TextSimilarityComparator.findSimilarity(City3304557Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3304557Dictionary.PRESTADOR_SERVICOS)) {
+                nfse.setCodigoVerificacao(content.get(i - 1));
                 int numberOfLines = i + 9;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = normalizeString(content.get(line));
@@ -78,9 +67,16 @@ public class City3304557Handler implements CityHandler{
                         prestador.setId(prestadorId);
                         nfse.setPrestador(prestadorId);
                     } else if (lineContent.startsWith(City3304557Dictionary.RAZAO_SOCIAL)) {
-                        String prestadorName = content.get(line).split(":")[1].stripLeading();
-                        prestador.setNome(prestadorName);
-                        indexVisited.add(line);
+                        if (lineContent.contains(":")) {
+                            String prestadorName = content.get(line).split(":")[1].stripLeading();
+                            prestador.setNome(prestadorName);
+                            indexVisited.add(line);
+                        } else {
+                            String prestadorName = content.get(line).split("Nome/Razão Social")[1].stripLeading();
+                            prestador.setNome(prestadorName);
+                            indexVisited.add(line);
+                        }
+
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
@@ -100,9 +96,16 @@ public class City3304557Handler implements CityHandler{
                         nfse.setEstabelecimento(estabelecimentoId);
                         indexVisited.add(line);
                     } else if (lineContent.startsWith(City3304557Dictionary.RAZAO_SOCIAL)) {
-                        String estabelecimentoName = content.get(line).split(":")[1].stripLeading();
-                        estabelecimento.setNome(estabelecimentoName);
-                        indexVisited.add(line);
+                        if (lineContent.contains(":")) {
+                            String estabelecimentoName = content.get(line).split(":")[1].stripLeading();
+                            estabelecimento.setNome(estabelecimentoName);
+                            indexVisited.add(line);
+                        } else {
+                            String estabelecimentoName = content.get(line).split("Nome/Razão Social")[1].stripLeading();
+                            estabelecimento.setNome(estabelecimentoName);
+                            indexVisited.add(line);
+                        }
+
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
@@ -141,7 +144,7 @@ public class City3304557Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3304557Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3304557Dictionary.CODIGO_SERVICO)) {
-                String servico = content.get(i + 1).split("-")[0];
+                String servico = content.get(i + 1).replaceAll("[^0-9.]", "");
                 nfse.setServico(servico);
                 nfse.setServicoLC116(servico);
                 indexVisited.add(i + 1);
