@@ -22,7 +22,7 @@ public class City2604106Dictionary {
     public static final String VALOR_TOTAL_DEDUCOES = "(-) deducoes permitidas em lei";
     public static final String DESCONTO = "(-) desconto condicionado";
     public static final String ALIQUOTA_ISS = "(x) aliquota %";
-    public static final String ISS_RETIDO = "ss a reter:";
+    public static final String ISS_RETIDO = "(-) iss retido";
     public static final String VALOR_LIQUIDO_NOTA = "(=) valor liquido";
     public static final String VALOR_ISS = "(=) valor do iss:";
 }
