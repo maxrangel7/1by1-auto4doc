@@ -26,6 +26,6 @@ public class City3539103Dictionary {
     public static final String VALOR_ISS = "valor do iss:";
     public static final String ISS_RETIDO = "recolhimento";
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
-    public static final String ENQUADRAMENTO_SERVICO = "enquadramento do servico";
+    public static final String SERVICO = "atividade:";
     public static final String ITEM = "item";
 }
