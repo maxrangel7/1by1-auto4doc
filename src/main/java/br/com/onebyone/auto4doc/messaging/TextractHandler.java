@@ -67,7 +67,8 @@ public class TextractHandler {
         NFSeEntity nfse = new NFSeEntity();
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setUpload(uploadEntity);
-        nfse.setProtocoloRecepcao(Generator.getProtocolNumber());
+        //nfse.setProtocoloRecepcao(Generator.getProtocolNumber());
+        nfse.setProtocoloRecepcao(Generator.getProtocolNumber(uploadEntity.getDataEnvio()));
         nfse.setDhRecepcao(uploadEntity.getDataEnvio());
         nfse.setDhUltimaAlteracaoPrestador(nfse.getDhRecepcao());
         try {
@@ -188,7 +189,6 @@ public class TextractHandler {
         log.info("Atualizando status de upload: {}", uploadEntity);
         uploadEntity.setPrestador(prestador);
         uploadEntity.setTomador(estabelecimento);
-        //uploadEntity.setProtocolo(Generator.getProtocolNumber());
         uploadEntity.setProtocolo(nfse.getProtocoloRecepcao());
         uploadService.saveUploadData(uploadEntity);
     }
