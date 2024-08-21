@@ -98,24 +98,30 @@ public class City2919207Handler implements CityHandler {
                         estabelecimento.setNome(content.get(line + 1));
                         indexVisited.add(line + 1);
                     } else if (normalizeString(content.get(line)).startsWith(City2919207Dictionary.CPF_CNPJ)) {
-                        String[] strings = content.get(line).split(" ");
-                        String documentValue = strings[1].replaceAll("[^0-9]", "");
-                        estabelecimento.setId(documentValue);
-                        nfse.setEstabelecimento(documentValue);
+                        if (content.get(line).contains(":")) {
+                            String[] strings = content.get(line).split(":");
+                                if (strings.length > 1) {
+                                    String documentValue = strings[1].replaceAll("[^0-9]", "");
+                                    estabelecimento.setId(documentValue);
+                                    nfse.setEstabelecimento(documentValue);
+                                } else {
+                                    String documentValue = content.get(line + 1).replaceAll("[^0-9]", "");
+                                    estabelecimento.setId(documentValue);
+                                    nfse.setEstabelecimento(documentValue);
+                                }
+                        } else {
+                            String[] strings = content.get(line).split(" ");
+                            if (strings.length > 1) {
+                                String documentValue = strings[1].replaceAll("[^0-9]", "");
+                                estabelecimento.setId(documentValue);
+                                nfse.setEstabelecimento(documentValue);
+                            } else {
+                                String documentValue = content.get(line + 1).replaceAll("[^0-9]", "");
+                                estabelecimento.setId(documentValue);
+                                nfse.setEstabelecimento(documentValue);
+                            }
+                        }
                     }
-                    //else if (normalizeString(content.get(line)).startsWith(City2919207Dictionary.CPF_CNPJ)) {
-                    //    String[] strings = content.get(line).split(" ");
-                    //    if (strings.length > 1) {
-                    //        String documentValue = strings[1].replaceAll("[^0-9]", "");
-                    //        estabelecimento.setId(documentValue);
-                    //        nfse.setEstabelecimento(documentValue);
-                    //    } else {
-                    //       String documentValue = content.get(line + 1).replaceAll("[^0-9]", "");
-                    //       estabelecimento.setId(documentValue);
-                    //        nfse.setEstabelecimento(documentValue);
-                    //    }
-
-                    //}
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
