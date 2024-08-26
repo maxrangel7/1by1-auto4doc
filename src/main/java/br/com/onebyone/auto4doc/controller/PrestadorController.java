@@ -114,7 +114,27 @@ public class PrestadorController {
             Pageable page) {
         ResponseDTO response;
         try {
-            // Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, search, page);
+            Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, search, page);
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(prestadores)
+                    .build();
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro ao obter dados")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    @GetMapping("/nopaging")
+    public ResponseEntity<ResponseDTO> getPrestadorByEmpresaEstabelecimento(
+            @RequestParam("empresa") String empresa,
+            @RequestParam(value = "estabelecimento", required = false) String estabelecimento) {
+        ResponseDTO response;
+        try {
             List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento);
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
@@ -129,6 +149,7 @@ public class PrestadorController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
+
 
     @PutMapping("/{codigo}")
     public ResponseEntity<ResponseDTO> updatePrestadorByEmpresaEstabelecimento(
