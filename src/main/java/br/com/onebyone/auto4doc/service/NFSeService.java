@@ -10,9 +10,7 @@ import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
-import br.com.onebyone.auto4doc.model.NFSeDTO;
-import br.com.onebyone.auto4doc.model.NFSeDTOList;
-import br.com.onebyone.auto4doc.model.NFSeFlatDTO;
+import br.com.onebyone.auto4doc.model.*;
 import br.com.onebyone.auto4doc.model.transformation.NFSeEntityToNFSeDTO;
 import br.com.onebyone.auto4doc.model.transformation.NFSeEntityToNFSeFlatDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
@@ -30,6 +28,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -43,6 +42,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -55,9 +57,9 @@ public class NFSeService {
     private final UploadService uploadService;
     private final MensagemService mensagemService;
     private final EmailSenderService emailSenderService;
-
-
     private final AwsS3Config awsS3Config;
+
+    private static final Map<String, Future<String>> CACHE_ESTABELECIMENTO = new ConcurrentHashMap<>();
 
     public NFSeService(EstabelecimentoRepository estabelecimentoRepository, NFSeRepository nfSeRepository,
                        SumarioRepository sumarioRepository,
@@ -72,9 +74,40 @@ public class NFSeService {
         this.awsS3Config = awsS3Config;
     }
 
-    public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
+    public Page<NFSeDTO> search(NFSeFilter nfSeFilter, Pageable pageable) {
         setFilterEstabelecimentos(nfSeFilter);
-        return nfSeRepository.search(nfSeFilter, pageable);
+
+        // Get paged data
+        Page<NFSeEntity> nfSeEntityPage = nfSeRepository.search(nfSeFilter, pageable);
+
+        // Generate new list
+        List<NFSeDTO> nfseDTOList = new ArrayList<>();
+        NFSeDTO nfSeDTO;
+        for (NFSeEntity nfSeEntity : nfSeEntityPage.getContent()) {
+            nfSeDTO = new NFSeEntityToNFSeDTO().transform(nfSeEntity);
+
+            // Set tomador
+            TomadorDTO tomadorDTO = TomadorDTO
+                    .builder()
+                    .cpf_cnpj(nfSeEntity.getUpload().getTomador().getId())
+                    .nome(nfSeEntity.getUpload().getTomador().getNome())
+                    .build();
+            nfSeDTO.setTomador(tomadorDTO);
+
+            // Set prestador
+            PrestadorDTO prestadorDTO =
+                    PrestadorDTO
+                            .builder()
+                            .cpf_cnpj(nfSeEntity.getUpload().getPrestador().getId())
+                            .nome(nfSeEntity.getUpload().getPrestador().getNome())
+                            .build();
+            nfSeDTO.setPrestador(prestadorDTO);
+
+            nfseDTOList.add(nfSeDTO);
+        }
+
+        // return new PageImpl
+        return new PageImpl<>(nfseDTOList, pageable, nfSeEntityPage.getTotalElements());
     }
 
     public List<NFSeEntity> search(NFSeFilter nfSeFilter) {
@@ -93,7 +126,6 @@ public class NFSeService {
         }
         return NFSeDTOList.builder().dtoList(nfseDTOList).build();
     }
-
 
     private void setFilterEstabelecimentos(NFSeFilter nfSeFilter) {
         if (nfSeFilter.getEstabelecimento() == null) {
