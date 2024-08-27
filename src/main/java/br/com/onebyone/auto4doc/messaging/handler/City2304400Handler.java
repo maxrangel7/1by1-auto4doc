@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City2304400Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City5107602Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -72,6 +73,7 @@ public class City2304400Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.RPS)) {
+                if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.NFSE_SUBSTITUIDA, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) continue;
                 nfse.setRpsNumero(content.get(i + 1));
                 indexVisited.add(i + 1);
                 continue;

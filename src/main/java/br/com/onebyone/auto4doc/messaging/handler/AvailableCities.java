@@ -138,7 +138,8 @@ public enum AvailableCities {
     ARUJA("Arujá", "3503901", "SP", new City3503901Handler()),
     TRINDADE("Trindade", "5221403", "GO", new City5221403Handler()),
     NOVA_LIMA("Nova Lima", "3144805", "MG", new City3144805Handler()),
-    RONDONOPOLIS("Rondonópolis", "5107602", "MT", new City5107602Handler());
+    RONDONOPOLIS("Rondonópolis", "5107602", "MT", new City5107602Handler()),
+    AMERICANA("Americana", "3501608", "SP", new City3501608Handler());
 
     private final String name;
     private final String cityCode;
