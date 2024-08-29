@@ -118,6 +118,9 @@ public class TextractHandler {
             uploadEntity.setTomador(null);
             uploadService.saveUploadData(uploadEntity);
             return;
+        } else {
+            String razaoSocial = empresaService.getById(optionalEstabelecimento.get().getEmpresaId()).getNome();
+            uploadEntity.setRazaoSocial(razaoSocial);
         }
         estabelecimento = optionalEstabelecimento.get();
 
