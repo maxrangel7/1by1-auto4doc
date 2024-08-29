@@ -74,6 +74,7 @@ public class NFSeService {
         this.awsS3Config = awsS3Config;
     }
 
+/*
     public Page<NFSeDTO> search(NFSeFilter nfSeFilter, Pageable pageable) {
         setFilterEstabelecimentos(nfSeFilter);
 
@@ -108,6 +109,12 @@ public class NFSeService {
 
         // return new PageImpl
         return new PageImpl<>(nfseDTOList, pageable, nfSeEntityPage.getTotalElements());
+    }
+*/
+
+    public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
+        setFilterEstabelecimentos(nfSeFilter);
+        return nfSeRepository.search(nfSeFilter, pageable);
     }
 
     public List<NFSeEntity> search(NFSeFilter nfSeFilter) {
