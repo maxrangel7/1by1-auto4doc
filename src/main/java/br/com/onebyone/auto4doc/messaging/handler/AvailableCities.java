@@ -139,7 +139,8 @@ public enum AvailableCities {
     TRINDADE("Trindade", "5221403", "GO", new City5221403Handler()),
     NOVA_LIMA("Nova Lima", "3144805", "MG", new City3144805Handler()),
     RONDONOPOLIS("Rondonópolis", "5107602", "MT", new City5107602Handler()),
-    AMERICANA("Americana", "3501608", "SP", new City3501608Handler());
+    AMERICANA("Americana", "3501608", "SP", new City3501608Handler()),
+    CAXIAS_DO_SUL("Caxias do Sul", "4305108", "RS", new City4305108Handler());
 
     private final String name;
     private final String cityCode;
