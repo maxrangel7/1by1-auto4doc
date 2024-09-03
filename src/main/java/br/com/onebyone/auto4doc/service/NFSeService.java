@@ -213,6 +213,17 @@ public class NFSeService {
         }
     }
 
+    public String getXML(Long id) {
+        String result = null;
+        Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);
+        if (nfSeEntityOptional.isPresent()) {
+            NFSeDTO nfSeDTO = new NFSeEntityToNFSeDTO().transform(nfSeEntityOptional.get());
+            result = nfSeDTO.asXmlString();
+        }
+        return result;
+    }
+
+
     /**
      * Download de arquivo por filtro
      * Se tem lista de ids, desconsidera o filtro por atributos

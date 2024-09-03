@@ -80,6 +80,20 @@ public class NFSeController {
         }
     }
 
+    @ApiOperation(value = "Retornar xml da nota")
+    @GetMapping("/xml/{id}")
+    public ResponseEntity<String> viewXml(@PathVariable Long id) {
+        String result = nfseService.getXML(id);
+
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.setContentType(MediaType.parseMediaType("application/xml; charset=utf-8"));
+        httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", "nfse.xml"));
+        httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+        return ResponseEntity.ok()
+                .headers(httpHeaders)
+                .body(result);
+    }
 
     @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")

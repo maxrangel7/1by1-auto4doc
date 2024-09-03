@@ -3,13 +3,13 @@ package br.com.onebyone.auto4doc.model;
 import br.com.onebyone.auto4doc.model.transformation.DestinationModel;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonRootName;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -154,4 +154,17 @@ public class NFSeDTO implements DestinationModel {
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "mensagem")
     private MensagemDTO mensagem;
+
+    /**
+     * Uses Jackson to convert this instance in a XML String
+     *
+     * @return XML String representing this instance
+     */
+    @SneakyThrows
+    public String asXmlString() {
+        ObjectMapper objectMapper = new XmlMapper();
+        objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+        return objectMapper.writeValueAsString(this);
+    }
+
 }
