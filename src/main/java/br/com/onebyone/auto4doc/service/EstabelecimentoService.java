@@ -47,6 +47,10 @@ public class EstabelecimentoService {
         return estabelecimentoRepository.findByEmpresaId(codigoEmpresa, page);
     }
 
+    public List<EstabelecimentoEntity> getEstabelecimentos(String codigoEmpresa) {
+        return estabelecimentoRepository.findByEmpresaId(codigoEmpresa);
+    }
+
     public Page<EstabelecimentoPorUsuarioEntity> getEstabelecimentosPorUsuario(Integer userId, String empId, Pageable page) {
         return estabelecimentoPorUsuarioRepository.findByUserIdAndEmpresaId(userId, empId, page);
     }
