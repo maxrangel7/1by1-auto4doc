@@ -6,13 +6,10 @@ import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
 import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.model.UpdateOrdemNumberDTO;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
-import br.com.onebyone.auto4doc.db.repository.EstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
-import br.com.onebyone.auto4doc.model.NFSeDTO;
-import br.com.onebyone.auto4doc.model.NFSeDTOList;
-import br.com.onebyone.auto4doc.model.NFSeFlatDTO;
+import br.com.onebyone.auto4doc.model.*;
 import br.com.onebyone.auto4doc.model.transformation.NFSeEntityToNFSeDTO;
 import br.com.onebyone.auto4doc.model.transformation.NFSeEntityToNFSeFlatDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
@@ -30,6 +27,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -43,28 +41,32 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Future;
 
 @Slf4j
 @Service
 public class NFSeService {
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
-    private final EstabelecimentoRepository estabelecimentoRepository;
     private final NFSeRepository nfSeRepository;
     private final SumarioRepository sumarioRepository;
+    private final EstabelecimentoService estabelecimentoService;
+    private final PrestadorService prestadorService;
     private final DocumentService documentService;
     private final UploadService uploadService;
     private final MensagemService mensagemService;
     private final EmailSenderService emailSenderService;
-
-
     private final AwsS3Config awsS3Config;
 
-    public NFSeService(EstabelecimentoRepository estabelecimentoRepository, NFSeRepository nfSeRepository,
-                       SumarioRepository sumarioRepository,
+    private static final Map<String, Future<String>> CACHE_ESTABELECIMENTO = new ConcurrentHashMap<>();
+
+    public NFSeService(NFSeRepository nfSeRepository,
+                       SumarioRepository sumarioRepository, EstabelecimentoService estabelecimentoService, PrestadorService prestadorService,
                        DocumentService documentService, UploadService uploadService, MensagemService mensagemService, EmailSenderService emailSenderService, AwsS3Config awsS3Config) {
-        this.estabelecimentoRepository = estabelecimentoRepository;
         this.nfSeRepository = nfSeRepository;
         this.sumarioRepository = sumarioRepository;
+        this.estabelecimentoService = estabelecimentoService;
+        this.prestadorService = prestadorService;
         this.documentService = documentService;
         this.uploadService = uploadService;
         this.mensagemService = mensagemService;
@@ -72,9 +74,43 @@ public class NFSeService {
         this.awsS3Config = awsS3Config;
     }
 
-    public Page<NFSeEntity> search(NFSeFilter nfSeFilter, Pageable pageable) {
+    public Page<NFSeDTO> search(NFSeFilter nfSeFilter, Pageable pageable) {
         setFilterEstabelecimentos(nfSeFilter);
-        return nfSeRepository.search(nfSeFilter, pageable);
+
+        // Get paged data
+        Page<NFSeEntity> nfSeEntityPage = nfSeRepository.search(nfSeFilter, pageable);
+
+        // Generate new list
+        List<NFSeDTO> nfseDTOList = new ArrayList<>();
+        NFSeDTO nfSeDTO;
+        for (NFSeEntity nfSeEntity : nfSeEntityPage.getContent()) {
+            nfSeDTO = new NFSeEntityToNFSeDTO().transform(nfSeEntity);
+
+            // Set tomador
+            EstabelecimentoEntity estabelecimento =
+                    estabelecimentoService.findById(nfSeEntity.getEstabelecimento()).orElse(null);
+            TomadorDTO tomadorDTO = TomadorDTO
+                    .builder()
+                    .cpf_cnpj(nfSeEntity.getEstabelecimento())
+                    .nome(estabelecimento != null ? estabelecimento.getNome() : null)
+                    .build();
+            nfSeDTO.setTomador(tomadorDTO);
+
+            // Set prestador
+            PrestadorEntity prestadorEntity = prestadorService.findById(nfSeEntity.getPrestador()).orElse(null);
+            PrestadorDTO prestadorDTO =
+                    PrestadorDTO
+                            .builder()
+                            .cpf_cnpj(nfSeEntity.getPrestador())
+                            .nome(prestadorEntity != null ? prestadorEntity.getNome() : null)
+                            .build();
+            nfSeDTO.setPrestador(prestadorDTO);
+
+            nfseDTOList.add(nfSeDTO);
+        }
+
+        // return new PageImpl
+        return new PageImpl<>(nfseDTOList, pageable, nfSeEntityPage.getTotalElements());
     }
 
     public List<NFSeEntity> search(NFSeFilter nfSeFilter) {
@@ -94,11 +130,10 @@ public class NFSeService {
         return NFSeDTOList.builder().dtoList(nfseDTOList).build();
     }
 
-
     private void setFilterEstabelecimentos(NFSeFilter nfSeFilter) {
         if (nfSeFilter.getEstabelecimento() == null) {
             List<EstabelecimentoEntity> estabelecimentoEntities =
-                    estabelecimentoRepository.findByEmpresaId(nfSeFilter.getEmpresa());
+                    estabelecimentoService.getEstabelecimentos(nfSeFilter.getEmpresa());
 
             List<String> estabelecimentos = new ArrayList<>();
             for (EstabelecimentoEntity record : estabelecimentoEntities) {
@@ -178,6 +213,17 @@ public class NFSeService {
         }
     }
 
+    public String getXML(Long id) {
+        String result = null;
+        Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);
+        if (nfSeEntityOptional.isPresent()) {
+            NFSeDTO nfSeDTO = new NFSeEntityToNFSeDTO().transform(nfSeEntityOptional.get());
+            result = nfSeDTO.asXmlString();
+        }
+        return result;
+    }
+
+
     /**
      * Download de arquivo por filtro
      * Se tem lista de ids, desconsidera o filtro por atributos
@@ -230,7 +276,7 @@ public class NFSeService {
         if (estabelecimento != null) {
             return sumarioRepository.porEstabelecimento(estabelecimento, periodoRecDe, periodoRecAte, pageable);
         } else if (empresa != null) {
-            List<EstabelecimentoEntity> estabelecimentoEntities = estabelecimentoRepository.findByEmpresaId(empresa);
+            List<EstabelecimentoEntity> estabelecimentoEntities = estabelecimentoService.getEstabelecimentos(empresa);
 
             List<String> listEstabelecimentos = new ArrayList<>();
             estabelecimentoEntities.forEach(

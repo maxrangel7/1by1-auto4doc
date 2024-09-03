@@ -7,10 +7,7 @@ import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
-import br.com.onebyone.auto4doc.model.ConfirmDataContent;
-import br.com.onebyone.auto4doc.model.ConfirmDataRequest;
-import br.com.onebyone.auto4doc.model.ConfirmDataResponse;
-import br.com.onebyone.auto4doc.model.NFSeDTOList;
+import br.com.onebyone.auto4doc.model.*;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -53,7 +50,7 @@ public class NFSeController {
     @ApiOperation(value = "Retorna notas")
     @GetMapping()
     public ResponseEntity<ResponseDTO> search(NFSeFilter nfseFilter, Pageable pageable) {
-        Optional<Page<NFSeEntity>> nfSeEntities = Optional.ofNullable(nfseService.search(nfseFilter, pageable));
+        Optional<Page<NFSeDTO>> nfSeEntities = Optional.ofNullable(nfseService.search(nfseFilter, pageable));
         if(nfSeEntities.isEmpty()) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
@@ -83,6 +80,20 @@ public class NFSeController {
         }
     }
 
+    @ApiOperation(value = "Retornar xml da nota")
+    @GetMapping("/xml/{id}")
+    public ResponseEntity<String> viewXml(@PathVariable Long id) {
+        String result = nfseService.getXML(id);
+
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.setContentType(MediaType.parseMediaType("application/xml; charset=utf-8"));
+        httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", "nfse.xml"));
+        httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+        return ResponseEntity.ok()
+                .headers(httpHeaders)
+                .body(result);
+    }
 
     @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
     @GetMapping("/pdfs")

@@ -112,7 +112,9 @@ public class City3543402Handler implements CityHandler{
                         }
                         estabelecimento.setNome(nome);
                     } else if (lineContent.startsWith(City3543402Dictionary.CPF_CNPJ_TOMADOR)) {
-                        String[] strings = content.get(line).split(":");
+                        String regexString = " ";
+                        if (content.get(line).contains(":")) regexString = ":";
+                        String[] strings = content.get(line).split(regexString);
                         String cpfCnpj;
                         if (strings.length > 1) {
                             cpfCnpj =  strings[1].replaceAll("[^0-9]", "");
@@ -153,7 +155,10 @@ public class City3543402Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543402Dictionary.CODIGO_SERVICO)) {
-                nfse.setServico(content.get(i + 5).split(" - " )[0]);
+                String regexString = " ";
+                if (content.get(i + 5).contains("-"))  regexString = "-";
+
+                nfse.setServico(content.get(i + 5).split(regexString )[0].stripLeading());
                 indexVisited.add(i + 5);
                 continue;
             }
