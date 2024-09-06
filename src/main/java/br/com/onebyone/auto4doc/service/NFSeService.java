@@ -223,6 +223,23 @@ public class NFSeService {
         return result;
     }
 
+    public File getXMLFile(Long id) {
+        File result = null;
+        Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);
+        if (nfSeEntityOptional.isPresent()) {
+            NFSeDTO nfSeDTO = new NFSeEntityToNFSeDTO().transform(nfSeEntityOptional.get());
+
+            //File tempFile = null;
+            try {
+                result = File.createTempFile("tmp", null);
+                FileOutputStream fos = new FileOutputStream(result);
+                fos.write(nfSeDTO.asXmlString().getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return result;
+    }
 
     /**
      * Download de arquivo por filtro

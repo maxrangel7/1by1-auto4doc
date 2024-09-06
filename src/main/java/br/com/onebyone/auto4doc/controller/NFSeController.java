@@ -82,16 +82,26 @@ public class NFSeController {
 
     @ApiOperation(value = "Retornar xml da nota")
     @GetMapping("/xml/{id}")
-    public ResponseEntity<String> viewXml(@PathVariable Long id) {
-        String result = nfseService.getXML(id);
+    public ResponseEntity<ByteArrayResource> viewXml(@PathVariable Long id) {
+        File file = nfseService.getXMLFile(id);
+        if (file != null) {
+            try {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
 
-        if (result != null) {
-            HttpHeaders httpHeaders = new HttpHeaders();
-            httpHeaders.setContentType(MediaType.parseMediaType("application/xml; charset=utf-8"));
-            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", "nfse.xml"));
-            httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add("Content-Type", "application/xml; charset=utf-8");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", file.getName()));
+                httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
 
-            return ResponseEntity.ok().headers(httpHeaders).body(result);
+                //Files.delete(file.toPath());
+
+                return ResponseEntity.ok()
+                        .headers(httpHeaders)
+                        .body(resource);
+            } catch (IOException | NullPointerException e) {
+                return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
+            }
         }
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
