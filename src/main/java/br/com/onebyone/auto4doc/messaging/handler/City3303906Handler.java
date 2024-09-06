@@ -4,7 +4,6 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3117900Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3303906Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -71,18 +70,19 @@ public class City3303906Handler implements CityHandler{
                         prestador.setNome(content.get(line + 2));
                         indexVisited.add(line + 2);
                     } else if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.CPF_CNPJ, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.TELEFONE, normalizeString(content.get(line + 4))) > THRESHOLD_COMPARISON) {
-                            String prestadorId = content.get(line + 6).replaceAll("[^0-9]", "");
-                            prestador.setId(prestadorId);
-                            nfse.setPrestador(prestadorId);
-                            indexVisited.add(line + 6);
-                        } else {
-                            String prestadorId = content.get(line + 3).replaceAll("[^0-9]", "");
-                            prestador.setId(prestadorId);
-                            nfse.setPrestador(prestadorId);
-                            indexVisited.add(line + 3);
+                        int index = i + 4;
+                        while (index < content.size()) {
+                            if (content.get(index).matches("^[0-9./-]*$")) {
+                                String prestadorId = content.get(index).replaceAll("[^0-9]", "");
+                                prestador.setId(prestadorId);
+                                nfse.setPrestador(prestadorId);
+                                indexVisited.add(index);
+                                break;
+                            }
+                            indexVisited.add(index);
+                            index++;
                         }
-
+                        continue;
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
@@ -115,7 +115,7 @@ public class City3303906Handler implements CityHandler{
             if ((TextSimilarityComparator.findSimilarity(City3303906Dictionary.DESCRICAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.DESCRICAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(normalizeString(content.get(line)).contains(City3303906Dictionary.OBSERVACOES))) {
+                while (!(normalizeString(content.get(line)).contains(City3303906Dictionary.DESCRICAO_SERVICOS_LIMITE))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
@@ -129,10 +129,15 @@ public class City3303906Handler implements CityHandler{
                     line++;
                 }
                 nfse.setDescricao(discriminacao.toString());
-                nfse.setValorServico(convertValueToDouble(content.get(i + 10)));
-                indexVisited.add(i + 10);
                 continue;
             }
+
+            if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.VALOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.VALOR_SERVICO)) {
+                nfse.setValorServico(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
 
             if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.VALOR_LIQUIDO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.VALOR_LIQUIDO_NOTA)) {
                 nfse.setValorNota(convertValueToDouble(content.get(i + 19)));
@@ -180,7 +185,7 @@ public class City3303906Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.ALIQUOTA_ISSQN, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.ALIQUOTA_ISSQN)) {
+            if (normalizedContent.startsWith(City3303906Dictionary.ALIQUOTA_ISSQN)) {
                 nfse.setAliqIss(convertValueToDouble(content.get(i + 9), 4));
                 indexVisited.add(i + 9);
                 continue;
@@ -189,17 +194,19 @@ public class City3303906Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 9)));
                 indexVisited.add(i + 9);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.CODIGO_SERVICO)) {
-                String servico = content.get(i + 1).replaceAll("[^0-9]", "");
+                String[] strings = content.get(i + 1).split(" ");
+                String servico = strings[0];
                 nfse.setServico(servico);
                 nfse.setServicoLC116(servico);
                 indexVisited.add(i + 1);
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.VALOR_TOTAL_DEDUCOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.VALOR_TOTAL_DEDUCOES)) {
+            if (normalizedContent.startsWith(City3303906Dictionary.VALOR_TOTAL_DEDUCOES)) {
                 nfse.setValorDeducao(convertValueToDouble(content.get(i + 4)));
                 indexVisited.add(i + 4);
                 continue;
