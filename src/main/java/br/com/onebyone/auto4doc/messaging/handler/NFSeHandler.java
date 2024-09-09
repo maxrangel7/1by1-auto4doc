@@ -59,7 +59,7 @@ public class NFSeHandler {
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
                 town_hall_label_counter = town_hall_label_counter + 1;
                 // if (line.contains(label)) {
-                if (line.startsWith(label)) {
+git                 if (line.startsWith(label)) {
                     String city;
                     AvailableCities availableCity;
                     if (label.equals("danfse")) {

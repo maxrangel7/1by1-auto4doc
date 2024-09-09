@@ -38,13 +38,14 @@ public class City2800308Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2800308Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
+                nfse.setCodigoVerificacao(content.get(i - 1));
+                indexVisited.add(i - 1);
+                continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2800308Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 2));
-                nfse.setNumeroNota(content.get(i - 2));
+            if (normalizedContent.startsWith((City2800308Dictionary.NUMERO_NOTA))) {
+                nfse.setNumeroNota(content.get(i + 2));
                 nfse.setCancelada("N");
-                indexVisited.add(i - 2);
                 indexVisited.add(i + 2);
                 continue;
             }
