@@ -76,13 +76,13 @@ public class City3152501Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3152501Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3152501Dictionary.PRESTADOR_SERVICOS)) {
                 int numberOfLines = i + 15;
                 for (int line = i + 1; line <= numberOfLines; line++) {
-                    String[] document = content.get(line).split(": ");
-                    if (TextSimilarityComparator.findSimilarity(City3152501Dictionary.CPF_CNPJ, normalizeString(document[0])) > THRESHOLD_COMPARISON) {
+                    String normalizedString = normalizeString(content.get(line));
+                    if (normalizedString.startsWith(City3152501Dictionary.CPF_CNPJ)) {
                         String id = content.get(line + 1).replaceAll("[^0-9]", "");
                         prestador.setId(id);
                         nfse.setPrestador(id);
                         indexVisited.add(line + 1);
-                    } else if (TextSimilarityComparator.findSimilarity(City3152501Dictionary.RAZAO_SOCIAL, normalizeString(document[0])) > THRESHOLD_COMPARISON) {
+                    } else if (normalizedString.startsWith(City3152501Dictionary.RAZAO_SOCIAL)) {
                         prestador.setNome(content.get(line + 1));
                     }
                     indexVisited.add(line);

@@ -68,7 +68,7 @@ public class City3549904Handler implements CityHandler {
                         splitValues = content.get(i + 4).split(" ");
                     }
                     nfse.setNumeroNota(splitValues[0]);
-                    nfse.setSerie(splitValues[1]);
+                    nfse.setSerie(splitValues.length > 1 ? splitValues[1] : null);
                     nfse.setCancelada("N");
                     indexVisited.add(i + 4);
                     continue;
@@ -80,7 +80,7 @@ public class City3549904Handler implements CityHandler {
                     splitValues = content.get(i + 6).split(" ");
                 }
                 nfse.setNumeroNota(splitValues[0]);
-                nfse.setSerie(splitValues[1]);
+                nfse.setSerie(splitValues.length > 1 ? splitValues[1] : null);
                 nfse.setCancelada("N");
                 indexVisited.add(i + 6);
                 continue;
