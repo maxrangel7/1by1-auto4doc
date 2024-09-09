@@ -241,6 +241,15 @@ public class NFSeService {
         return result;
     }
 
+    public NFSeDTO getNFSeDTO(Long id) {
+        NFSeDTO result = null;
+        Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);
+        if (nfSeEntityOptional.isPresent()) {
+            result = new NFSeEntityToNFSeDTO().transform(nfSeEntityOptional.get());
+        }
+        return result;
+    }
+
     /**
      * Download de arquivo por filtro
      * Se tem lista de ids, desconsidera o filtro por atributos

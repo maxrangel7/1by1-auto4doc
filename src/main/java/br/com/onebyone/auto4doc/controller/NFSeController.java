@@ -27,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.mail.MessagingException;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -83,25 +84,18 @@ public class NFSeController {
     @ApiOperation(value = "Retornar xml da nota")
     @GetMapping("/xml/{id}")
     public ResponseEntity<ByteArrayResource> viewXml(@PathVariable Long id) {
-        File file = nfseService.getXMLFile(id);
-        if (file != null) {
-            try {
-                Path path = Paths.get(file.getAbsolutePath());
-                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+        NFSeDTO nfSeDTO = nfseService.getNFSeDTO(id);
+        if (nfSeDTO != null) {
+            String filemame = "nfse-" + nfSeDTO.getPrestador().getCpf_cnpj() + "-" + nfSeDTO.getNumeroNota() + ".xml";
 
-                HttpHeaders httpHeaders = new HttpHeaders();
-                httpHeaders.add("Content-Type", "application/xml; charset=utf-8");
-                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", file.getName()));
-                httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+            ByteArrayResource resource = new ByteArrayResource(nfSeDTO.asXmlString().getBytes(StandardCharsets.UTF_8));
 
-                //Files.delete(file.toPath());
+            HttpHeaders httpHeaders = new HttpHeaders();
+            httpHeaders.add("Content-Type", "application/xml; charset=utf-8");
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", filemame));
+            httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
 
-                return ResponseEntity.ok()
-                        .headers(httpHeaders)
-                        .body(resource);
-            } catch (IOException | NullPointerException e) {
-                return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
-            }
+            return ResponseEntity.ok().headers(httpHeaders).body(resource);
         }
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
