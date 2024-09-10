@@ -153,5 +153,28 @@ public class PrestadorService {
         return dtoList;
     }
 
+    public List<EmpresaEstabelecimentoPrestadorDTO> listByEmpresaAndEstabelecimento(String empresa, String estabelecimento) {
+        List<PrestadorPorEmpresaEstabelecimentoInteface> list;
+
+        if (estabelecimento != null) {
+            list =  prestadorPorEmpresaEstabelecimentoRepository.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
+        } else {
+            list = prestadorPorEmpresaEstabelecimentoRepository.listByEmpresa(empresa);
+        }
+
+        List<EmpresaEstabelecimentoPrestadorDTO> dtoList = new ArrayList<>();
+        for (PrestadorPorEmpresaEstabelecimentoInteface prestadorPorEmpresaInteface : list) {
+            EmpresaEstabelecimentoPrestadorDTO dto =
+                    EmpresaEstabelecimentoPrestadorDTO
+                            .builder()
+                            .empresa(prestadorPorEmpresaInteface.getEmpresa())
+                            .estabelecimento(prestadorPorEmpresaInteface.getEstabelecimento())
+                            .prestador(prestadorPorEmpresaInteface.getPrestador())
+                            .prestadorNome(prestadorPorEmpresaInteface.getPrestadorNome())
+                            .build();
+            dtoList.add(dto);
+        }
+        return dtoList;
+    }
 
 }
