@@ -17,6 +17,7 @@ import java.util.UUID;
 @Builder
 @SheetName(name = "NFS-e")
 public class UploadDTO implements DestinationModel {
+    @SheetColumnName(name = "Identificador")
     private UUID id;
 
     @SheetColumnName(name = "Arquivo")
