@@ -9,6 +9,7 @@ public class City2800308Dictionary {
     public static final String RAZAO_SOCIAL_PRESTADOR = "razao social";
     public static final String CPF_CNPJ = "cpf/cnpj";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
+    public static final String TOMADOR_SERVICOS_LIMITE = "servico prestado";
     public static final String RAZAO_SOCIAL_TOMADOR = "nome/razao social";
     public static final String CODIGO_SERVICO = "servico prestado";
     public static final String DESCRICAO_SERVICOS = "descricao dos servicos";

@@ -81,21 +81,24 @@ public class City2800308Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2800308Dictionary.TOMADOR_SERVICOS)) {
-                int numberOfLines = i + 13;
-                for (int line = i + 1; line <= numberOfLines; line++) {
+                int line = i + 1;
+                while (!(normalizeString(content.get(line)).contains(City2800308Dictionary.TOMADOR_SERVICOS_LIMITE))) {
                     if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.RAZAO_SOCIAL_TOMADOR, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(content.get(line + 1));
-                        indexVisited.add(line + 1);
-                    } else if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.CPF_CNPJ, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String estabelecimentoId = content.get(line + 5).replaceAll("[^0-9]", "");
+                    }
+
+                    // Usa regexpara identificar o CNPJ
+                    if (content.get(line).matches("([0-9]{2}[\\\\.][0-9]{3}[\\\\.][0-9]{3}[\\\\/][0-9]{4}-?[0-9]{2})")) {
+                        String estabelecimentoId = content.get(line).replaceAll("[^0-9]", "");
                         estabelecimento.setId(estabelecimentoId);
                         nfse.setEstabelecimento(estabelecimentoId);
-                        indexVisited.add(line + 5);
                     }
                     indexVisited.add(line);
+
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
@@ -111,7 +114,6 @@ public class City2800308Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.DESCRICAO_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2800308Dictionary.DESCRICAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                String lineContent = normalizeString(content.get(line));
                 while (!(normalizeString(content.get(line)).contains(City2800308Dictionary.DESCRICAO_SERVICOS_LIMITE))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
