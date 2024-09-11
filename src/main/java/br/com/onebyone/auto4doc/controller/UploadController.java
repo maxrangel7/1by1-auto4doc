@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -286,5 +287,53 @@ public class UploadController {
             }
         }
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
+    }
+
+    @ApiOperation(value = "Suporte - Retorna lista de arquivos carregados pelo fornecedor")
+    @GetMapping("/suporte/search")
+    public ResponseEntity<ResponseDTO> search(UploadFilter uploadFilter) {
+        Optional<List<UploadEntity>> nfSeEntities = Optional.ofNullable(uploadService.search(uploadFilter));
+        if(nfSeEntities.isEmpty()) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(RECORD_NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(nfSeEntities.get())
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @ApiOperation(value = "Suporte - Retorna lista de arquivos carregados pelo fornecedor em formato xls")
+    @GetMapping("/suporte/excel")
+    public ResponseEntity<ByteArrayResource> exportExcel(UploadFilter uploadFilter) {
+        try {
+            File file = uploadService.exportExcel(uploadFilter);
+
+            if (file != null) {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + file.getName() + "\"");
+                ResponseEntity<ByteArrayResource> responseEntity = ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                        .headers(httpHeaders)
+                        .body(resource);
+
+                Files.delete(file.toPath());
+
+                return responseEntity;
+            }
+            log.error(RECORD_NOT_FOUND);
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 }

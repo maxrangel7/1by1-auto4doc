@@ -135,7 +135,8 @@ public class PrestadorController {
             @RequestParam(value = "estabelecimento", required = false) String estabelecimento) {
         ResponseDTO response;
         try {
-            List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento);
+            //List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento);
+            List<EmpresaEstabelecimentoPrestadorDTO> prestadores = prestadorService.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(prestadores)

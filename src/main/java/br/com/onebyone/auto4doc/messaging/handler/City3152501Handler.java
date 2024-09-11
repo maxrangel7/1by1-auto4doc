@@ -41,7 +41,7 @@ public class City3152501Handler implements CityHandler{
                 isInvoice = true;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3152501Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3152501Dictionary.NUMERO_NOTA)) {
+            if (normalizedContent.startsWith(City3152501Dictionary.NUMERO_NOTA)) {
                 String[] strings = content.get(i+1).split(" ");
                 nfse.setNumeroNota(strings[0]);
                 nfse.setSerie(strings[1]);
@@ -78,7 +78,13 @@ public class City3152501Handler implements CityHandler{
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String normalizedString = normalizeString(content.get(line));
                     if (normalizedString.startsWith(City3152501Dictionary.CPF_CNPJ)) {
-                        String id = content.get(line + 1).replaceAll("[^0-9]", "");
+                        String[] strings = content.get(line).split(" ");
+                        String id;
+                        if (strings.length > 1) {
+                            id = strings[1].replaceAll("[^0-9]", "");
+                        } else {
+                            id = content.get(line + 1).replaceAll("[^0-9]", "");
+                        }
                         prestador.setId(id);
                         nfse.setPrestador(id);
                         indexVisited.add(line + 1);
