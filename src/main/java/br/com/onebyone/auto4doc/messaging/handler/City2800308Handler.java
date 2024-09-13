@@ -51,11 +51,17 @@ public class City2800308Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2800308Dictionary.DATA_HORA_EMISSAO)) {
-                try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 3), dateFormat));
-                    indexVisited.add(i + 3);
-                } catch (Exception e) {
-                    log.error(e.getMessage());
+                int line = i + 1;
+                while (!(normalizeString(content.get(line)).contains(City2800308Dictionary.PRESTADOR_SERVICOS))) {
+                    if (content.get(line).matches("([0-9]{2}[\\\\/][0-9]{2}[\\\\/][0-9]{4}[\\\\ ][0-9]{2}[\\\\:][0-9]{2}[\\\\:][0-9]{2})")) {
+                        try {
+                            nfse.setDhEmissao(LocalDateTime.parse(content.get(line), dateFormat));
+                        } catch (Exception e) {
+                            log.error(e.getMessage());
+                        }
+                    }
+                    indexVisited.add(line);
+                    line++;
                 }
                 continue;
             }
