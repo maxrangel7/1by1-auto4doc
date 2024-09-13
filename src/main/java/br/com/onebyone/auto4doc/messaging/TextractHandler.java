@@ -30,16 +30,17 @@ public class TextractHandler {
     private final EmpresaService empresaService;
     private final ServicoService servicoService;
     private final MensagemService mensagemService;
-    private final UsuarioService usuarioService;
     private final EmailSenderService emailSenderService;
-    private final UfService ufService;
 
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
                            NFSeService nfSeService,
                            UploadService uploadService,
                            EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository,
-                           EmpresaService empresaService, ServicoService servicoService, MensagemService mensagemService, UsuarioService usuarioService, EmailSenderService emailSenderService, UfService ufService) {
+                           EmpresaService empresaService,
+                           ServicoService servicoService,
+                           MensagemService mensagemService,
+                           EmailSenderService emailSenderService) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
@@ -48,9 +49,7 @@ public class TextractHandler {
         this.empresaService = empresaService;
         this.servicoService = servicoService;
         this.mensagemService = mensagemService;
-        this.usuarioService = usuarioService;
         this.emailSenderService = emailSenderService;
-        this.ufService = ufService;
     }
 
     public void handle(String processId, String content) {
@@ -67,7 +66,6 @@ public class TextractHandler {
         NFSeEntity nfse = new NFSeEntity();
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setUpload(uploadEntity);
-        //nfse.setProtocoloRecepcao(Generator.getProtocolNumber());
         nfse.setProtocoloRecepcao(Generator.getProtocolNumber(uploadEntity.getDataEnvio()));
         nfse.setDhRecepcao(uploadEntity.getDataEnvio());
         nfse.setDhUltimaAlteracaoPrestador(nfse.getDhRecepcao());
@@ -184,9 +182,28 @@ public class TextractHandler {
             //this.executeAdditionalQuery(nfse);
         } catch (Exception e) {
             log.error(e.toString());
-            uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setObservacao("Falha ao incluir NFSe, tentar novamente");
-            uploadEntity.setIndExcluir("S");
+
+            Map<String, Object> templateModel = new HashMap<>();
+            templateModel.put("municipio", nfse.getMunicipio().getNome());
+            templateModel.put("uf", nfse.getMunicipio().getUf());
+            templateModel.put("codigo_ibge", nfse.getMunicipio().getCodigo());
+            templateModel.put("erro", e.toString());
+            templateModel.put("id_upload", uploadEntity.getId());
+            sendEmail("suporte@1by1.com.br",
+                    "Auto4DOC - Erro no processamento do arquivo pdf",
+                    "suporte-erro-processamento",
+                    templateModel);
+
+            uploadEntity.setSituacao(UploadStatus.PROCESSING);
+            uploadEntity.setRazaoSocial(null);
+            uploadEntity.setNumeroNota(null);
+            uploadEntity.setObservacao(null);
+            uploadEntity.setIndExcluir("N");
+
+           prestador = null;
+           estabelecimento = null;
+
+           nfse.setProtocoloRecepcao(null);
         }
 
         log.info("Atualizando status de upload: {}", uploadEntity);
@@ -212,32 +229,21 @@ public class TextractHandler {
         if (!municipioLicenciado) {
             log.info("Leitor não habilitado para a prefeitura.");
 
-            // Get uf
-            UfEntity uf = ufService.get(nfse.getMunicipio().getUf());
+            // Send e-mail to support 1by1
+            Map<String, Object> templateModel = new HashMap<>();
+            templateModel.put("municipio", nfse.getMunicipio().getNome());
+            templateModel.put("uf", nfse.getMunicipio().getUf());
+            templateModel.put("codigo_ibge", nfse.getMunicipio().getCodigo());
+            sendEmail("suporte@1by1.com.br",
+                    "Auto4Doc - Prefeitura não habilitada",
+                    "prefeitura-nao-habilitada",
+                    templateModel);
 
-            // Send e-mail to user with supervisor profile
-            List<UsuarioEntity> usuarioEntityList = usuarioService.listAllByEmpresa(empresa.getCpfCnpj());
-            for (UsuarioEntity usuario : usuarioEntityList) {
-                if (usuario.getPerfil() > 25) {
-                    Map<String, Object> templateModel = new HashMap<>();
-                    templateModel.put("municipio", nfse.getMunicipio().getNome());
-                    templateModel.put("uf", uf.getSigla());
-                    templateModel.put("usuario", usuario.getNome());
-                    try {
-                        emailSenderService.sendMessageUsingThymeleafTemplate(
-                                usuario.getEmail(),
-                                "Auto4Doc - Prefeitura não habilitada",
-                                "prefeitura-nao-habilitada",
-                                templateModel
-                        );
-                    } catch (MessagingException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            }
+            MensagemEntity mensagem = mensagemService.get("004");
 
             uploadEntity.setSituacao(UploadStatus.WAITING);
-            uploadEntity.setObservacao("Leitor não habilitado para a prefeitura.");
+            uploadEntity.setMensagem(mensagem);
+            uploadEntity.setObservacao(mensagem.getDescricao());
             uploadEntity.setIndExcluir("N");
             uploadService.saveUploadData(uploadEntity);
             return false;
@@ -279,6 +285,8 @@ public class TextractHandler {
                     adjustedDayOfMonth,
                     hour,
                     minute);
+
+            if (nfse.getDhEmissao() == null) throw new RuntimeException("Data/hora emissao nula.");
 
             return nfse.getDhRecepcao().toLocalDate().toEpochDay() > limitDate.toLocalDate().toEpochDay() ||
                     nfse.getDhEmissao().toLocalDate().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay();
@@ -333,4 +341,14 @@ public class TextractHandler {
         }
         return mensagem;
     }
+
+    private void sendEmail(String mailTo, String subject, String template, Map<String, Object> templateModel){
+        try {
+            emailSenderService.sendMessageUsingThymeleafTemplate(mailTo, subject, template, templateModel);
+        } catch (MessagingException e) {
+            log.error(e.toString());
+            throw new RuntimeException(e);
+        }
+    }
+
 }
