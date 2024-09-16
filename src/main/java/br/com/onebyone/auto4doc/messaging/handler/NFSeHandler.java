@@ -49,6 +49,12 @@ public class NFSeHandler {
                 })
                 .collect(Collectors.toMap(Function.identity(), index -> ConvertValues.normalizeString(contentLines.get(index))));
 
+        for (Map.Entry<Integer, String> set : potentialContent.entrySet()) {
+            if (set.getValue().startsWith("danfse")) {
+                return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
+            }
+        }
+
         for (Integer key : potentialContent.keySet()) {
             // First - All character except alphabetic and white-space
             // Second - Remove white-space from the beginning
@@ -62,10 +68,7 @@ public class NFSeHandler {
                  if (line.startsWith(label)) {
                     String city;
                     AvailableCities availableCity;
-                    if (label.equals("danfse")) {
-                        city = "danfse";
-                        availableCity = AvailableCities.getCity(city);
-                    } else if (label.equals("danfps-e") || label.equals("danfpse")) {
+                    if (label.equals("danfps-e") || label.equals("danfpse")) {
                         city = "danfpse";
                         availableCity = AvailableCities.getCity(city);
                     } else {
