@@ -16,7 +16,7 @@ public class DANFSeDictionary {
     public static final String VALOR_TOTAL_NOTA = "valor total da nfs-e";
     public static final String VALOR_SERVICO = "valor do servico";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nfs-e";
-    public static final String TOTAIS_APROXIMADO_TRIBUTOS = "totais aproximados tributos";
+    public static final String TOTAIS_APROXIMADO_TRIBUTOS = "totais aproximados dos tributos";
     public static final String DISCRIMINACAO_SERVICOS = "descricao servico";
     public static final String PIS = "pis";
     public static final String COFINS = "cofins";
