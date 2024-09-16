@@ -27,6 +27,7 @@ public class NFSeDTO implements DestinationModel {
 
     @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "tomador")
+    @JsonProperty("estabelecimento")
     private TomadorDTO tomador;
 
     @JacksonXmlElementWrapper(useWrapping = false)
@@ -34,7 +35,6 @@ public class NFSeDTO implements DestinationModel {
     private PrestadorDTO prestador;
 
     @JacksonXmlProperty(localName = "numero_nota")
-    @JsonProperty("numero_nota")
     private String numeroNota;
 
     @JacksonXmlProperty(localName = "serie")
@@ -42,12 +42,10 @@ public class NFSeDTO implements DestinationModel {
 
     @JacksonXmlProperty(localName = "dh_emissao")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @JsonProperty("dh_emissao")
     private String dhEmissao;
 
     @JacksonXmlProperty(localName = "dh_recepcao")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @JsonProperty("dh_recepcao")
     private String dhRecepcao;
 
     @JacksonXmlProperty(localName = "dh_previsao_pagamento")
@@ -86,7 +84,6 @@ public class NFSeDTO implements DestinationModel {
     private double valorDeducao;
 
     @JacksonXmlProperty(localName = "valor_nota")
-    @JsonProperty("valor_nota")
     private double valorNota;
 
     @JacksonXmlProperty(localName = "aliq_iss")
