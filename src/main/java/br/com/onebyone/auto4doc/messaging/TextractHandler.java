@@ -184,9 +184,9 @@ public class TextractHandler {
             log.error(e.toString());
 
             Map<String, Object> templateModel = new HashMap<>();
-            templateModel.put("municipio", nfse.getMunicipio().getNome());
-            templateModel.put("uf", nfse.getMunicipio().getUf());
-            templateModel.put("codigo_ibge", nfse.getMunicipio().getCodigo());
+            templateModel.put("municipio", nfse.getMunicipio() != null ? nfse.getMunicipio().getNome() : "Indefinido");
+            templateModel.put("uf", nfse.getMunicipio() != null ? nfse.getMunicipio().getUf() : "Indefinido");
+            templateModel.put("codigo_ibge", nfse.getMunicipio() != null ? nfse.getMunicipio().getCodigo() : "Indefinido");
             templateModel.put("erro", e.toString());
             templateModel.put("id_upload", uploadEntity.getId());
             sendEmail("suporte@1by1.com.br",

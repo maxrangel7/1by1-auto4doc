@@ -142,6 +142,7 @@ public enum AvailableCities {
     AMERICANA("Americana", "3501608", "SP", new City3501608Handler()),
     CAXIAS_DO_SUL("Caxias do Sul", "4305108", "RS", new City4305108Handler()),
     EUSEBIO("Eusébio", "2304285", "CE", new City2304285Handler()),
+    VESPASIANO("Vespasiano", "3171204", "MG", null),
     VARZEA_GRANDE("Várzea Grande", "5108402", "MT", new City5108402Handler());
 
     private final String name;
