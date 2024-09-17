@@ -96,7 +96,7 @@ public class SaoPauloHandler implements CityHandler {
                         prestador.setId(documentValue);
                         nfse.setPrestador(documentValue);
                     } else if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.RAZAO_SOCIAL, normalizeString(document[0])) > THRESHOLD_COMPARISON) {
-                        prestador.setNome(document[1]);
+                        prestador.setNome(document[1].stripLeading());
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
