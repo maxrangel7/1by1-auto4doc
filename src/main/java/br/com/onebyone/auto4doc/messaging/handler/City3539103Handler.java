@@ -109,9 +109,15 @@ public class City3539103Handler implements CityHandler {
                     if (normalizedString.startsWith(City3539103Dictionary.RAZAO_SOCIAL)) {
                         estabelecimento.setNome(content.get(line).split(":")[1].stripLeading());
                     } else if (normalizedString.startsWith(City3539103Dictionary.CPF_CNPJ)) {
-                        String cpfCnpj = content.get(line).split(":")[1].replaceAll("[^0-9]", "");
-                        estabelecimento.setId(cpfCnpj);
-                        nfse.setEstabelecimento(cpfCnpj);
+                        if (content.get(line).matches("([0-9]{2}[\\\\.][0-9]{3}[\\\\.][0-9]{3}[\\\\/][0-9]{4}-?[0-9]{2})")) {
+                            String cpfCnpj = content.get(line).split(":")[1].replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cpfCnpj);
+                            nfse.setEstabelecimento(cpfCnpj);
+                        } else if (content.get(line + 1).matches("([0-9]{2}[\\\\.][0-9]{3}[\\\\.][0-9]{3}[\\\\/][0-9]{4}-?[0-9]{2})")){
+                            String cpfCnpj = content.get(line + 1).replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cpfCnpj);
+                            nfse.setEstabelecimento(cpfCnpj);
+                        }
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
