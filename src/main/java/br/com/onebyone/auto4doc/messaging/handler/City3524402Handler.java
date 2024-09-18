@@ -116,6 +116,7 @@ public class City3524402Handler implements CityHandler{
                 continue;
             }
 
+            /*
             if (TextSimilarityComparator.findSimilarity(City3524402Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3524402Dictionary.CODIGO_SERVICO)) {
                 String servico = content.get(i + 1).replaceAll("[^0-9]", "");
                 servico = servico.substring(0, 7);
@@ -123,16 +124,18 @@ public class City3524402Handler implements CityHandler{
                 nfse.setServicoLC116(servico);
                 indexVisited.add(i + 1);
             }
+             */
 
             if (TextSimilarityComparator.findSimilarity(City3524402Dictionary.CODIGO_SERVICO_LC_116, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3524402Dictionary.CODIGO_SERVICO_LC_116)) {
-                nfse.setServicoLC116(content.get(i + 1).replaceAll("[^0-9.]", ""));
+                String lc116 = content.get(i + 1).replaceAll("[^0-9.]", "");
+                nfse.setServicoLC116(lc116);
+                nfse.setServico(lc116);
                 indexVisited.add(i + 1);
             }
 
             if ((normalizedContent.startsWith(City3524402Dictionary.DESCRICAO_SERVICOS))) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                String lineContent = normalizeString(content.get(line));
                 while (!(normalizeString(content.get(line)).contains(City3524402Dictionary.VALOR_SERVICO))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
