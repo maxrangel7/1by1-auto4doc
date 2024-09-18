@@ -31,6 +31,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.NestedExceptionUtils;
 
 import javax.mail.MessagingException;
 import java.io.*;
@@ -199,6 +200,7 @@ public class NFSeService {
             nfSeRepository.save(NFSeEntity);
         } catch (Exception ex) {
             log.error(ex.getMessage());
+            throw new RuntimeException(NestedExceptionUtils.getMostSpecificCause(ex).getMessage());
         }
     }
 
