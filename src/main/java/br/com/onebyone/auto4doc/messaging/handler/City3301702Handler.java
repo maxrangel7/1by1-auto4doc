@@ -28,7 +28,7 @@ public class City3301702Handler implements CityHandler{
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
-        prestador.setNome(content.get(0));
+        nfse.setSerie("NFS-e");
 
         boolean isInvoice = false;
 
@@ -42,15 +42,9 @@ public class City3301702Handler implements CityHandler{
                 isInvoice = true;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3301702Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3301702Dictionary.NUMERO_NOTA)) {
-                nfse.setSerie(content.get(i - 3).split("Eletrônica")[1]);
-                nfse.setNumeroNota(content.get(i + 1));
-                nfse.setCancelada("N");
-                indexVisited.add(i + 1);
-                continue;
-            }
-
             if (TextSimilarityComparator.findSimilarity(City3301702Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3301702Dictionary.PRESTADOR_SERVICOS)) {
+                nfse.setNumeroNota(content.get(i - 1));
+                nfse.setCancelada("N");
                 int numberOfLines = i + 14;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = normalizeString(content.get(line));
@@ -60,8 +54,14 @@ public class City3301702Handler implements CityHandler{
                         indexVisited.add(line + 1);
                         indexVisited.add(line + 4);
                     } else if (TextSimilarityComparator.findSimilarity(City3301702Dictionary.CODIGO_VERIFICACAO, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        nfse.setCodigoVerificacao(content.get(line + 4));
-                        indexVisited.add(line + 4);
+                        while (!(lineContent.startsWith(City3301702Dictionary.CPF_CNPJ_PRESTADOR))) {
+                            if (lineContent.matches("[A-Za-z0-9]{9}")) {
+                                nfse.setCodigoVerificacao(content.get(line));
+                                break;
+                            }
+                            line++;
+                            lineContent = normalizeString(content.get(line));
+                        }
                     } else if (lineContent.startsWith(City3301702Dictionary.CPF_CNPJ_PRESTADOR)) {
                         String prestadorId = content.get(line).split("CPF/CNPJ")[1].replaceAll("[^0-9]", "");
                         prestador.setId(prestadorId);
