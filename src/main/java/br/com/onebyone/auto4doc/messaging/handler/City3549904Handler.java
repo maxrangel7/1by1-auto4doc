@@ -101,16 +101,28 @@ public class City3549904Handler implements CityHandler {
             if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549904Dictionary.PRESTADOR_SERVICOS)) {
                 int numberOfLines = i + 15;
                 for (int line = i + 1; line <= numberOfLines; line++) {
+                    /*
                     if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.CPF_CNPJ, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         String documentValue = content.get(line + 2).replaceAll("[^0-9]", "");
                         prestador.setId(documentValue);
                         nfse.setPrestador(documentValue);
                         indexVisited.add(line + 2);
-                    } else if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
+                    }
+                     */
+
+                    // Usa regex para identificar o CNPJ
+                    if (content.get(line).matches("([0-9]{2}[\\\\.][0-9]{3}[\\\\.][0-9]{3}[\\\\/][0-9]{4}-?[0-9]{2})")) {
+                        String estabelecimentoId = content.get(line).replaceAll("[^0-9]", "");
+                        prestador.setId(estabelecimentoId);
+                        nfse.setPrestador(estabelecimentoId);
+                    }
+
+                    if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         prestador.setNome(content.get(line + 1));
                         indexVisited.add(line + 1);
                     }
                     indexVisited.add(line);
+
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
                         break;
                     }
