@@ -76,7 +76,6 @@ public class NFSeDTO implements DestinationModel {
     private String servico;
 
     @JacksonXmlProperty(localName = "valor_servico")
-    @JsonProperty("valor_servico")
     private double valorServico;
 
     @JacksonXmlProperty(localName = "valor_deducao")
