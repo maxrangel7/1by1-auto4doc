@@ -3,7 +3,7 @@ package br.com.onebyone.auto4doc.messaging.dictionary;
 public class City3152501Dictionary {
     public static final String NOTA_FISCAL_SERVICOS = "nota fiscal eletronica de servicos";
     public static final String NUMERO_NOTA = "n da nota";
-    public static final String DATA_HORA_EMISSAO = "data emissao";
+    public static final String DATA_HORA_EMISSAO = "data de emissao";
     public static final String CODIGO_VERIFICACAO = "autenticidade";
     public static final String PRESTADOR_SERVICOS = "prestador servicos";
     public static final String TOMADOR_SERVICOS = "tomador servicos";
