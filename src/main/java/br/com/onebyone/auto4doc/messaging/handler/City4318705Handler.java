@@ -32,7 +32,7 @@ public class City4318705Handler implements CityHandler {
 
         nfse.setCancelada("N");
         for (int i = 0; i < content.size(); i++) {
-            String normalizedContent = normalizeString(content.get(i));
+             String normalizedContent = normalizeString(content.get(i));
             if (!indexVisited.add(i)) {
                 continue;
             }
@@ -171,6 +171,69 @@ public class City4318705Handler implements CityHandler {
                     nfse.setIssRetido("N");
                 }
                 indexVisited.add(i + 7);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City4318705Dictionary.RETENCOES)) {
+                String retencoes = content.get(i + 1);
+                String[] valoresRetencoes = retencoes.split(";");
+
+                for (String valor : valoresRetencoes) {
+                    valor = valor.trim(); // Remove espaços em branco ao redor
+                    if (valor.equals("PIS:")) {
+                        valor = content.get(i + 2);
+                        valoresRetencoes = valor.split(";");
+
+                        if (valoresRetencoes.length > 0 && valor.startsWith("R$")) {
+                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[0].replace("R$", "").trim()));
+                        }
+
+                        // Identifica e converte o valor de Cofins (segundo valor)
+                        if (valoresRetencoes.length > 1 && valoresRetencoes[1].contains("COFINS:")) {
+                            if (!valoresRetencoes[1].contains("R$")) {
+                                nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS: $", "").trim()));
+                            } else {
+                                nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS: R$", "").trim()));
+                            }
+                        }
+
+                        if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL:")) {
+                            nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL: R$", "").trim()));
+                        }
+
+                        if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("IRRF:")) {
+                            nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[3].replace("IRRF: R$", "").trim()));
+                        }
+
+                        if (valoresRetencoes.length > 4 && valoresRetencoes[4].contains("INSS:")) {
+                            nfse.setValorInss(convertValueToDouble(valoresRetencoes[4].replace("INSS: R$", "").trim()));
+                        }
+                        break;
+                    }
+
+                    if (valoresRetencoes.length > 0 && valor.startsWith("PIS:")) {
+                        nfse.setValorPis(convertValueToDouble(valoresRetencoes[0].replace("PIS: R$", "").trim()));
+                    }
+
+                    if (valoresRetencoes.length > 1 && valoresRetencoes[1].contains("COFINS:")) {
+                        if (!valoresRetencoes[1].contains("R$")) {
+                            nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS: $", "").trim()));
+                        }
+                        nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS: R$", "").trim()));
+                    }
+
+                    if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL:")) {
+                        nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL: R$", "").trim()));
+                    }
+
+                    if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("IRRF:")) {
+                        nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[3].replace("IRRF: R$", "").trim()));
+                    }
+
+                    if (valoresRetencoes.length > 4 && valoresRetencoes[4].contains("INSS:")) {
+                        nfse.setValorInss(convertValueToDouble(valoresRetencoes[4].replace("INSS: R$", "").trim()));
+                    }
+                }
             }
 
         }
