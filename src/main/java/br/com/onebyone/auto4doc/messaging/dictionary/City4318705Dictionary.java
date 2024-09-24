@@ -21,7 +21,7 @@ public class City4318705Dictionary {
     public static final String SERVICO = "item da lista de servicos";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes";
     public static final String ALIQUOTA_ISSQN = "aliquota";
-    public static final String VALOR_ISS = "valor iss";
+    public static final String VALOR_ISS = "valor do iss";
     public static final String ISS_RETIDO = "iss retido fonte";
     public static final String RETENCOES = "retencoes:";
 }
