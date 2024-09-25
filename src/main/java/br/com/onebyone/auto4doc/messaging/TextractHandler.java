@@ -31,6 +31,8 @@ public class TextractHandler {
     private final ServicoService servicoService;
     private final MensagemService mensagemService;
     private final EmailSenderService emailSenderService;
+    private final MunicipioService municipioService;
+    private final TextractAdditionalQueryPublisher textractAdditionalQueryPublisher;
 
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
@@ -40,7 +42,7 @@ public class TextractHandler {
                            EmpresaService empresaService,
                            ServicoService servicoService,
                            MensagemService mensagemService,
-                           EmailSenderService emailSenderService) {
+                           EmailSenderService emailSenderService, MunicipioService municipioService, TextractAdditionalQueryPublisher textractAdditionalQueryPublisher) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
@@ -50,6 +52,8 @@ public class TextractHandler {
         this.servicoService = servicoService;
         this.mensagemService = mensagemService;
         this.emailSenderService = emailSenderService;
+        this.municipioService = municipioService;
+        this.textractAdditionalQueryPublisher = textractAdditionalQueryPublisher;
     }
 
     public void handle(String processId, String content) {
@@ -147,7 +151,6 @@ public class TextractHandler {
             return;
         }
 
-
         try {
             if (!isEnableToSend(estabelecimento, nfse, uploadEntity)) return;
             log.info("Copiar arquivo de upload para tomador");
@@ -179,7 +182,7 @@ public class TextractHandler {
             nfSeService.saveNFSe(nfse);
 
             // Run query in Textract if city requires
-            //this.executeAdditionalQuery(nfse);
+            this.executeAdditionalQuery(nfse);
         } catch (Exception e) {
             log.error(e.toString());
 
@@ -211,6 +214,24 @@ public class TextractHandler {
         uploadEntity.setTomador(estabelecimento);
         uploadEntity.setProtocolo(nfse.getProtocoloRecepcao());
         uploadService.saveUploadData(uploadEntity);
+    }
+
+    private void executeAdditionalQuery(NFSeEntity nfse) {
+        MunicipioEntity municipio = municipioService.get(nfse.getMunicipio().getCodigo());
+
+        if (municipio.getTextractQuery() != null) {
+            // Do not allow integration of the invoice
+            nfse.setIndBaixado("S");
+            nfse.setIndIntegrado("S");
+            nfSeService.saveNFSe(nfse);
+
+            // Send to Textract queue
+            Map<String,Object> headers = new HashMap<>();
+            headers.put("nfse_id", nfse.getId().toString());
+            headers.put("upload_id", nfse.getUpload().getId().toString());
+
+            textractAdditionalQueryPublisher.publish(municipio.getTextractQuery(), headers);
+        }
     }
 
     private boolean isEnableToSend(EstabelecimentoEntity estabelecimento, NFSeEntity nfse, UploadEntity uploadEntity) {
@@ -292,17 +313,6 @@ public class TextractHandler {
                     nfse.getDhEmissao().toLocalDate().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay();
         }
         return false;
-    }
-
-    public void handleResultQuery(String notaId, String content) {
-        // TODO
-        NFSeEntity nfSeEntity = nfSeService.findById(Long.valueOf(notaId));
-        nfSeEntity.setValorIrrf(0);
-        nfSeEntity.setValorCofins(0);
-        nfSeEntity.setValorInss(0);
-        nfSeEntity.setValorPis(0);
-        nfSeEntity.setValorCsll(0);
-        nfSeService.saveNFSe(nfSeEntity);
     }
 
     private int getLastDayOfMonth(LocalDateTime localDateTime) {
