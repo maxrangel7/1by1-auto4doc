@@ -19,9 +19,11 @@ public class City3515004Dictionary {
     public static final String CSLL = "vlr csll retido (r$)";
     public static final String SERVICO = "codigo servico";
     public static final String VALOR_TOTAL_DEDUCOES = "vlr deducoes (r$)";
+    public static final String BASE_CALCULO = "base de calculo";
     public static final String ALIQUOTA_ISSQN = "aliquota";
     public static final String VALOR_ISS = "valor do iss (r$)";
     public static final String ISS_RETIDO = "o issqn desta nfs-e sera recolhido";
     public static final String INFORMACOES_COMPLEMENTARES = "informacoes complementares";
+    public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String RPS = "n rps:";
 }
