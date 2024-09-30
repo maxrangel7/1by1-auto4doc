@@ -141,6 +141,10 @@ public class City1100205Handler implements CityHandler{
                     nfse.setValorServico(convertValueToDouble(content.get(i + 6)));
                     indexVisited.add(i + 6);
                     continue;
+                } if (content.get(i + 9).contains("(R$)")) {
+                    nfse.setValorServico(convertValueToDouble(content.get(i + 10)));
+                    indexVisited.add(i + 10);
+                    continue;
                 }
                 nfse.setValorServico(convertValueToDouble(content.get(i + 9)));
                 indexVisited.add(i + 9);
@@ -151,6 +155,10 @@ public class City1100205Handler implements CityHandler{
                 if (TextSimilarityComparator.findSimilarity(City1100205Dictionary.DESCONTO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) {
                     nfse.setValorDeducao(convertValueToDouble(content.get(i + 6)));
                     indexVisited.add(i + 6);
+                    continue;
+                } else if (content.get(i + 8).contains("(R$)")) {
+                    nfse.setValorDeducao(convertValueToDouble(content.get(i + 10)));
+                    indexVisited.add(i + 10);
                     continue;
                 }
                 nfse.setValorDeducao(convertValueToDouble(content.get(i + 9)));
