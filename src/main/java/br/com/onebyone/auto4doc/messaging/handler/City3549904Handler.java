@@ -118,8 +118,25 @@ public class City3549904Handler implements CityHandler {
                     }
 
                     if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        prestador.setNome(content.get(line + 1));
-                        indexVisited.add(line + 1);
+                        if (content.get(line + 1).length() > 5) {
+                            if (!content.get(line + 2).contains("E-mail:") && !content.get(line + 2).contains("Endereço:")) {
+                                prestador.setNome(content.get(line + 1) + " " + content.get(line + 2));
+                                indexVisited.add(line + 1);
+                                indexVisited.add(line + 2);
+                            } else {
+                                prestador.setNome(content.get(line + 1));
+                                indexVisited.add(line + 1);
+                            }
+                        } else {
+                            if (!content.get(line + 3).contains("E-mail") || !content.get(line + 3).contains("Endereço")) {
+                                prestador.setNome(content.get(line + 2) + " " + content.get(line + 3));
+                                indexVisited.add(line + 2);
+                                indexVisited.add(line + 3);
+                            } else {
+                                prestador.setNome(content.get(line + 2));
+                                indexVisited.add(line + 2);
+                            }
+                        }
                     }
                     indexVisited.add(line);
 
