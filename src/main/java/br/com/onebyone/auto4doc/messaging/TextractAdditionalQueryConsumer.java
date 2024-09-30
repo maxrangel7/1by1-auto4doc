@@ -11,17 +11,17 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 public class TextractAdditionalQueryConsumer {
-    private final TextractHandler textractHandler;
+    private final TextractAdditionalQueryHandler textractAdditionalQueryHandler;
 
-    public TextractAdditionalQueryConsumer(TextractHandler textractHandler) {
-        this.textractHandler = textractHandler;
+    public TextractAdditionalQueryConsumer(TextractAdditionalQueryHandler textractAdditionalQueryHandler) {
+        this.textractAdditionalQueryHandler = textractAdditionalQueryHandler;
     }
 
     @SqsListener(value = "${auto4doc.queue.consulta.saida}", deletionPolicy = SqsMessageDeletionPolicy.ON_SUCCESS)
-    public void updateNFSeFromSQS(@Payload JsonNode json, @Header(name = "processId") String processId) {
-        log.info("Resultado da consulta - processo {}", processId);
+    public void updateNFSeFromSQS(@Payload JsonNode json, @Header(name = "nfse_id") String nfseId) {
+        log.info("Resultado da consulta - nota {}", nfseId);
         if (!json.isEmpty()) {
-            textractHandler.handleResultQuery(processId, json.get("content").asText());
+            textractAdditionalQueryHandler.handleResultQuery(nfseId, json.get("content").asText());
         }
     }
 }
