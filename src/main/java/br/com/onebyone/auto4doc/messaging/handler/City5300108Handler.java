@@ -50,8 +50,6 @@ public class City5300108Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City5300108Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5300108Dictionary.PRESTADOR_SERVICOS)) {
                 nfse.setNumeroNota(content.get(i - 1));
-                prestador.setNome(content.get(i + 3));
-
                 int numberOfLines = i + 15;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String normalizeString = normalizeString(content.get(line));
@@ -64,7 +62,6 @@ public class City5300108Handler implements CityHandler {
                                 nfse.setDhEmissao(LocalDate.parse(content.get(index), dateFormat).atStartOfDay());
                                 break;
                             }
-
                         }
                     } else if (TextSimilarityComparator.findSimilarity(City5300108Dictionary.CODIGO_VERIFICACAO, normalizeString) > THRESHOLD_COMPARISON) {
                        int totalLines = line + 4;
@@ -87,7 +84,20 @@ public class City5300108Handler implements CityHandler {
                         prestador.setId(cpfCnpj);
                         nfse.setPrestador(cpfCnpj);
                     }
-                        indexVisited.add(line);
+                    indexVisited.add(line);
+                }
+
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    String lineContent = content.get(line);
+                    while (!(normalizeString(content.get(line)).startsWith(City5300108Dictionary.DATA_HORA_EMISSAO))) {
+                        if (lineContent.matches("[A-Z ]+")) {
+                            prestador.setNome(content.get(line));
+                            break;
+                        }
+                        line++;
+                        lineContent = content.get(line);
+                    }
+                    indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome())
                             && StringUtils.hasLength(prestador.getId())
                             && nfse.getDhEmissao() != null
