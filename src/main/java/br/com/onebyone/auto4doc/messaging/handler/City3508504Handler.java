@@ -99,7 +99,7 @@ public class City3508504Handler implements CityHandler{
                         nfse.setPrestador(cpfCnpj);
                         indexVisited.add(line + 1);
                     } else if (lineContent.startsWith(City3508504Dictionary.RAZAO_SOCIAL)) {
-                         String[] strings = content.get(line).split("Social");
+                         String[] strings = content.get(line).split("Social:");
                          prestador.setNome(strings[1]);
                          indexVisited.add(line);
                      }
