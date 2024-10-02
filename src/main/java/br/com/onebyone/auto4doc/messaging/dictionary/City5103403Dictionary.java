@@ -5,7 +5,7 @@ public class City5103403Dictionary {
     public static final String NUMERO_NOTA = "numero da nota fiscal";
     public static final String RPS = "numero do rps";
     public static final String RPS_SERIE = "serie do rps";
-    public static final String DATA_HORA_EMISSAO = "data competencia/emissao";
+    public static final String DATA_HORA_EMISSAO = "data de competencia";
     public static final String CODIGO_VERIFICACAO = "cod autenticidade";
     public static final String PRESTADOR_SERVICOS = "dados prestador servicos";
     public static final String PRESTADOR_CPF_CNPJ = "cpf/cnpj";
