@@ -1,8 +1,10 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioPorEmpresaEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.db.repository.UsuarioPorEmpresaFilter;
 import br.com.onebyone.auto4doc.exception.UsuarioException;
 import br.com.onebyone.auto4doc.model.UsuarioAlteraSenhaDTO;
 import br.com.onebyone.auto4doc.model.UsuarioDTO;
@@ -320,6 +322,28 @@ public class UsuarioController {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(response);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(UNEXPECTED_ERROR)
+                    .build();
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(response);
+        }
+    }
+
+    @ApiOperation(value = "Pesquisa de usuarios")
+    @GetMapping("/search")
+    public ResponseEntity<ResponseDTO> search(UsuarioPorEmpresaFilter usuarioPorEmpresaFilter, Pageable pageable) {
+        try {
+            Page<UsuarioPorEmpresaEntity> usuarios = usuarioService.search(usuarioPorEmpresaFilter, pageable);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(usuarios)
+                    .build();
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
             log.error(e.getMessage());
             ResponseDTO response = ResponseDTO.builder()

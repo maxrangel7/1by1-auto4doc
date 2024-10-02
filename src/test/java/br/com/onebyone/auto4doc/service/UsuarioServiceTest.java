@@ -3,6 +3,7 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.repository.UsuarioEmpresaEstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.UsuarioPermissaoRepository;
+import br.com.onebyone.auto4doc.db.repository.UsuarioPorEmpresaRepository;
 import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ class UsuarioServiceTest {
     final UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository = mock(UsuarioEmpresaEstabelecimentoRepository.class);
     final UsuarioPermissaoRepository usuarioPermissaoRepository = mock(UsuarioPermissaoRepository.class);
     final UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
+    final UsuarioPorEmpresaRepository usuarioPorEmpresaRepository = mock(UsuarioPorEmpresaRepository.class);
     final EmailSenderService emailSenderService = mock(EmailSenderService.class);
 
     @Test
@@ -23,7 +25,7 @@ class UsuarioServiceTest {
         UsuarioEntity stub = new UsuarioEntity();
         stub.setEmail(email);
         when(usuarioRepository.findByEmail(email)).thenReturn(Optional.of(stub));
-        UsuarioService usuarioService = new UsuarioService(usuarioEmpresaEstabelecimentoRepository, usuarioPermissaoRepository, usuarioRepository, emailSenderService);
+        UsuarioService usuarioService = new UsuarioService(usuarioEmpresaEstabelecimentoRepository, usuarioPermissaoRepository, usuarioRepository, usuarioPorEmpresaRepository, emailSenderService);
         usuarioService.resetPassword(email);
         Assertions.assertTrue(stub.isPrimeiroAcesso());
         verify(usuarioRepository).save(any());
@@ -34,7 +36,7 @@ class UsuarioServiceTest {
     void resetPasswordFailure() {
         final String email = "teste@1by1.com.br";
         when(usuarioRepository.findByEmail(email)).thenReturn(Optional.empty());
-        UsuarioService usuarioService = new UsuarioService(usuarioEmpresaEstabelecimentoRepository, usuarioPermissaoRepository, usuarioRepository, emailSenderService);
+        UsuarioService usuarioService = new UsuarioService(usuarioEmpresaEstabelecimentoRepository, usuarioPermissaoRepository, usuarioRepository, usuarioPorEmpresaRepository, emailSenderService);
         Assertions.assertThrows(Exception.class, () -> usuarioService.resetPassword(email));
     }
 }
