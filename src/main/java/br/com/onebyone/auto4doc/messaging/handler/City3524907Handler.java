@@ -132,7 +132,6 @@ public class City3524907Handler implements CityHandler{
                     }
 
                     discriminacao.append(content.get(line));
-                    nfse.setValorServico(convertValueToDouble(content.get(i + 9), 4));
                     nfse.setAliqIss(convertValueToDouble(content.get(i + 10).split("x")[1]));
                     discriminacao.append("\n");
                     indexVisited.add(line);
@@ -176,6 +175,11 @@ public class City3524907Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3524907Dictionary.CSLL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3524907Dictionary.CSLL)) {
                 nfse.setValorCsll(convertValueToDouble(content.get(i + 6)));
                 indexVisited.add(i + 6);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City3524907Dictionary.VALOR_SERVICO)) {
+                nfse.setValorServico(convertValueToDouble(normalizedContent.split("=")[1]));
                 continue;
             }
 
