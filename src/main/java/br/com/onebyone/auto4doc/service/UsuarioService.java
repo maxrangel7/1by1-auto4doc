@@ -1,13 +1,8 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.PermissaoEntity;
-import br.com.onebyone.auto4doc.db.entity.UsuarioEmpresaEstabelecimentoEntity;
-import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
-import br.com.onebyone.auto4doc.db.entity.UsuarioPermissaoEntity;
+import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.model.UsuarioPermissaoId;
-import br.com.onebyone.auto4doc.db.repository.UsuarioEmpresaEstabelecimentoRepository;
-import br.com.onebyone.auto4doc.db.repository.UsuarioPermissaoRepository;
-import br.com.onebyone.auto4doc.db.repository.UsuarioRepository;
+import br.com.onebyone.auto4doc.db.repository.*;
 import br.com.onebyone.auto4doc.exception.UsuarioException;
 import br.com.onebyone.auto4doc.model.EstabelecimentoDTO;
 import br.com.onebyone.auto4doc.model.UsuarioDTO;
@@ -37,16 +32,18 @@ public class UsuarioService {
     private final UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository;
     private final UsuarioPermissaoRepository usuarioPermissaoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final UsuarioPorEmpresaRepository usuarioPorEmpresaRepository;
     private final EmailSenderService emailSenderService;
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
     UsuarioService(UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository,
                    UsuarioPermissaoRepository usuarioPermissaoRepository,
-                   UsuarioRepository usuarioRepository,
+                   UsuarioRepository usuarioRepository, UsuarioPorEmpresaRepository usuarioPorEmpresaRepository,
                    EmailSenderService emailSenderService) {
         this.usuarioEmpresaEstabelecimentoRepository = usuarioEmpresaEstabelecimentoRepository;
         this.usuarioPermissaoRepository = usuarioPermissaoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.usuarioPorEmpresaRepository = usuarioPorEmpresaRepository;
         this.emailSenderService = emailSenderService;
     }
 
@@ -270,4 +267,9 @@ public class UsuarioService {
     private String encriptPassword(String password) {
         return new BCryptPasswordEncoder().encode(password);
     }
+
+    public Page<UsuarioPorEmpresaEntity> search(UsuarioPorEmpresaFilter usuarioPorEmpresaFilter, Pageable pageable) {
+        return usuarioPorEmpresaRepository.search(usuarioPorEmpresaFilter, pageable);
+    }
+
 }
