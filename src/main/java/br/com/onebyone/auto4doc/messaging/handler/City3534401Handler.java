@@ -103,7 +103,14 @@ public class City3534401Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3534401Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3534401Dictionary.CODIGO_SERVICO)) {
-                String servico = content.get(i + 1).split("-")[0];
+                if (content.get(i + 1).contains("-")) {
+                    String servico = content.get(i + 1).split("-")[0];
+                    nfse.setServico(servico);
+                    nfse.setServicoLC116(servico);
+                    indexVisited.add(i + 1);
+                    continue;
+                }
+                String servico = content.get(i + 1).replaceAll("[^0-9.]", "");
                 nfse.setServico(servico);
                 nfse.setServicoLC116(servico);
                 indexVisited.add(i + 1);
