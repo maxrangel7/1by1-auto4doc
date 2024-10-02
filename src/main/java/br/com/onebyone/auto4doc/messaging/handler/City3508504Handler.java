@@ -89,19 +89,29 @@ public class City3508504Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3508504Dictionary.PRESTADOR_SERVICOS)) {
-                int numberOfLines = i + 13;
+                int numberOfLines = i + 10;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = normalizeString(content.get(line));
-                     if (TextSimilarityComparator.findSimilarity(City3508504Dictionary.CPF_CNPJ_PRESTADOR, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
+                     if (lineContent.startsWith(City3508504Dictionary.CPF_CNPJ_PRESTADOR)) {
                         String cpfCnpj = content.get(line + 1).replaceAll("[^0-9]", "");
                         if (!StringUtils.hasLength(cpfCnpj)) cpfCnpj = content.get(line + 2).replaceAll("[^0-9]", "");
+                        if (lineContent.contains(":")) {
+                            if (content.get(line).split(":")[1].length() > 1) {
+                                cpfCnpj = content.get(line).replaceAll("[^0-9]", "");
+                            }
+                        }
                         prestador.setId(cpfCnpj);
                         nfse.setPrestador(cpfCnpj);
-                        indexVisited.add(line + 1);
                     } else if (lineContent.startsWith(City3508504Dictionary.RAZAO_SOCIAL)) {
-                         String[] strings = content.get(line).split("Social:");
-                         prestador.setNome(strings[1]);
-                         indexVisited.add(line);
+                         if (lineContent.contains(":")) {
+                             String[] strings = content.get(line).split("Social:");
+                             prestador.setNome(strings[1]);
+                             indexVisited.add(line);
+                         } else {
+                             String[] strings = content.get(line).split("Social");
+                             prestador.setNome(strings[1]);
+                             indexVisited.add(line);
+                         }
                      }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
