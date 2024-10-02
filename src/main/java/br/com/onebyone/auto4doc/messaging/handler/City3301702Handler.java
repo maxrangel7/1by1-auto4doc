@@ -50,9 +50,9 @@ public class City3301702Handler implements CityHandler{
                     String lineContent = normalizeString(content.get(line));
                     if (TextSimilarityComparator.findSimilarity(City3301702Dictionary.DATA_HORA_EMISSAO, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         nfse.setDhEmissao(LocalDateTime.parse(content.get(line + 1), dateFormat));
-                        prestador.setNome(content.get(line + 4));
+                        prestador.setNome(content.get(line + 2));
                         indexVisited.add(line + 1);
-                        indexVisited.add(line + 4);
+                        indexVisited.add(line + 2);
                     } else if (TextSimilarityComparator.findSimilarity(City3301702Dictionary.CODIGO_VERIFICACAO, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         while (!(lineContent.startsWith(City3301702Dictionary.CPF_CNPJ_PRESTADOR))) {
                             if (lineContent.matches("[A-Za-z0-9]{9}")) {

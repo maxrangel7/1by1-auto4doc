@@ -12,7 +12,7 @@ public class City4105805Dictionary {
     public static final String CODIGO_SERVICO = "servico";
     public static final String ALIQUOTA_ISS = "aliquota";
     public static final String VALOR_ISS = "valor iss";
-    public static final String VALOR_SERVICO = "valor servico";
+    public static final String VALOR_SERVICO = "incondic.";
     public static final String DESCRICAO_SERVICOS = "descricao do servico:";
     public static final String DESCRICAO_SERVICOS_LIMITE = "valor total";
     public static final String VALOR_TOTAL_DEDUCOES = "deducao";
