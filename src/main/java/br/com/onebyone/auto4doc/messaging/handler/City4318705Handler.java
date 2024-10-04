@@ -170,15 +170,31 @@ public class City4318705Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City4318705Dictionary.ALIQUOTA_ISSQN, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4318705Dictionary.ALIQUOTA_ISSQN)) {
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 7).split("(x)")[1], 2));
-                indexVisited.add(i + 7);
-                continue;
+                String aliquota = content.get(i + 6);
+                if (aliquota.contains("(x)")) {
+                    aliquota = aliquota.split("(x)")[1];
+                    nfse.setAliqIss(convertValueToDouble(aliquota, 2));
+                    indexVisited.add(i + 6);
+                    continue;
+                } else {
+                    aliquota = content.get(i + 7).split("(x)")[1];
+                    nfse.setAliqIss(convertValueToDouble(aliquota, 2));
+                    indexVisited.add(i + 7);
+                    continue;
+                }
+
             }
 
             if (TextSimilarityComparator.findSimilarity(City4318705Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4318705Dictionary.VALOR_ISS)) {
-                String valorISS = content.get(i + 7).replaceAll("[^0-9,]", "");
+                if (content.get(i + 2).equals("(-)")) {
+                    String valorISS = content.get(i + 7).replaceAll("[^0-9,]", "");
+                    nfse.setValorIss(convertValueToDouble(valorISS));
+                    indexVisited.add(i + 7);
+                    continue;
+                }
+                String valorISS = content.get(i + 6).replaceAll("[^0-9,]", "");
                 nfse.setValorIss(convertValueToDouble(valorISS));
-                indexVisited.add(i + 7);
+                indexVisited.add(i + 6);
                 continue;
             }
 
