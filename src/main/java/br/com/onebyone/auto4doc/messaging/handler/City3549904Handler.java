@@ -15,6 +15,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalizeString;
@@ -99,50 +101,43 @@ public class City3549904Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549904Dictionary.PRESTADOR_SERVICOS)) {
-                int numberOfLines = i + 15;
-                for (int line = i + 1; line <= numberOfLines; line++) {
-                    /*
-                    if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.CPF_CNPJ, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String documentValue = content.get(line + 2).replaceAll("[^0-9]", "");
-                        prestador.setId(documentValue);
-                        nfse.setPrestador(documentValue);
-                        indexVisited.add(line + 2);
-                    }
-                     */
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (!(TextSimilarityComparator.findSimilarity(City3549904Dictionary.TOMADOR_SERVICOS, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
+                    // Extract cnpj
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            prestador.setId(cnpj);
+                            nfse.setPrestador(cnpj);
 
-                    // Usa regex para identificar o CNPJ
-                    if (content.get(line).matches("([0-9]{2}[\\\\.][0-9]{3}[\\\\.][0-9]{3}[\\\\/][0-9]{4}-?[0-9]{2})")) {
-                        String estabelecimentoId = content.get(line).replaceAll("[^0-9]", "");
-                        prestador.setId(estabelecimentoId);
-                        nfse.setPrestador(estabelecimentoId);
-                    }
-
-                    if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        if (content.get(line + 1).length() > 5) {
-                            if (!content.get(line + 2).contains("E-mail:") && !content.get(line + 2).contains("Endereço:")) {
-                                prestador.setNome(content.get(line + 1) + " " + content.get(line + 2));
-                                indexVisited.add(line + 1);
-                                indexVisited.add(line + 2);
-                            } else {
-                                prestador.setNome(content.get(line + 1));
-                                indexVisited.add(line + 1);
-                            }
-                        } else {
-                            if (!content.get(line + 3).contains("E-mail") || !content.get(line + 3).contains("Endereço")) {
-                                prestador.setNome(content.get(line + 2) + " " + content.get(line + 3));
-                                indexVisited.add(line + 2);
-                                indexVisited.add(line + 3);
-                            } else {
-                                prestador.setNome(content.get(line + 2));
-                                indexVisited.add(line + 2);
-                            }
+                            cnpjExtracted = true;
                         }
                     }
-                    indexVisited.add(line);
 
+                    // Extract nome/razao social
+                    // Nota com logo do prestador dificulta extrair o nome usando City3549904Dictionary.RAZAO_SOCIAL
+                    // Alternativa: City3549904Dictionary.PRESTADOR_EMAIL
+                    if (normalizeString(content.get(line)).contains(City3549904Dictionary.PRESTADOR_EMAIL)) {
+                        String nome;
+                        Pattern p = Pattern.compile("(.*?) E-mail");
+                        Matcher m = p.matcher(content.get(line));
+                        if(m.find()) {
+                            nome = m.group(1).stripLeading();
+                        } else {
+                            nome = content.get(line - 1);
+                        }
+                        prestador.setNome(nome);
+                        indexVisited.add(line);
+
+                    }
+                    indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
                         break;
                     }
+
+                    line++;
                 }
                 continue;
             }

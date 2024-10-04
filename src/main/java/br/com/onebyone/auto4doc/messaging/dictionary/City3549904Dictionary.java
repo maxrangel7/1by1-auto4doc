@@ -24,4 +24,5 @@ public class City3549904Dictionary {
     public static final String INSS = "inss (r$)";
     public static final String CSLL = "csll (r$)";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido (r$)";
+    public static final String PRESTADOR_EMAIL = "e-mail";
 }
