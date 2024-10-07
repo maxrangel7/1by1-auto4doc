@@ -53,7 +53,7 @@ public class City5300108Handler implements CityHandler {
                 int numberOfLines = i + 15;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String normalizeString = normalizeString(content.get(line));
-                   if (TextSimilarityComparator.findSimilarity(City5300108Dictionary.DATA_HORA_EMISSAO, normalizeString) > THRESHOLD_COMPARISON) {
+                   if (normalizeString.startsWith(City5300108Dictionary.DATA_HORA_EMISSAO)) {
                         int totalLines = line + 4;
                         for (int index = line + 1; index <= totalLines; index++) {
                             DateValidatorUsingDateTimeFormatter validatorUsingDateTimeFormatter =
