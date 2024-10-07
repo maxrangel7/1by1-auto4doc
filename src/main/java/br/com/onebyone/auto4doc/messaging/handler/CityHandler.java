@@ -7,6 +7,8 @@ import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalizeString;
 
@@ -16,6 +18,18 @@ public interface CityHandler {
     boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento);
 
     void setCity(NFSeEntity nfse);
+
+    default  String getCnpj(String text) {
+        String result = null;
+
+        Pattern p = Pattern.compile("([0-9]{2}[\\\\.][0-9]{3}[\\\\.][0-9]{3}[\\\\/][0-9]{4}-?[0-9]{2})");
+        Matcher m = p.matcher(text);
+        if(m.find()) {
+            result = m.group(1).replaceAll("\\s+","");
+        }
+
+        return result;
+    }
 
     default OrdemCompra getOrdemCompra(String text){
         OrdemCompra ordemCompra = null;
