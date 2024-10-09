@@ -67,11 +67,21 @@ public class City4314902Handler implements CityHandler{
                 prestador.setNome(content.get(i + 5));
                 indexVisited.add(i + 5);
 
-                String prestadorId = content.get(i + 6).split(":")[1].replaceAll("[^0-9]", "");
-                prestador.setId(prestadorId);
-                nfse.setPrestador(prestadorId);
-                indexVisited.add(i + 6);
-                continue;
+                String prestadorId = content.get(i + 6).replaceAll("[^0-9]", "");
+                if (prestadorId.length() == 14) {
+                    prestador.setId(prestadorId);
+                    nfse.setPrestador(prestadorId);
+                    indexVisited.add(i + 6);
+                    continue;
+                } else {
+                    prestadorId = content.get(i + 7).split(":")[1].replaceAll("[^0-9]", "");
+                    prestador.setId(prestadorId);
+                    nfse.setPrestador(prestadorId);
+                    indexVisited.add(i + 7);
+                    continue;
+                }
+
+
             }
 
             if (normalizedContent.startsWith(City4314902Dictionary.NUMERO_NOTA)) {
