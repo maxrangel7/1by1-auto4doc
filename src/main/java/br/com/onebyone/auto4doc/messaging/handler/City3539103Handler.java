@@ -98,15 +98,25 @@ public class City3539103Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3539103Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3539103Dictionary.PRESTADOR_SERVICOS)) {
                 int line = i + 1;
+                boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(City3539103Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String normalizedString = normalizeString(content.get(line));
-                    if (normalizedString.startsWith(City3539103Dictionary.CPF_CNPJ)) {
-                        String cpfCnpj = content.get(line).split(":")[1].replaceAll("[^0-9]", "");
-                        prestador.setId(cpfCnpj);
-                        nfse.setPrestador(cpfCnpj);
-                    } else if (normalizedString.startsWith(City3539103Dictionary.RAZAO_SOCIAL)) {
+
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            prestador.setId(cnpj);
+                            nfse.setPrestador(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
+                    if (normalizedString.startsWith(City3539103Dictionary.RAZAO_SOCIAL)) {
                         prestador.setNome(content.get(line).split(":")[1]);
                     }
+
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
                         break;
@@ -118,6 +128,7 @@ public class City3539103Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3539103Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3539103Dictionary.TOMADOR_SERVICOS)) {
                 int line = i + 1;
+                boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(City3539103Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON || line >= content.size()) {
                     String normalizedString = normalizeString(content.get(line));
                     if (normalizedString.startsWith(City3539103Dictionary.RAZAO_SOCIAL)) {
@@ -128,17 +139,19 @@ public class City3539103Handler implements CityHandler {
                             estabelecimento.setNome(content.get(line + 1));
                         }
 
-                    } else if (normalizedString.startsWith(City3539103Dictionary.CPF_CNPJ)) {
-                        if (content.get(line).matches("([0-9]{2}[\\\\.][0-9]{3}[\\\\.][0-9]{3}[\\\\/][0-9]{4}-?[0-9]{2})")) {
-                            String cpfCnpj = content.get(line).split(":")[1].replaceAll("[^0-9]", "");
-                            estabelecimento.setId(cpfCnpj);
-                            nfse.setEstabelecimento(cpfCnpj);
-                        } else if (content.get(line + 1).matches("([0-9]{2}[\\\\.][0-9]{3}[\\\\.][0-9]{3}[\\\\/][0-9]{4}-?[0-9]{2})")){
-                            String cpfCnpj = content.get(line + 1).replaceAll("[^0-9]", "");
-                            estabelecimento.setId(cpfCnpj);
-                            nfse.setEstabelecimento(cpfCnpj);
+                    }
+
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cnpj);
+                            nfse.setEstabelecimento(cnpj);
+
+                            cnpjExtracted = true;
                         }
                     }
+
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
@@ -234,14 +247,11 @@ public class City3539103Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3539103Dictionary.SERVICO)) {
-                if (normalizedContent.contains("-")) {
-                    String codigoServico = normalizedContent.split("-")[0].replaceAll("[^0-9.]", "");
+                String codigoServico = getCodigoServico(normalizedContent);
+                if (codigoServico != null){
                     nfse.setServico(codigoServico);
                     nfse.setServicoLC116(codigoServico);
                 }
-                String codigoServico = normalizedContent.replaceAll("[^0-9.]", "");
-                nfse.setServico(codigoServico);
-                nfse.setServicoLC116(codigoServico);
             }
         }
         return isInvoice;
