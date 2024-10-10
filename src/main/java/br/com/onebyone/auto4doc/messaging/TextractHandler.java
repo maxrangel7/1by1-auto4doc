@@ -192,7 +192,7 @@ public class TextractHandler {
             templateModel.put("codigo_ibge", nfse.getMunicipio() != null ? nfse.getMunicipio().getCodigo() : "Indefinido");
             templateModel.put("erro", e.toString());
             templateModel.put("id_upload", uploadEntity.getId());
-            sendEmail("suporte@1by1.com.br",
+            sendEmail("suporte.rec4doc@1by1.com.br",
                     "Auto4DOC - Erro no processamento do arquivo pdf",
                     "suporte-erro-processamento",
                     templateModel);
@@ -255,7 +255,7 @@ public class TextractHandler {
             templateModel.put("municipio", nfse.getMunicipio().getNome());
             templateModel.put("uf", nfse.getMunicipio().getUf());
             templateModel.put("codigo_ibge", nfse.getMunicipio().getCodigo());
-            sendEmail("suporte@1by1.com.br",
+            sendEmail("suporte.rec4doc@1by1.com.br",
                     "Auto4Doc - Prefeitura não habilitada",
                     "prefeitura-nao-habilitada",
                     templateModel);
