@@ -4,8 +4,6 @@ public class City4314902Dictionary {
     public static final String NOTA_FISCAL_SERVICOS = "nfs-e nota fiscal de servicos eletronica";
     public static final String DATA_HORA_EMISSAO = "emitida em:";
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao:";
-    public static final String NUMERO_NOTA = "n: :";
-    public static final String NUMERO_NOTA_2 = "n:";
     public static final String CPF_CNPJ = "cpf/cnpj:";
     public static final String TOMADOR_SERVICOS = "tomador do(s) servico(s)";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao do(s) servico(s)";
