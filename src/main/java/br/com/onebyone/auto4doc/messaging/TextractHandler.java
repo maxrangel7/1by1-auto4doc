@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.regex.Pattern;
 
 import static br.com.onebyone.auto4doc.messaging.handler.NFSeHandler.handleInvoiceInformation;
 
@@ -88,6 +89,24 @@ public class TextractHandler {
             uploadService.saveUploadData(uploadEntity);
             return;
         }
+
+        // Check nfse data
+        String comment = checkNfseData(nfse);
+        if (comment != null) {
+            log.error("Erro no leitor - documento: {} / id: {}", nfse.getUpload().getNomeArquivo(),nfse.getUpload().getId());
+
+            Map<String, Object> templateModel = new HashMap<>();
+            templateModel.put("municipio", nfse.getMunicipio() != null ? nfse.getMunicipio().getNome() : "Indefinido");
+            templateModel.put("uf", nfse.getMunicipio() != null ? nfse.getMunicipio().getUf() : "Indefinido");
+            templateModel.put("codigo_ibge", nfse.getMunicipio() != null ? nfse.getMunicipio().getCodigo() : "Indefinido");
+            templateModel.put("upload_file", uploadEntity.getNomeArquivo());
+            templateModel.put("upload_id", uploadEntity.getId());
+            templateModel.put("erro", comment);
+            sendEmail(templateModel);
+
+            return;
+        }
+
         log.info(nfse.toString());
         log.info(prestador.toString());
         log.info(estabelecimento.toString());
@@ -191,11 +210,9 @@ public class TextractHandler {
             templateModel.put("uf", nfse.getMunicipio() != null ? nfse.getMunicipio().getUf() : "Indefinido");
             templateModel.put("codigo_ibge", nfse.getMunicipio() != null ? nfse.getMunicipio().getCodigo() : "Indefinido");
             templateModel.put("erro", e.toString());
-            templateModel.put("id_upload", uploadEntity.getId());
-            sendEmail("suporte.rec4doc@1by1.com.br",
-                    "Auto4DOC - Erro no processamento do arquivo pdf",
-                    "suporte-erro-processamento",
-                    templateModel);
+            templateModel.put("upload_id", uploadEntity.getId());
+            templateModel.put("upload_file", uploadEntity.getNomeArquivo());
+            sendEmail(templateModel);
 
             uploadEntity.setSituacao(UploadStatus.PROCESSING);
             uploadEntity.setRazaoSocial(null);
@@ -255,10 +272,7 @@ public class TextractHandler {
             templateModel.put("municipio", nfse.getMunicipio().getNome());
             templateModel.put("uf", nfse.getMunicipio().getUf());
             templateModel.put("codigo_ibge", nfse.getMunicipio().getCodigo());
-            sendEmail("suporte.rec4doc@1by1.com.br",
-                    "Auto4Doc - Prefeitura não habilitada",
-                    "prefeitura-nao-habilitada",
-                    templateModel);
+            sendEmail(templateModel);
 
             MensagemEntity mensagem = mensagemService.get("004");
 
@@ -352,13 +366,93 @@ public class TextractHandler {
         return mensagem;
     }
 
-    private void sendEmail(String mailTo, String subject, String template, Map<String, Object> templateModel){
+    private void sendEmail(Map<String, Object> templateModel){
         try {
-            emailSenderService.sendMessageUsingThymeleafTemplate(mailTo, subject, template, templateModel);
+            emailSenderService.sendMessageUsingThymeleafTemplate(
+                    "suporte.rec4doc@1by1.com.br",
+                    "Auto4DOC - Erro no processamento do arquivo pdf",
+                    "suporte-erro-processamento",
+                    templateModel);
         } catch (MessagingException e) {
             log.error(e.toString());
             throw new RuntimeException(e);
         }
     }
 
+    private String checkNfseData(NFSeEntity nfSe) {
+        Pattern pattern;
+
+        StringBuilder comment = new StringBuilder();
+
+        //Check codigo verificação
+        if (nfSe.getCodigoVerificacao() == null || nfSe.getCodigoVerificacao().isEmpty()) {
+            comment.append("Código verificação - Erro na leitura: nulo; ");
+        }
+
+        //Check number
+        if (nfSe.getNumeroNota() == null || nfSe.getNumeroNota().isEmpty()) {
+            comment.append("Numero - Erro na leitura: nulo; ");
+        } else {
+            pattern = Pattern.compile("^[0-9]([0-9/]{1,14}$)");
+            if (!pattern.matcher(nfSe.getNumeroNota()).matches()) {
+                comment.append("Numero - Erro na leitura: ").append(nfSe.getNumeroNota()).append("; ");
+            }
+        }
+
+        //Check cnpj prestador
+        if (nfSe.getPrestador() == null || nfSe.getPrestador().isEmpty()) {
+            comment.append("CNPJ prestador - Erro na leitura: nulo; ");
+        } else {
+            pattern = Pattern.compile("([0-9]{14}$)");
+            if (!pattern.matcher(nfSe.getPrestador()).matches()) {
+                comment.append("CNPJ prestador - Erro na leitura: ").append(nfSe.getPrestador()).append("; ");
+            }
+        }
+
+        //Check cnpj tomador
+        if (nfSe.getEstabelecimento() == null || nfSe.getEstabelecimento().isEmpty()) {
+            comment.append("CNPJ tomador - Erro na leitura: nulo; ");
+        } else {
+            pattern = Pattern.compile("([0-9]{14}$)");
+            if (!pattern.matcher(nfSe.getEstabelecimento()).matches()) {
+                comment.append("CNPJ tomador - Erro na leitura: ").append(nfSe.getEstabelecimento()).append("; ");
+            }
+        }
+
+        //Check data emissao
+        if (nfSe.getDhEmissao() == null) {
+            comment.append("Data emissão - Erro na leitura: nulo; ");
+        }
+
+        //Check codigo serviço
+        if (nfSe.getServico() == null || nfSe.getServico().isEmpty()) {
+            comment.append("Código serviço - Erro na leitura: nulo; ");
+        } else {
+            pattern = Pattern.compile("([0-9]{2}[.][0-9]{2}|[0-9][.][0-9]{2}|[0-9]{3,15})");
+            if (!pattern.matcher(nfSe.getServico()).matches()) {
+                comment.append("Código serviço - Erro na leitura: ").append(nfSe.getServico()).append("; ");
+            }
+        }
+
+        //Check valor iss
+        if (nfSe.getAliqIss() > 0) {
+            if (nfSe.getValorIss() == 0) {
+                comment.append("Valor de ISS - Erro na leitura: valor R$ 0.00 e alíquota ").append(nfSe.getAliqIss()).append("%; ");
+            }
+        }
+
+        //Check aliquota iss
+        if (nfSe.getValorIss() > 0) {
+            if (nfSe.getAliqIss() == 0) {
+                comment.append("Alíquota de ISS - Erro na leitura: alíquota 0.00% e valor ISS R$").append(nfSe.getValorIss()).append("; ");
+            }
+        }
+
+        //Check valor nota
+        if (nfSe.getValorNota() == 0) {
+            comment.append("Valor da nota - Erro na leitura: valor R$0.00");
+        }
+
+        return comment.length() > 0 ? comment.toString() : null;
+    }
 }
