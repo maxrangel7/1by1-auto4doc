@@ -3,7 +3,7 @@ package br.com.onebyone.auto4doc.messaging.dictionary;
 public class City4105805Dictionary {
     public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servico eletronica serie nfs-e";
     public static final String NUMERO_NOTA = "numero da nfs-e";
-    public static final String CPF_CNPJ_PRESTADOR = "cnpj:";
+    public static final String CPF_CNPJ_PRESTADOR = "cnpj";
     public static final String DATA_HORA_EMISSAO = "data/hora emissao";
     public static final String CODIGO_VERIFICACAO = "identificador";
     public static final String TOMADOR_SERVICOS = "tomador do servico";
@@ -12,7 +12,8 @@ public class City4105805Dictionary {
     public static final String CODIGO_SERVICO = "servico";
     public static final String ALIQUOTA_ISS = "aliquota";
     public static final String VALOR_ISS = "valor iss";
-    public static final String VALOR_SERVICO = "incondic.";
+    public static final String VALOR_TOTAL = "valor total";
+    public static final String ISS_RETIDO = "issrf";
     public static final String DESCRICAO_SERVICOS = "descricao do servico:";
     public static final String DESCRICAO_SERVICOS_LIMITE = "valor total";
     public static final String VALOR_TOTAL_DEDUCOES = "deducao";

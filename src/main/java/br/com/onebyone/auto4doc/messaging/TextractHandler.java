@@ -434,13 +434,6 @@ public class TextractHandler {
             }
         }
 
-        //Check valor iss
-        if (nfSe.getAliqIss() > 0) {
-            if (nfSe.getValorIss() == 0) {
-                comment.append("Valor de ISS - Erro na leitura: valor R$ 0.00 e alíquota ").append(nfSe.getAliqIss()).append("%; ");
-            }
-        }
-
         //Check aliquota iss
         if (nfSe.getValorIss() > 0) {
             if (nfSe.getAliqIss() == 0) {

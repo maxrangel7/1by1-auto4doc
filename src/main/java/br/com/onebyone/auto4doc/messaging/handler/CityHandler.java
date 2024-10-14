@@ -18,7 +18,10 @@ public interface CityHandler {
     String[] PATTERN_ORDEM_COMPRA = {
             "ordem compra (.*?) ",
             "ordem compra: (.*?) ",
-            "ordem compra:(.*?) "
+            "ordem compra:(.*?) ",
+            "ordem de compra (.*?) ",
+            "ordem de compra: (.*?)+$",
+            "ordem de compra:(.*?) "
     };
 
     String[] PATTERN_ORDEM_COMPRA_LINHA = {
@@ -37,7 +40,7 @@ public interface CityHandler {
         Pattern p = Pattern.compile("([0-9]{2}[\\\\.][0-9]{3}[\\\\.][0-9]{3}[\\\\/][0-9]{4}-?[0-9]{2})");
         Matcher m = p.matcher(text);
         if(m.find()) {
-            result = m.group(1).replaceAll("\\s+","");
+            result = m.group(1).replaceAll("[^0-9]", "");
         }
 
         return result;
@@ -66,7 +69,7 @@ public interface CityHandler {
             Matcher m = p.matcher(normalizedText);
             if(m.find()) {
                 //result = m.group(1).replaceAll("\\s+","");
-                ordemCompra.setNumero(m.group(1).replaceAll("[^a-zA-Z0-9]", ""));
+                ordemCompra.setNumero(m.group(1).replaceAll("[^a-zA-Z]", ""));
             }
         }
 
