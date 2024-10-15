@@ -16,7 +16,6 @@ public class City5107909Dictionary {
     public static final String VALOR_TOTAL_NOTA = "valor total da nfs-e:";
     public static final String CODIGO_SERVICO = "atividade do municipio";
     public static final String ALIQUOTA_ISS = "aliquota";
-    public static final String CODIGO_SERVICO_LC_116 = "item 116/2003";
     public static final String VALOR_SERVICO_NOTA = "valor total dos servicos";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes (material)";
     public static final String VALOR_ISS = "iss devido";

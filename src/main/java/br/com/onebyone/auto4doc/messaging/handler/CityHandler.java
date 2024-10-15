@@ -3,7 +3,6 @@ package br.com.onebyone.auto4doc.messaging.handler;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 
 import java.util.List;
@@ -17,17 +16,20 @@ public interface CityHandler {
 
     String[] PATTERN_ORDEM_COMPRA = {
             "ordem compra (.*?) ",
-            "ordem compra: (.*?) ",
+            "ordem compra (.*?)$",
             "ordem compra:(.*?) ",
+            "ordem compra:(.*?)$",
             "ordem de compra (.*?) ",
-            "ordem de compra: (.*?)+$",
-            "ordem de compra:(.*?) "
+            "ordem de compra (.*?)$",
+            "ordem de compra:(.*?) ",
+            "ordem de compra:(.*?)$"
     };
 
     String[] PATTERN_ORDEM_COMPRA_LINHA = {
             "linha (.*?) ",
-            "linha: (.*?) ",
-            "linha:(.*?) "
+            "linha (.*?)$",
+            "linha:(.*?) ",
+            "linha:(.*?)$"
     };
 
     boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento);
@@ -49,7 +51,7 @@ public interface CityHandler {
     default String getCodigoServico(String text) {
         String result = null;
 
-        Pattern p = Pattern.compile("([0-9]{2}[\\\\.][0-9]{2}|[0-9]{1}[\\\\.][0-9]{2})");
+        Pattern p = Pattern.compile("([0-9]{2}[.][0-9]{2}|[0-9][.][0-9]{2}|[0-9]{3,15})");
         Matcher m = p.matcher(text);
         if(m.find()) {
             result = m.group(1).replaceAll("\\s+","");
@@ -68,8 +70,11 @@ public interface CityHandler {
             Pattern p = Pattern.compile(patternString);
             Matcher m = p.matcher(normalizedText);
             if(m.find()) {
-                //result = m.group(1).replaceAll("\\s+","");
-                ordemCompra.setNumero(m.group(1).replaceAll("[^a-zA-Z]", ""));
+                String s = m.group(1);
+                if (!s.isEmpty()) {
+                    ordemCompra.setNumero(s.replaceAll("\\s+","").replaceAll("\\D", ""));
+                    break;
+                }
             }
         }
 
@@ -80,11 +85,12 @@ public interface CityHandler {
                 Matcher m = p.matcher(normalizedText);
                 if(m.find()) {
                     //result = m.group(1).replaceAll("\\s+","");
-                    ordemCompra.setLinha(m.group(1));
+                    ordemCompra.setLinha(m.group(1).replaceAll("\\s+",""));
+                    break;
                 }
             }
         }
 
-        return ordemCompra.getNumero() == null? null : ordemCompra;
+        return ordemCompra.getNumero() == null || ordemCompra.getNumero().isEmpty()? null : ordemCompra;
     }
 }

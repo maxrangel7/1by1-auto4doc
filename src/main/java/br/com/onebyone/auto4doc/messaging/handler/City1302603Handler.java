@@ -15,6 +15,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalizeString;
@@ -121,10 +122,16 @@ public class City1302603Handler implements CityHandler {
                 continue;
             }
 
+            // Extract DISCRIMINACAO_SERVICOS and SERVICO
             if ((TextSimilarityComparator.findSimilarity(City1302603Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.DISCRIMINACAO_SERVICOS)) {
+                Pattern p = Pattern.compile("(^[0-9]{2}[.][0-9]{2}.*|^[0-9][.][0-9]{2}).*");
+
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(TextSimilarityComparator.findSimilarity(City1302603Dictionary.SERVICO, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
+
+                // Monta a discriminacao ate encontrar a palavra "servico" ou o codigo do servico no formato 99.99 no inicio da linha
+                String codigoServico;
+                while ((!p.matcher(content.get(line)).matches()) && !(normalizeString(content.get(line)).contains(City1302603Dictionary.SERVICO)))  {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
@@ -136,8 +143,22 @@ public class City1302603Handler implements CityHandler {
                     discriminacao.append("\n");
                     indexVisited.add(line);
                     line++;
+
                 }
                 nfse.setDescricao(discriminacao.toString());
+
+                // Extrai o codigo do servico a partir da ultima linha lida do laco anterior
+                while (!(normalizeString(content.get(line)).startsWith(City1302603Dictionary.VALOR_SERVICO)))  {
+                    codigoServico = getCodigoServico(content.get(line));
+
+                    if (codigoServico != null) {
+                        nfse.setServico(codigoServico);
+                        indexVisited.add(line);
+                        break;
+                    }
+                    indexVisited.add(line);
+                    line++;
+                }
                 continue;
             }
 
@@ -207,19 +228,6 @@ public class City1302603Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.RPS)) {
                 continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.SERVICO)) {
-
-                String codigoServico;
-                double d = convertValueToDouble(content.get(i + 1).split("-")[0]);
-                if (d > 0) {
-                    codigoServico = content.get(i + 1).split("-")[0];
-                    indexVisited.add(i + 1);
-                } else {
-                    codigoServico = content.get(i - 1).split("-")[0];
-                }
-                nfse.setServico(codigoServico);
             }
 
             if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.ISS_RETIDO)) {
