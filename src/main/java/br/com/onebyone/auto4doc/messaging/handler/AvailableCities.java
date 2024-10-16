@@ -143,7 +143,8 @@ public enum AvailableCities {
     CAXIAS_DO_SUL("Caxias do Sul", "4305108", "RS", new City4305108Handler()),
     EUSEBIO("Eusébio", "2304285", "CE", new City2304285Handler()),
     VESPASIANO("Vespasiano", "3171204", "MG", null),
-    VARZEA_GRANDE("Várzea Grande", "5108402", "MT", new City5108402Handler());
+    VARZEA_GRANDE("Várzea Grande", "5108402", "MT", new City5108402Handler()),
+    ARACATUBA("Araçatuba", "3502804", "SP", new City3502804Handler());
 
     private final String name;
     private final String cityCode;
