@@ -123,6 +123,14 @@ public class City3502804Handler implements CityHandler {
                 continue;
             }
 
+            if (normalizedContent.startsWith(City3502804Dictionary.SERVICO)) {
+                String codigoServico = getCodigoServico(content.get(i + 8));
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                }
+                continue;
+            }
+
             if (normalizedContent.startsWith(City3502804Dictionary.VALOR_SERVICO)) {
                 nfse.setValorServico(convertValueToDouble(normalizedContent.split("servicos")[1].stripLeading()));
                 continue;
@@ -145,14 +153,6 @@ public class City3502804Handler implements CityHandler {
                     line++;
                 }
                 nfse.setDescricao(discriminacao.toString());
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3502804Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3502804Dictionary.SERVICO)) {
-                String codigoServico = getCodigoServico(content.get(i + 1));
-                if (codigoServico != null){
-                    nfse.setServico(codigoServico);
-                }
                 continue;
             }
 
