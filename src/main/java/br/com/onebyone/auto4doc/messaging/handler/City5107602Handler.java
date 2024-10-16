@@ -4,7 +4,6 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3552502Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City5107602Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -122,15 +121,9 @@ public class City5107602Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City5107602Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5107602Dictionary.CODIGO_SERVICO)) {
-                if (content.get(i + 2).contains("-")) {
-                    nfse.setServico(content.get(i + 2).split("-")[0]);
-                    indexVisited.add(i + 2);
-                    continue;
-                } else {
-                    nfse.setServico(content.get(i + 2).replaceAll("[^0-9.]", ""));
-                    indexVisited.add(i + 2);
-                    continue;
-                }
+                nfse.setServico(getCodigoServico(content.get(i + 3)));
+                indexVisited.add(i + 3);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City5107602Dictionary.ALIQUOTA_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5107602Dictionary.ALIQUOTA_ISS)) {

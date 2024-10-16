@@ -5,7 +5,6 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3152501Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3301702Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -53,14 +52,12 @@ public class City3152501Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3152501Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3152501Dictionary.CODIGO_VERIFICACAO)) {
                 int line = i + 1;
-                String lineContent = content.get(line);
-                while (!(lineContent.startsWith(City3152501Dictionary.NOTA_FISCAL_SERVICOS))) {
-                    if (lineContent.matches(".*[a-zA-Z].*") && lineContent.matches(".*[0-9].*") && lineContent.contains("-")) {
+                while (!(normalizeString(content.get(line)).startsWith(City3152501Dictionary.NOTA_FISCAL_SERVICOS))) {
+                    if (content.get(line).matches("[A-Z0-9]{4}-[A-Z0-9]{4}")) {
                         nfse.setCodigoVerificacao(content.get(line));
                         break;
                     }
                     line++;
-                    lineContent = normalizeString(content.get(line));
                 }
                 continue;
             }

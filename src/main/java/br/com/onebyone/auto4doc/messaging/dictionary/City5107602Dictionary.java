@@ -13,7 +13,7 @@ public class City5107602Dictionary {
     public static final String TOMADOR_SERVICOS = "dados do tomador dos servicos";
     public static final String CPF_CNPJ_TOMADOR = "cpf/cnpj";
     public static final String ENDERECO = "endereco";
-    public static final String CODIGO_SERVICO = "atividade economica municipal";
+    public static final String CODIGO_SERVICO = "servicos prestados";
     public static final String ALIQUOTA_ISS = "aliquota";
     public static final String DESCRICAO_SERVICOS = "descricao do servico";
     public static final String CODIGO_SERVICO_LC_116 = "item da lc 116";

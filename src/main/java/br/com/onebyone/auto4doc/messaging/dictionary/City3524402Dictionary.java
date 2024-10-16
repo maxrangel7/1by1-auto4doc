@@ -4,14 +4,14 @@ public class City3524402Dictionary {
     public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servicos eletronica nfs-e";
     public static final String NUMERO_NOTA = "numero da nota";
     public static final String DATA_EMISSAO = "data de emissao";
-    public static final String CODIGO_VERIFICACAO = "codigo de verificacao *";
+    public static final String CODIGO_VERIFICACAO = "codigo verificacao";
     public static final String SERIE_NOTA = "serie";
     public static final String PRESTADOR_SERVICOS = "prestador de servicos";
     public static final String CPF_CNPJ = "cpf/cnpj:";
     public static final String RAZAO_SOCIAL = "nome/razao social:";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String CODIGO_SERVICO = "item da lista de servico do municipio";
-    public static final String CODIGO_SERVICO_LC_116 = "lista de servicos anexa a lei complementar n 116, de 31 de julho de 2003";
+    public static final String CODIGO_SERVICO_LC_116 = "lista de servicos";
     public static final String DESCRICAO_SERVICOS = "descricao dos servicos";
     public static final String VALOR_SERVICO = "valor do servico";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes";
