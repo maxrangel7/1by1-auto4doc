@@ -9,9 +9,11 @@ public class City5103403Dictionary {
     public static final String CODIGO_VERIFICACAO = "cod autenticidade";
     public static final String PRESTADOR_SERVICOS = "dados prestador servicos";
     public static final String PRESTADOR_CPF_CNPJ = "cpf/cnpj";
-    public static final String TOMADOR_SERVICOS = "dados tomador servicos";
+    public static final String IDENTIFICACAO = "identificacao da nota fiscal eletronica";
+    public static final String TOMADOR_SERVICOS = "dados do tomador de servicos";
     public static final String TOMADOR_CPF_CNPJ = "cnpj/cpf";
     public static final String RAZAO_SOCIAL = "razao social";
+    public static final String INTERMEDIARIO = "dados do intermediario de servicos";
     public static final String VALOR_SERVICO = "total dos servicos";
     public static final String VALOR_TOTAL_NOTA = "liquido da nota fiscal";
     public static final String DISCRIMINACAO_SERVICOS = "descricao servicos";

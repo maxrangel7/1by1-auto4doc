@@ -97,7 +97,6 @@ public class City3502804Handler implements CityHandler {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(City3502804Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
-                    String normalizedString = normalizeString(content.get(line));
 
                     if (!cnpjExtracted) {
                         String cnpj = getCnpj(content.get(line));
@@ -119,14 +118,6 @@ public class City3502804Handler implements CityHandler {
                         break;
                     }
                     line++;
-                }
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City3502804Dictionary.SERVICO)) {
-                String codigoServico = getCodigoServico(content.get(i + 8));
-                if (codigoServico != null){
-                    nfse.setServico(codigoServico);
                 }
                 continue;
             }
@@ -153,6 +144,14 @@ public class City3502804Handler implements CityHandler {
                     line++;
                 }
                 nfse.setDescricao(discriminacao.toString());
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City3502804Dictionary.SERVICO)) {
+                String codigoServico = getCodigoServico(content.get(i + 1));
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                }
                 continue;
             }
 
