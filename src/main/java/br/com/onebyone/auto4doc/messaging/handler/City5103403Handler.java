@@ -87,9 +87,10 @@ public class City5103403Handler implements CityHandler {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(City5103403Dictionary.IDENTIFICACAO, normalizedContent) < THRESHOLD_COMPARISON) {
-                    String normalizeString = normalizeString(content.get(line));
-                    if (content.get(line).matches("^[A-Z]+$")) {
-                        prestador.setNome(content.get(line));
+                    if (content.get(line).matches("^[A-Z ]+$")) {
+                        if (!StringUtils.hasLength(prestador.getNome())) {
+                            prestador.setNome(content.get(line));
+                        }
                     }
 
                     if (!cnpjExtracted) {
