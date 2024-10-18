@@ -182,8 +182,8 @@ public class City3549904Handler implements CityHandler {
                 continue;
             }
 
-            if (normalizedContent.startsWith(City3549904Dictionary.CODIGO_SERVICO) && labelVisited.add(City3549904Dictionary.CODIGO_SERVICO)) {
-                nfse.setServico(normalizedContent.split(" ")[1].replaceAll("[^0-9]", ""));
+            if (normalizedContent.startsWith(City3549904Dictionary.CODIGO_SERVICO)) {
+                nfse.setServico(getCodigoServico(normalizedContent));
                 continue;
             }
 

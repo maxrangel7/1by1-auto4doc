@@ -121,8 +121,9 @@ public class City2507507Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City2507507Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2507507Dictionary.CODIGO_SERVICO)) {
-                nfse.setServico(content.get(i + 1).replaceAll("[^0-9.]", ""));
+                nfse.setServico(getCodigoServico(content.get(i + 1)));
                 indexVisited.add(i + 1);
+                continue;
             }
 
             if ((TextSimilarityComparator.findSimilarity(City2507507Dictionary.DESCRICAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City2507507Dictionary.DESCRICAO_SERVICOS)) {
