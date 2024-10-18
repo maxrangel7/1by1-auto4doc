@@ -19,6 +19,8 @@ public interface CityHandler {
             "ordem compra (.*?)$",
             "ordem compra:(.*?) ",
             "ordem compra:(.*?)$",
+            "ordem compra: (.*?) ",
+            "ordem compra: (.*?)$",
             "ordem de compra (.*?) ",
             "ordem de compra (.*?)$",
             "ordem de compra:(.*?) ",
@@ -85,7 +87,7 @@ public interface CityHandler {
                 Matcher m = p.matcher(normalizedText);
                 if(m.find()) {
                     //result = m.group(1).replaceAll("\\s+","");
-                    ordemCompra.setLinha(m.group(1).replaceAll("\\s+",""));
+                    ordemCompra.setLinha(m.group(1).replaceAll("\\s+","").replaceAll("\\D", ""));
                     break;
                 }
             }
