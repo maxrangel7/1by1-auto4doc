@@ -17,10 +17,10 @@ public interface CityHandler {
     String[] PATTERN_ORDEM_COMPRA = {
             "ordem compra (.*?) ",
             "ordem compra (.*?)$",
-            "ordem compra:(.*?) ",
-            "ordem compra:(.*?)$",
             "ordem compra: (.*?) ",
             "ordem compra: (.*?)$",
+            "ordem compra:(.*?) ",
+            "ordem compra:(.*?)$",
             "ordem de compra (.*?) ",
             "ordem de compra (.*?)$",
             "ordem de compra:(.*?) ",
@@ -28,8 +28,12 @@ public interface CityHandler {
     };
 
     String[] PATTERN_ORDEM_COMPRA_LINHA = {
+            "linha (.*?)[,.;] ",
             "linha (.*?) ",
             "linha (.*?)$",
+            "linha: (.*?)[,.;] ",
+            "linha: (.*?) ",
+            "linha: (.*?)$",
             "linha:(.*?) ",
             "linha:(.*?)$"
     };
@@ -74,7 +78,8 @@ public interface CityHandler {
             if(m.find()) {
                 String s = m.group(1);
                 if (!s.isEmpty()) {
-                    ordemCompra.setNumero(s.replaceAll("\\s+","").replaceAll("\\D", ""));
+                   // ordemCompra.setNumero(s.replaceAll("\\s+","").replaceAll("\\D", ""));
+                    ordemCompra.setNumero(s);
                     break;
                 }
             }
@@ -87,7 +92,8 @@ public interface CityHandler {
                 Matcher m = p.matcher(normalizedText);
                 if(m.find()) {
                     //result = m.group(1).replaceAll("\\s+","");
-                    ordemCompra.setLinha(m.group(1).replaceAll("\\s+","").replaceAll("\\D", ""));
+                    // ordemCompra.setLinha(m.group(1).replaceAll("\\s+","").replaceAll("\\D", ""));
+                    ordemCompra.setLinha(m.group(1));
                     break;
                 }
             }
