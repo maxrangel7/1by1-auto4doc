@@ -8,6 +8,7 @@ import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRep
 import br.com.onebyone.auto4doc.db.repository.PrestadorPorEmpresaEstabelecimentoRepository;
 import br.com.onebyone.auto4doc.db.repository.PrestadorRepository;
 import br.com.onebyone.auto4doc.model.EmpresaEstabelecimentoPrestadorDTO;
+import br.com.onebyone.auto4doc.model.UpdateEmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -75,7 +76,7 @@ public class PrestadorService {
         return empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
     }
 
-    public PrestadorPorEmpresaEstabelecimentoEntity updatePrestadorPorEmpresaEstabelecimento(String id, boolean uploadBloqueado){
+    public PrestadorPorEmpresaEstabelecimentoEntity updatePrestadorPorEmpresaEstabelecimento(String id, UpdateEmpresaEstabelecimentoPrestadorDTO updateDTO){
         String databaseId = Base64.getEncoder().encodeToString(id.getBytes());
         Optional<EmpresaEstabelecimentoPrestadorEntity> optEmpresaEstabelecimentoPrestador =
                 empresaEstabelecimentoPrestadorRepository.findById(databaseId);
@@ -84,8 +85,18 @@ public class PrestadorService {
             EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
                     optEmpresaEstabelecimentoPrestador.get();
 
+            // Update nome
+            Optional<PrestadorEntity> optionalPrestador = findById(empresaEstabelecimentoPrestador.getPrestador());
+            if (optionalPrestador.isPresent()){
+                PrestadorEntity prestadorEntity = optionalPrestador.get();
+                if (!Objects.equals(prestadorEntity.getNome(), updateDTO.getNome())){
+                    prestadorEntity.setNome(updateDTO.getNome());
+                    update(empresaEstabelecimentoPrestador.getPrestador(), prestadorEntity);
+                }
+            }
+
             // Update
-            empresaEstabelecimentoPrestador.setUploadBloqueado(uploadBloqueado);
+            empresaEstabelecimentoPrestador.setUploadBloqueado(updateDTO.isUploadBloqueado());
             empresaEstabelecimentoPrestadorRepository.saveAndFlush(empresaEstabelecimentoPrestador);
 
             return prestadorPorEmpresaEstabelecimentoRepository.findById(databaseId).orElse(null);
