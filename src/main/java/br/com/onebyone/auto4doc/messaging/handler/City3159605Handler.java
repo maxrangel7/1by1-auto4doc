@@ -213,9 +213,9 @@ public class City3159605Handler implements CityHandler{
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.STA_RITA_SAPUCAI.getCityCode(),
-                        AvailableCities.STA_RITA_SAPUCAI.getName(),
-                        AvailableCities.STA_RITA_SAPUCAI.getUf(),
+                        AvailableCities.SANTA_RITA_SAPUCAI.getCityCode(),
+                        AvailableCities.SANTA_RITA_SAPUCAI.getName(),
+                        AvailableCities.SANTA_RITA_SAPUCAI.getUf(),
                         null));
     }
 }
