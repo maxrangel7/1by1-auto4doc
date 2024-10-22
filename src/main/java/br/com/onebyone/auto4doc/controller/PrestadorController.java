@@ -156,7 +156,7 @@ public class PrestadorController {
     public ResponseEntity<ResponseDTO> updatePrestadorByEmpresaEstabelecimento(
             @PathVariable("codigo") String codigo,
             @RequestBody UpdateEmpresaEstabelecimentoPrestadorDTO update) {
-        PrestadorPorEmpresaEstabelecimentoEntity updated = prestadorService.updatePrestadorPorEmpresaEstabelecimento(codigo, update.isUploadBloqueado());
+        PrestadorPorEmpresaEstabelecimentoEntity updated = prestadorService.updatePrestadorPorEmpresaEstabelecimento(codigo, update);
         ResponseDTO response;
         if (updated != null) {
             response = ResponseDTO.builder()
