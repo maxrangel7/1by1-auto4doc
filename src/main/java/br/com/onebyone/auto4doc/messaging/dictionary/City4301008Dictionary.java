@@ -11,6 +11,7 @@ public class City4301008Dictionary {
     public static final String TOMADOR_SERVICOS = "tomador de servico";
     public static final String RAZAO_SOCIAL_TOMADOR = "tomador do servico";
     public static final String DESCRICAO_SERVICOS = "discriminacao do servico";
+    public static final String DETALHAMENTO_SERVICO = "detalhamento da atividade";
     public static final String VALOR_SERVICO_NOTA = "servicos (r$)";
     public static final String VALOR_TOTAL_DEDUCOES = "deducao(r$)";
     public static final String VALOR_ISS = "valor do iss(r$)";
