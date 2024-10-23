@@ -160,7 +160,7 @@ public class City1100023Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City1100023Dictionary.CODIGO_SERVICO_LC_116)) {
-                String codigoServico = getCodigoServico(normalizedContent);
+                String codigoServico = getCodigoServico(normalizedContent.split("[:;]")[1]);
                 if (codigoServico != null){
                     nfse.setServicoLC116(codigoServico);
                 }
