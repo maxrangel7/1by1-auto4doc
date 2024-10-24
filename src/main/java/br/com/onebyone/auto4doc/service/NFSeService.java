@@ -305,7 +305,7 @@ public class NFSeService {
 
             String xmlString;
             for (NFSeEntity nfse : nfses) {
-                String xmlFilename= nfse.getEstabelecimento() + "/nfse-" + nfse.getPrestador() + "-" + nfse.getNumeroNota() + ".xml";
+                String xmlFilename= nfse.getEstabelecimento() + "/nfse-" + nfse.getPrestador() + "-" + nfse.getNumeroNota().replace("/", "-") + ".xml";
                 saida.putNextEntry(new ZipEntry(xmlFilename));
 
                 xmlString = new NFSeEntityToNFSeDTO().transform(nfse).asXmlString();
