@@ -15,6 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.LinkedHashMap;
 
 import static java.util.stream.Collectors.toMap;
 
@@ -47,7 +48,13 @@ public class NFSeHandler {
                             || toFilter.startsWith("governo")
                             || toFilter.contains("prefeitura");
                 })
-                .collect(Collectors.toMap(Function.identity(), index -> ConvertValues.normalizeString(contentLines.get(index))));
+                .collect(Collectors.toMap(
+                        Function.identity(),                           // Mantém a chave original
+                        index -> ConvertValues.normalizeString(contentLines.get(index)),  // Normaliza o valor
+                        (e1, e2) -> e1,                               // Em caso de colisão de chave (não é comum aqui)
+                        LinkedHashMap::new                            // Usa LinkedHashMap para preservar a ordem
+                ));
+
 
         for (Map.Entry<Integer, String> set : potentialContent.entrySet()) {
             if (set.getValue().startsWith("danfse")) {

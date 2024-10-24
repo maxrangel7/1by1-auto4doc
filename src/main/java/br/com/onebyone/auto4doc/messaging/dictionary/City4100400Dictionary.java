@@ -20,7 +20,8 @@ public class City4100400Dictionary {
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes (r$)";
     public static final String ALIQUOTA_ISS = "aliquota do iss";
     public static final String ISS = "valor iss(r$)";
-    public static final String VALOR_TOTAL_NOTA = "valor bruto";
+    public static final String VALOR_SERVICO = "valor bruto";
+    public static final String VALOR_LIQUIDO = "valor liquido";
     public static final String RETENCOES_FEDERAIS = "retencoes federais";
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
 }
