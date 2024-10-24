@@ -126,6 +126,33 @@ public class NFSeController {
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
+    @ApiOperation(value = "Retornar arquivos xmls da lista de notas")
+    @GetMapping("/xmls")
+    public ResponseEntity<ByteArrayResource> downloadXmls(NFSeFilter nfSeFilter) {
+        File file = nfseService.downloadNFSeXmls(nfSeFilter);
+        if (file != null) {
+            try {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("attachment;filename=\"%s\"", file.getName()));
+
+                Files.delete(file.toPath());
+
+                return ResponseEntity.ok()
+                        .contentType(MediaType.valueOf("application/zip"))
+                        .headers(httpHeaders)
+                        .body(resource);
+            } catch (IOException | NullPointerException e) {
+                return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }
+        return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
+    }
+
+
     @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
