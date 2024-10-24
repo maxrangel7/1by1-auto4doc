@@ -36,6 +36,7 @@ import org.springframework.core.NestedExceptionUtils;
 import javax.mail.MessagingException;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -44,6 +45,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Slf4j
 @Service
@@ -270,6 +273,51 @@ public class NFSeService {
 
         Map<String, List<String>> filesHashMap = getFilesHashMap(nfses);
         return this.documentService.downloadZipFile(filesHashMap);
+    }
+
+    /**
+     * Download de arquivo zip dos xmls retornados pelo filtro
+     *
+     * @param nfseFilter {@link NFSeFilter}
+     * @return arquivo zip com notas
+     */
+    public File downloadNFSeXmls(NFSeFilter nfseFilter) {
+        log.info("DownloadNFSeXmls: started - filter {}", nfseFilter.toString());
+        List<NFSeEntity> nfses = this.search(nfseFilter);
+
+        if (nfses == null || nfses.isEmpty()) return null;
+
+        File file = new File(String.format("auto4doc-%s.zip", dateFormat.format(new Date())));
+
+        try (FileOutputStream destino = new FileOutputStream(file);
+             ZipOutputStream saida = new ZipOutputStream(new BufferedOutputStream(destino)))
+        {
+
+            //Create folders - do not duplicate
+            Set<String> uniqueList = new LinkedHashSet<>();
+            for (NFSeEntity nfse : nfses) {
+                uniqueList.add(nfse.getEstabelecimento());
+            }
+            for (String folder : uniqueList) {
+                saida.putNextEntry(new ZipEntry(folder + "/"));
+            }
+
+
+            String xmlString;
+            for (NFSeEntity nfse : nfses) {
+                String xmlFilename= nfse.getEstabelecimento() + "/nfse-" + nfse.getPrestador() + "-" + nfse.getNumeroNota() + ".xml";
+                saida.putNextEntry(new ZipEntry(xmlFilename));
+
+                xmlString = new NFSeEntityToNFSeDTO().transform(nfse).asXmlString();
+                byte[] data = xmlString.getBytes();
+                saida.write(data, 0, data.length);
+                saida.closeEntry();
+            }
+        } catch (IOException e) {
+            log.error("{} - filename = {}", e, file.getAbsolutePath());
+        }
+        log.info("DownloadNFSeXmls: finished");
+        return file;
     }
 
     private Map<String, List<String>> getFilesHashMap(List<NFSeEntity> nfses) {
