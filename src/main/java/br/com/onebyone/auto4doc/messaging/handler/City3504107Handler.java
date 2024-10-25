@@ -218,8 +218,6 @@ public class City3504107Handler implements CityHandler {
             }
         }
 
-        if (isInvoice) nfse.setValorNota(nfse.getValorServico());
-
         return isInvoice;
     }
 
