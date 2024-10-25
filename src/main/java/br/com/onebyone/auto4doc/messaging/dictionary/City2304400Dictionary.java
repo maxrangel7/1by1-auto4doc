@@ -16,9 +16,9 @@ public class City2304400Dictionary {
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao servicos";
     public static final String PIS = "pis";
     public static final String COFINS = "cofins";
-    public static final String INSS = "inss (r$)";
-    public static final String IR = "ir (r$)";
-    public static final String CSLL = "csll (r$)";
+    public static final String INSS = "inss";
+    public static final String IR = "ir";
+    public static final String CSLL = "csll";
     public static final String SERVICO = "codigo atividade cnae";
     public static final String VALOR_TOTAL_DEDUCOES = "(-) deducoes permitidas lei";
     public static final String ALIQUOTA_ISSQN = "(x) aliquota %";
