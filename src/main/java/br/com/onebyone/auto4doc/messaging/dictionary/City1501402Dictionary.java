@@ -23,5 +23,5 @@ public class City1501402Dictionary {
     public static final String VALOR_ISS = "valor do iss:";
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String COMPETENCIA = "competencia:";
-    public static final String CODIGO_SERVICO = "atividade:";
+    public static final String CODIGO_SERVICO = "servico:";
 }
