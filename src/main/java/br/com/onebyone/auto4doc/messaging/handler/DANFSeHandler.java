@@ -205,6 +205,7 @@ public class DANFSeHandler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.VALOR_TOTAL_DEDUCOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.VALOR_TOTAL_DEDUCOES)) {
+                if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.ALIQUOTA_ISSQN, normalizeString(content.get(i + 4))) > THRESHOLD_COMPARISON) continue;
                 nfse.setValorDeducao(convertValueToDouble(content.get(i + 4)));
                 indexVisited.add(i + 4);
                 continue;
