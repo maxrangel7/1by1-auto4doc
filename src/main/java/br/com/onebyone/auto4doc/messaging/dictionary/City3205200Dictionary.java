@@ -7,7 +7,8 @@ public class City3205200Dictionary {
     public static final String DATA_EMISSAO = "data emissao";
     public static final String CPF_CNPJ = "cnpj/cpf:";
     public static final String INSCRICAO_ESTADUAL = "inscr. estadual/rg:";
-    public static final String CODIGO_SERVICO = "sub item da lista de servico:";
+    public static final String CODIGO_SERVICO = "cnae:";
+    public static final String CODIGO_SERVICO_LC116 = "sub item da lista de servico:";
     public static final String TOMADOR_SERVICOS = "dados do tomador de servico";
     public static final String DESCRICAO_SERVICOS = "un discriminacao dos servicos";
     public static final String DESCRICAO_SERVICOS_LIMITE = "observacao:";
