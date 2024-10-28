@@ -21,6 +21,7 @@ public interface CityHandler {
             "ordem compra: (.*?)$",
             "ordem compra:(.*?) ",
             "ordem compra:(.*?)$",
+            "ordem de compra n. (.*?) ",
             "ordem de compra (.*?) ",
             "ordem de compra (.*?)$",
             "ordem de compra:(.*?) ",
