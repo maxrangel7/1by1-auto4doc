@@ -23,6 +23,7 @@ public class City3109709Dictionary {
     public static final String IR = "irrf";
     public static final String CSLL = "csll";
     public static final String SERVICO_LC116 = "lc 116/2003";
+    public static final String SERVICO = "atividade municipio";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes base calculo";
     public static final String BASE_CALCULO = "base calculo";
     public static final String ALIQUOTA_ISSQN = "aliquota";
