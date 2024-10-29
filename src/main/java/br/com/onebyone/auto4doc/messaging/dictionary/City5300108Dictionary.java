@@ -14,6 +14,7 @@ public class City5300108Dictionary {
     public static final String TOMADOR_SERVICOS = "dados do tomador de servicos";
     public static final String TOMADOR_CPF_CNPJ = "cnpj/cpf";
     public static final String RAZAO_SOCIAL = "razao social";
+    public static final String INTERMEDIARIO_SERVICOS = "dados do intermediario de servicos";
     public static final String DISCRIMINACAO_SERVICOS = "descricao dos servicos";
     public static final String DISCRIMINACAO_SERVICOS_LIMITE = "detalhamento dos tributos";
     public static final String SERVICO = "atividade do municipio";
