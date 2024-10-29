@@ -34,6 +34,24 @@ public class NFSeHandler {
                 .boxed()
                 .collect(toMap(i -> i, i -> linesAsArray[i]));
 
+
+        // Tax documents that are not service invoices
+        Map<Integer, String> blacklist = contentLines
+                .keySet()
+                .stream()
+                .filter(key -> {
+                    String toFilter = ConvertValues.normalizeString(contentLines.get(key));
+                    return toFilter.startsWith("danfe")
+                            || toFilter.startsWith("dacte");
+                })
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        index -> ConvertValues.normalizeString(contentLines.get(index)))
+                );
+        // Returns false if blacklist is not empty
+        if (!blacklist.isEmpty()) return false;
+
+
         Map<Integer, String> potentialContent = contentLines
                 .keySet()
                 .stream()
@@ -103,10 +121,10 @@ public class NFSeHandler {
                     }
 
                     if (availableCity == null) {
-                        if (town_hall_label_counter < town_hall_label_size) break;
+                        //if (town_hall_label_counter < town_hall_label_size) break;
 
                         if (!StringUtils.isBlank(city)) {
-                            throw new TextractHandlerException("Leitor não habilitado para a prefeitura.");
+                            throw new TextractHandlerException("Leitor não habilitado para a prefeitura: " + city);
                         }
                     } else {
                         return availableCity.getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
