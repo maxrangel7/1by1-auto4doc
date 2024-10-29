@@ -8,6 +8,7 @@ import br.com.onebyone.auto4doc.service.*;
 import br.com.onebyone.auto4doc.util.Generator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.mail.MessagingException;
@@ -34,6 +35,9 @@ public class TextractHandler {
     private final EmailSenderService emailSenderService;
     private final MunicipioService municipioService;
     private final TextractAdditionalQueryPublisher textractAdditionalQueryPublisher;
+
+    @Value("${spring.profiles.active}")
+    private String environment;
 
     public TextractHandler(PrestadorService prestadorService,
                            EstabelecimentoService estabelecimentoService,
@@ -76,33 +80,39 @@ public class TextractHandler {
         nfse.setDhUltimaAlteracaoPrestador(nfse.getDhRecepcao());
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
+                MensagemEntity msg = mensagemService.get("001");
+
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
-                uploadEntity.setObservacao("Não é um documento fiscal");
+                uploadEntity.setMensagem(msg);
+                uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
                 uploadEntity.setIndExcluir("S");
                 uploadService.saveUploadData(uploadEntity);
                 return;
             }
         } catch (TextractHandlerException e) {
-            log.error(e.toString());
+            log.info("Documento ID:{} - Arquivo:{} - {}", uploadEntity.getId(), uploadEntity.getNomeArquivo(), e.getMessage());
+
+            MensagemEntity msg = mensagemService.get("002");
+
             uploadEntity.setSituacao(UploadStatus.WAITING);
-            uploadEntity.setObservacao(e.getMessage());
+            uploadEntity.setMensagem(msg);
+            uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
+            uploadEntity.setIndExcluir("N");
             uploadService.saveUploadData(uploadEntity);
+
+            // Send e-mail to support 1by1
+            Map<String, Object> templateModel = getStringObjectMap(nfse, uploadEntity, msg.getDescricao());
+            sendEmail("Prefeitura não habilitada", templateModel);
+
             return;
         }
-
         // Check nfse data
         String comment = checkNfseData(nfse);
         if (comment != null) {
             log.error("Erro no leitor - documento: {} / id: {}", nfse.getUpload().getNomeArquivo(),nfse.getUpload().getId());
 
-            Map<String, Object> templateModel = new HashMap<>();
-            templateModel.put("municipio", nfse.getMunicipio() != null ? nfse.getMunicipio().getNome() : "Indefinido");
-            templateModel.put("uf", nfse.getMunicipio() != null ? nfse.getMunicipio().getUf() : "Indefinido");
-            templateModel.put("codigo_ibge", nfse.getMunicipio() != null ? nfse.getMunicipio().getCodigo() : "Indefinido");
-            templateModel.put("upload_file", uploadEntity.getNomeArquivo());
-            templateModel.put("upload_id", uploadEntity.getId());
-            templateModel.put("erro", comment);
-            sendEmail(templateModel);
+            Map<String, Object> templateModel = getStringObjectMap(nfse, uploadEntity, comment);
+            sendEmail("Erro no processamento do arquivo pdf", templateModel);
 
             return;
         }
@@ -132,10 +142,11 @@ public class TextractHandler {
 
         Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getId());
         if (optionalEstabelecimento.isEmpty()) {
-            MensagemEntity mensagem = mensagemService.get("003");
+            MensagemEntity msg = mensagemService.get("003");
 
             uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setObservacao(mensagem.getDescricao() + estabelecimento.getId() + "/" + estabelecimento.getNome());
+            uploadEntity.setMensagem(msg);
+            uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao() + estabelecimento.getId() + "/" + estabelecimento.getNome());
             uploadEntity.setTomador(null);
             uploadService.saveUploadData(uploadEntity);
             return;
@@ -185,14 +196,15 @@ public class TextractHandler {
                 }
             }
             if (isInvoiceOutOfDate(estabelecimento, prestador, nfse)) {
-                MensagemEntity mensagem = mensagemService.get("207");
+                MensagemEntity msg = mensagemService.get("207");
+
                 nfse.setStatus(UploadStatus.REJECTED);
-                nfse.setMensagem(mensagem);
+                nfse.setMensagem(msg);
                 nfse.setIndBaixado("S");
                 nfse.setIndIntegrado("S");
 
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
-                uploadEntity.setMensagem(mensagem);
+                uploadEntity.setMensagem(msg);
                 uploadEntity.setObservacao(buildUploadMessage(nfse,null));
 
                 uploadEntity.setIndExcluir("N");
@@ -205,14 +217,9 @@ public class TextractHandler {
         } catch (Exception e) {
             log.error(e.toString());
 
-            Map<String, Object> templateModel = new HashMap<>();
-            templateModel.put("municipio", nfse.getMunicipio() != null ? nfse.getMunicipio().getNome() : "Indefinido");
-            templateModel.put("uf", nfse.getMunicipio() != null ? nfse.getMunicipio().getUf() : "Indefinido");
-            templateModel.put("codigo_ibge", nfse.getMunicipio() != null ? nfse.getMunicipio().getCodigo() : "Indefinido");
-            templateModel.put("erro", e.toString());
-            templateModel.put("upload_id", uploadEntity.getId());
-            templateModel.put("upload_file", uploadEntity.getNomeArquivo());
-            sendEmail(templateModel);
+            // Send e-mail to support 1by1
+            Map<String, Object> templateModel = getStringObjectMap(nfse, uploadEntity, e.toString());
+            sendEmail("Erro no processamento do arquivo pdf", templateModel);
 
             uploadEntity.setSituacao(UploadStatus.PROCESSING);
             uploadEntity.setRazaoSocial(null);
@@ -231,6 +238,17 @@ public class TextractHandler {
         uploadEntity.setTomador(estabelecimento);
         uploadEntity.setProtocolo(nfse.getProtocoloRecepcao());
         uploadService.saveUploadData(uploadEntity);
+    }
+
+    private static Map<String, Object> getStringObjectMap(NFSeEntity nfse, UploadEntity uploadEntity, String comment) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("municipio", nfse.getMunicipio() != null ? nfse.getMunicipio().getNome() : "Indefinido");
+        templateModel.put("uf", nfse.getMunicipio() != null ? nfse.getMunicipio().getUf() : "Indefinido");
+        templateModel.put("codigo_ibge", nfse.getMunicipio() != null ? nfse.getMunicipio().getCodigo() : "Indefinido");
+        templateModel.put("upload_file", uploadEntity.getNomeArquivo());
+        templateModel.put("upload_id", uploadEntity.getId());
+        templateModel.put("erro", comment);
+        return templateModel;
     }
 
     private void executeAdditionalQuery(NFSeEntity nfse) {
@@ -265,22 +283,20 @@ public class TextractHandler {
             }
         }
         if (!municipioLicenciado) {
-            log.info("Leitor não habilitado para a prefeitura.");
+            MensagemEntity msg = mensagemService.get("002");
 
-            // Send e-mail to support 1by1
-            Map<String, Object> templateModel = new HashMap<>();
-            templateModel.put("municipio", nfse.getMunicipio().getNome());
-            templateModel.put("uf", nfse.getMunicipio().getUf());
-            templateModel.put("codigo_ibge", nfse.getMunicipio().getCodigo());
-            sendEmail(templateModel);
-
-            MensagemEntity mensagem = mensagemService.get("004");
+            log.info("Documento ID:{} - Arquivo:{} - {}", uploadEntity.getId(), uploadEntity.getNomeArquivo(), msg.getDescricao());
 
             uploadEntity.setSituacao(UploadStatus.WAITING);
-            uploadEntity.setMensagem(mensagem);
-            uploadEntity.setObservacao(mensagem.getDescricao());
+            uploadEntity.setMensagem(msg);
+            uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
             uploadEntity.setIndExcluir("N");
             uploadService.saveUploadData(uploadEntity);
+
+            // Send e-mail to support 1by1
+            Map<String, Object> templateModel = getStringObjectMap(nfse, uploadEntity, msg.getDescricao());
+            sendEmail("Prefeitura não habilitada", templateModel);
+
             return false;
         }
         return true;
@@ -366,11 +382,11 @@ public class TextractHandler {
         return mensagem;
     }
 
-    private void sendEmail(Map<String, Object> templateModel){
+    private void sendEmail(String subject, Map<String, Object> templateModel){
         try {
             emailSenderService.sendMessageUsingThymeleafTemplate(
                     "suporte.rec4doc@1by1.com.br",
-                    "Auto4DOC - Erro no processamento do arquivo pdf",
+                    "Auto4DOC - Ambiente: " + environment.toUpperCase() + " - " + subject,
                     "suporte-erro-processamento",
                     templateModel);
         } catch (MessagingException e) {
@@ -393,7 +409,7 @@ public class TextractHandler {
         if (nfSe.getNumeroNota() == null || nfSe.getNumeroNota().isEmpty()) {
             comment.append("Numero - Erro na leitura: nulo; ");
         } else {
-            pattern = Pattern.compile("^[0-9]([0-9/]{1,14}$)");
+            pattern = Pattern.compile("^[0-9]([0-9/]{0,14}$)");
             if (!pattern.matcher(nfSe.getNumeroNota()).matches()) {
                 comment.append("Numero - Erro na leitura: ").append(nfSe.getNumeroNota()).append("; ");
             }
