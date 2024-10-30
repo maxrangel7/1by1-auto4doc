@@ -165,10 +165,12 @@ public class TextractHandler {
         if (!listInvoices.isEmpty()) {
             NFSeEntity savedInvoice = listInvoices.get(0);
 
+            MensagemEntity msgPadrao = mensagemService.get("211");
+            String descricaoMsgmsgPadrao = msgPadrao.getCodigo() + " - " + msgPadrao.getDescricao().replace("{0}", savedInvoice.getDhRecepcao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+
             uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setMensagem(savedInvoice.getMensagem());
-            uploadEntity.setObservacao(buildUploadMessage(savedInvoice,
-                    "Nota recepcionada em " + savedInvoice.getDhRecepcao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) + "."));
+            uploadEntity.setMensagem(msgPadrao);
+            uploadEntity.setObservacao(buildUploadMessage(savedInvoice, descricaoMsgmsgPadrao));
             uploadEntity.setOrdemServico(savedInvoice.getOrdemServico());
             uploadEntity.setOrdemServicoLinha(savedInvoice.getOrdemServicoLinha());
             uploadEntity.setDhPrevisaoPagamento(savedInvoice.getDhPrevisaoPagamento());
