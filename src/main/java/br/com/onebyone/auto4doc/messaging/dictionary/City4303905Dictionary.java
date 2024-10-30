@@ -10,6 +10,7 @@ public class City4303905Dictionary {
     public static final String CPF_CNPJ = "cnpj/cpf:";
     public static final String RAZAO_SOCIAL = "nome/razao social:";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
+    public static final String FATURAS = "faturas";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
     public static final String VALOR_TOTAL_NOTA = "valor total da nota fiscal:";
     public static final String VALOR_SERVICO_NOTA = "valor de servico";
