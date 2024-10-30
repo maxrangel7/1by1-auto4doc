@@ -17,7 +17,8 @@ public class CampinasDictionary {
     public static final String INSS = "inss";
     public static final String IR = "ir";
     public static final String CSLL = "csll";
-    public static final String SERVICO = "descricao da atividade:";
+    public static final String SERVICO = "cnae:";
+    public static final String SERVICO_LC_116 = "servico:";
     public static final String VALOR_TOTAL_DEDUCOES = "deduçoes base calculo issqn:";
     public static final String ALIQUOTA_ISSQN = "aliquota issqn:";
     public static final String VALOR_ISS = "issqn devido:";
