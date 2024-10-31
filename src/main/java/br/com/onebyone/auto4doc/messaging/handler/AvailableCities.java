@@ -119,7 +119,7 @@ public enum AvailableCities {
     RONDONOPOLIS("Rondonópolis", "5107602", "MT", new City5107602Handler()),
     SALVADOR("Salvador", "2927408", "BA", new City2927408Handler()),
     SANTA_RITA_SAPUCAI("Santa Rita do Sapucai", "3159605", "31", new City3159605Handler()),
-    SANTO_ANDRE("Santo Andre", "3547809", "35", new City3547809Handler()),
+    SANTO_ANDRE("Santo André", "3547809", "35", new City3547809Handler()),
     SANTOS("Santos", "3548500", "SP", new City3548500Handler()),
     SAO_BERNARDO_CAMPO("São Bernardo do Campo", "3548708", "35", new City3548708Handler()),
     //SAO_CAETANO_SUL("São Caetano do Sul", "3548807", "SP", new PatternGinfesHandler());
