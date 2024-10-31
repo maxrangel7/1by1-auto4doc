@@ -89,7 +89,7 @@ public class City5002704Handler implements CityHandler {
                 boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(City5002704Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
-                    
+
                     if (lineContent.startsWith(City5002704Dictionary.RAZAO_SOCIAL)) {
                         prestador.setNome(content.get(line).split(": ")[1]);
                     }
