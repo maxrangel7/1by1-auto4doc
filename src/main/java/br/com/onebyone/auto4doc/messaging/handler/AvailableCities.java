@@ -140,7 +140,7 @@ public enum AvailableCities {
     TREMEMBE("Tremembé", "3554805", "SP", new City3554805Handler()),
     TRES_LAGOAS("Três Lagoas", "5008305", "MS", new City5008305Handler()),
     TRINDADE("Trindade", "5221403", "GO", new City5221403Handler()),
-    //UBERABA("Uberaba", "3170107", "MG", new City3170107Handler()),
+    UBERABA("Uberaba", "3170107", "MG", new City3170107Handler()),
     UBERLANDIA("Uberlandia", "3170206", "MG", new City3170206Handler()),
     VALINHOS("Valinhos", "3556206", "SP", new City3556206Handler()),
     VARGINHA("Varginha", "3170701", "MG", new City3170701Handler()),
