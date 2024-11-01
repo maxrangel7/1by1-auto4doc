@@ -12,7 +12,8 @@ public class City3549904Dictionary {
     public static final String TOMADOR_SERVICOS = "tomador do servico";
     public static final String DISCRIMINACAO_SERVICOS = "descricao do servico";
     public static final String DETALHAMENTO_SERVICOS = "detalhamento do servico";
-    public static final String CODIGO_SERVICO = "servico";
+    public static final String CODIGO_SERVICO = "cnae";
+    public static final String CODIGO_SERVICO_LC_116 = "servico";
     public static final String VALOR_SERVICO_NOTA = "valor servico (r$)";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes (r$)";
     public static final String ALIQUOTA_ISSQN = "aliquota";
