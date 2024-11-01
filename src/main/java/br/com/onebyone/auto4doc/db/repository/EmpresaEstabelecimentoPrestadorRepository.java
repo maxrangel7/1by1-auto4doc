@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface EmpresaEstabelecimentoPrestadorRepository extends JpaRepository<EmpresaEstabelecimentoPrestadorEntity, String> {
+public interface EmpresaEstabelecimentoPrestadorRepository extends JpaRepository<EmpresaEstabelecimentoPrestadorEntity, String>, EmpresaEstabelecimentoPrestadorQuery {
     EmpresaEstabelecimentoPrestadorEntity findByEmpresaAndEstabelecimentoAndPrestador(String empresa, String estabelecimento, String prestador);
 }

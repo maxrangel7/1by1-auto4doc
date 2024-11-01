@@ -133,6 +133,8 @@ public class TextractHandler {
         uploadEntity.setNumeroNota(nfse.getNumeroNota());
         uploadEntity.setSerieNota(nfse.getSerie());
         uploadEntity.setDataEmissao(nfse.getDhEmissao());
+        uploadEntity.setOrdemServico(nfse.getOrdemServico());
+        uploadEntity.setOrdemServicoLinha(nfse.getOrdemServicoLinha());
         uploadEntity.setSituacao(UploadStatus.RECEIVED);
 
         // Change slash to underline
