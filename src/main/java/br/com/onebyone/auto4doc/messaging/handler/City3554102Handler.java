@@ -173,7 +173,7 @@ public class City3554102Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(City3554102Dictionary.ALIQUOTA_ISS)) {
+            if (normalizedContent.contains(City3554102Dictionary.ALIQUOTA_ISS)) {
                 if (content.get(i + 1).equals("(%)")) {
                     nfse.setAliqIss(convertValueToDouble(content.get(i + 7), 4));
                     indexVisited.add(i + 7);
