@@ -5,14 +5,12 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3552403Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City5008305Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
@@ -45,6 +43,7 @@ public class City3552403Handler implements CityHandler {
             if (TextSimilarityComparator.findSimilarity(City3552403Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3552403Dictionary.NUMERO_NOTA)) {
                 prestador.setNome(content.get(i - 2));
                 nfse.setNumeroNota(content.get(i + 5));
+                nfse.setCancelada("N");
                 indexVisited.add(i - 2);
                 indexVisited.add(i + 5);
                 continue;
@@ -127,7 +126,7 @@ public class City3552403Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3552403Dictionary.CLASSIFICACAO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3552403Dictionary.CLASSIFICACAO_SERVICO)) {
-                nfse.setServico(content.get(i + 1).split("-")[0]);
+                nfse.setServico(getCodigoServico(content.get(i + 1)));
                 indexVisited.add(i + 1);
                 continue;
             }
