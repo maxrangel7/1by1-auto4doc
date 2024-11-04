@@ -14,4 +14,5 @@ public class EmpresaEstabelecimentoPrestadorDTO {
     String estabelecimento;
     String prestador;
     String prestadorNome;
+    boolean uploadBloqueado;
 }
