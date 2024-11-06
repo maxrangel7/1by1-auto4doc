@@ -65,17 +65,26 @@ public class City3513702Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3513702Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513702Dictionary.PRESTADOR_SERVICOS)) {
                 int line = i + 1;
+                boolean cnpjExtracted = false;
                 String normalizedString = normalizeString(content.get(line));
                 while (!(normalizedString.contains(City3513702Dictionary.TOMADOR_SERVICOS))) {
                     if (TextSimilarityComparator.findSimilarity(City3513702Dictionary.RAZAO_SOCIAL, normalizedString) > THRESHOLD_COMPARISON) {
                         prestador.setNome(content.get(line + 1));
                         indexVisited.add(line + 1);
-                    } else if (TextSimilarityComparator.findSimilarity(City3513702Dictionary.CNPJ_CPF, normalizedString) > THRESHOLD_COMPARISON) {
-                        String text = content.get(line + 1).replaceAll("[^0-9]", "");
-                        prestador.setId(text);
-                        nfse.setPrestador(text);
-                        indexVisited.add(line + 1);
-                    } else if (TextSimilarityComparator.findSimilarity(City3513702Dictionary.SERVICO, normalizedString) > THRESHOLD_COMPARISON) {
+                    }
+
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            prestador.setId(cnpj);
+                            nfse.setPrestador(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
+                    if (TextSimilarityComparator.findSimilarity(City3513702Dictionary.SERVICO, normalizedString) > THRESHOLD_COMPARISON) {
                         String[] strings = content.get(line + 1).split(" ");
                         nfse.setServico(strings[0]);
                         indexVisited.add(line + 1);

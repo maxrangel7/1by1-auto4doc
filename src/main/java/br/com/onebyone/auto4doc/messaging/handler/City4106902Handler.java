@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City4106902Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -72,8 +73,9 @@ public class City4106902Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4106902Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4106902Dictionary.PRESTADOR_SERVICOS)) {
-                int numberOfLines = i + 10;
-                for (int line = i + 1; line <= numberOfLines; line++) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City4106902Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = ConvertValues.normalizeString(content.get(line));
                     if (lineContent.startsWith(City4106902Dictionary.RAZAO_SOCIAL)) {
                         String nome;
@@ -85,29 +87,32 @@ public class City4106902Handler implements CityHandler{
                             indexVisited.add(line + 1);
                         }
                         prestador.setNome(nome);
-                    } else if (lineContent.startsWith(City4106902Dictionary.CPF_CNPJ)) {
-                        String cpfCnpj;
-                        String[] strings = content.get(line).split(":");
-                        if (strings.length > 1) {
-                            cpfCnpj = strings[1].split(" ")[0].replaceAll("[^0-9]", "");
-                        } else {
-                            cpfCnpj = content.get(line + 1).replaceAll("[^0-9]", "");
-                            indexVisited.add(line + 1);
-                        }
-                        prestador.setId(cpfCnpj);
-                        nfse.setPrestador(cpfCnpj);
                     }
+
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            prestador.setId(cnpj);
+                            nfse.setPrestador(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City4106902Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4106902Dictionary.TOMADOR_SERVICOS)) {
-                int numberOfLines = i + 10;
-                for (int line = i + 1; line <= numberOfLines; line++) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City4106902Dictionary.DESCRICAO_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = ConvertValues.normalizeString(content.get(line));
                     if (lineContent.contains(City4106902Dictionary.RAZAO_SOCIAL)) {
                         String nome;
@@ -119,21 +124,26 @@ public class City4106902Handler implements CityHandler{
                             indexVisited.add(line + 1);
                         }
                         estabelecimento.setNome(nome);
-                    } else if (lineContent.startsWith(City4106902Dictionary.CPF_CNPJ)) {
-                        String[] strings = content.get(line).split(" ");
-                        String cpfCnpj;
-                        if (strings.length > 3) {
-                            cpfCnpj = strings[3].replaceAll("[^0-9]", "");
-                        } else {
-                            cpfCnpj = content.get(line + 1).split(" ")[0].replaceAll("[^0-9]", "");
-                        }
-                        estabelecimento.setId(cpfCnpj);
-                        nfse.setEstabelecimento(cpfCnpj);
                     }
+
+                    // Usa regexpara identificar o CNPJ
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cnpj);
+                            nfse.setEstabelecimento(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
                     indexVisited.add(line);
+
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
@@ -158,8 +168,12 @@ public class City4106902Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4106902Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4106902Dictionary.CODIGO_SERVICO)) {
-                nfse.setServico(content.get(i + 1).split(" ")[0]);
-                indexVisited.add(i + 1);
+                String line = content.get(i + 1).replaceAll("-", ".");
+                String codigoServico = getCodigoServico(line);
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                    nfse.setServicoLC116(codigoServico);
+                }
                 continue;
             }
 
