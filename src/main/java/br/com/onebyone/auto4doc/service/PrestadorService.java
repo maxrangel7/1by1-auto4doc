@@ -4,14 +4,13 @@ import br.com.onebyone.auto4doc.db.entity.EmpresaEstabelecimentoPrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.model.PrestadorPorEmpresaEstabelecimentoInteface;
-import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
-import br.com.onebyone.auto4doc.db.repository.PrestadorPorEmpresaEstabelecimentoRepository;
-import br.com.onebyone.auto4doc.db.repository.PrestadorRepository;
+import br.com.onebyone.auto4doc.db.repository.*;
 import br.com.onebyone.auto4doc.model.EmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.model.UpdateEmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -188,4 +187,27 @@ public class PrestadorService {
         return dtoList;
     }
 
+    public Page<EmpresaEstabelecimentoPrestadorDTO> search(EmpresaEstabelecimentoPrestadorFilter filter, Pageable pageable) {
+        // Get paged data
+        Page<EmpresaEstabelecimentoPrestadorEntity> empresaEstabelecimentoPrestadorEntityPage =
+                empresaEstabelecimentoPrestadorRepository.search(filter, pageable);
+
+        // Generate new list
+        List<EmpresaEstabelecimentoPrestadorDTO> dtoList = new ArrayList<>();
+        EmpresaEstabelecimentoPrestadorDTO prestadorDTO;
+        for (EmpresaEstabelecimentoPrestadorEntity prestadorEntity : empresaEstabelecimentoPrestadorEntityPage.getContent()) {
+            EmpresaEstabelecimentoPrestadorDTO dto =
+                    EmpresaEstabelecimentoPrestadorDTO
+                            .builder()
+                            .empresa(prestadorEntity.getEmpresa())
+                            .estabelecimento(prestadorEntity.getEstabelecimento())
+                            .prestador(prestadorEntity.getPrestador())
+                            .uploadBloqueado(prestadorEntity.isUploadBloqueado())
+                            .build();
+            dtoList.add(dto);
+        }
+
+        // return new PageImpl
+        return new PageImpl<>(dtoList, pageable, empresaEstabelecimentoPrestadorEntityPage.getTotalElements());
+    }
 }

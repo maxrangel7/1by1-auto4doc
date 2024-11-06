@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorFilter;
 import br.com.onebyone.auto4doc.model.EmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.model.UpdateEmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.service.PrestadorService;
@@ -31,6 +32,8 @@ import java.util.Optional;
 @CrossOrigin(origins = "*")
 @RequestMapping(value = "/prestadores")
 public class PrestadorController {
+    private static final String RECORD_NOT_FOUND = "Nenhum registro encontrado.";
+
     private final PrestadorService prestadorService;
 
     public PrestadorController(PrestadorService prestadorService) {
@@ -212,5 +215,24 @@ public class PrestadorController {
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
         }
+    }
+
+    @ApiOperation(value = "Retorna os fornecedores conforme filtro")
+    @GetMapping("/search")
+    public ResponseEntity<ResponseDTO> search(EmpresaEstabelecimentoPrestadorFilter filter, Pageable pageable) {
+        Optional<Page<EmpresaEstabelecimentoPrestadorDTO>> prestadorPorEmpresaEstabelecimentoEntityPage =
+                Optional.ofNullable(prestadorService.search(filter, pageable));
+        if(prestadorPorEmpresaEstabelecimentoEntityPage.isEmpty()) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(RECORD_NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(prestadorPorEmpresaEstabelecimentoEntityPage.get())
+                .build();
+        return ResponseEntity.ok(response);
     }
 }
