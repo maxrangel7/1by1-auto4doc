@@ -11,7 +11,8 @@ public class City3513801Dictionary {
     public static final String TOMADOR_SERVICOS = "dados tomador servicos";
     public static final String CPF_CNPJ = "CNPJ/CPF";
     public static final String RAZAO_SOCIAL = "razao social/nome";
-    public static final String VALOR_TOTAL_NOTA = "valor servicos r$";
+    public static final String VALOR_SERVICO_NOTA = "valor servicos r$";
+    public static final String VALOR_LIQUIDO_NOTA = "(=) valor liquido";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao servicos";
     public static final String TRIBUTAVEL = "tributavel";
     public static final String ISS = "(=) valor iss:";
