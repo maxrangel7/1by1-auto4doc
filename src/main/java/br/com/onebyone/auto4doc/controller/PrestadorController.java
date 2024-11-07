@@ -113,11 +113,11 @@ public class PrestadorController {
     public ResponseEntity<ResponseDTO> getPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
             @RequestParam(value = "estabelecimento", required = false) String estabelecimento,
-            @RequestParam(value = "search", required = false) String search,
+            @RequestParam(value = "prestador", required = false) String prestador,
             Pageable page) {
         ResponseDTO response;
         try {
-            Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, search, page);
+            Page<PrestadorPorEmpresaEstabelecimentoEntity> prestadores = prestadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, prestador, page);
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(prestadores)

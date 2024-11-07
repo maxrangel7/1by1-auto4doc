@@ -21,6 +21,9 @@ public interface PrestadorPorEmpresaEstabelecimentoRepository extends JpaReposit
 
     Page<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresaAndEstabelecimentoAndNomeContaining(String empresa, String estabelecimento, String prestador, Pageable pageable);
 
+    Page<PrestadorPorEmpresaEstabelecimentoEntity> findByEmpresaAndEstabelecimentoAndPrestador(String empresa, String estabelecimento, String prestador, Pageable pageable);
+
+
     @Query(value =
             "SELECT" +
                     "  a.emp_id AS empresa," +
