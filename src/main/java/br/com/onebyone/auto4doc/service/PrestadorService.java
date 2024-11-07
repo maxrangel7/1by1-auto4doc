@@ -111,6 +111,10 @@ public class PrestadorService {
                 return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndPrestador(empresa, estabelecimento, prestador, page);
             }
             return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento, page);
+        } else {
+            if (prestador != null){
+                return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndPrestador(empresa, prestador, page);
+            }
         }
         return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa, page);
     }
