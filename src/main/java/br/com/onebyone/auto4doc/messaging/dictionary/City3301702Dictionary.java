@@ -12,7 +12,8 @@ public class City3301702Dictionary {
     public static final String LOCAL_SERVICOS = "local dos servicos";
     public static final String TOMADOR_SERVICOS = "dados do tomador de servicos";
     public static final String CPF_CNPJ_TOMADOR = "cnpj/cpf";
-    public static final String RAZAO_SOCIAL = "razao social :";
+    public static final String RAZAO_SOCIAL = "razao social";
+    public static final String INTERMEDIARIO_SERVICOS = "dados do intermediario de servicos";
     public static final String DESCRICAO_SERVICOS = "descricao dos servicos";
     public static final String DESCRICAO_SERVICOS_LIMITE = "detalhamento dos tributos";
     public static final String CODIGO_SERVICO = "atividade do municipio";
