@@ -105,10 +105,10 @@ public class PrestadorService {
         }
     }
 
-    public Page<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento, String search, Pageable page) {
+    public Page<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento, String prestador, Pageable page) {
         if (estabelecimento != null) {
-            if (search != null){
-                return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndNomeContaining(empresa, estabelecimento, search, page);
+            if (prestador != null){
+                return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndPrestador(empresa, estabelecimento, prestador, page);
             }
             return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento, page);
         }
