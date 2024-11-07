@@ -85,12 +85,22 @@ public class City3513702Handler implements CityHandler {
                     }
 
                     if (TextSimilarityComparator.findSimilarity(City3513702Dictionary.SERVICO, normalizedString) > THRESHOLD_COMPARISON) {
-                        String[] strings = content.get(line + 1).split(" ");
-                        nfse.setServico(strings[0]);
-                        indexVisited.add(line + 1);
+                        String string = content.get(line + 1).replaceAll("[^0-9]", "");
+                        String codigoServico = getCodigoServico(string);
+                        if (codigoServico != null){
+                            nfse.setServico(codigoServico);
+                        }
                     }
+
+                    if (TextSimilarityComparator.findSimilarity(City3513702Dictionary.SERVICO_LC_116, normalizedString) > THRESHOLD_COMPARISON) {
+                        String codigoServico = getCodigoServico(content.get(line + 1));
+                        if (codigoServico != null){
+                            nfse.setServicoLC116(codigoServico);
+                        }
+                    }
+
                     indexVisited.add(line);
-                    if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId()) && StringUtils.hasLength(nfse.getServico())) {
+                    if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId()) && StringUtils.hasLength(nfse.getServico()) && StringUtils.hasLength(nfse.getServicoLC116())) {
                         break;
                     }
                     line++;
