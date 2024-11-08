@@ -4,10 +4,12 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 public class UploadFilter {
-    private Long id;
+    private UUID id;
+    private String prestador;
     private String tomador;
     private String situacao;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
