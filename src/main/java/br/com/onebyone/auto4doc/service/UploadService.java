@@ -184,4 +184,22 @@ public class UploadService {
         }
         return this.documentService.downloadZipFile(filesHashMap);
     }
+
+    public boolean reprocessUploadedFile(String uploadId, MultipartFile fileToUpload) {
+        log.info("Send file to S3 for reprocessing");
+        log.info(String.format("Sending file %s to S3 with %s bytes", fileToUpload.getOriginalFilename(), fileToUpload.getSize()));
+        String originalFilename = Objects.requireNonNull(fileToUpload.getOriginalFilename());
+        String filenameToSend = uploadId
+                .concat(originalFilename.substring(originalFilename.length() - 4));
+        try {
+            log.info(String.format("Sending file %s to S3 as %s", fileToUpload.getOriginalFilename(), filenameToSend));
+            String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
+            this.documentService.sendFileToS3(fileToUpload, filenameToSend, prestadorBucket);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return false;
+        }
+        return true;
+    }
+
 }

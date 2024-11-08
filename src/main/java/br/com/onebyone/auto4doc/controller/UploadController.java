@@ -290,7 +290,7 @@ public class UploadController {
     }
 
     @ApiOperation(value = "Suporte - Retorna lista de arquivos carregados pelo fornecedor")
-    @GetMapping("/suporte/search")
+    @GetMapping("/support/search")
     public ResponseEntity<ResponseDTO> search(UploadFilter uploadFilter) {
         Optional<List<UploadEntity>> nfSeEntities = Optional.ofNullable(uploadService.search(uploadFilter));
         if(nfSeEntities.isEmpty()) {
@@ -308,7 +308,7 @@ public class UploadController {
     }
 
     @ApiOperation(value = "Suporte - Retorna lista de arquivos carregados pelo fornecedor em formato xls")
-    @GetMapping("/suporte/excel")
+    @GetMapping("/support/excel")
     public ResponseEntity<ByteArrayResource> exportExcel(UploadFilter uploadFilter) {
         try {
             File file = uploadService.exportExcel(uploadFilter);
@@ -336,4 +336,27 @@ public class UploadController {
             return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+    @ApiOperation(value = "Enviar notas para arquivo S3 para reprocessamento")
+    @PostMapping("/support/reprocess")
+    public ResponseEntity<ResponseDTO> reprocessUploadedFile(Authentication authentication, @RequestParam("uploadId") String uploadId, @RequestParam("file") MultipartFile fileToUpload) {
+        if (authentication == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        boolean result = uploadService.reprocessUploadedFile(uploadId, fileToUpload);
+        if(result) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message("PDF carregado com sucesso para reprocessamento.")
+                    .build();
+            return ResponseEntity.ok(response);
+        } else {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro ao carregar o PDF para reprocessamento.")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+    }
+
 }
