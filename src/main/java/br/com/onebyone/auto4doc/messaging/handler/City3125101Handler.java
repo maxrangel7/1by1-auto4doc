@@ -137,6 +137,7 @@ public class City3125101Handler implements CityHandler{
                 String codigoServico = getCodigoServico(content.get(i + 1));
                 if (codigoServico != null){
                     nfse.setServico(codigoServico);
+                    nfse.setServicoLC116(codigoServico);
                 }
                 indexVisited.add(i + 1);
                 continue;

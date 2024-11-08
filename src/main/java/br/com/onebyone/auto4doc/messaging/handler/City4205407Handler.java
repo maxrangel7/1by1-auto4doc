@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City4205407Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -64,28 +65,41 @@ public class City4205407Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City4205407Dictionary.CPF_CNPJ_PRESTADOR)) {
-                String cpfCnpj = normalizedContent.split(":")[1].replaceAll("[^0-9]", "");
-                prestador.setId(cpfCnpj);
-                nfse.setPrestador(cpfCnpj);
+                String cnpj = getCnpj(normalizedContent);
+                if (cnpj != null){
+                    cnpj = cnpj.replaceAll("[^0-9]", "");
+                    prestador.setId(cnpj);
+                    nfse.setPrestador(cnpj);
+                }
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City4205407Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4205407Dictionary.TOMADOR_SERVICOS)) {
-                int numberOfLines = i + 19;
-                for (int line = i + 1; line <= numberOfLines; line++) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City4205407Dictionary.DADOS_SERVICO, normalizedContent) < THRESHOLD_COMPARISON) {
                     if (TextSimilarityComparator.findSimilarity(City4205407Dictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(content.get(line + 2));
-                        indexVisited.add(line + 2);
-                    } else if (TextSimilarityComparator.findSimilarity(City4205407Dictionary.CPF_CNPJ_TOMADOR, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String cpfCnpj = content.get(line + 5).replaceAll("[^0-9]", "");
-                        estabelecimento.setId(cpfCnpj);
-                        nfse.setEstabelecimento(cpfCnpj);
-                        indexVisited.add(line + 5);
                     }
+
+                    // Usa regexpara identificar o CNPJ
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cnpj);
+                            nfse.setEstabelecimento(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
                     indexVisited.add(line);
+
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
@@ -98,7 +112,10 @@ public class City4205407Handler implements CityHandler{
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String normalizedString = normalizeString(content.get(line));
                     if (TextSimilarityComparator.findSimilarity(City4205407Dictionary.CODIGO_SERVICO, normalizedString) > THRESHOLD_COMPARISON && labelVisited.add(City4205407Dictionary.CODIGO_SERVICO)) {
-                        nfse.setServico(content.get(line + 7));
+                        String codigoServico = getCodigoServico(content.get(line + 7));
+                        if (codigoServico != null){
+                            nfse.setServico(codigoServico);
+                        }
                         indexVisited.add(line + 7);
                     }
 
