@@ -18,4 +18,5 @@ public class City4307708Dictionary {
     public static final String ISS_RETIDO = "iss retido na fonte";
     public static final String CODIGO_SERVICO = "item da lista de servicos:";
     public static final String CODIGO_VERIFICACAO = "codigo verificacao";
+    public static final String RETENCOES = "retencoes:";
 }
