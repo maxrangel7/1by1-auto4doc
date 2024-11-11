@@ -173,6 +173,8 @@ public class NFSeHandler {
         String[] patterns = {
                 "(.*?) v1.0",
                 "municipal de (.*?) rj",
+                " de (.*?) - nota",
+                " de (.*?) nota",
                 " de (.*?) - estado",
                 " de (.*?) estado de sao paulo",
                 " de (.*?)/",
