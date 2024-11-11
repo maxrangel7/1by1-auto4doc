@@ -99,7 +99,7 @@ public class City3534401Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3534401Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3534401Dictionary.TOMADOR_SERVICOS)) {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
-                while (normalizedContent.startsWith(City3534401Dictionary.CODIGO_SERVICO)) {
+                while (!(normalizeString(content.get(line)).startsWith(City3534401Dictionary.CODIGO_SERVICO))) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3534401Dictionary.RAZAO_SOCIAL)) {
                         estabelecimento.setNome(content.get(line).split(": ")[1]);
@@ -131,7 +131,7 @@ public class City3534401Handler implements CityHandler{
                 String servico;
                 int numberOfLines = i + 2;
                 for (int line = i; line <= numberOfLines; line++) {
-                    servico = getCodigoServico(content.get(line));
+                    servico = getCodigoServico(content.get(line).replaceAll(",", "."));
                     if (servico != null) {
                         nfse.setServico(servico);
                         nfse.setServicoLC116(servico);
