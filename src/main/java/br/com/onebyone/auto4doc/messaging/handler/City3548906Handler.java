@@ -54,11 +54,12 @@ public class City3548906Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(City3548906Dictionary.SERIE_NOTA)) {
+            if (normalizedContent.startsWith(City3548906Dictionary.SERIE_NOTA) && labelVisited.add(City3548906Dictionary.SERIE_NOTA)) {
                 String[] strings = normalizedContent.split(" ");
                 nfse.setSerie(strings[1]);
                 continue;
             }
+
             if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.RPS)) {
                 nfse.setRpsNumero(content.get(i + 2).replaceAll("\\s+",""));
                 indexVisited.add(i + 2);
