@@ -20,4 +20,9 @@ public class MunicipioService {
         Optional<MunicipioEntity> optionalMunicipio = municipioRepository.findById(codigo);
         return optionalMunicipio.orElse(null);
     }
+
+    public MunicipioEntity getNome(String nome){
+        return municipioRepository.findByNomeIgnoreCase(nome);
+    }
+
 }
