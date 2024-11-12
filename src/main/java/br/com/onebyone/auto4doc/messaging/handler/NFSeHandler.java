@@ -1,12 +1,16 @@
 package br.com.onebyone.auto4doc.messaging.handler;
 
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.TextractHandlerException;
 import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
+import br.com.onebyone.auto4doc.service.MunicipioService;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import javax.annotation.PostConstruct;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -20,9 +24,17 @@ import java.util.LinkedHashMap;
 import static java.util.stream.Collectors.toMap;
 
 public class NFSeHandler {
+    @Autowired
+    private MunicipioService municipioService;
+    private static MunicipioService staticMunicipioService;
 
     private static final Integer MAX_ATTEMPTS_CITY = 5;
     private static final String BREAK_LINE = "\n";
+
+    @PostConstruct
+    public void init() {
+        staticMunicipioService = municipioService;
+    }
 
     public static Boolean handleInvoiceInformation(String content,
                                                    NFSeEntity nfse,
@@ -44,7 +56,7 @@ public class NFSeHandler {
                     return toFilter.startsWith("danfe")
                             || toFilter.startsWith("dacte");
                 })
-                .collect(Collectors.toMap(
+                .collect(toMap(
                         Function.identity(),
                         index -> ConvertValues.normalizeString(contentLines.get(index)))
                 );
@@ -68,7 +80,7 @@ public class NFSeHandler {
                             || toFilter.startsWith("governo")
                             || toFilter.contains("prefeitura");
                 })
-                .collect(Collectors.toMap(
+                .collect(toMap(
                         Function.identity(),                           // Mantém a chave original
                         index -> ConvertValues.normalizeString(contentLines.get(index)),  // Normaliza o valor
                         (e1, e2) -> e1,                               // Em caso de colisão de chave (não é comum aqui)
@@ -87,24 +99,19 @@ public class NFSeHandler {
             // Second - Remove white-space from the beginning
             String line = potentialContent.get(key);
             line = line.replaceAll("[^\\p{Alpha} ]", "").replaceAll("^\\s+", "");
-            int town_hall_label_size = CommonDictionary.TOWN_HALL_LABEL.size();
-            int town_hall_label_counter = 0;
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
-                town_hall_label_counter = town_hall_label_counter + 1;
                 // if (line.contains(label)) {
-                 if (line.startsWith(label)) {
+                if (line.startsWith(label)) {
                     String city;
-                    AvailableCities availableCity;
                     if (label.equals("danfps-e") || label.equals("danfpse")) {
                         city = "danfpse";
-                        availableCity = AvailableCities.getCity(city);
                     } else {
                         city = extractCity(line);
                         if (city == null || city.isEmpty()) {
                             city = line.substring(label.length()).trim();
                         }
-                        availableCity = AvailableCities.getCity(city);
                     }
+                    AvailableCities availableCity = null;
 
                     if (StringUtils.isBlank(city)) {
                         for (int i = 0; i < MAX_ATTEMPTS_CITY; i++) {
@@ -116,14 +123,18 @@ public class NFSeHandler {
                             availableCity = AvailableCities.getCity(city);
 
                             // availableCity = AvailableCities.getCity(ConvertValues.normalizeString(contentLines.get(key + i)));
-                            if(availableCity != null) {
+                            if (availableCity != null) {
                                 break;
                             }
                         }
+                    } else {
+                        availableCity = AvailableCities.getCity(city);
                     }
 
                     if (availableCity == null) {
-                        if (town_hall_label_counter < town_hall_label_size) break;
+                        //if (town_hall_label_counter < town_hall_label_size) break;
+                        MunicipioEntity municipio = staticMunicipioService.getNome(city);
+                        if (municipio == null) break;
 
                         if (!StringUtils.isBlank(city)) {
                             throw new TextractHandlerException("Leitor não habilitado para a prefeitura: " + city);
