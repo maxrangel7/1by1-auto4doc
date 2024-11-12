@@ -123,7 +123,7 @@ public class NFSeHandler {
                     }
 
                     if (availableCity == null) {
-                        //if (town_hall_label_counter < town_hall_label_size) break;
+                        if (town_hall_label_counter < town_hall_label_size) break;
 
                         if (!StringUtils.isBlank(city)) {
                             throw new TextractHandlerException("Leitor não habilitado para a prefeitura: " + city);
