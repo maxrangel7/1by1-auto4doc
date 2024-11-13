@@ -36,7 +36,6 @@ import org.springframework.core.NestedExceptionUtils;
 import javax.mail.MessagingException;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -53,6 +52,7 @@ import java.util.zip.ZipOutputStream;
 public class NFSeService {
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
     private final NFSeRepository nfSeRepository;
+    private final NFSeHistoricoService nfSeHistoricoService;
     private final SumarioRepository sumarioRepository;
     private final EstabelecimentoService estabelecimentoService;
     private final PrestadorService prestadorService;
@@ -64,10 +64,11 @@ public class NFSeService {
 
     private static final Map<String, Future<String>> CACHE_ESTABELECIMENTO = new ConcurrentHashMap<>();
 
-    public NFSeService(NFSeRepository nfSeRepository,
+    public NFSeService(NFSeRepository nfSeRepository, NFSeHistoricoService nfSeHistoricoService,
                        SumarioRepository sumarioRepository, EstabelecimentoService estabelecimentoService, PrestadorService prestadorService,
                        DocumentService documentService, UploadService uploadService, MensagemService mensagemService, EmailSenderService emailSenderService, AwsS3Config awsS3Config) {
         this.nfSeRepository = nfSeRepository;
+        this.nfSeHistoricoService = nfSeHistoricoService;
         this.sumarioRepository = sumarioRepository;
         this.estabelecimentoService = estabelecimentoService;
         this.prestadorService = prestadorService;
@@ -664,4 +665,9 @@ public class NFSeService {
         }
         return result;
     }
+
+    public Page<NFSeHistoricoEntity> getHistorico(Long  nfse_id, Pageable pageable) {
+        return nfSeHistoricoService.findByNfseId(nfse_id, pageable);
+    }
+
 }

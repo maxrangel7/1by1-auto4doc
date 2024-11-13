@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.db.entity.NFSeHistoricoEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
@@ -350,6 +351,26 @@ public class NFSeController {
             confirmDataResponse.setSuccess(true);
 
             return ResponseEntity.ok(confirmDataResponse);
+        }
+    }
+
+    @ApiOperation(value = "Retornar o historico da nota")
+    @GetMapping("/historico/{id}")
+    public ResponseEntity<ResponseDTO> getHistorico(@PathVariable Long id, Pageable pageable) {
+        try {
+            Page<NFSeHistoricoEntity> nfSeHistoricoEntityPage = this.nfseService.getHistorico(id, pageable);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message("Pequisa realizada com sucesso")
+                    .content(nfSeHistoricoEntityPage)
+                    .build();
+            return ResponseEntity.ok(response);
+        } catch(IllegalArgumentException e) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(RECORD_NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
 }
