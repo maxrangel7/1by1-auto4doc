@@ -216,6 +216,11 @@ public class TextractHandler {
 
             nfSeService.saveNFSe(nfse);
 
+            // Save invoice history
+            String origem = nfse.getUpload().getUsuario().getNome();
+            if (nfse.getUpload().getUsuario().isExterno()) origem = "Fornecedor: " + origem;
+            nfSeService.saveNFSeHistorico(nfse.getId(), "Carga no Portal", origem, nfse.getDhRecepcao() );
+
             // Run query in Textract if city requires
             this.executeAdditionalQuery(nfse);
         } catch (Exception e) {

@@ -60,13 +60,14 @@ public class NFSeService {
     private final UploadService uploadService;
     private final MensagemService mensagemService;
     private final EmailSenderService emailSenderService;
+    private final UsuarioService usuarioService;
     private final AwsS3Config awsS3Config;
 
     private static final Map<String, Future<String>> CACHE_ESTABELECIMENTO = new ConcurrentHashMap<>();
 
     public NFSeService(NFSeRepository nfSeRepository, NFSeHistoricoService nfSeHistoricoService,
                        SumarioRepository sumarioRepository, EstabelecimentoService estabelecimentoService, PrestadorService prestadorService,
-                       DocumentService documentService, UploadService uploadService, MensagemService mensagemService, EmailSenderService emailSenderService, AwsS3Config awsS3Config) {
+                       DocumentService documentService, UploadService uploadService, MensagemService mensagemService, EmailSenderService emailSenderService, UsuarioService usuarioService, AwsS3Config awsS3Config) {
         this.nfSeRepository = nfSeRepository;
         this.nfSeHistoricoService = nfSeHistoricoService;
         this.sumarioRepository = sumarioRepository;
@@ -76,6 +77,7 @@ public class NFSeService {
         this.uploadService = uploadService;
         this.mensagemService = mensagemService;
         this.emailSenderService = emailSenderService;
+        this.usuarioService = usuarioService;
         this.awsS3Config = awsS3Config;
     }
 
@@ -206,6 +208,10 @@ public class NFSeService {
             log.error(ex.getMessage());
             throw new RuntimeException(NestedExceptionUtils.getMostSpecificCause(ex).getMessage());
         }
+    }
+
+    public void saveNFSeHistorico(Long nfseId, String historico, String origem, LocalDateTime dhHistorico) {
+        nfSeHistoricoService.save(nfseId, historico, origem, dhHistorico);
     }
 
     public File getPdfFile(Long id) {
@@ -450,14 +456,18 @@ public class NFSeService {
             }
             uploadService.saveUploadData(upload);
         }
-        this.nfSeRepository.save(nfSeEntity);
+        this.saveNFSe(nfSeEntity);
+
+        // Save invoice history
+        this.saveNFSeHistorico(nfSeEntity.getId(), "Alteração do status", "Integração", LocalDateTime.now() );
     }
 
     /**
      * Download de arquivo por filtro
      * Se tem lista de ids, desconsidera o filtro por atributos
      */
-    public boolean updateStatusByWorksheet(MultipartFile fileToUpload) {
+    public boolean updateStatusByWorksheet(MultipartFile fileToUpload, String userEmail) {
+        UsuarioEntity usuario = usuarioService.findByEmail(userEmail);
         try {
             //Create Workbook instance holding reference to .xlsx file
             XSSFWorkbook workbook = new XSSFWorkbook(fileToUpload.getInputStream());
@@ -601,7 +611,10 @@ public class NFSeService {
                                     }
                                     uploadService.saveUploadData(upload);
                                 }
-                                nfSeRepository.save(nfSeEntity);
+                                this.saveNFSe(nfSeEntity);
+                                // Save invoice history
+                                this.saveNFSeHistorico(nfSeEntity.getId(), "Alteração via planilha", usuario.getNome(), LocalDateTime.now() );
+
                             }
                         }
                     }
@@ -623,7 +636,11 @@ public class NFSeService {
         nfse.setDhUltimaAlteracaoPrestador(LocalDateTime.now());
         nfse.setIndIntegrado("N");
 
-        return nfSeRepository.save(nfse);
+        this.saveNFSe(nfse);
+        // Save invoice history
+        this.saveNFSeHistorico(nfse.getId(), "Alteração número ordem de compra", "Fornecedor", LocalDateTime.now());
+
+        return findById(nfse.getId());
     }
 
     private String buildUploadMessage(NFSeEntity nfSe) {
@@ -645,7 +662,9 @@ public class NFSeService {
     public void confirmDownload(long id) {
         NFSeEntity nfse = findById(id);
         nfse.setIndBaixado("S");
-        nfSeRepository.save(nfse);
+        this.saveNFSe(nfse);
+        // Save invoice history
+        this.saveNFSeHistorico(nfse.getId(), "Download do XML", "Integração", LocalDateTime.now());
     }
 
     private boolean notEqual(Object obj1, Object obj2) {

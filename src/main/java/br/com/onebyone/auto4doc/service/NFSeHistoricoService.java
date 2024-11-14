@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,19 +20,29 @@ public class NFSeHistoricoService {
         this.nfSeHistoricoRepository = nfSeHistoricoRepository;
     }
 
-    public Optional<NFSeHistoricoEntity> findById(Long nfse_id) {
-        return nfSeHistoricoRepository.findById(nfse_id);
+    public Optional<NFSeHistoricoEntity> findById(Long nfseId) {
+        return nfSeHistoricoRepository.findById(nfseId);
     }
 
-    public Page<NFSeHistoricoEntity> findByNfseId(Long nfse_id, Pageable pageable) {
-        return nfSeHistoricoRepository.findByNfseId(nfse_id, pageable);
+    public Page<NFSeHistoricoEntity> findByNfseId(Long nfseId, Pageable pageable) {
+        return nfSeHistoricoRepository.findByNfseId(nfseId, pageable);
     }
 
-    public List<NFSeHistoricoEntity> findByNfseId(Long nfse_id) {
-        return nfSeHistoricoRepository.findByNfseId(nfse_id);
+    public List<NFSeHistoricoEntity> findByNfseId(Long nfseId) {
+        return nfSeHistoricoRepository.findByNfseId(nfseId);
     }
 
     public void save(NFSeHistoricoEntity nfSeHistorico) {
         this.nfSeHistoricoRepository.save(nfSeHistorico);
+    }
+
+    public void save(Long nfseId, String historico, String origem, LocalDateTime dhHistorico) {
+        NFSeHistoricoEntity nfSeHistoricoEntity = new NFSeHistoricoEntity();
+        nfSeHistoricoEntity.setNfseId(nfseId);
+        nfSeHistoricoEntity.setHistorico(historico);
+        nfSeHistoricoEntity.setExecutanteOrigem(origem);
+        nfSeHistoricoEntity.setDhHistorico(dhHistorico);
+
+        this.save(nfSeHistoricoEntity);
     }
 }
