@@ -22,12 +22,12 @@ public class NFSeHistoricoEntity implements Serializable, SourceModel {
     private Long id;
 
     @Column(name = "nfse_id")
-    private String nfseId;
+    private Long nfseId;
 
     private String historico;
 
     @Column(name = "executante_origem")
-    private String numeroNota;
+    private String executanteOrigem;
 
     @Column(name = "dh_historico")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
@@ -38,11 +38,11 @@ public class NFSeHistoricoEntity implements Serializable, SourceModel {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         NFSeHistoricoEntity that = (NFSeHistoricoEntity) o;
-        return Objects.equals(id, that.id) && Objects.equals(nfseId, that.nfseId) && Objects.equals(historico, that.historico) && Objects.equals(numeroNota, that.numeroNota) && Objects.equals(dhHistorico, that.dhHistorico);
+        return Objects.equals(id, that.id) && Objects.equals(nfseId, that.nfseId) && Objects.equals(historico, that.historico) && Objects.equals(executanteOrigem, that.executanteOrigem) && Objects.equals(dhHistorico, that.dhHistorico);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nfseId, historico, numeroNota, dhHistorico);
+        return Objects.hash(id, nfseId, historico, executanteOrigem, dhHistorico);
     }
 }
