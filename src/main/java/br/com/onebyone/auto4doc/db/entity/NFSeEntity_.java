@@ -40,7 +40,7 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> codigoVerificacao;
     public static volatile SingularAttribute<NFSeEntity, String> caminhoPDF;
     public static volatile SingularAttribute<NFSeEntity, UploadStatus> status;
-    public static volatile SingularAttribute<NFSeEntity, MensagemEntity> codigoMensagem;
+    public static volatile SingularAttribute<NFSeEntity, MensagemEntity> mensagem;
     public static volatile SingularAttribute<NFSeEntity, String> observacao;
     public static volatile SingularAttribute<NFSeEntity, UploadEntity> upload;
     public static volatile SingularAttribute<NFSeEntity, MunicipioEntity> municipio;
@@ -81,7 +81,7 @@ public class NFSeEntity_ {
     public static final String CODIGO_VERIFICACAO = "codigoVerificacao";
     public static final String CAMINHO_PDF = "caminhoPDF";
     public static final String STATUS = "status";
-    public static final String CODIGO_MENSAGEM = "codigoMensagem";
+    public static final String MENSAGEM = "mensagem";
     public static final String OBSERVACAO = "observacao";
     public static final String UPLOAD = "upload";
     public static final String CODIGO_MUNICIPIO = "municipio";
