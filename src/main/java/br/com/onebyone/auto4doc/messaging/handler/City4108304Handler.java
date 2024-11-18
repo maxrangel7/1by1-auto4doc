@@ -14,8 +14,10 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
@@ -26,7 +28,14 @@ public class City4108304Handler implements CityHandler {
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy 'as' HH:mm:ss");
+
+        Locale brazilLocale = new Locale("pt", "BR");
+        DateTimeFormatter dateFormat = new DateTimeFormatterBuilder()
+                .parseCaseInsensitive()
+                .appendPattern("dd/MM/yyyy 'as' HH:mm:ss")
+                .toFormatter(brazilLocale);
+        //DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy 'as' HH:mm:ss");
+
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
