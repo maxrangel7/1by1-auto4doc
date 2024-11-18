@@ -6,14 +6,17 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3144805Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
+import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
@@ -24,7 +27,14 @@ public class City3144805Handler implements CityHandler {
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        Locale brazilLocale = new Locale("pt", "BR");
+        DateTimeFormatter dateFormat = new DateTimeFormatterBuilder()
+                .parseCaseInsensitive()
+                .appendPattern("yyyy-MM-dd HH:mm:ss")
+                .toFormatter(brazilLocale);
+        //DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
@@ -54,23 +64,15 @@ public class City3144805Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3144805Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3144805Dictionary.DATA_HORA_EMISSAO)) {
-                if (content.get(i + 2).contains("-")) {
-                    try {
-                        String[] dhEmissao = content.get(i + 2).split(" - ");
-                        String string = dhEmissao[0] + " " + dhEmissao[1];
-                        nfse.setDhEmissao(LocalDateTime.parse(string, dateFormat));
-                        indexVisited.add(i + 2);
-                    } catch (Exception e) {
-                        log.error(e.getMessage());
+                int numberOfLines = i + 4;
+                DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    String stringDhEmissao = content.get(line).replace(" - "," ");
+                    if (dateValidator.isValid(stringDhEmissao)) {
+                        nfse.setDhEmissao(LocalDateTime.parse(stringDhEmissao, dateFormat));
+                        indexVisited.add(line);
+                        break;
                     }
-                    continue;
-                }
-
-                try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 2), dateFormat));
-                    indexVisited.add(i + 2);
-                } catch (Exception e) {
-                    log.error(e.getMessage());
                 }
                 continue;
             }

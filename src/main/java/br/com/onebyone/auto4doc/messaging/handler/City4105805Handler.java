@@ -4,7 +4,6 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3504008Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City4105805Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -13,8 +12,10 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
@@ -25,7 +26,13 @@ public class City4105805Handler implements CityHandler{
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+        Locale brazilLocale = new Locale("pt", "BR");
+        DateTimeFormatter dateFormat = new DateTimeFormatterBuilder()
+                .parseCaseInsensitive()
+                .appendPattern("dd/MM/yyyy HH:mm")
+                .toFormatter(brazilLocale);
+
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
@@ -90,8 +97,10 @@ public class City4105805Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City4105805Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4105805Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    String dataHoraString = content.get(i + 2).replace(",", "");
-                    dataHoraString = dataHoraString.replaceAll("\\s+", " ");
+                    String dataHoraString = content.get(i + 2)
+                            .replace(",", "")
+                            .replace(".", "");
+
                     nfse.setDhEmissao(LocalDateTime.parse(dataHoraString, dateFormat));
                     indexVisited.add(i + 2);
                 } catch (Exception e) {
