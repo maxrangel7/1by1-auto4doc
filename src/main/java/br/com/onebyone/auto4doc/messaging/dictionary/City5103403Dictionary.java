@@ -14,7 +14,7 @@ public class City5103403Dictionary {
     public static final String TOMADOR_CPF_CNPJ = "cnpj/cpf";
     public static final String RAZAO_SOCIAL = "razao social";
     public static final String INTERMEDIARIO = "dados do intermediario de servicos";
-    public static final String VALOR_SERVICO = "total dos servicos";
+    public static final String DESCONTO = "desconto condicionado";
     public static final String VALOR_TOTAL_NOTA = "liquido da nota fiscal";
     public static final String DISCRIMINACAO_SERVICOS = "descricao servicos";
     public static final String DISCRIMINACAO_SERVICOS_LIMITE = "detalhamento dos tributos";

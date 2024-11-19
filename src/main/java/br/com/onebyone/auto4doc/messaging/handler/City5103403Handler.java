@@ -187,14 +187,9 @@ public class City5103403Handler implements CityHandler {
                 continue;
             }
 
-            if (normalizedContent.contains(City5103403Dictionary.VALOR_SERVICO)) {
-                if (TextSimilarityComparator.findSimilarity(City5103403Dictionary.ISS_RETIDO, normalizeString(content.get(i + 5))) > THRESHOLD_COMPARISON) {
-                    nfse.setValorServico(convertValueToDouble(content.get(i + 7)));
-                    indexVisited.add(i + 7);
-                    continue;
-                }
-                nfse.setValorServico(convertValueToDouble(content.get(i + 5)));
-                indexVisited.add(i + 5);
+            if (normalizedContent.contains(City5103403Dictionary.DESCONTO)) {
+                nfse.setValorServico(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
                 continue;
             }
 
