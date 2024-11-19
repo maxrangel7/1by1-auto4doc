@@ -10,6 +10,11 @@ public class City3304557Dictionary {
     public static final String RAZAO_SOCIAL = "nome/razao social";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
+    public static final String COFINS = "retencao de cofins";
+    public static final String CSLL = "retencao de csll";
+    public static final String INSS = "retencao de inss";
+    public static final String IR = "retencao de irpj";
+    public static final String PIS = "retencao de pis";
     public static final String VALOR_TOTAL = "valor da nota";
     public static final String CODIGO_SERVICO = "servico prestado";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes (r$)";
