@@ -3,6 +3,7 @@ package br.com.onebyone.auto4doc.controller;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeHistoricoEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
@@ -22,6 +23,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -317,8 +319,9 @@ public class NFSeController {
 
     @ApiOperation(value = "Atualizar notas por planilha")
     @PostMapping("/status")
-    public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload) {
-        boolean result = nfseService.updateStatusByWorksheet(fileToUpload);
+    public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload, Authentication authentication) {
+        String userEmail = authentication.getName();
+        boolean result = nfseService.updateStatusByWorksheet(fileToUpload, userEmail);
         if(result) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
