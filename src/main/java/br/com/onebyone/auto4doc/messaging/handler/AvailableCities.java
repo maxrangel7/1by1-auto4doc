@@ -23,6 +23,7 @@ public enum AvailableCities {
     BELO_HORIZONTE("Belo Horizonte", "3106200", "MG", new City3106200Handler()),
     BLUMENAU("Blumenau", "4202404", "SC", new City4202404Handler()),
     BOTUCATU("Botucatu", "3507506", "SP", new City3507506Handler()),
+    CABEDELO("Cabedelo", "2503209", "PB", new City2503209Handler()),
     CABO_SANTO_AGOSTINHO("Cabo de Santo Agostinho", "2602902", "26", new City2602902Handler()),
     CACAPAVA("Caçapava", "3508504", "SP", new City3508504Handler()),
     CACHOEIRA_MINAS("Cachoeira de Minas", "3109709", "31", new City3109709Handler()),
