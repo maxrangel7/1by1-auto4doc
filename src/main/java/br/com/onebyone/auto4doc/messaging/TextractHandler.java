@@ -136,6 +136,8 @@ public class TextractHandler {
         uploadEntity.setOrdemServico(nfse.getOrdemServico());
         uploadEntity.setOrdemServicoLinha(nfse.getOrdemServicoLinha());
         uploadEntity.setSituacao(UploadStatus.RECEIVED);
+        uploadEntity.setMensagem(null);
+        uploadEntity.setObservacao(null);
 
         // Change slash to underline
         String numeroNota = nfse.getNumeroNota().replaceAll("/", "_");
