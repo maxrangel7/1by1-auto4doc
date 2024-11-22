@@ -73,7 +73,7 @@ public class UploadService {
             try {
                 log.info(String.format("Sending file %s to S3 as %s", file.getOriginalFilename(), filenameToSend));
                 String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
-                this.documentService.sendFileToS3(file, filenameToSend, prestadorBucket);
+                this.documentService.sendFileToS3(file, filenameToSend.toLowerCase(), prestadorBucket);
             } catch (Exception e) {
                 log.error(e.getMessage());
                 upload.setSituacao(UploadStatus.REJECTED);
@@ -194,7 +194,7 @@ public class UploadService {
         try {
             log.info(String.format("Sending file %s to S3 as %s", fileToUpload.getOriginalFilename(), filenameToSend));
             String prestadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
-            this.documentService.sendFileToS3(fileToUpload, filenameToSend, prestadorBucket);
+            this.documentService.sendFileToS3(fileToUpload, filenameToSend.toLowerCase(), prestadorBucket);
         } catch (Exception e) {
             log.error(e.getMessage());
             return false;
