@@ -9,6 +9,7 @@ public class City3530607Dictionary {
     public static final String CPF_CNPJ = "cnpj/cpf:";
     public static final String CODIGO_SERVICO = "atividade:";
     public static final String TOMADOR_SERVICOS = "dados do tomador de servico";
+    public static final String INTERMEDIARIO_SERVICOS = "dados do intermediario";
     public static final String DESCRICAO_SERVICOS = "un discriminacao dos servicos";
     public static final String OBSERVACAO = "observacao:";
     public static final String VALOR_SERVICO_NOTA = "total dos servicos";
