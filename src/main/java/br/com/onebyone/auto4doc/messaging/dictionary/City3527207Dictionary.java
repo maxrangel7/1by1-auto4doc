@@ -11,7 +11,7 @@ public class City3527207Dictionary {
     public static final String CPF_CNPJ = "cpf/cnpj";
     public static final String RAZAO_SOCIAL = "nome/razao social";
     public static final String VALOR_SERVICO = "valor servico";
-    public static final String VALOR_LIQUIDO_NOTA = "valor liquido nota";
+    public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nota";
     public static final String DISCRIMINACAO_SERVICOS = "descricao dos servicos prestados";
     public static final String PIS = "retencao pis";
     public static final String COFINS = "retencao cofins";
