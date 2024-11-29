@@ -125,6 +125,16 @@ public class City3554102Handler implements CityHandler{
                 continue;
             }
 
+            if (TextSimilarityComparator.findSimilarity(City3554102Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3554102Dictionary.ISS_RETIDO)) {
+                if (content.get(i + 1).equals("Não Tributada no Município - Retido")) {
+                    nfse.setIssRetido("S");
+                } else if (content.get(i + 1).equals("Tributada no Prestador")) {
+                    nfse.setIssRetido("N");
+                }
+                indexVisited.add(i + 1);
+                continue;
+            }
+
             if (TextSimilarityComparator.findSimilarity(City3554102Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3554102Dictionary.CODIGO_SERVICO)) {
                 String codigoServico = content.get(i + 1).replaceAll("[^0-9]", "");
                 nfse.setServico(codigoServico);

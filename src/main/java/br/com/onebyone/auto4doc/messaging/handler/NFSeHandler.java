@@ -196,6 +196,7 @@ public class NFSeHandler {
                 " de (.*?) sp",
                 " de (.*?) mt",
                 "(.*?) / mt",
+                "(.*?) /",
                 " de (.*?)",
                 " do (.*?)",
         };
