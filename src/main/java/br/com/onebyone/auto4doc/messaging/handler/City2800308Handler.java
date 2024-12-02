@@ -213,6 +213,7 @@ public class City2800308Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2800308Dictionary.ISS_RETIDO)) {
                 if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.OUTRAS_INFORMACOES, normalizeString(content.get(i + 8))) > THRESHOLD_COMPARISON) {
                     if (convertValueToDouble(content.get(i + 4)) > 0) {
+                        nfse.setValorIss(convertValueToDouble(content.get(i + 4)));
                         nfse.setIssRetido("S");
                     } else {
                         nfse.setIssRetido("N");
@@ -222,6 +223,7 @@ public class City2800308Handler implements CityHandler{
                 }
 
                 if (convertValueToDouble(content.get(i + 5)) > 0) {
+                    nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
                     nfse.setIssRetido("S");
                 } else {
                     nfse.setIssRetido("N");
