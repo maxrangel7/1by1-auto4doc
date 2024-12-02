@@ -49,7 +49,7 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, String> indBaixado;
     public static volatile SingularAttribute<NFSeEntity, String> indIntegrado;
     public static volatile SingularAttribute<NFSeEntity, String> protocoloRecepcao;
-
+    public static volatile SingularAttribute<NFSeEntity, String> indPossuiCce;
 
     public static final String ID = "id";
     public static final String ESTABELECIMENTO = "estabelecimento";
@@ -90,5 +90,6 @@ public class NFSeEntity_ {
     public static final String IND_BAIXADO = "indBaixado";
     public static final String IND_INTEGRADO = "indIntegrado";
     public static final String PROTOCOLO_RECEPCAO = "protocoloRecepcao";
+    public static final String IND_POSSUI_CCE = "indPossuiCce";
 }
 
