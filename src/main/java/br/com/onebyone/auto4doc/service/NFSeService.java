@@ -225,6 +225,19 @@ public class NFSeService {
         }
     }
 
+    public File getHistoricoPdfFile(Long id) {
+        Optional<NFSeHistoricoEntity> optionalNFSeHistorico = this.nfSeHistoricoService.findById(id);
+        if (optionalNFSeHistorico.isPresent()) {
+            String bucketname = null;
+            Optional<NFSeEntity> optionalNFSeEntity = this.nfSeRepository.findById(optionalNFSeHistorico.get().getNfseId());
+            if (optionalNFSeEntity.isPresent()) {
+                bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + optionalNFSeEntity.get().getEstabelecimento();
+            }
+            return documentService.downloadPdfFile(bucketname, optionalNFSeHistorico.get().getCaminhoPDF());
+        }
+        return null;
+    }
+
     public String getXML(Long id) {
         String result = null;
         Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);

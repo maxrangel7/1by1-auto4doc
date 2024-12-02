@@ -33,16 +33,19 @@ public class NFSeHistoricoEntity implements Serializable, SourceModel {
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime dhHistorico;
 
+    @Column(name = "caminho_pdf")
+    private String caminhoPDF;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         NFSeHistoricoEntity that = (NFSeHistoricoEntity) o;
-        return Objects.equals(id, that.id) && Objects.equals(nfseId, that.nfseId) && Objects.equals(historico, that.historico) && Objects.equals(executanteOrigem, that.executanteOrigem) && Objects.equals(dhHistorico, that.dhHistorico);
+        return Objects.equals(id, that.id) && Objects.equals(nfseId, that.nfseId) && Objects.equals(historico, that.historico) && Objects.equals(executanteOrigem, that.executanteOrigem) && Objects.equals(dhHistorico, that.dhHistorico) && Objects.equals(caminhoPDF, that.caminhoPDF);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nfseId, historico, executanteOrigem, dhHistorico);
+        return Objects.hash(id, nfseId, historico, executanteOrigem, dhHistorico, caminhoPDF);
     }
 }

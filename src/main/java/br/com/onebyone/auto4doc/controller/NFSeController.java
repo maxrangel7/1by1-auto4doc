@@ -3,7 +3,6 @@ package br.com.onebyone.auto4doc.controller;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeHistoricoEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
-import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
@@ -160,6 +159,42 @@ public class NFSeController {
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
         File file = nfseService.getPdfFile(id);
+        if (file != null) {
+            try {
+                Path path = Paths.get(file.getAbsolutePath());
+                ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+                HttpHeaders httpHeaders = new HttpHeaders();
+                httpHeaders.setContentType(MediaType.parseMediaType("application/pdf"));
+                httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", file.getName()));
+                httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+                Files.delete(file.toPath());
+
+                return ResponseEntity.ok()
+                        .headers(httpHeaders)
+                        .body(resource);
+            } catch (IOException | NullPointerException e) {
+                log.error(e.getMessage());
+                ResponseDTO response = ResponseDTO.builder()
+                        .level(ResponseLevel.ERROR)
+                        .message(UNEXPECTED_ERROR)
+                        .build();
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            }
+        }
+        log.error(RECORD_NOT_FOUND);
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.ERROR)
+                .message(RECORD_NOT_FOUND)
+                .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ApiOperation(value = "Visualizar arquivo pdf do historico da nota")
+    @GetMapping("/historico/view/{id}")
+    public ResponseEntity<Object> viewHistoricoPdfFile(@PathVariable Long id) {
+        File file = nfseService.getHistoricoPdfFile(id);
         if (file != null) {
             try {
                 Path path = Paths.get(file.getAbsolutePath());

@@ -115,4 +115,17 @@ public interface CityHandler {
 
         return ordemCompra.getNumero() == null || ordemCompra.getNumero().isEmpty()? null : ordemCompra;
     }
+
+    default String getCodigoVerificacao(String text, String pattern) {
+        String result = null;
+
+        Pattern p = Pattern.compile(pattern);
+        Matcher m = p.matcher(text);
+
+        if (p.matcher(text).matches()) {
+            result = text;
+
+        }
+        return result;
+    }
 }
