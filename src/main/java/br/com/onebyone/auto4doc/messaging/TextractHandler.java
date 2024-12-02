@@ -78,6 +78,7 @@ public class TextractHandler {
         nfse.setProtocoloRecepcao(Generator.getProtocolNumber(uploadEntity.getDataEnvio()));
         nfse.setDhRecepcao(uploadEntity.getDataEnvio());
         nfse.setDhUltimaAlteracaoPrestador(nfse.getDhRecepcao());
+        nfse.setIndPossuiCce("N");
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
                 MensagemEntity msg = mensagemService.get("001");
@@ -160,6 +161,7 @@ public class TextractHandler {
         }
         estabelecimento = optionalEstabelecimento.get();
 
+        //
         NFSeFilter filter = new NFSeFilter();
         filter.setEstabelecimento(estabelecimento.getId());
         filter.setPrestador(prestador.getId());
