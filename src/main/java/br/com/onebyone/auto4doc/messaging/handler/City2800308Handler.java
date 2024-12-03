@@ -44,8 +44,9 @@ public class City2800308Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith((City2800308Dictionary.NUMERO_NOTA))) {
-                nfse.setNumeroNota(content.get(i + 2));
+            if (normalizedContent.startsWith((City2800308Dictionary.NUMERO_NOTA)) && labelVisited.add(City2800308Dictionary.NUMERO_NOTA)) {
+                String numeroNota = normalizedContent.split(": ")[1] + content.get(i + 2);
+                nfse.setNumeroNota(numeroNota);
                 nfse.setCancelada("N");
                 indexVisited.add(i + 2);
                 continue;
@@ -205,6 +206,7 @@ public class City2800308Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2800308Dictionary.VALOR_ISS)) {
                 if (TextSimilarityComparator.findSimilarity(City2800308Dictionary.OUTRAS_INFORMACOES, normalizeString(content.get(i + 9))) > THRESHOLD_COMPARISON) continue;
+                if (content.get(i + 5).contains("*")) continue;
                 nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
                 continue;
@@ -219,6 +221,12 @@ public class City2800308Handler implements CityHandler{
                         nfse.setIssRetido("N");
                     }
                     indexVisited.add(i + 4);
+                    continue;
+                }
+
+                if (content.get(i + 5).contains("*")) {
+                    nfse.setIssRetido("N");
+                    indexVisited.add(i + 5);
                     continue;
                 }
 
