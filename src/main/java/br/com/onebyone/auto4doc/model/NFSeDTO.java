@@ -151,6 +151,9 @@ public class NFSeDTO implements DestinationModel {
     @JacksonXmlProperty(localName = "mensagem")
     private MensagemDTO mensagem;
 
+    @JsonProperty("ind_possui_cce")
+    private String indPossuiCce;
+
     /**
      * Uses Jackson to convert this instance in a XML String
      *

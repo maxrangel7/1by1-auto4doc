@@ -123,6 +123,7 @@ public class SaoPauloHandler implements CityHandler {
             }
 
             if (isCorrectionLetter) {
+                nfse.setIndPossuiCce("S");
                 if (normalizedContent.startsWith(SaoPauloDictionary.CARTA_CORRECAO_DATA)) {
                     String[] elements = normalizedContent.split(" ");
 

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.mail.MessagingException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -107,15 +108,17 @@ public class TextractHandler {
 
             return;
         }
-        // Check nfse data
-        String comment = checkNfseData(nfse);
-        if (comment != null) {
-            log.error("Erro no leitor - documento: {} / id: {}", nfse.getUpload().getNomeArquivo(),nfse.getUpload().getId());
+        // Check nfse data - Only invoce
+        if (!nfse.getIndPossuiCce().equals("S")) {
+            String comment = checkNfseData(nfse);
+            if (comment != null) {
+                log.error("Erro no leitor - documento: {} / id: {}", nfse.getUpload().getNomeArquivo(),nfse.getUpload().getId());
 
-            Map<String, Object> templateModel = getStringObjectMap(nfse, uploadEntity, comment);
-            sendEmail("Erro no processamento do arquivo pdf", templateModel);
+                Map<String, Object> templateModel = getStringObjectMap(nfse, uploadEntity, comment);
+                sendEmail("Erro no processamento do arquivo pdf", templateModel);
 
-            return;
+                return;
+            }
         }
 
         log.info(nfse.toString());
@@ -161,7 +164,7 @@ public class TextractHandler {
         }
         estabelecimento = optionalEstabelecimento.get();
 
-        //
+        // Check if the invoice exists
         NFSeFilter filter = new NFSeFilter();
         filter.setEstabelecimento(estabelecimento.getId());
         filter.setPrestador(prestador.getId());
@@ -171,21 +174,67 @@ public class TextractHandler {
         if (!listInvoices.isEmpty()) {
             NFSeEntity savedInvoice = listInvoices.get(0);
 
-            MensagemEntity msgPadrao = mensagemService.get("211");
-            String descricaoMsgmsgPadrao = msgPadrao.getCodigo() + " - " + msgPadrao.getDescricao().replace("{0}", savedInvoice.getDhRecepcao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+            // If the new invoice being uploaded is a correction letter.
+            if (nfse.getIndPossuiCce().equals("S")) {
+                savedInvoice.setIndPossuiCce("S");
+                nfSeService.saveNFSe(savedInvoice);
 
-            uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setMensagem(msgPadrao);
-            uploadEntity.setObservacao(buildUploadMessage(savedInvoice, descricaoMsgmsgPadrao));
-            uploadEntity.setOrdemServico(savedInvoice.getOrdemServico());
-            uploadEntity.setOrdemServicoLinha(savedInvoice.getOrdemServicoLinha());
-            uploadEntity.setDhPrevisaoPagamento(savedInvoice.getDhPrevisaoPagamento());
-            uploadEntity.setProtocolo(savedInvoice.getProtocoloRecepcao());
-            uploadEntity.setIndEditar("N");
-            uploadEntity.setIndExcluir("S");
-            uploadEntity.setEditable(false);
+                LocalDateTime dhCorrecao = LocalDate.parse(nfse.getObservacao(), DateTimeFormatter.ofPattern("dd/MM/yyyy")).atStartOfDay();
 
-            uploadService.saveUploadData(uploadEntity);
+                // Save the PDF file of the invoice correction letter.
+                StringBuilder cceFilename = new StringBuilder();
+                cceFilename.append("nfse_");
+                cceFilename.append(prestador.getId());
+                cceFilename.append("_");
+                cceFilename.append(StringUtils.leftPad(numeroNota,9, "0"));
+                cceFilename.append("_cce_");
+                cceFilename.append(dhCorrecao.format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+                cceFilename.append(".pdf");
+
+                nfse.setCaminhoPDF(cceFilename.toString());
+                uploadService.copyNFSeToTomador(nfse);
+
+                // Save invoice correction letter
+                NFSeCCeEntity nfSeCCeEntity = nfSeService.saveNFSeCCe(
+                        savedInvoice.getId(),
+                        dhCorrecao,
+                        nfse.getDhRecepcao(),
+                        nfse.getCaminhoPDF()
+                );
+                int sequencia = nfSeCCeEntity.getSequencia();
+
+                // Save invoice history
+                String origem = nfse.getUpload().getUsuario().getNome();
+                if (nfse.getUpload().getUsuario().isExterno()) origem = "Fornecedor: " + origem;
+                nfSeService.saveNFSeHistorico(
+                        savedInvoice.getId(),
+                        "Carga carta de correção - " + sequencia + " - " + nfse.getObservacao(),
+                        origem,
+                        nfse.getDhRecepcao(),
+                        nfse.getCaminhoPDF()
+                );
+
+                // Indicates that the upload is an invoice correction letter.
+                uploadEntity.setObservacao("Carta de correção");
+                uploadService.saveUploadData(uploadEntity);
+            } else {
+                // Reject - invoice already loaded
+                MensagemEntity msgPadrao = mensagemService.get("211");
+                String descricaoMsgmsgPadrao = msgPadrao.getCodigo() + " - " + msgPadrao.getDescricao().replace("{0}", savedInvoice.getDhRecepcao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+
+                uploadEntity.setSituacao(UploadStatus.REJECTED);
+                uploadEntity.setMensagem(msgPadrao);
+                uploadEntity.setObservacao(buildUploadMessage(savedInvoice, descricaoMsgmsgPadrao));
+                uploadEntity.setOrdemServico(savedInvoice.getOrdemServico());
+                uploadEntity.setOrdemServicoLinha(savedInvoice.getOrdemServicoLinha());
+                uploadEntity.setDhPrevisaoPagamento(savedInvoice.getDhPrevisaoPagamento());
+                uploadEntity.setProtocolo(savedInvoice.getProtocoloRecepcao());
+                uploadEntity.setIndEditar("N");
+                uploadEntity.setIndExcluir("S");
+                uploadEntity.setEditable(false);
+
+                uploadService.saveUploadData(uploadEntity);
+            }
             return;
         }
 
@@ -223,7 +272,13 @@ public class TextractHandler {
             // Save invoice history
             String origem = nfse.getUpload().getUsuario().getNome();
             if (nfse.getUpload().getUsuario().isExterno()) origem = "Fornecedor: " + origem;
-            nfSeService.saveNFSeHistorico(nfse.getId(), "Carga no Portal", origem, nfse.getDhRecepcao() );
+            nfSeService.saveNFSeHistorico(
+                    nfse.getId(),
+                    "Carga no Portal",
+                    origem,
+                    nfse.getDhRecepcao(),
+                    null
+            );
 
             // Run query in Textract if city requires
             this.executeAdditionalQuery(nfse);
