@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.mail.MessagingException;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -182,16 +181,15 @@ public class TextractHandler {
                 LocalDateTime dhCorrecao = LocalDate.parse(nfse.getObservacao(), DateTimeFormatter.ofPattern("dd/MM/yyyy")).atStartOfDay();
 
                 // Save the PDF file of the invoice correction letter.
-                StringBuilder cceFilename = new StringBuilder();
-                cceFilename.append("nfse_");
-                cceFilename.append(prestador.getId());
-                cceFilename.append("_");
-                cceFilename.append(StringUtils.leftPad(numeroNota,9, "0"));
-                cceFilename.append("_cce_");
-                cceFilename.append(dhCorrecao.format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-                cceFilename.append(".pdf");
+                String cceFilename = "nfse_" +
+                        prestador.getId() +
+                        "_" +
+                        StringUtils.leftPad(numeroNota, 9, "0") +
+                        "_cce_" +
+                        dhCorrecao.format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
+                        ".pdf";
 
-                nfse.setCaminhoPDF(cceFilename.toString());
+                nfse.setCaminhoPDF(cceFilename);
                 uploadService.copyNFSeToTomador(nfse);
 
                 // Save invoice correction letter
@@ -477,7 +475,7 @@ public class TextractHandler {
         if (nfSe.getNumeroNota() == null || nfSe.getNumeroNota().isEmpty()) {
             comment.append("Numero - Erro na leitura: nulo; ");
         } else {
-            pattern = Pattern.compile("^[0-9]([0-9/]{0,14}$)");
+            pattern = Pattern.compile("^[0-9]([0-9/]{1,14}$)");
             if (!pattern.matcher(nfSe.getNumeroNota()).matches()) {
                 comment.append("Numero - Erro na leitura: ").append(nfSe.getNumeroNota()).append("; ");
             }

@@ -5,7 +5,6 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3106200Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3504008Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -54,7 +53,7 @@ public class City3106200Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3106200Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3106200Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setNumeroNota(content.get(i + 1).split(":")[1]);
+                nfse.setNumeroNota(content.get(i + 1).split(":")[1].replaceAll(" ",""));
                 nfse.setCancelada("N");
                 nfse.setCodigoVerificacao(content.get(i + 4));
                 prestador.setNome(content.get(i + 5));
