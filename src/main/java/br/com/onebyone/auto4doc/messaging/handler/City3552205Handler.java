@@ -40,7 +40,7 @@ public class City3552205Handler implements CityHandler{
                 isInvoice = true;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3552205Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3552205Dictionary.DATA_HORA_EMISSAO)) {
+            if (normalizedContent.startsWith(City3552205Dictionary.DATA_HORA_EMISSAO)) {
                 try {
                     if (TextSimilarityComparator.findSimilarity(City3552205Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 3))) > THRESHOLD_COMPARISON) {
                         nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 4), dateFormat));
