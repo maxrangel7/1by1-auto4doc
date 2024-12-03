@@ -23,7 +23,7 @@ public class City3531704Dictionary {
     public static final String ISS_RETIDO = "iss retido";
     public static final String OUTRAS_INFORMACOES = "informacoes complementares";
     public static final String CANCELADA = "foi cancelada em";
-    public static final String CODIGO_SERVICO = "codigo cnae";
+    public static final String CODIGO_SERVICO = "atividade municipio";
     public static final String IMPOSTO_ISS = "imposto sobre servicos de qualquer natureza - iss";
     public static final String LC116 = "lc 116/2003";
 }
