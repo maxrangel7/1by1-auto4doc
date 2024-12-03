@@ -10,4 +10,6 @@ import java.util.List;
 @Repository
 public interface NFSeCCeRepository extends JpaRepository<NFSeCCeEntity, NFSeCCeId>{
     List<NFSeCCeEntity> findByNfseId(Long nfseId);
+
+    List<NFSeCCeEntity> findByNfseIdOrderBySequenciaAsc(Long nfseId);
 }

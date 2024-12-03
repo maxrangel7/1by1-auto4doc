@@ -36,12 +36,13 @@ public class NFSeHistoricoService {
         this.nfSeHistoricoRepository.save(nfSeHistorico);
     }
 
-    public void save(Long nfseId, String historico, String origem, LocalDateTime dhHistorico) {
+    public void save(Long nfseId, String historico, String origem, LocalDateTime dhHistorico, String caminhoPDF) {
         NFSeHistoricoEntity nfSeHistoricoEntity = new NFSeHistoricoEntity();
         nfSeHistoricoEntity.setNfseId(nfseId);
         nfSeHistoricoEntity.setHistorico(historico);
         nfSeHistoricoEntity.setExecutanteOrigem(origem);
         nfSeHistoricoEntity.setDhHistorico(dhHistorico);
+        nfSeHistoricoEntity.setCaminhoPDF(caminhoPDF);
 
         this.save(nfSeHistoricoEntity);
     }

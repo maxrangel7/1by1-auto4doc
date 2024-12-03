@@ -77,6 +77,7 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
                 .ordemServico(source.getOrdemServico())
                 .ordemServicoLinha(source.getOrdemServicoLinha())
                 .mensagem(mensagemDTO)
+                .indPossuiCce(source.getIndPossuiCce())
                 .build();
     }
 

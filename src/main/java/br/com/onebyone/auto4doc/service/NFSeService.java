@@ -53,6 +53,7 @@ public class NFSeService {
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
     private final NFSeRepository nfSeRepository;
     private final NFSeHistoricoService nfSeHistoricoService;
+    private final NFSeCCeService nfSeCCeService;
     private final SumarioRepository sumarioRepository;
     private final EstabelecimentoService estabelecimentoService;
     private final PrestadorService prestadorService;
@@ -65,11 +66,12 @@ public class NFSeService {
 
     private static final Map<String, Future<String>> CACHE_ESTABELECIMENTO = new ConcurrentHashMap<>();
 
-    public NFSeService(NFSeRepository nfSeRepository, NFSeHistoricoService nfSeHistoricoService,
+    public NFSeService(NFSeRepository nfSeRepository, NFSeHistoricoService nfSeHistoricoService, NFSeCCeService nfSeCCeService,
                        SumarioRepository sumarioRepository, EstabelecimentoService estabelecimentoService, PrestadorService prestadorService,
                        DocumentService documentService, UploadService uploadService, MensagemService mensagemService, EmailSenderService emailSenderService, UsuarioService usuarioService, AwsS3Config awsS3Config) {
         this.nfSeRepository = nfSeRepository;
         this.nfSeHistoricoService = nfSeHistoricoService;
+        this.nfSeCCeService = nfSeCCeService;
         this.sumarioRepository = sumarioRepository;
         this.estabelecimentoService = estabelecimentoService;
         this.prestadorService = prestadorService;
@@ -210,8 +212,8 @@ public class NFSeService {
         }
     }
 
-    public void saveNFSeHistorico(Long nfseId, String historico, String origem, LocalDateTime dhHistorico) {
-        nfSeHistoricoService.save(nfseId, historico, origem, dhHistorico);
+    public void saveNFSeHistorico(Long nfseId, String historico, String origem, LocalDateTime dhHistorico, String caminhoPDF) {
+        nfSeHistoricoService.save(nfseId, historico, origem, dhHistorico, caminhoPDF);
     }
 
     public File getPdfFile(Long id) {
@@ -472,7 +474,12 @@ public class NFSeService {
         this.saveNFSe(nfSeEntity);
 
         // Save invoice history
-        this.saveNFSeHistorico(nfSeEntity.getId(), "Alteração do status", "Integração", LocalDateTime.now() );
+        this.saveNFSeHistorico(
+                nfSeEntity.getId(),
+                "Alteração do status",
+                "Integração",
+                LocalDateTime.now(),
+                null);
     }
 
     /**
@@ -626,8 +633,12 @@ public class NFSeService {
                                 }
                                 this.saveNFSe(nfSeEntity);
                                 // Save invoice history
-                                this.saveNFSeHistorico(nfSeEntity.getId(), "Alteração via planilha", usuario.getNome(), LocalDateTime.now() );
-
+                                this.saveNFSeHistorico(
+                                        nfSeEntity.getId(),
+                                        "Alteração via planilha",
+                                        usuario.getNome(),
+                                        LocalDateTime.now(),
+                                        null);
                             }
                         }
                     }
@@ -651,7 +662,12 @@ public class NFSeService {
 
         this.saveNFSe(nfse);
         // Save invoice history
-        this.saveNFSeHistorico(nfse.getId(), "Alteração número ordem de compra", "Fornecedor", LocalDateTime.now());
+        this.saveNFSeHistorico(
+                nfse.getId(),
+                "Alteração número ordem de compra",
+                "Fornecedor",
+                LocalDateTime.now(),
+                null);
 
         return findById(nfse.getId());
     }
@@ -677,7 +693,12 @@ public class NFSeService {
         nfse.setIndBaixado("S");
         this.saveNFSe(nfse);
         // Save invoice history
-        this.saveNFSeHistorico(nfse.getId(), "Download do XML", "Integração", LocalDateTime.now());
+        this.saveNFSeHistorico(
+                nfse.getId(),
+                "Download do XML",
+                "Integração",
+                LocalDateTime.now(),
+                null);
     }
 
     private boolean notEqual(Object obj1, Object obj2) {
@@ -700,6 +721,10 @@ public class NFSeService {
 
     public Page<NFSeHistoricoEntity> getHistorico(Long  nfse_id, Pageable pageable) {
         return nfSeHistoricoService.findByNfseId(nfse_id, pageable);
+    }
+
+    public NFSeCCeEntity saveNFSeCCe(Long nfseId, LocalDateTime dhCorrecao, LocalDateTime dhRecepcao, String caminhoPDF) {
+        return nfSeCCeService.save(nfseId,dhCorrecao,dhRecepcao,caminhoPDF);
     }
 
 }
