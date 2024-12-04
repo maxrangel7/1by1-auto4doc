@@ -28,7 +28,7 @@ public class City2408102Handler implements CityHandler{
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
-        
+
         boolean isInvoice = false;
 
         for (int i = 0; i < content.size(); i++) {

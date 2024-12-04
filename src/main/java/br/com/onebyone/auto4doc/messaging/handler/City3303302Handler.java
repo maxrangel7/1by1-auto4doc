@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3303302Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -71,41 +72,63 @@ public class City3303302Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3303302Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303302Dictionary.PRESTADOR_SERVICOS)) {
-                int numberOfLines = i + 8;
-                for (int line = i + 1; line <= numberOfLines; line++) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City3303302Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = ConvertValues.normalizeString(content.get(line));
                     if (lineContent.startsWith(City3303302Dictionary.RAZAO_SOCIAL)) {
                         String nome = content.get(line).split(":")[1].replaceAll("^\\s+", "");
                         prestador.setNome(nome);
-                    } else if (lineContent.startsWith(City3303302Dictionary.CPF_CNPJ)) {
-                        String cpfCnpj = content.get(line).split(":")[1].replaceAll("[^0-9]", "");
-                        prestador.setId(cpfCnpj);
-                        nfse.setPrestador(cpfCnpj);
                     }
+
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            prestador.setId(cnpj);
+                            nfse.setPrestador(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3303302Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303302Dictionary.TOMADOR_SERVICOS)) {
-                int numberOfLines = i + 7;
-                for (int line = i + 1; line <= numberOfLines; line++) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City3303302Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = ConvertValues.normalizeString(content.get(line));
                     if (lineContent.startsWith(City3303302Dictionary.RAZAO_SOCIAL)) {
                         String nome = content.get(line).split(":")[1].replaceAll("^\\s+", "");
                         estabelecimento.setNome(nome);
-                    } else if (lineContent.startsWith(City3303302Dictionary.CPF_CNPJ)) {
-                        String cpfCnpj = content.get(line).split(":")[1].replaceAll("[^0-9]", "");
-                        estabelecimento.setId(cpfCnpj);
-                        nfse.setEstabelecimento(cpfCnpj);
                     }
+
+                    // Usa regexpara identificar o CNPJ
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cnpj);
+                            nfse.setEstabelecimento(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
                     indexVisited.add(line);
+
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
@@ -113,7 +136,7 @@ public class City3303302Handler implements CityHandler{
             if ((TextSimilarityComparator.findSimilarity(City3303302Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City3303302Dictionary.DISCRIMINACAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(normalizeString(content.get(line)).startsWith(City3303302Dictionary.DISCRIMINACAO_SERVICOS_LIMTITE))) {
+                while (!(normalizeString(content.get(line)).startsWith(City3303302Dictionary.CODIGO_SERVICO))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
@@ -130,12 +153,20 @@ public class City3303302Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3303302Dictionary.CODIGO_SERVICO)) {
-                String codigoServico = normalizedContent.split(":")[1].substring(0,6).replaceAll("^\\s+", "");
-                nfse.setServico(codigoServico);
+                String codigoServico = getCodigoServico(normalizedContent);
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                }
                 continue;
             }
 
-
+            if (normalizedContent.startsWith(City3303302Dictionary.CODIGO_SERVICO_LC_116)) {
+                String codigoServico = getCodigoServico(normalizedContent);
+                if (codigoServico != null){
+                    nfse.setServicoLC116(codigoServico);
+                }
+                continue;
+            }
 
             if (normalizedContent.startsWith(City3303302Dictionary.VALOR_TOTAL_NOTA)) {
                 String valor = normalizedContent.split("=")[1];
