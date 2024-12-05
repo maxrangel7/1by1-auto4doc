@@ -67,7 +67,6 @@ public class SaoPauloHandler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.CODIGO_VERIFICACAO)) {
-                int numberOfLines = i + 6;
                 for (int line = i + 1; line <= i + 4; line++) {
                     String codigoVerificacao = getCodigoVerificacao(content.get(line),"[A-Z0-9]{4}-[A-Z0-9]{4}");
                     if (codigoVerificacao != null) {
@@ -142,10 +141,20 @@ public class SaoPauloHandler implements CityHandler {
 
                 if ((TextSimilarityComparator.findSimilarity(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO)) {
                     indexVisited.add(i);
+                    String[] descricaoLimiteList = {"https://nfe.prefeitura.sp.gov.br", "1 of 1"};
 
                     StringBuilder discriminacao = new StringBuilder();
                     int line = i + 1;
-                    while (!(normalizeString(content.get(line)).startsWith(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO_LIMITE))) {
+                    //while (!(normalizeString(content.get(line)).startsWith(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO_LIMITE))) {
+                    boolean running = true;
+                    while (running) {
+                        String normalizedLineString = content.get(line);
+                        for (String descricaoLimite : descricaoLimiteList) {
+                            if (normalizedLineString.startsWith(descricaoLimite)) {
+                                running = false;
+                                break;
+                            }
+                        }
                         // Get ordem compra
                         OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                         if (ordemCompra != null){
