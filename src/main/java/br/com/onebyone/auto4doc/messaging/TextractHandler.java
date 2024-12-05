@@ -176,6 +176,12 @@ public class TextractHandler {
             // If the new invoice being uploaded is a correction letter.
             if (nfse.getIndPossuiCce().equals("S")) {
                 savedInvoice.setIndPossuiCce("S");
+                if (nfse.getOrdemServico() != null && (!nfse.getOrdemServico().isEmpty())) {
+                    savedInvoice.setOrdemServico(nfse.getOrdemServico());
+                    savedInvoice.setOrdemServicoLinha(nfse.getOrdemServicoLinha());
+                }
+                savedInvoice.setIndBaixado("N");
+                //savedInvoice.setIndIntegrado("N");
                 nfSeService.saveNFSe(savedInvoice);
 
                 LocalDateTime dhCorrecao = LocalDate.parse(nfse.getObservacao(), DateTimeFormatter.ofPattern("dd/MM/yyyy")).atStartOfDay();

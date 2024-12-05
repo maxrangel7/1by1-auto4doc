@@ -1,7 +1,7 @@
 package br.com.onebyone.auto4doc.messaging.dictionary;
 
 public class SaoPauloDictionary {
-    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal eletronica de servicos";
+    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal eletronica";
     public static final String NUMERO_NOTA = "numero nota";
     public static final String DATA_HORA_EMISSAO = "data hora emissao";
     public static final String CODIGO_VERIFICACAO = "codigo verificacao";
@@ -29,5 +29,4 @@ public class SaoPauloDictionary {
     public static final String CARTA_CORRECAO = "registro de ocorrencia";
     public static final String CARTA_CORRECAO_DATA = "ultimas correcoes";
     public static final String CARTA_CORRECAO_DESCRICAO = "descricao de ocorrencias";
-    public static final String CARTA_CORRECAO_DESCRICAO_LIMITE = "https://nfe.prefeitura.sp.gov.br";
 }
