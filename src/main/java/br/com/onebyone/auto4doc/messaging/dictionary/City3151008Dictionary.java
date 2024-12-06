@@ -16,7 +16,8 @@ public class City3151008Dictionary {
     public static final String INSS = "inss";
     public static final String IR = "ir";
     public static final String CSLL = "csll";
-    public static final String SERVICO = "servico (codigo e descricao)";
+    public static final String SERVICO = "cnae (codigo e descricao)";
+    public static final String SERVICO_LC116 = "servico (codigo e descricao)";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes";
     public static final String ALIQUOTA_ISSQN = "(%) aliquota do iss";
     public static final String VALOR_ISS = "(=) valor do iss";
