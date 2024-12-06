@@ -26,5 +26,6 @@ public class City3538006Dictionary {
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String CANCELADA = "foi cancelada em";
     public static final String PEDIDO = "pedido:";
-    public static final String SERVICO = "lista de servicos anexa";
+    public static final String SERVICO = "item da lista de servico do municipio";
+    public static final String SERVICO_LC116 = "lista de servicos anexa";
 }
