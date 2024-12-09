@@ -252,14 +252,21 @@ public class SaoPauloHandler implements CityHandler {
                 // Don't read federal taxes. There is another process - additional query
 
                 if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.OUTRAS_INFORMACOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.OUTRAS_INFORMACOES)) {
+                    nfse.setCancelada("N");
+                    nfse.setIssRetido("N");
+
                     int localIndex = i + 1;
                     while (localIndex < content.size()) {
                         indexVisited.add(localIndex);
                         String normalized = ConvertValues.normalizeString(content.get(localIndex));
                         if (normalized.contains(SaoPauloDictionary.CANCELADA)) {
                             nfse.setCancelada("S");
-                            break;
-                        } else nfse.setCancelada("N");
+                        }
+
+                        if (normalized.contains(SaoPauloDictionary.ISS_RETIDO)) {
+                            nfse.setIssRetido("S");
+                        }
+
                         indexVisited.add(localIndex);
                         localIndex++;
                     }
