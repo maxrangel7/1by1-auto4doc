@@ -36,12 +36,14 @@ public interface CityHandler {
             "ordem de compra: (.*?) ",
             "ordem de compra: (.*?)$",
             "ordem de compra:(.*?) ",
-            "ordem de compra:(.*?)$"
+            "ordem de compra:(.*?)$",
+            "pedido de compra: (.*?) linha",
     };
 
     String[] PATTERN_ORDEM_COMPRA_LINHA = {
             "linha (.*?)[,.;]",
             "linha (.*?)[,.;] ",
+            "linha (.*?)",
             "linha (.*?) ",
             "linha (.*?)$",
             "linha: (.*?)[,.;] ",
