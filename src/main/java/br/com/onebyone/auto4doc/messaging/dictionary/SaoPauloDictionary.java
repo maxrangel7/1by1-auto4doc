@@ -14,6 +14,7 @@ public class SaoPauloDictionary {
     public static final String VALOR_TOTAL_SERVICO = "valor total do servico";
     public static final String VALOR_TOTAL_NOTA = "valor total recebido";
     public static final String ISS = "iss";
+    public static final String ISS_RETIDO = "retido pelo tomador";
     public static final String PIS = "pis/pasep";
     public static final String COFINS = "cofins";
     public static final String INSS = "inss";
