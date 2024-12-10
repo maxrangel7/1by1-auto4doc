@@ -63,10 +63,10 @@ public class City3518800Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.CODIGO_VERIFICACAO)) {
-                Pattern p = Pattern.compile("[A-Z0-9]{9}");
-                for (int line = i + 1; line < i + 5; line++) {
-                    if (p.matcher(content.get(line)).matches()) {
-                        nfse.setCodigoVerificacao(content.get(line));
+                for (int line = i + 1; line <= i + 5; line++) {
+                    String codigoVerificacao = getCodigoVerificacao(content.get(line),"[A-Z0-9]{9}");
+                    if (codigoVerificacao != null) {
+                        nfse.setCodigoVerificacao(codigoVerificacao);
                         break;
                     }
                 }
