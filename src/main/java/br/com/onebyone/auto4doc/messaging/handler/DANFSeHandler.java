@@ -32,6 +32,7 @@ public class DANFSeHandler implements CityHandler {
         Set<String> labelVisited = new HashSet<>();
 
         boolean isInvoice = false;
+        boolean tomadorIdentificado = false;
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -161,6 +162,7 @@ public class DANFSeHandler implements CityHandler {
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
+                        tomadorIdentificado = true;
                         break;
                     }
                 }
@@ -168,20 +170,22 @@ public class DANFSeHandler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.INTERMEDIARIO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.INTERMEDIARIO_SERVICO)) {
-                int numberOfLines = i + 15;
-                for (int line = i + 1; line <= numberOfLines; line++) {
-                    String normalizedString = normalizeString(content.get(line));
-                    if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.RAZAO_SOCIAL, normalizedString) > THRESHOLD_COMPARISON) {
-                        estabelecimento.setNome(content.get(line + 2));
-                    }
-                    if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CPF_CNPJ, normalizedString) > THRESHOLD_COMPARISON) {
-                        String idTomador = content.get(line + 3).replaceAll("[^0-9]", "");
-                        estabelecimento.setId(idTomador);
-                        nfse.setEstabelecimento(idTomador);
-                    }
-                    indexVisited.add(line);
-                    if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
-                        break;
+                if (!tomadorIdentificado){
+                    int numberOfLines = i + 15;
+                    for (int line = i + 1; line <= numberOfLines; line++) {
+                        String normalizedString = normalizeString(content.get(line));
+                        if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.RAZAO_SOCIAL, normalizedString) > THRESHOLD_COMPARISON) {
+                            estabelecimento.setNome(content.get(line + 2));
+                        }
+                        if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CPF_CNPJ, normalizedString) > THRESHOLD_COMPARISON) {
+                            String idTomador = content.get(line + 3).replaceAll("[^0-9]", "");
+                            estabelecimento.setId(idTomador);
+                            nfse.setEstabelecimento(idTomador);
+                        }
+                        indexVisited.add(line);
+                        if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
+                            break;
+                        }
                     }
                 }
                 continue;
