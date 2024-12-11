@@ -15,6 +15,7 @@ public interface CityHandler {
     double THRESHOLD_COMPARISON = 0.80;
 
     String[] PATTERN_ORDEM_COMPRA = {
+            "ordem: (.*?) fornecedor",
             "ordem compra n. (.*?) ",
             "ordem compra n. (.*?)$",
             "ordem compra n (.*?) ",

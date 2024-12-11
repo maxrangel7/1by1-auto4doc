@@ -5,7 +5,6 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3125101Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3502804Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -75,7 +74,7 @@ public class City3125101Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3125101Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3125101Dictionary.PRESTADOR_SERVICOS)) {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
-                while (TextSimilarityComparator.findSimilarity(City3502804Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
+                while (TextSimilarityComparator.findSimilarity(City3125101Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
 
                     if (TextSimilarityComparator.findSimilarity(City3125101Dictionary.RAZAO_SOCIAL_PRESTADOR, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         prestador.setNome(content.get(line + 1));
