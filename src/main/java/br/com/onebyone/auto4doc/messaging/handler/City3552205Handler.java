@@ -73,9 +73,16 @@ public class City3552205Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3552205Dictionary.NUMERO_SERIE_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3552205Dictionary.NUMERO_SERIE_RPS)) {
+                if (content.get(i + 6).contains("/")) {
+                    String numeroSerieRPS = content.get(i + 6);
+                    nfse.setRpsNumero(numeroSerieRPS.split("/")[0]);
+                    nfse.setRpsSerie(numeroSerieRPS.split("/")[1]);
+                    indexVisited.add(i + 6);
+                    continue;
+                }
                 String numeroSerieRPS = content.get(i + 6);
-                nfse.setRpsNumero(numeroSerieRPS.split("/")[0]);
-                nfse.setRpsSerie(numeroSerieRPS.split("/")[1]);
+                nfse.setRpsNumero(numeroSerieRPS.split(" ")[0]);
+                nfse.setRpsSerie(numeroSerieRPS.split(" ")[1]);
                 indexVisited.add(i + 6);
                 continue;
             }

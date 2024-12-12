@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3151800Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3539103Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -81,58 +82,69 @@ public class City3151800Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3151800Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3151800Dictionary.PRESTADOR_SERVICOS)) {
-                int numberOfLines = i + 14;
-                for (int line = i + 1; line <= numberOfLines; line++) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City3151800Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3151800Dictionary.RAZAO_SOCIAL)) {
                         prestador.setNome(content.get(line).split(": ")[1]);
-                        indexVisited.add(line);
-                    } else if (lineContent.startsWith(City3151800Dictionary.CPF_CNPJ)) {
-                        String prestadorId = content.get(line).split(":")[1].replaceAll("[^0-9]", "");
-                        prestador.setId(prestadorId);
-                        nfse.setPrestador(prestadorId);
-                        indexVisited.add(line);
                     }
+
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            prestador.setId(cnpj);
+                            nfse.setPrestador(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3151800Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3151800Dictionary.TOMADOR_SERVICOS)) {
-                int numberOfLines = i + 10;
-                for (int line = i + 1; line <= numberOfLines; line++) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City3151800Dictionary.CODIGO_SERVICO, normalizedContent) < THRESHOLD_COMPARISON || line >= content.size()) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3151800Dictionary.RAZAO_SOCIAL)) {
                         estabelecimento.setNome(content.get(line).split(": ")[1]);
-                        indexVisited.add(line);
-                    } else if (lineContent.startsWith(City3151800Dictionary.CPF_CNPJ)) {
-                        String estabelecimentoId = content.get(line).split(":")[1].replaceAll("[^0-9]", "");
-                        estabelecimento.setId(estabelecimentoId);
-                        nfse.setEstabelecimento(estabelecimentoId);
-                        indexVisited.add(line);
                     }
+
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cnpj);
+                            nfse.setEstabelecimento(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3151800Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3151800Dictionary.CODIGO_SERVICO)) {
-                String codigoServico = content.get(i + 1).replaceAll("[^0-9.]", "");
-                if (codigoServico.length() > 5) {
-                    codigoServico = codigoServico.substring(0, 5);
+                String codigoServico = getCodigoServico(content.get(i + 1));
+                if (codigoServico != null){
                     nfse.setServico(codigoServico);
-                    indexVisited.add(i + 1);
-                } else {
-                    nfse.setServico(content.get(i + 1).replaceAll("[^0-9.]", ""));
-                    indexVisited.add(i + 1);
+                    nfse.setServicoLC116(codigoServico);
                 }
-                nfse.setServicoLC116(codigoServico);
                 continue;
             }
 
