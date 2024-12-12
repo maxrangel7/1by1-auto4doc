@@ -25,7 +25,7 @@ public class City3520509Handler implements CityHandler{
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
@@ -138,9 +138,12 @@ public class City3520509Handler implements CityHandler{
             if ((TextSimilarityComparator.findSimilarity(City3520509Dictionary.DESCRICAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City3520509Dictionary.DESCRICAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                String lineContent = normalizeString(content.get(line));
                 while (!(normalizeString(content.get(line)).contains(City3520509Dictionary.RETENCOES))) {
-                    // Get ordem compra
+                    String lineContent = normalizeString(content.get(line));
+                    if (lineContent.startsWith(City3520509Dictionary.ALIQUOTA_ISS)) {
+                        nfse.setAliqIss(convertValueToDouble(content.get(line).split(":")[1].replaceAll("[^0-9,]", "")));
+                    }
+
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
                         nfse.setOrdemServico(ordemCompra.getNumero());
@@ -158,7 +161,6 @@ public class City3520509Handler implements CityHandler{
                     nfse.setServico(codigoServico);
                     nfse.setServicoLC116(codigoServico);
                 }
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 4).split("%")[0].replaceAll("[^0-9,]", "")));
                 indexVisited.add(i + 1);
                 indexVisited.add(i + 4);
                 continue;

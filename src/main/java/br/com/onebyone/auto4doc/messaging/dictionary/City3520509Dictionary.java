@@ -7,13 +7,13 @@ public class City3520509Dictionary {
     public static final String CODIGO_VERIFICACAO = "chave de verificacao";
     public static final String NUMERO_RPS = "rps n.";
     public static final String PRESTADOR_SERVICOS = "prestador de servicos";
-    public static final String RAZAO_SOCIAL = "nome / razao social:";
+    public static final String RAZAO_SOCIAL = "nome/razao social:";
     public static final String CPF_CNPJ = "cnpj / cpf:";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String ISS_RETIDO = "iss retido";
     public static final String DESCRICAO_SERVICOS = "descricao dos servicos";
     public static final String ALIQUOTA_ISS = "aliquota:";
-    public static final String RETENCOES = "valor(es) de retencao(oes)";
+    public static final String RETENCOES = "valor(es) de";
     public static final String INSS = "inss";
     public static final String IR = "ir";
     public static final String CSLL = "csll";
