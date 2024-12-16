@@ -128,12 +128,27 @@ public interface CityHandler {
         String result = null;
 
         Pattern p = Pattern.compile(pattern);
-        Matcher m = p.matcher(text);
 
         if (p.matcher(text).matches()) {
             result = text;
 
         }
         return result;
+    }
+
+    default String getNumeroNota(String text, String pattern) {
+        String result = null;
+
+        Pattern p = Pattern.compile(pattern);
+
+        if (p.matcher(text).matches()) {
+            result = text;
+
+        }
+        return result;
+    }
+
+    default String getNumeroNota(String text) {
+        return this.getNumeroNota(text, "^[0-9]([0-9\\/]{1,14}$)");
     }
 }
