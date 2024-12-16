@@ -118,6 +118,7 @@ public enum AvailableCities {
     RESENDE("Resende", "3304201", "RJ", new City3304201Handler()),
     RIBEIRAO_PIRES("Ribeirão Pires", "3543303", "SP", new City3543303Handler()),
     RIBEIRAO_PRETO("Ribeirão Preto", "3543402", "SP", new City3543402Handler()),
+    RIO_BRANCO("Rio Branco", "1200401", "AC", new City1200401Handler()),
     RIO_DE_JANEIRO("Rio de Janeiro", "3304557", "RJ", new City3304557Handler()),
     RONDONOPOLIS("Rondonópolis", "5107602", "MT", new City5107602Handler()),
     SALTO_DE_PIRAPORA("Salto de Pirapora", "3545308", "SP", new City3545308Handler()),
