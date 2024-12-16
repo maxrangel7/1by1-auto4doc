@@ -6,6 +6,7 @@ import java.util.Arrays;
 
 @Getter
 public enum AvailableCities {
+    ALFENAS("Alfenas", "3101607", "MG", new City3101607Handler()),
     ALMIRANTE_TAMANDARE("Almirante Tamandaré", "4100400", "PR", new City4100400Handler()),
     AMERICANA("Americana", "3501608", "SP", new City3501608Handler()),
     AMPACET("AMPACET", "9000001", "AR", new CityAmpacetHandler()),
