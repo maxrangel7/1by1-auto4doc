@@ -12,11 +12,13 @@ public class City4216602Dictionary {
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
     public static final String FORMA_PAGAMENTO = "forma de pagamento";
+    public static final String RETENCOES = "retencoes federais";
     public static final String PIS = "pis/pasep";
     public static final String COFINS = "cofins";
     public static final String INSS = "inss";
     public static final String IR = "ir";
     public static final String CSLL = "csll";
+    public static final String VALOR_SERVICO = "valor bruto =";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido =";
     public static final String CODIGO_SERVICO = "codigo dos servicos:";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes(r$)";
