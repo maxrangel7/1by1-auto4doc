@@ -122,7 +122,7 @@ public class City4216602Handler implements CityHandler{
             if ((TextSimilarityComparator.findSimilarity(City4216602Dictionary.DESCRICAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City4216602Dictionary.DESCRICAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(normalizeString(content.get(line)).contains(City4216602Dictionary.FORMA_PAGAMENTO))) {
+                while (!(normalizeString(content.get(line)).startsWith(City4216602Dictionary.RETENCOES))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
@@ -132,15 +132,12 @@ public class City4216602Handler implements CityHandler{
 
                     discriminacao.append(content.get(line));
                     discriminacao.append("\n");
-                    indexVisited.add(line);
                     line++;
                 }
                 nfse.setDescricao(discriminacao.toString());
-                nfse.setValorServico(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
                 if ("SIMPLES".equals(content.get(i + 8))) continue;
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 8)));
-                indexVisited.add(i + 8);
+                nfse.setAliqIss(convertValueToDouble(content.get(i + 12), 4));
+                indexVisited.add(i + 12);
                 continue;
             }
 
@@ -178,6 +175,11 @@ public class City4216602Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City4216602Dictionary.CSLL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4216602Dictionary.CSLL)) {
                 nfse.setValorCsll(convertValueToDouble(content.get(i + 6)));
                 indexVisited.add(i + 6);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City4216602Dictionary.VALOR_SERVICO)) {
+                nfse.setValorServico(convertValueToDouble(normalizedContent.split("=")[1]));
                 continue;
             }
 
