@@ -56,20 +56,20 @@ public class City3543402Handler implements CityHandler{
                 int numberOfLines = i + 17;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String lineContent = ConvertValues.normalizeString(content.get(line));
-                    if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.DATA_HORA_EMISSAO, lineContent) > THRESHOLD_COMPARISON) {
+                    //if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.DATA_HORA_EMISSAO, lineContent) > THRESHOLD_COMPARISON) {
+                    if (lineContent.startsWith(City3543402Dictionary.DATA_HORA_EMISSAO)) {
                         prestador.setNome(content.get(line - 1));
                         indexVisited.add(line - 1);
                         nfse.setDhEmissao(LocalDate.parse(content.get(line + 2), dateFormat).atStartOfDay());
                         indexVisited.add(line + 2);
                     } else if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.CODIGO_VERIFICACAO,lineContent) > THRESHOLD_COMPARISON) {
-                        int index = line + 3;
-                        while (index < content.size()) {
-                            if (content.get(index).matches("\\S*")) {
-                                nfse.setCodigoVerificacao(content.get(index));
+                        for (int index = line + 1; index < line + 5; index++) {
+                            String codigoVerificacao = getCodigoVerificacao(content.get(index), "[A-Z0-9]{9}");
+                            if (codigoVerificacao != null) {
+                                nfse.setCodigoVerificacao(codigoVerificacao);
                                 indexVisited.add(index);
                                 break;
                             }
-                            index++;
                         }
                     } else if (lineContent.contains(City3543402Dictionary.CPF_CNPJ_PRESTADOR))  {
                         String[] strings = lineContent.split(City3543402Dictionary.CPF_CNPJ_PRESTADOR);
@@ -155,10 +155,7 @@ public class City3543402Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543402Dictionary.CODIGO_SERVICO)) {
-                String regexString = " ";
-                if (content.get(i + 5).contains("-"))  regexString = "-";
-
-                nfse.setServico(content.get(i + 5).split(regexString )[0].stripLeading());
+                nfse.setServico(getCodigoServico(content.get(i + 5)));
                 indexVisited.add(i + 5);
                 continue;
             }
