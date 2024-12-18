@@ -114,8 +114,8 @@ public interface CityHandler {
                 Matcher m = p.matcher(normalizedText);
                 if(m.find()) {
                     //result = m.group(1).replaceAll("\\s+","");
-                    // ordemCompra.setLinha(m.group(1).replaceAll("\\s+","").replaceAll("\\D", ""));
-                    ordemCompra.setLinha(m.group(1));
+                    ordemCompra.setLinha(m.group(1).replaceAll("\\s+","").replaceAll("\\D", ""));
+                    //ordemCompra.setLinha(m.group(1));
                     break;
                 }
             }
@@ -149,6 +149,6 @@ public interface CityHandler {
     }
 
     default String getNumeroNota(String text) {
-        return this.getNumeroNota(text, "^[0-9]([0-9\\/]{1,14}$)");
+        return this.getNumeroNota(text, "^[0-9]([0-9\\/]{0,14}$)");
     }
 }
