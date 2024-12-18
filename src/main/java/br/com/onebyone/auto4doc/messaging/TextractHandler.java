@@ -481,7 +481,7 @@ public class TextractHandler {
         if (nfSe.getNumeroNota() == null || nfSe.getNumeroNota().isEmpty()) {
             comment.append("Numero - Erro na leitura: nulo; ");
         } else {
-            pattern = Pattern.compile("^[0-9]([0-9/]{1,14}$)");
+            pattern = Pattern.compile("^[0-9]([0-9/]{0,14}$)");
             if (!pattern.matcher(nfSe.getNumeroNota()).matches()) {
                 comment.append("Numero - Erro na leitura: ").append(nfSe.getNumeroNota()).append("; ");
             }
