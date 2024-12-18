@@ -14,11 +14,11 @@ public class City3538709Dictionary {
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nota";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao do servico";
     public static final String TRIBUTAVEL = "tributavel";
-    public static final String PIS = "pis: %";
-    public static final String COFINS = "cofins: %";
-    public static final String INSS = "inss: %";
-    public static final String IR = "ir: %";
-    public static final String CSLL = "csll: %";
+    public static final String PIS = "pis:";
+    public static final String COFINS = "cofins:";
+    public static final String INSS = "inss:";
+    public static final String IR = "ir:";
+    public static final String CSLL = "csll:";
     public static final String VALOR_TOTAL_DEDUCOES = "valor total das deducoes";
     public static final String BASE_CALCULO = "base calculo";
     public static final String ALIQUOTA_ISSQN = "aliquota";
