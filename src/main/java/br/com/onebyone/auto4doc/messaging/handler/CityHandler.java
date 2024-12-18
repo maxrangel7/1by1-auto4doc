@@ -46,17 +46,18 @@ public interface CityHandler {
 
     String[] PATTERN_ORDEM_COMPRA_LINHA = {
             "linha\\s*(\\d+)",
-            "linha (.*?)[,.;]",
             "linha (.*?)[,.;] ",
+            "linha (.*?)[,.;]",
             "linha (.*?)$",
             "linha (.*?) ",
             "linha (.*?)",
-            "linha: (.*?)[,.;] ",
             "linha: (.*?) ",
-            "linha: (.*?)$",
-            "linha:(.*?) ",
-            "linha:(.*?)$",
+            "linha: (.*?)[,.;] ",
             "linha: (.*?)",
+            "linha: (.*?)$",
+            "linha:(.*?)[,.;] ",
+            "linha:(.*?) ",
+            "linha:(.*?)$"
     };
 
     boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento);
