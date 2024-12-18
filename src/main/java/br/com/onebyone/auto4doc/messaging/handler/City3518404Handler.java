@@ -4,14 +4,12 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3518404Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
@@ -44,12 +42,13 @@ public class City3518404Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3518404Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518404Dictionary.NUMERO_NOTA)) {
                 int line = i + 1;
-                int numberOfLines = line + 2;
+                int numberOfLines = line + 3;
                 for (int linha = line + 1; linha <= numberOfLines; linha++) {
                     if (content.get(linha).matches("\\d+")) {
                         nfse.setNumeroNota(content.get(linha));
                         nfse.setCancelada("N");
                         indexVisited.add(linha);
+                        break;
                     }
                 }
                 continue;
