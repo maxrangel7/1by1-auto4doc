@@ -31,7 +31,6 @@ public class City3538006Handler implements CityHandler {
 
         boolean isInvoice = false;
 
-        nfse.setIssRetido("S");
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
             if (!indexVisited.add(i)) {
@@ -190,11 +189,6 @@ public class City3538006Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3538006Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3538006Dictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
-                indexVisited.add(i + 5);
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3538006Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3538006Dictionary.ISS_RETIDO)) {
-                nfse.setIssRetido(convertValueToDouble(content.get(i + 5)) > 0 ? "S" : "N");
                 indexVisited.add(i + 5);
             }
 

@@ -43,9 +43,15 @@ public class City3518404Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3518404Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518404Dictionary.NUMERO_NOTA)) {
-                nfse.setNumeroNota(content.get(i + 1));
-                nfse.setCancelada("N");
-                indexVisited.add(i + 1);
+                int line = i + 1;
+                int numberOfLines = line + 2;
+                for (int linha = line + 1; linha <= numberOfLines; linha++) {
+                    if (content.get(linha).matches("\\d+")) {
+                        nfse.setNumeroNota(content.get(linha));
+                        nfse.setCancelada("N");
+                        indexVisited.add(linha);
+                    }
+                }
                 continue;
             }
 
@@ -239,9 +245,9 @@ public class City3518404Handler implements CityHandler{
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.COLOMBO.getCityCode(),
-                        AvailableCities.COLOMBO.getName(),
-                        AvailableCities.COLOMBO.getUf(),
+                        AvailableCities.GUARATINGUETA.getCityCode(),
+                        AvailableCities.GUARATINGUETA.getName(),
+                        AvailableCities.GUARATINGUETA.getUf(),
                         null));
     }
 }
