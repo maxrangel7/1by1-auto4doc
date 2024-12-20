@@ -180,46 +180,55 @@ public class TextractHandler {
                     savedInvoice.setOrdemServico(nfse.getOrdemServico());
                     savedInvoice.setOrdemServicoLinha(nfse.getOrdemServicoLinha());
                 }
-                savedInvoice.setIndBaixado("N");
-                //savedInvoice.setIndIntegrado("N");
                 nfSeService.saveNFSe(savedInvoice);
 
-                LocalDateTime dhCorrecao = LocalDate.parse(nfse.getObservacao(), DateTimeFormatter.ofPattern("dd/MM/yyyy")).atStartOfDay();
+                // Extract data from bbservacao field
+                String[] strings = nfse.getObservacao().split(";");
+                String tipoDocumento = strings[0];
+                String numeroDocumento = strings[1];
+                String dataDocumento = strings[2];
+                String observacaoDocumento = strings[3];
+
+                LocalDateTime dhDocumento = LocalDate.parse(dataDocumento, DateTimeFormatter.ofPattern("dd/MM/yyyy")).atStartOfDay();
 
                 // Save the PDF file of the invoice correction letter.
+                String sufixo = tipoDocumento.equals("CARTA_CORRECAO") ? "_cce_" : "_oco_";
                 String cceFilename = "nfse_" +
                         prestador.getId() +
                         "_" +
                         StringUtils.leftPad(numeroNota, 9, "0") +
-                        "_cce_" +
-                        dhCorrecao.format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
+                        sufixo +
+                        dhDocumento.format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
                         ".pdf";
 
                 nfse.setCaminhoPDF(cceFilename);
                 uploadService.copyNFSeToTomador(nfse);
 
                 // Save invoice correction letter
-                NFSeCCeEntity nfSeCCeEntity = nfSeService.saveNFSeCCe(
-                        savedInvoice.getId(),
-                        dhCorrecao,
-                        nfse.getDhRecepcao(),
-                        nfse.getCaminhoPDF()
-                );
-                int sequencia = nfSeCCeEntity.getSequencia();
+                if (tipoDocumento.equals("CARTA_CORRECAO")) {
+                    NFSeCCeEntity nfSeCCeEntity = nfSeService.saveNFSeCCe(
+                            savedInvoice.getId(),
+                            Integer.parseInt(numeroDocumento),
+                            dhDocumento,
+                            nfse.getDhRecepcao(),
+                            nfse.getCaminhoPDF()
+                    );
+                    observacaoDocumento = observacaoDocumento + " - " + dataDocumento;
+                }
 
                 // Save invoice history
                 String origem = nfse.getUpload().getUsuario().getNome();
                 if (nfse.getUpload().getUsuario().isExterno()) origem = "Fornecedor: " + origem;
                 nfSeService.saveNFSeHistorico(
                         savedInvoice.getId(),
-                        "Carga carta de correção - " + sequencia + " - " + nfse.getObservacao(),
+                        observacaoDocumento,
                         origem,
                         nfse.getDhRecepcao(),
                         nfse.getCaminhoPDF()
                 );
 
                 // Indicates that the upload is an invoice correction letter.
-                uploadEntity.setObservacao("Carta de correção");
+                uploadEntity.setObservacao(observacaoDocumento);
                 uploadService.saveUploadData(uploadEntity);
             } else {
                 // Reject - invoice already loaded

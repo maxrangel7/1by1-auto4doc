@@ -21,10 +21,10 @@ public class NFSeCCeService {
         return this.nfSeCCeRepository.save(nfSeCCeEntity);
     }
 
-    public NFSeCCeEntity save(Long nfseId, LocalDateTime dhCorrecao, LocalDateTime dhRecepcao, String caminhoPDF) {
+    public NFSeCCeEntity save(Long nfseId, int sequence, LocalDateTime dhCorrecao, LocalDateTime dhRecepcao, String caminhoPDF) {
         NFSeCCeEntity nfSeCCeEntity = new NFSeCCeEntity();
         nfSeCCeEntity.setNfseId(nfseId);
-        nfSeCCeEntity.setSequencia(this.getNextSequence(nfseId));
+        nfSeCCeEntity.setSequencia(sequence);
         nfSeCCeEntity.setDhCorrecao(dhCorrecao);
         nfSeCCeEntity.setDhRecepcao(dhRecepcao);
         nfSeCCeEntity.setCaminhoPDF(caminhoPDF);

@@ -723,8 +723,8 @@ public class NFSeService {
         return nfSeHistoricoService.findByNfseId(nfse_id, pageable);
     }
 
-    public NFSeCCeEntity saveNFSeCCe(Long nfseId, LocalDateTime dhCorrecao, LocalDateTime dhRecepcao, String caminhoPDF) {
-        return nfSeCCeService.save(nfseId,dhCorrecao,dhRecepcao,caminhoPDF);
+    public NFSeCCeEntity saveNFSeCCe(Long nfseId, int sequence, LocalDateTime dhCorrecao, LocalDateTime dhRecepcao, String caminhoPDF) {
+        return nfSeCCeService.save(nfseId,sequence, dhCorrecao,dhRecepcao,caminhoPDF);
     }
 
 }

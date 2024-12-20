@@ -27,7 +27,10 @@ public class SaoPauloDictionary {
     public static final String VALOR_ISS = "valor iss (r$)";
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String CANCELADA = "foi cancelada em";
-    public static final String CARTA_CORRECAO = "registro de ocorrencia";
-    public static final String CARTA_CORRECAO_DATA = "ultimas correcoes";
-    public static final String CARTA_CORRECAO_DESCRICAO = "descricao de ocorrencias";
+    public static final String CARTA_CORRECAO = "carta correcao";
+    public static final String CARTA_CORRECAO_DATA = "anexada em";
+    public static final String CARTA_CORRECAO_DESCRICAO = "descricao";
+    public static final String REGISTRO_OCORRENCIA = "registro de ocorrencia";
+    public static final String REGISTRO_OCORRENCIA_DATA = "ultimas correcoes";
+    public static final String REGISTRO_OCORRENCIA_DESCRICAO = "descricao de ocorrencias";
 }
