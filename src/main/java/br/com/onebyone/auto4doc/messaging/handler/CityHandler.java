@@ -54,12 +54,16 @@ public interface CityHandler {
             "linha (.*?)",
             "linha: (.*?) ",
             "linha: (.*?)[,.;] ",
-            "linha: (.*?)",
-            "linha: (.*?)$",
+            "linha: (.*)",
+            "linha: (.*)$",
             "linha:(.*?)[,.;] ",
             "linha:(.*?) ",
             "linha:(.*?)$"
     };
+
+
+
+
 
     boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento);
 

@@ -31,7 +31,8 @@ public class SaoPauloHandler implements CityHandler {
         Set<String> labelVisited = new HashSet<>();
 
         boolean isInvoice = false;
-        boolean isCorrectionLetter = false;
+        boolean isCartaCorrecao = false;
+        boolean isRegistroOcorrencia = false;
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -44,8 +45,13 @@ public class SaoPauloHandler implements CityHandler {
                 continue;
             }
 
-            if (normalizedContent.contains(SaoPauloDictionary.CARTA_CORRECAO)) {
-                isCorrectionLetter = true;
+            if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.CARTA_CORRECAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.CARTA_CORRECAO)) {
+                isCartaCorrecao = true;
+                continue;
+            }
+
+            if (normalizedContent.contains(SaoPauloDictionary.REGISTRO_OCORRENCIA)) {
+                isRegistroOcorrencia = true;
                 continue;
             }
 
@@ -121,31 +127,22 @@ public class SaoPauloHandler implements CityHandler {
                 continue;
             }
 
-            if (isCorrectionLetter) {
+            if (isRegistroOcorrencia) {
                 nfse.setIndPossuiCce("S");
-                if (normalizedContent.startsWith(SaoPauloDictionary.CARTA_CORRECAO_DATA)) {
+                if (normalizedContent.startsWith(SaoPauloDictionary.REGISTRO_OCORRENCIA_DATA)) {
                     String[] elements = normalizedContent.split(" ");
 
-                    DateTimeFormatter dateFormatCarta = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                    DateValidatorUsingDateTimeFormatter validatorUsingDateTimeFormatter =
-                            new DateValidatorUsingDateTimeFormatter(dateFormatCarta);
+                    String observacao = "REGISTRO_OCORRENCIA;;" + elements[elements.length - 1] + ";" + "REGISTRO OCORRENCIA - " + elements[elements.length - 1];
 
-                    for (String s: elements) {
-                        if (validatorUsingDateTimeFormatter.isValid(s)) {
-                            nfse.setObservacao(s);
-                            break;
-                        }
-                    }
+                    nfse.setObservacao(observacao);
                     continue;
                 }
 
-                if ((TextSimilarityComparator.findSimilarity(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO)) {
+                if ((TextSimilarityComparator.findSimilarity(SaoPauloDictionary.REGISTRO_OCORRENCIA_DESCRICAO, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.REGISTRO_OCORRENCIA_DESCRICAO)) {
                     indexVisited.add(i);
                     String[] descricaoLimiteList = {"https://nfe.prefeitura.sp.gov.br", "1 of 1"};
 
-                    StringBuilder discriminacao = new StringBuilder();
                     int line = i + 1;
-                    //while (!(normalizeString(content.get(line)).startsWith(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO_LIMITE))) {
                     boolean running = true;
                     while (running) {
                         String normalizedLineString = content.get(line);
@@ -162,12 +159,47 @@ public class SaoPauloHandler implements CityHandler {
                             nfse.setOrdemServicoLinha(ordemCompra.getLinha());
                         }
 
-                        discriminacao.append(content.get(line));
-                        discriminacao.append("\n");
                         indexVisited.add(line);
                         line++;
                     }
-                    nfse.setDescricao(discriminacao.toString());
+                }
+            } else if (isCartaCorrecao) {
+                nfse.setIndPossuiCce("S");
+
+                if (normalizedContent.contains(SaoPauloDictionary.CARTA_CORRECAO_DATA)) {
+                    String[] elements = normalizedContent.split(" ");
+
+                    String observacao = "CARTA_CORRECAO;" + elements[1] + ";" + elements[elements.length - 1] + ";" + "CARTA CORREÇÃO NR. " + elements[1];
+
+                    nfse.setObservacao(observacao);
+                    continue;
+                }
+
+                if ((TextSimilarityComparator.findSimilarity(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO)) {
+                    indexVisited.add(i);
+                    String[] descricaoLimiteList = {"cofins", "nota explicativa"};
+
+                    int line = i + 1;
+                    //while (!(normalizeString(content.get(line)).startsWith(SaoPauloDictionary.CARTA_CORRECAO_DESCRICAO_LIMITE))) {
+                    boolean running = true;
+                    while (running) {
+                        String normalizedLineString = normalizeString(content.get(line));
+                        for (String descricaoLimite : descricaoLimiteList) {
+                            if (normalizedLineString.startsWith(descricaoLimite)) {
+                                running = false;
+                                break;
+                            }
+                        }
+                        // Get ordem compra
+                        OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
+                        if (ordemCompra != null){
+                            nfse.setOrdemServico(ordemCompra.getNumero());
+                            nfse.setOrdemServicoLinha(ordemCompra.getLinha());
+                        }
+
+                        indexVisited.add(line);
+                        line++;
+                    }
                 }
             } else {
                 if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.RPS, normalizedContent.split(" ")[0]) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.RPS)) {
