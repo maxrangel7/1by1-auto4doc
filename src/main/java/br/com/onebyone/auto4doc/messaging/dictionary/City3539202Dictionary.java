@@ -29,4 +29,5 @@ public class City3539202Dictionary {
     public static final String INFORMACOES_COMPLEMENTARES = "informacoes complementares";
     public static final String LOGRADOURO = "logradouro";
     public static final String LC116 = "116/2003";
+    public static final String SERVICO = "atividade municipio";
 }
