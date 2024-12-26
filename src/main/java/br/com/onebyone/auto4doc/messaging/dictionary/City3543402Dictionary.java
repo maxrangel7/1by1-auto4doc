@@ -10,6 +10,7 @@ public class City3543402Dictionary {
     public static final String CODIGO_VERIFICACAO = "cod. de autenticidade";
     public static final String NUMERO_RPS = "numero do rps";
     public static final String TOMADOR_SERVICOS = "dados do tomador de servicos";
+    public static final String INTERMEDIARIO_SERVICOS = "dados do intermediario de servicos";
     public static final String CPF_CNPJ_TOMADOR = "cnpj/cpf";
     public static final String RAZAO_SOCIAL = "razao social";
     public static final String DESCRICAO_SERVICOS = "descricao dos servicos";
