@@ -132,7 +132,11 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
             }
 
             if (nfSeFilter.getCancelada() != null) {
-                predicates.add(builder.equal(root.get(NFSeEntity_.CANCELADA), nfSeFilter.getCancelada().toUpperCase()));
+                if (nfSeFilter.getCancelada().equalsIgnoreCase("N")) {
+                    predicates.add(builder.notEqual(root.get(NFSeEntity_.CANCELADA), "S"));
+                } else {
+                    predicates.add(builder.equal(root.get(NFSeEntity_.CANCELADA), "S"));
+                }
             }
 
             if (nfSeFilter.getIndPossuiCce() != null) {
