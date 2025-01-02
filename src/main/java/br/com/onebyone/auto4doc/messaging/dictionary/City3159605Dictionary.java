@@ -11,6 +11,7 @@ public class City3159605Dictionary {
     public static final String CPF_CNPJ = "cpf/cnpj";
     public static final String RAZAO_SOCIAL = "razao social.:";
     public static final String VALOR_TOTAL_NOTA = "valor total nota";
+    public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nota";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao servicos";
     public static final String TRIBUTAVEL = "tributavel";
     public static final String ISS = "valor iss";

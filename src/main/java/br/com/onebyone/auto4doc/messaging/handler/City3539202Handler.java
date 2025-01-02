@@ -79,7 +79,6 @@ public class City3539202Handler implements CityHandler {
 
                     if (TextSimilarityComparator.findSimilarity(City3539202Dictionary.RAZAO_SOCIAL, normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         prestador.setNome(content.get(line + 6));
-                        indexVisited.add(line + 6);
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
