@@ -28,4 +28,6 @@ public class NFSeFilter {
     private LocalDateTime dhUltimaAlteracaoPrestador;
     private String indBaixado;
     private String indIntegrado;
+    private String cancelada;
+    private String indPossuiCce;
 }

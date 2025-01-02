@@ -124,19 +124,26 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
             }
 
             if (nfSeFilter.getIndBaixado() != null) {
-                String simOuNao;
-                if (nfSeFilter.getIndBaixado().equalsIgnoreCase("S")) simOuNao = "S";
-                else simOuNao = "N";
-                predicates.add(builder.equal(root.get(NFSeEntity_.IND_BAIXADO), simOuNao));
+                predicates.add(builder.equal(root.get(NFSeEntity_.IND_BAIXADO), nfSeFilter.getIndBaixado().toUpperCase()));
             }
 
             if (nfSeFilter.getIndIntegrado() != null) {
-                String simOuNao;
-                if (nfSeFilter.getIndIntegrado().equalsIgnoreCase("S")) simOuNao = "S";
-                else simOuNao = "N";
-                predicates.add(builder.equal(root.get(NFSeEntity_.IND_INTEGRADO), simOuNao));
+                predicates.add(builder.equal(root.get(NFSeEntity_.IND_INTEGRADO), nfSeFilter.getIndIntegrado().toUpperCase()));
+            }
+
+            if (nfSeFilter.getCancelada() != null) {
+                if (nfSeFilter.getCancelada().equalsIgnoreCase("N")) {
+                    predicates.add(builder.or((builder.equal(root.get(NFSeEntity_.CANCELADA), "N")), (builder.isNull(root.get(NFSeEntity_.CANCELADA)))));
+                } else {
+                    predicates.add(builder.equal(root.get(NFSeEntity_.CANCELADA), "S"));
+                }
+            }
+
+            if (nfSeFilter.getIndPossuiCce() != null) {
+                predicates.add(builder.equal(root.get(NFSeEntity_.IND_POSSUI_CCE), nfSeFilter.getIndPossuiCce().toUpperCase()));
             }
         }
+
         return predicates.toArray(Predicate[]::new);
     }
 }
