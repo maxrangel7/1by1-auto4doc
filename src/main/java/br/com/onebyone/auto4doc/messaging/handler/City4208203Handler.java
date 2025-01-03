@@ -94,7 +94,12 @@ public class City4208203Handler implements CityHandler{
                     }
 
                     if (lineContent.startsWith(City4208203Dictionary.RAZAO_SOCIAL_PRESTADOR)) {
-                        prestador.setNome(content.get(line).split(": ")[1]);
+                        if (content.get(line + 1).contains("Endereço")) {
+                            prestador.setNome(content.get(line).split(": ")[1]);
+                        } else {
+                            prestador.setNome(content.get(line + 1));
+                        }
+
                     }
 
                     indexVisited.add(line);
