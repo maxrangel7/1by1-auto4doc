@@ -5,7 +5,6 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3132404Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +30,7 @@ public class City3132404Handler implements CityHandler {
 
         boolean isInvoice = false;
 
+        nfse.setCancelada("N");
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
             if (!indexVisited.add(i)) {
@@ -42,13 +42,6 @@ public class City3132404Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3132404Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3132404Dictionary.NUMERO_NOTA)) {
-                if (content.get(i + 1).contains("/")) {
-                    String[] strings = content.get(i + 1).split(" / ");
-                    nfse.setNumeroNota(strings[0]);
-                    nfse.setSerie(strings[1]);
-                    indexVisited.add(i + 1);
-                    continue;
-                }
                 nfse.setNumeroNota(content.get(i + 1).replaceAll("[^0-9]", ""));
                 nfse.setSerie(content.get(i + 1).replaceAll("[^A-Za-z]", ""));
                 indexVisited.add(i + 1);
@@ -66,16 +59,9 @@ public class City3132404Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3132404Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3132404Dictionary.CODIGO_VERIFICACAO)) {
-                indexVisited.add(i);
-                int index = i + 1;
-                while (index < content.size()) {
-                    if (content.get(index).matches("\\S*")) {
-                        nfse.setCodigoVerificacao(content.get(index));
-                        indexVisited.add(index);
-                        break;
-                    }
-                    index++;
-                }
+                // To address "3N2S.QU1W.AGSU.J6Z7 Exigibilidade"
+                nfse.setCodigoVerificacao(content.get(i + 1).split(" ")[0]);
+                indexVisited.add(i + 1);
                 continue;
             }
 
@@ -190,6 +176,12 @@ public class City3132404Handler implements CityHandler {
                 continue;
             }
 
+            if (TextSimilarityComparator.findSimilarity(City3132404Dictionary.VALOR_ISS_RETDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3132404Dictionary.VALOR_ISS_RETDO)) {
+                nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
+                indexVisited.add(i + 5);
+                continue;
+            }
+
             if (TextSimilarityComparator.findSimilarity(City3132404Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3132404Dictionary.SERVICO)) {
                 String codigoServico = getCodigoServico(content.get(i + 1));
                 if (codigoServico != null){
@@ -200,7 +192,7 @@ public class City3132404Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3132404Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3132404Dictionary.ISS_RETIDO)) {
-                if (content.get(i + 1).equals("SIM")) {
+                if (content.get(i + 1).equalsIgnoreCase("sim")) {
                     nfse.setIssRetido("S");
                 } else {
                     nfse.setIssRetido("N");
@@ -208,8 +200,6 @@ public class City3132404Handler implements CityHandler {
             }
 
         }
-
-        //if (isInvoice) nfse.setValorNota(nfse.getValorServico());
 
         return isInvoice;
     }

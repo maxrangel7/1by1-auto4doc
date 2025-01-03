@@ -22,6 +22,7 @@ public class City3132404Dictionary {
     public static final String BASE_CALCULO = "base de calculo(r$)";
     public static final String ALIQUOTA_ISSQN = "aliquota (%)";
     public static final String VALOR_ISS = "iss(r$)";
+    public static final String VALOR_ISS_RETDO = "iss retido(r$)";
     public static final String ISS_RETIDO = "iss reter";
     public static final String OUTRAS_INFORMACOES = "observacoes";
     public static final String OUTRAS_INFORMACOES_LIMITE = "tributos federais";
