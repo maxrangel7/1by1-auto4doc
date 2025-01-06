@@ -8,6 +8,7 @@ public class SaoPauloDictionary {
     public static final String RPS = "rps";
     public static final String PRESTADOR_SERVICOS = "prestador servicos";
     public static final String TOMADOR_SERVICOS = "tomador servicos";
+    public static final String INTERMEDIARIO_SERVICOS = "intermediario servicos";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao servicos";
     public static final String CPF_CNPJ = "CPF/CNPJ";
     public static final String RAZAO_SOCIAL = "nome/razao social";
