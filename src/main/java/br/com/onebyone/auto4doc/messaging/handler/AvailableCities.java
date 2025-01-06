@@ -105,6 +105,7 @@ public enum AvailableCities {
     PALHOCA("Palhoça", "4211900", "SC", new City4211900Handler()),
     PALMAS("Palmas", "1721000", "TO", new City1721000Handler()),
     PARAISOPOLIS("Paraisópolis", "3147303", "MG", new City3147303Handler()),
+    PEDRO_LEOPOLDO("Pedro Leopoldo", "3149309", "MG", new City3149309Handler()),
     PETROPOLIS("Petrópolis", "3303906", "RJ", new City3303906Handler()),
     PINHAIS("Pinhais", "4119152", "PR", new City4119152Handler()),
     PINDAMONHANGABA("Pindamonhangaba", "3538006", "SP", new City3538006Handler()),
