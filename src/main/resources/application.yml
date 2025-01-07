@@ -43,7 +43,10 @@ spring:
             enable: true
     protocol: smtp
     test-connection: false
-
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
 jwt:
   expiration : 1800000
   secret : A*qfd4431yT:|$Z&oCYl:rI4C.>xXgcYN)3qoYLG,fF,Ke3zh}CgkKBn::BUeet
