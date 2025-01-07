@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3159605Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3552403Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -56,9 +57,12 @@ public class City3552403Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3552403Dictionary.CPF_CNPJ_PRESTADOR)) {
-                String cpfCnpj = normalizedContent.split("i.")[0].replaceAll("[^0-9]", "");
-                prestador.setId(cpfCnpj);
-                nfse.setPrestador(cpfCnpj);
+                String cnpj = getCnpj(normalizedContent);
+                if (cnpj != null){
+                    cnpj = cnpj.replaceAll("[^0-9]", "");
+                    prestador.setId(cnpj);
+                    nfse.setPrestador(cnpj);
+                }
                 continue;
             }
 
@@ -69,21 +73,28 @@ public class City3552403Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3552403Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3552403Dictionary.TOMADOR_SERVICOS)) {
-                int numberOfLines = i + 20;
-                for (int line = i + 1; line <= numberOfLines; line++) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City3552403Dictionary.DATA_HORA_EMISSAO, normalizeString(content.get(line))) < THRESHOLD_COMPARISON) {
                     if (TextSimilarityComparator.findSimilarity(City3552403Dictionary.RAZAO_SOCIAL,ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(content.get(line + 4));
-                        indexVisited.add(line + 4);
-                    } else if (TextSimilarityComparator.findSimilarity(City3552403Dictionary.CPF_CNPJ_TOMADOR,ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String estabelecimentoId = content.get(line + 4).replaceAll("[^0-9]", "");
-                        estabelecimento.setId(estabelecimentoId);
-                        nfse.setEstabelecimento(estabelecimentoId);
-                        indexVisited.add(line + 4);
+                    }
+
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cnpj);
+                            nfse.setEstabelecimento(cnpj);
+
+                            cnpjExtracted = true;
+                        }
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
@@ -126,7 +137,11 @@ public class City3552403Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3552403Dictionary.CLASSIFICACAO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3552403Dictionary.CLASSIFICACAO_SERVICO)) {
-                nfse.setServico(getCodigoServico(content.get(i + 1)));
+                String codigoServico = getCodigoServico(content.get(i + 1));
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                    nfse.setServicoLC116(codigoServico);
+                }
                 indexVisited.add(i + 1);
                 continue;
             }
