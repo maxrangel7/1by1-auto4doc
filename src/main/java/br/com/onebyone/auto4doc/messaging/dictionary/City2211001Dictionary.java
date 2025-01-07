@@ -20,5 +20,6 @@ public class City2211001Dictionary {
     public static final String VALOR_TOTAL_DEDUCOES = "valor total das deducoes:";
     public static final String ALIQUOTA_ISS = "aliquota:";
     public static final String VALOR_ISS = "valor do iss:";
-    public static final String CODIGO_SERVICO = "servico:";
+    public static final String CODIGO_SERVICO = "cnae:";
+    public static final String CODIGO_SERVICO_LC116 = "servico:";
 }
