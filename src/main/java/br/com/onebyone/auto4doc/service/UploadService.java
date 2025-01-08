@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.AwsS3Config;
+import br.com.onebyone.auto4doc.db.entity.MensagemEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
@@ -31,13 +32,14 @@ public class UploadService {
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
     private final UploadRepository uploadRepository;
     private final DocumentService documentService;
-
+    private final MensagemService mensagemService;
     private final AwsS3Config awsS3Config;
 
     public UploadService(UploadRepository uploadRepository,
-                         DocumentService documentService, AwsS3Config awsS3Config) {
+                         DocumentService documentService, MensagemService mensagemService, AwsS3Config awsS3Config) {
         this.uploadRepository = uploadRepository;
         this.documentService = documentService;
+        this.mensagemService = mensagemService;
         this.awsS3Config = awsS3Config;
     }
 
@@ -202,4 +204,20 @@ public class UploadService {
         return true;
     }
 
+    public UploadEntity updateStatus(UUID uploadId, UploadDTO uploadDTO) {
+        Optional<UploadEntity> optionalUpload = findById(uploadId);
+        if (optionalUpload.isPresent()) {
+            MensagemEntity mensagem = mensagemService.get(uploadDTO.getCodidoMensagem());
+
+            UploadEntity upload = optionalUpload.get();
+            upload.setSituacao(UploadStatus.valueOf(uploadDTO.getSituacao()));
+            upload.setMensagem(mensagemService.get(uploadDTO.getCodidoMensagem()));
+            if (mensagem != null) {
+                upload.setObservacao(mensagem.getCodigo() + " - " + mensagem.getDescricao());
+            }
+            upload.setIndExcluir(uploadDTO.getIndExcluir());
+            return uploadRepository.save(upload);
+        }
+        return null;
+    }
 }

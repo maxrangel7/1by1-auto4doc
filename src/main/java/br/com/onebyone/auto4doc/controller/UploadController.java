@@ -7,6 +7,8 @@ import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateOrdemNumberDTO;
 import br.com.onebyone.auto4doc.db.repository.UploadFilter;
+import br.com.onebyone.auto4doc.model.UploadDTO;
+import br.com.onebyone.auto4doc.model.transformation.UploadEntityToUploadDTO;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import br.com.onebyone.auto4doc.service.UploadService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
@@ -292,8 +294,8 @@ public class UploadController {
     @ApiOperation(value = "Suporte - Retorna lista de arquivos carregados pelo fornecedor")
     @GetMapping("/support/search")
     public ResponseEntity<ResponseDTO> search(UploadFilter uploadFilter) {
-        Optional<List<UploadEntity>> nfSeEntities = Optional.ofNullable(uploadService.search(uploadFilter));
-        if(nfSeEntities.isEmpty()) {
+        Optional<List<UploadEntity>> uploadEntities = Optional.ofNullable(uploadService.search(uploadFilter));
+        if(uploadEntities.isEmpty()) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
                     .message(RECORD_NOT_FOUND)
@@ -302,7 +304,7 @@ public class UploadController {
         }
         ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.INFO)
-                .content(nfSeEntities.get())
+                .content(uploadEntities.get())
                 .build();
         return ResponseEntity.ok(response);
     }
@@ -359,4 +361,29 @@ public class UploadController {
         }
     }
 
+    @ApiOperation(value = "Atualizar status do upload")
+    @PutMapping("/support/update-status/{uploadId}")
+    public ResponseEntity<ResponseDTO> updateUpload(Authentication authentication, @PathVariable("uploadId") String uploadId, @RequestBody UploadDTO uploadDTO) {
+        if (authentication == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        UploadEntity uploadEntity = uploadService.updateStatus(UUID.fromString(uploadId), uploadDTO);
+        if(uploadEntity != null) {
+            UploadEntityToUploadDTO uploadEntityToUploadDTO = new UploadEntityToUploadDTO();
+
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(new UploadEntityToUploadDTO().transform(uploadEntity))
+                    .message("Registro alterado.")
+                    .build();
+            return ResponseEntity.ok(response);
+        } else {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Registro inexistente.")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+    }
 }
