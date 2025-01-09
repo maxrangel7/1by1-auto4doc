@@ -13,14 +13,14 @@ public class City3554102Dictionary {
     public static final String DESCRICAO_SERVICOS_LIMITE = "processo executado por";
     public static final String ISS_RETIDO = "situacao de tributacao do issqn";
     public static final String CODIGO_SERVICO = "codigo do servico";
-    public static final String INSS = "inss(rs)";
-    public static final String IR = "ir(r$)";
-    public static final String PIS = "pis(r$)";
-    public static final String COFINS = "cofins (r$)";
-    public static final String CSLL = "csll(r$)";
-    public static final String VALOR_TOTAL_DEDUCOES = "deducoes (r$)";
+    public static final String INSS = "inss";
+    public static final String IR = "ir";
+    public static final String PIS = "pis";
+    public static final String COFINS = "cofins";
+    public static final String CSLL = "csll";
+    public static final String VALOR_TOTAL_DEDUCOES = "deducoes";
     public static final String ALIQUOTA_ISS = "aliquota";
     public static final String ISS = "valor iss(r$)";
     public static final String VALOR_LIQUIDO_TOTAL = "valor liquido da nota";
-    public static final String VALOR_SERVICO = "valor total (r$)";
+    public static final String VALOR_SERVICO = "valor total";
 }
