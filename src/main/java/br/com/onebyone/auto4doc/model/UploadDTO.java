@@ -68,5 +68,7 @@ public class UploadDTO implements DestinationModel {
     @SheetColumnName(name = "Protocolo")
     private String protocolo;
 
-    private boolean editable;
+    private String indEditar;
+
+    private String indExcluir;
 }

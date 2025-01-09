@@ -31,7 +31,8 @@ public class UploadEntityToUploadDTO implements ModelTransformer<UploadEntity, U
                 .protocolo(source.getProtocolo())
                 .dhPrevisaoPagamento(source.getDhPrevisaoPagamento())
                 .ordemServico(source.getOrdemServico())
-                .editable(source.isEditable())
+                .indEditar(source.getIndEditar())
+                .indExcluir(source.getIndExcluir())
                 .build();
     }
 }
