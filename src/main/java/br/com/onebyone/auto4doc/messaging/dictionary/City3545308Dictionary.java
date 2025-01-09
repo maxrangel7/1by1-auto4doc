@@ -19,6 +19,7 @@ public class City3545308Dictionary {
     public static final String IR = "ir (r$)";
     public static final String CSLL = "csll (r$)";
     public static final String SERVICO = "atividade";
+    public static final String RESPONSAVEL_IMPOSTO = "responsavel pelo imposto";
     public static final String ALIQUOTA_ISSQN = "aliquota (%)";
     public static final String VALOR_TOTAL_DEDUCOES = "vlr. total das deducoes (r$)";
     public static final String ISS_RETIDO = "vlr. total retido (r$)";
