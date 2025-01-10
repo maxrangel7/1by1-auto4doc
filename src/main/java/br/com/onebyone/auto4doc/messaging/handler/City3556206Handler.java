@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3159605Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3556206Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -54,9 +55,12 @@ public class City3556206Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3556206Dictionary.CPF_CNPJ_PRESTADOR)) {
-                String cpfCnpj = normalizedContent.split(" ")[2].replaceAll("[^0-9]", "");
-                prestador.setId(cpfCnpj);
-                nfse.setPrestador(cpfCnpj);
+                String cnpj = getCnpj(normalizedContent);
+                if (cnpj != null){
+                    cnpj = cnpj.replaceAll("[^0-9]", "");
+                    prestador.setId(cnpj);
+                    nfse.setPrestador(cnpj);
+                }
 
                 // Usamos CPF_CNPJ_PRESTADOR como referência para pegar o nome do prestador
                 prestador.setNome(content.get(i - 7));
@@ -80,22 +84,29 @@ public class City3556206Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3556206Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3556206Dictionary.TOMADOR_SERVICOS)) {
-                int numberOfLines = i + 22;
-                for (int line = i + 1; line <= numberOfLines; line++) {
-                    String normalizeString = normalizeString(content.get(line));
-                    if (TextSimilarityComparator.findSimilarity(City3556206Dictionary.RAZAO_SOCIAL, normalizeString) > THRESHOLD_COMPARISON) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City3556206Dictionary.DISCRIMINACAO_SERVICOS, normalizeString(content.get(line))) < THRESHOLD_COMPARISON) {
+
+                    if (TextSimilarityComparator.findSimilarity(City3556206Dictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(content.get(line + 4));
-                        indexVisited.add(line + 4);
-                    } else if (TextSimilarityComparator.findSimilarity(City3556206Dictionary.CPF_CNPJ_TOMADOR, normalizeString) > THRESHOLD_COMPARISON) {
-                        String cpfCnpj = content.get(line + 4).replaceAll("[^0-9]", "");
-                        estabelecimento.setId(cpfCnpj);
-                        nfse.setEstabelecimento(cpfCnpj);
-                        indexVisited.add(line + 4);
+                    }
+
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cnpj);
+                            nfse.setEstabelecimento(cnpj);
+
+                            cnpjExtracted = true;
+                        }
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;
                     }
+                    line++;
                 }
                 continue;
             }
@@ -146,7 +157,11 @@ public class City3556206Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3556206Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3556206Dictionary.SERVICO)) {
-                nfse.setServico(content.get(i + 1).split(" ")[0]);
+                String codigoServico = getCodigoServico(content.get(i + 1));
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                    nfse.setServicoLC116(codigoServico);
+                }
                 indexVisited.add(i + 1);
                 continue;
             }
