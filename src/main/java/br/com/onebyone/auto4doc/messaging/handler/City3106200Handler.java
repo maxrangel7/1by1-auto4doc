@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3106200Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City4318705Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -178,6 +179,32 @@ public class City3106200Handler implements CityHandler{
                 if (TextSimilarityComparator.findSimilarity(City3106200Dictionary.OUTRAS_INFORMACOES, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) continue;
                 nfse.setValorIss(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City3106200Dictionary.RETENCOES)) {
+                String retencoes = content.get(i + 1);
+                String[] valoresRetencoes = retencoes.split(" ");
+
+                for (String valor : valoresRetencoes) {
+                    valor = valor.trim(); // Remove espaços em branco ao redor
+
+                    if (valoresRetencoes.length > 0 && valor.startsWith("PIS:")) {
+                        nfse.setValorPis(convertValueToDouble(valoresRetencoes[2].trim()));
+                    }
+
+                    if (valoresRetencoes.length > 1 && valoresRetencoes[3].contains("COFINS:")) {
+                        nfse.setValorCofins(convertValueToDouble(valoresRetencoes[5].trim()));
+                    }
+
+                    if (valoresRetencoes.length > 3 && valoresRetencoes[6].contains("IR:")) {
+                        nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[8].trim()));
+                    }
+
+                    if (valoresRetencoes.length > 2 && valoresRetencoes[9].contains("CSLL:")) {
+                        nfse.setValorCsll(convertValueToDouble(valoresRetencoes[11].trim()));
+                    }
+                }
             }
         }
 
