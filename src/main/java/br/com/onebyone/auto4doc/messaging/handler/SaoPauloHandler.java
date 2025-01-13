@@ -88,8 +88,7 @@ public class SaoPauloHandler implements CityHandler {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
-                    String[] document = content.get(line).split(": ");
-
+                    String lineContent = normalizeString(content.get(line));
                     if (!cnpjExtracted) {
                         String cnpj = getCnpj(content.get(line));
                         if (cnpj != null){
@@ -101,8 +100,12 @@ public class SaoPauloHandler implements CityHandler {
                         }
                     }
 
-                    if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.RAZAO_SOCIAL, normalizeString(document[0])) > THRESHOLD_COMPARISON) {
-                        prestador.setNome(document[1].stripLeading());
+                    if (lineContent.startsWith(SaoPauloDictionary.RAZAO_SOCIAL)) {
+                        if (content.get(line).contains(":")) {
+                            prestador.setNome(content.get(line).split(":")[1].trim());
+                        } else {
+                            prestador.setNome(content.get(line).split("Nome/Razão Social")[1].trim());
+                        }
                     }
 
                     indexVisited.add(line);
@@ -118,9 +121,13 @@ public class SaoPauloHandler implements CityHandler {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.INTERMEDIARIO_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
-                    String[] document = content.get(line).split(": ");
-                    if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(document[0])) > THRESHOLD_COMPARISON) {
-                        estabelecimento.setNome(document[1]);
+                    String lineContent = normalizeString(content.get(line));
+                    if (lineContent.startsWith(SaoPauloDictionary.RAZAO_SOCIAL)) {
+                        if (content.get(line).contains(":")) {
+                            estabelecimento.setNome(content.get(line).split(":")[1].trim());
+                        } else {
+                            estabelecimento.setNome(content.get(line).split("Nome/Razão Social")[1].trim());
+                        }
                     }
 
                     if (!cnpjExtracted) {
