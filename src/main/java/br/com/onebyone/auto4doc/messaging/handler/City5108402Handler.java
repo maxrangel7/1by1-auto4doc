@@ -176,6 +176,10 @@ public class City5108402Handler implements CityHandler {
                     if (codigoServico != null){
                         nfse.setServico(codigoServico);
                         nfse.setServicoLC116(codigoServico);
+                    } else {
+                        codigoServico = getCodigoServico(content.get(i - 2));
+                        nfse.setServico(codigoServico);
+                        nfse.setServicoLC116(codigoServico);
                     }
                     indexVisited.add(i - 1);
                 }
