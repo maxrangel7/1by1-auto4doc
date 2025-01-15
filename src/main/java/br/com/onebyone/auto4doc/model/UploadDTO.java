@@ -60,7 +60,7 @@ public class UploadDTO implements DestinationModel {
     private String observacao;
 
     @SheetColumnName(name = "Codigo Mensagem")
-    private String codidoMensagem;
+    private String codigoMensagem;
 
     @SheetColumnName(name = "Descricao Mensagem")
     private String descricaoMensagem;

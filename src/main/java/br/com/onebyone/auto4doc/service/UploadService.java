@@ -207,11 +207,11 @@ public class UploadService {
     public UploadEntity updateStatus(UUID uploadId, UploadDTO uploadDTO) {
         Optional<UploadEntity> optionalUpload = findById(uploadId);
         if (optionalUpload.isPresent()) {
-            MensagemEntity mensagem = mensagemService.get(uploadDTO.getCodidoMensagem());
+            MensagemEntity mensagem = mensagemService.get(uploadDTO.getCodigoMensagem());
 
             UploadEntity upload = optionalUpload.get();
             upload.setSituacao(UploadStatus.valueOf(uploadDTO.getSituacao()));
-            upload.setMensagem(mensagemService.get(uploadDTO.getCodidoMensagem()));
+            upload.setMensagem(mensagemService.get(uploadDTO.getCodigoMensagem()));
             if (mensagem != null) {
                 upload.setObservacao(mensagem.getCodigo() + " - " + mensagem.getDescricao());
             }

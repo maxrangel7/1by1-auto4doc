@@ -26,7 +26,7 @@ public class UploadEntityToUploadDTO implements ModelTransformer<UploadEntity, U
                 .serieNota(source.getSerieNota())
                 .dataEmissao(source.getDataEmissao())
                 .observacao(source.getObservacao())
-                .codidoMensagem(source.getMensagem() != null? source.getMensagem().getCodigo(): null)
+                .codigoMensagem(source.getMensagem() != null? source.getMensagem().getCodigo(): null)
                 .descricaoMensagem(source.getMensagem() != null? source.getMensagem().getDescricao(): null)
                 .protocolo(source.getProtocolo())
                 .dhPrevisaoPagamento(source.getDhPrevisaoPagamento())
