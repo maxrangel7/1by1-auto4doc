@@ -176,15 +176,15 @@ public class City3552205Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(City3552205Dictionary.CODIGO_SERVICO)) {
-                String codigoServico = getCodigoServico(normalizedContent);
-                nfse.setServico(codigoServico);
-                continue;
-            }
-
             if (normalizedContent.startsWith(City3552205Dictionary.CODIGO_SERVICO_LC116)) {
                 String codigoServico = getCodigoServico(normalizedContent);
-                nfse.setServicoLC116(codigoServico);
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                    nfse.setServicoLC116(codigoServico);
+                } else {
+                    nfse.setServico(getCodigoServico(content.get(i + 1)));
+                    nfse.setServicoLC116(getCodigoServico(content.get(i + 1)));
+                }
                 continue;
             }
 
