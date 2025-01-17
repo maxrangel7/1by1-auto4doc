@@ -18,6 +18,7 @@ public class City3554102Dictionary {
     public static final String PIS = "pis";
     public static final String COFINS = "cofins";
     public static final String CSLL = "csll";
+    public static final String OUTRAS_DEDUCOES = "outras deducoes";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes";
     public static final String ALIQUOTA_ISS = "aliquota";
     public static final String ISS = "valor iss(r$)";

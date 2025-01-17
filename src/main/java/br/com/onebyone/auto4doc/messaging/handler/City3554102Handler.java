@@ -166,33 +166,12 @@ public class City3554102Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(City3554102Dictionary.INSS)) {
-                nfse.setValorInss(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City3554102Dictionary.IR)) {
-                nfse.setValorIrrf(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City3554102Dictionary.PIS)) {
-                nfse.setValorPis(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City3554102Dictionary.COFINS)) {
-                nfse.setValorCofins(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City3554102Dictionary.CSLL)) {
-                nfse.setValorCsll(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
+            if (normalizedContent.startsWith(City3554102Dictionary.OUTRAS_DEDUCOES)) {
+                nfse.setValorInss(convertValueToDouble(content.get(i + 1)));
+                nfse.setValorIrrf(convertValueToDouble(content.get(i + 2)));
+                nfse.setValorPis(convertValueToDouble(content.get(i + 3)));
+                nfse.setValorCofins(convertValueToDouble(content.get(i + 4)));
+                nfse.setValorCsll(convertValueToDouble(content.get(i + 5)));
                 continue;
             }
 
