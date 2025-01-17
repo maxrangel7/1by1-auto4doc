@@ -84,6 +84,7 @@ public class City3549805Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3549805Dictionary.SERIE_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549805Dictionary.SERIE_RPS)) {
                 if (TextSimilarityComparator.findSimilarity(City3549805Dictionary.PRESTADOR_SERVICOS, normalizeString(content.get(i + 3))) > THRESHOLD_COMPARISON) continue;
+                if (TextSimilarityComparator.findSimilarity(City3549805Dictionary.PRESTADOR_SERVICOS, normalizeString(content.get(i + 4))) > THRESHOLD_COMPARISON) continue;
                 nfse.setRpsSerie(content.get(i + 4));
                 indexVisited.add(i + 4);
                 continue;
