@@ -126,6 +126,7 @@ public enum AvailableCities {
     RONDONOPOLIS("Rondonópolis", "5107602", "MT", new City5107602Handler()),
     SALTO_DE_PIRAPORA("Salto de Pirapora", "3545308", "SP", new City3545308Handler()),
     SALVADOR("Salvador", "2927408", "BA", new City2927408Handler()),
+    SANTA_LUZIA("Santa Luzia", "3157807", "MG", new City3157807Handler()),
     SANTANA_DE_PARNAIBA("Santana de Parnaíba", "3547304", "SP", new City3547304Handler()),
     SANTA_RITA_SAPUCAI("Santa Rita do Sapucai", "3159605", "31", new City3159605Handler()),
     SANTO_ANDRE("Santo André", "3547809", "35", new City3547809Handler()),
