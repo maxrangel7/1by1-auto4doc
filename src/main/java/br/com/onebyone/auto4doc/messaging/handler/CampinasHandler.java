@@ -224,16 +224,10 @@ public class CampinasHandler implements CityHandler {
                 continue;
             }
 
-            if (normalizedContent.startsWith(CampinasDictionary.SERVICO)) {
-                String codigoServico = getCodigoServico(normalizedContent.replaceAll("[^0-9]", ""));
-                if (codigoServico != null){
-                    nfse.setServico(codigoServico);
-                }
-            }
-
             if (normalizedContent.startsWith(CampinasDictionary.SERVICO_LC_116)) {
                 String codigoServico = getCodigoServico(normalizedContent);
                 if (codigoServico != null){
+                    nfse.setServico(codigoServico);
                     nfse.setServicoLC116(codigoServico);
                 }
             }
