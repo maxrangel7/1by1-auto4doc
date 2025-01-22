@@ -11,7 +11,7 @@ public class City3554102Dictionary {
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
     public static final String DESCRICAO_SERVICOS_LIMITE = "processo executado por";
-    public static final String ISS_RETIDO = "situacao de tributacao do issqn";
+    public static final String ISS_RETIDO = "situacao de tributacao";
     public static final String CODIGO_SERVICO = "codigo do servico";
     public static final String INSS = "inss";
     public static final String IR = "ir";

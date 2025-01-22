@@ -146,7 +146,7 @@ public class City3554102Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3554102Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3554102Dictionary.ISS_RETIDO)) {
+            if (normalizedContent.startsWith(City3554102Dictionary.ISS_RETIDO) && labelVisited.add(City3554102Dictionary.ISS_RETIDO)) {
                 if (content.get(i + 1).contains("Retido")) {
                     nfse.setIssRetido("S");
                 } else if (content.get(i + 1).contains("Prestador")) {
