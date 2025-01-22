@@ -147,9 +147,9 @@ public class City3554102Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3554102Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3554102Dictionary.ISS_RETIDO)) {
-                if (content.get(i + 1).equals("Não Tributada no Município - Retido")) {
+                if (content.get(i + 1).contains("Retido")) {
                     nfse.setIssRetido("S");
-                } else if (content.get(i + 1).equals("Tributada no Prestador")) {
+                } else if (content.get(i + 1).contains("Prestador")) {
                     nfse.setIssRetido("N");
                 }
                 indexVisited.add(i + 1);
