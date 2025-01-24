@@ -250,9 +250,9 @@ public class City3548906Handler implements CityHandler{
             }
 
             if (normalizedContent.contains(City3548906Dictionary.SERVICO)) {
-                String[] codigoServico = normalizedContent.split("ativ. servico");
-                nfse.setServico(getCodigoServico(codigoServico[0]));
-                nfse.setServicoLC116(getCodigoServico(codigoServico[1]));
+                String codigoServico = normalizedContent.split("ativ. servico")[1];
+                nfse.setServico(getCodigoServico(codigoServico));
+                nfse.setServicoLC116(getCodigoServico(codigoServico));
             }
         }
 
