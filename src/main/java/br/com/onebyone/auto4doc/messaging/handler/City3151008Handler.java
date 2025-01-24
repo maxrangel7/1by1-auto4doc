@@ -186,18 +186,10 @@ public class City3151008Handler implements CityHandler{
                 nfse.setIssRetido(convertValueToDouble(content.get(i + 6)) > 0 ? "S" : "N");
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3151008Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3151008Dictionary.SERVICO)) {
-                String codigoServico = getCodigoServico(content.get(i + 1));
-                if (codigoServico != null){
-                    nfse.setServico(codigoServico);
-                }
-                indexVisited.add(i + 1);
-                continue;
-            }
-
             if (TextSimilarityComparator.findSimilarity(City3151008Dictionary.SERVICO_LC116, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3151008Dictionary.SERVICO_LC116)) {
                 String codigoServico = getCodigoServico(content.get(i + 1));
                 if (codigoServico != null){
+                    nfse.setServico(codigoServico);
                     nfse.setServicoLC116(codigoServico);
                 }
                 indexVisited.add(i + 1);
