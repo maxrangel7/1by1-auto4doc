@@ -225,6 +225,15 @@ public class City4216602Handler implements CityHandler{
                 if ("SIMPLES NACIONAL".equals(content.get(i + 5))) continue;
                 nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City4216602Dictionary.ISS_RETIDO) && labelVisited.add(City4216602Dictionary.ISS_RETIDO)) {
+                if (normalizedContent.contains("devido fora deste municipio")) {
+                    nfse.setIssRetido("S");
+                } else {
+                    nfse.setIssRetido("N");
+                }
             }
         }
 

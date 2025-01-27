@@ -13,12 +13,13 @@ public class City3545308Dictionary {
     public static final String VALOR_SERVICO = "valor total dos servicos";
     public static final String DISCRIMINACAO_SERVICOS = "informacoes referentes a discriminacao dos servicos";
     public static final String TRIBUTOS = "impostos";
+    public static final String SERVICO = "servico";
     public static final String PIS = "pis (r$)";
     public static final String COFINS = "cofins (r$)";
     public static final String INSS = "inss (r$)";
     public static final String IR = "ir (r$)";
     public static final String CSLL = "csll (r$)";
-    public static final String SERVICO = "atividade";
+    public static final String SERVICO_LC116 = "atividade";
     public static final String RESPONSAVEL_IMPOSTO = "responsavel pelo imposto";
     public static final String ALIQUOTA_ISSQN = "aliquota (%)";
     public static final String VALOR_TOTAL_DEDUCOES = "vlr. total das deducoes (r$)";

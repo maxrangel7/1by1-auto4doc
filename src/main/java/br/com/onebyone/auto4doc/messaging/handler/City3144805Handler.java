@@ -180,6 +180,7 @@ public class City3144805Handler implements CityHandler {
                     codigoServico = getCodigoServico(content.get(i - 1));
                 }
                 nfse.setServico(codigoServico);
+                nfse.setServicoLC116(codigoServico);
             }
 
             if (TextSimilarityComparator.findSimilarity(City3144805Dictionary.VALOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3144805Dictionary.VALOR_SERVICO)) {
