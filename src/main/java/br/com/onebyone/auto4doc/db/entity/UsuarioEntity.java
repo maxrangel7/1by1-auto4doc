@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.db.entity;
 
 
+import br.com.onebyone.auto4doc.model.transformation.SourceModel;
 import br.com.onebyone.auto4doc.util.SheetColumnName;
 import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -33,7 +34,7 @@ import java.util.Set;
 @EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "usuario_tab")
-public class UsuarioEntity implements UserDetails {
+public class UsuarioEntity implements UserDetails, SourceModel {
     @Id
     @SheetColumnName(name = "Id do Usuário")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
