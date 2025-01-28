@@ -2,15 +2,12 @@ package br.com.onebyone.auto4doc.db.entity;
 
 
 import br.com.onebyone.auto4doc.model.transformation.SourceModel;
-import br.com.onebyone.auto4doc.util.SheetColumnName;
-import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.Hibernate;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
@@ -30,74 +27,59 @@ import java.util.Set;
 @Setter
 @ToString
 @RequiredArgsConstructor
-@SheetName(name = "Usuários")
 @EntityListeners(AuditingEntityListener.class)
 @Entity
 @Table(name = "usuario_tab")
 public class UsuarioEntity implements UserDetails, SourceModel {
     @Id
-    @SheetColumnName(name = "Id do Usuário")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @SheetColumnName(name = "Email")
     @JsonProperty(required = true)
     private String email;
 
-    @SheetColumnName(name = "Nome")
     @JsonProperty(required = true)
     private String nome;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
 
-    @SheetColumnName(name = "Está ativo?")
     private boolean ativo = true;
 
-    @SheetColumnName(name = "Notifica por email?")
     private boolean notifica;
 
     @JsonProperty(required = true)
     private Integer perfil;
 
-    @SheetColumnName(name = "Usuario externo")
     private boolean externo;
 
-    @SheetColumnName(name = "Empresa do usuario externo")
     @Column(name = "empresa_usuario_externo")
     private String empresaUsuarioExterno;
 
-    @SheetColumnName(name = "Termo de uso aceito")
     @Column(name = "termo_uso_aceito")
     private boolean termoUsoAceito;
 
-    @SheetColumnName(name = "Data de aceite do termo de uso")
     @Column(name = "dh_termo_uso_aceito")
     private LocalDate dhTermoUsoAceito;
 
-    @SheetColumnName(name = "Criado por")
     @Column(name = "criado_por")
     @CreatedBy
     private String createdBy;
 
-    @SheetColumnName(name = "Data de criação", datePattern = "yyyy-MM-dd hh:mm:ss")
     @Column(name = "criado_em")
     @Temporal(TemporalType.TIMESTAMP)
     @CreatedDate
     private Date createdDate;
 
-    @SheetColumnName(name = "Modificador por")
     @Column(name = "modificado_por")
     @LastModifiedBy
     private String modifiedBy;
 
-    @SheetColumnName(name = "Modificado em", datePattern = "yyyy-MM-dd hh:mm:ss")
     @Column(name = "modificado_em")
     @Temporal(TemporalType.TIMESTAMP)
     @LastModifiedDate
     private Date modifiedDate;
 
-    @SheetColumnName(name = "Está removido?")
     private boolean deletado;
 
     @Column(name = "primeiro_acesso")
@@ -161,13 +143,13 @@ public class UsuarioEntity implements UserDetails, SourceModel {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         UsuarioEntity usuario = (UsuarioEntity) o;
-        return id != null && Objects.equals(id, usuario.id);
+        return ativo == usuario.ativo && notifica == usuario.notifica && externo == usuario.externo && termoUsoAceito == usuario.termoUsoAceito && deletado == usuario.deletado && primeiroAcesso == usuario.primeiroAcesso && Objects.equals(id, usuario.id) && Objects.equals(email, usuario.email) && Objects.equals(nome, usuario.nome) && Objects.equals(senha, usuario.senha) && Objects.equals(perfil, usuario.perfil) && Objects.equals(empresaUsuarioExterno, usuario.empresaUsuarioExterno) && Objects.equals(dhTermoUsoAceito, usuario.dhTermoUsoAceito) && Objects.equals(createdBy, usuario.createdBy) && Objects.equals(createdDate, usuario.createdDate) && Objects.equals(modifiedBy, usuario.modifiedBy) && Objects.equals(modifiedDate, usuario.modifiedDate) && Objects.equals(permissao, usuario.permissao) && Objects.equals(estabelecimentos, usuario.estabelecimentos);
     }
 
     @Override
     public int hashCode() {
-        return getClass().hashCode();
+        return Objects.hash(id, email, nome, senha, ativo, notifica, perfil, externo, empresaUsuarioExterno, termoUsoAceito, dhTermoUsoAceito, createdBy, createdDate, modifiedBy, modifiedDate, deletado, primeiroAcesso, permissao, estabelecimentos);
     }
 }

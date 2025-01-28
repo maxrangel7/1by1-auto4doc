@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.model;
 
 import br.com.onebyone.auto4doc.model.transformation.DestinationModel;
 import br.com.onebyone.auto4doc.util.SheetColumnName;
+import br.com.onebyone.auto4doc.util.SheetName;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,8 +13,9 @@ import java.util.Date;
 @Setter
 @ToString
 @Builder
+@SheetName(name = "Usuários")
 public class UsuarioReportDTO  implements DestinationModel {
-    @SheetColumnName(name = "Id do Usuário")
+    @SheetColumnName(name = "ID")
     private Integer id;
 
     @SheetColumnName(name = "Nome")
@@ -29,7 +31,7 @@ public class UsuarioReportDTO  implements DestinationModel {
     private String notifica;
 
     @SheetColumnName(name = "Perfil")
-    private Integer perfil;
+    private String perfil;
 
     @SheetColumnName(name = "Removido?")
     private String deletado;

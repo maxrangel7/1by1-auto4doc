@@ -1,6 +1,8 @@
 package br.com.onebyone.auto4doc.model.transformation;
 
+import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.model.PermissaoEnum;
 import br.com.onebyone.auto4doc.model.UsuarioReportDTO;
 
 public class UsuarioEntityToUsuarioReportDTO implements ModelTransformer<UsuarioEntity, UsuarioReportDTO>{
@@ -12,15 +14,25 @@ public class UsuarioEntityToUsuarioReportDTO implements ModelTransformer<Usuario
         if (source == null) {
             throw new NullPointerException(ERR_MSG_SRC_REQUIRED);
         }
+
+        var estabelecimentos = new StringBuilder();
+        for (EstabelecimentoEntity estabelecimentoEntity : source.getEstabelecimentos()) {
+            estabelecimentos.append(estabelecimentoEntity.getEmpresaId());
+            estabelecimentos.append("/");
+            estabelecimentos.append(estabelecimentoEntity.getId());
+            estabelecimentos.append("; ");
+        }
+
         return UsuarioReportDTO
                 .builder()
                 .id(source.getId())
                 .nome(source.getNome())
                 .email(source.getEmail())
-                .perfil(source.getPerfil())
-                .notifica(source.isNotifica() ? "S" : "N")
-                .ativo(source.isAtivo() ? "S" : "N")
-                .deletado(source.isDeletado() ? "S" : "N")
+                .perfil(PermissaoEnum.forLabel(String.valueOf(source.getPerfil())).name())
+                .notifica(source.isNotifica() ? "Sim" : "Não")
+                .ativo(source.isAtivo() ? "Sim" : "Não")
+                .deletado(source.isDeletado() ? "Sim" : "Não")
+                .estabelecimentos(estabelecimentos.substring(0,estabelecimentos.toString().length()-2))
                 .createdBy(source.getCreatedBy())
                 .createdDate(source.getCreatedDate())
                 .modifiedBy(source.getModifiedBy())
