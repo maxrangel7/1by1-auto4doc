@@ -84,6 +84,7 @@ public enum AvailableCities {
     JARINU("Jarinu", "3525201", "SP", new City3525201Handler()),
     JOAO_PESSOA("João Pessoa", "2507507", "PB", new City2507507Handler()),
     JOINVILLE("Joinville", "4209102", "SC", new City4209102Handler()),
+    JUIZ_DE_FORA("Juiz de Fora", "3136702", "MG", new City3136702Handler()),
     JUNDIAI("Jundiaí", "3525904", "SP", new City3525904Handler()),
     LAURO_FREITAS("Lauro de Freitas", "2919207", "29", new City2919207Handler()),
     LAVRAS("Lavras", "3138203", "31", new City3138203Handler()),
