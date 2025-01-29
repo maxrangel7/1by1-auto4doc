@@ -22,4 +22,5 @@ public class City3524907Dictionary {
     public static final String CODIGO_SERVICO = "codigos dos servicos:";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes(r$)";
     public static final String VALOR_ISS = "valor iss(r$)";
+    public static final String ISS_RETIDO = "o iss desta nfs-e";
 }

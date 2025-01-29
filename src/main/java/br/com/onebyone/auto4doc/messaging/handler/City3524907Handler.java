@@ -7,6 +7,7 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City1100205Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3502804Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3524907Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City4216602Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -227,6 +228,15 @@ public class City3524907Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3524907Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3524907Dictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City3524907Dictionary.ISS_RETIDO) && labelVisited.add(City3524907Dictionary.ISS_RETIDO)) {
+                if (normalizedContent.contains("devido fora deste municipio")) {
+                    nfse.setIssRetido("S");
+                } else {
+                    nfse.setIssRetido("N");
+                }
             }
         }
 
