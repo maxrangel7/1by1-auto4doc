@@ -7,6 +7,8 @@ import br.com.onebyone.auto4doc.exception.UsuarioException;
 import br.com.onebyone.auto4doc.model.EstabelecimentoDTO;
 import br.com.onebyone.auto4doc.model.UsuarioDTO;
 import br.com.onebyone.auto4doc.model.UsuarioExternoDTO;
+import br.com.onebyone.auto4doc.model.UsuarioReportDTO;
+import br.com.onebyone.auto4doc.model.transformation.UsuarioEntityToUsuarioReportDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.NestedExceptionUtils;
@@ -197,9 +199,17 @@ public class UsuarioService {
 
     public File exportAll(String filter) throws Exception {
         Page<UsuarioEntity> usuarios = listaUsuarios(filter, Pageable.unpaged());
-        String filename = String.format("usuarios_%s.xlsx", dateFormat.format(new Date()));
+        if (usuarios.isEmpty()) {
+            return null;
+        }
 
-        return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
+        // Convert to UsuarioReportDTO list
+        List<UsuarioReportDTO> usuarioReportDTOList = new ArrayList<>();
+        for(UsuarioEntity usuario : usuarios.getContent()) {
+            usuarioReportDTOList.add(new UsuarioEntityToUsuarioReportDTO().transform(usuario));
+        }
+        String filename = String.format("usuarios_%s.xlsx", dateFormat.format(new Date()));
+        return new ExcelFileCreator().createFile(usuarioReportDTOList, filename);
     }
 
     public File exportByEmpresa(String empresa) throws Exception {
@@ -207,8 +217,14 @@ public class UsuarioService {
         if (usuarios.isEmpty()) {
             return null;
         }
+
+        // Convert to UsuarioReportDTO list
+        List<UsuarioReportDTO> usuarioReportDTOList = new ArrayList<>();
+        for(UsuarioEntity usuario : usuarios.getContent()) {
+            usuarioReportDTOList.add(new UsuarioEntityToUsuarioReportDTO().transform(usuario));
+        }
         String filename = String.format("usuarios_%s.xlsx", dateFormat.format(new Date()));
-        return new ExcelFileCreator().createFile(usuarios.getContent(), filename);
+        return new ExcelFileCreator().createFile(usuarioReportDTOList, filename);
     }
 
     public void resetPassword(String email) throws UsuarioException, MessagingException {
