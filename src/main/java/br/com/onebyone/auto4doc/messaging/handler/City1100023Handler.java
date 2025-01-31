@@ -162,6 +162,7 @@ public class City1100023Handler implements CityHandler{
             if (normalizedContent.startsWith(City1100023Dictionary.CODIGO_SERVICO_LC_116)) {
                 String codigoServico = getCodigoServico(normalizedContent.split("[:;]")[1]);
                 if (codigoServico != null){
+                    nfse.setServico(codigoServico);
                     nfse.setServicoLC116(codigoServico);
                 }
                 continue;
@@ -169,15 +170,6 @@ public class City1100023Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City1100023Dictionary.ALIQUOTA_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1100023Dictionary.ALIQUOTA_ISS)) {
                 nfse.setAliqIss(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City1100023Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1100023Dictionary.CODIGO_SERVICO)) {
-                String codigoServico = getCodigoServico(content.get(i + 6));
-                if (codigoServico != null){
-                    nfse.setServico(codigoServico);
-                }
                 indexVisited.add(i + 6);
                 continue;
             }

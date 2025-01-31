@@ -208,8 +208,7 @@ public class City3117900Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3117900Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3117900Dictionary.CODIGO_SERVICO)) {
                 String[] codigoServico = content.get(i + 1).split("CNAE: ");
                 String codigo = getCodigoServico(codigoServico[0].split(":")[1]);
-                String Servico = codigoServico[1].replaceAll("[^0-9]", "");
-                nfse.setServico(getCodigoServico(Servico));
+                nfse.setServico(codigo);
                 nfse.setServicoLC116(codigo);
                 continue;
             }

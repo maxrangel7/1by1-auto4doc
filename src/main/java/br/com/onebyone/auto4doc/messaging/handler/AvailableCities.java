@@ -19,6 +19,7 @@ public enum AvailableCities {
     ARUJA("Arujá", "3503901", "SP", new City3503901Handler()),
     ASSIS("Assis", "3504008", "SP", new City3504008Handler()),
     ATIBAIA("Atibaia", "3504107", "SP", new City3504107Handler()),
+    BALNEARIO_CAMBORIU("Balneário Camboriú", "4202008", "SC", new City4202008Handler()),
     BARUERI("Barueri", "3505708", "SP", new City3505708Handler()),
     BELEM("Belém", "1501402", "PA", new City1501402Handler()),
     BELO_HORIZONTE("Belo Horizonte", "3106200", "MG", new City3106200Handler()),

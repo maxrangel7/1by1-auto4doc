@@ -217,9 +217,8 @@ public class City3522208Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3522208Dictionary.CODIGO_SERVICO) && labelVisited.add(City3522208Dictionary.CODIGO_SERVICO)) {
-                String codigoServico = content.get(i + 1).split("Serviço:")[0];
                 String codigoServicoLC116 = content.get(i + 1).split("Serviço:")[1].replaceAll(",", ".");
-                nfse.setServico(getCodigoServico(codigoServico));
+                nfse.setServico(getCodigoServico(codigoServicoLC116));
                 nfse.setServicoLC116(getCodigoServico(codigoServicoLC116));
                 continue;
             }
