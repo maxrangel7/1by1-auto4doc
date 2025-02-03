@@ -2,7 +2,7 @@ package br.com.onebyone.auto4doc.util;
 
 public enum MonthName {
     JAN("Janeiro"),
-    FEV("Feveiro"),
+    FEV("Fevereiro"),
     MAR("Março"),
     ABR("Abril"),
     MAI("Maio"),
