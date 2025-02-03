@@ -23,6 +23,7 @@ public enum AvailableCities {
     BARUERI("Barueri", "3505708", "SP", new City3505708Handler()),
     BELEM("Belém", "1501402", "PA", new City1501402Handler()),
     BELO_HORIZONTE("Belo Horizonte", "3106200", "MG", new City3106200Handler()),
+    BERTIOGA("Bertioga", "3506359", "SP", new City3506359Handler()),
     BETIM("Betim", "3106705", "MG", new City3106705Handler()),
     BLUMENAU("Blumenau", "4202404", "SC", new City4202404Handler()),
     BOTUCATU("Botucatu", "3507506", "SP", new City3507506Handler()),
