@@ -99,7 +99,7 @@ public class NFSeHandler {
             // First - All character except alphabetic and white-space
             // Second - Remove white-space from the beginning
             String line = potentialContent.get(key);
-            line = line.replaceAll("[^\\p{Alpha} ]", "").replaceAll("^\\s+", "");
+            ///line = line.replaceAll("[^\\p{Alpha} ]", "").replaceAll("^\\s+", "");
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
                 // if (line.contains(label)) {
                 if (line.startsWith(label)) {

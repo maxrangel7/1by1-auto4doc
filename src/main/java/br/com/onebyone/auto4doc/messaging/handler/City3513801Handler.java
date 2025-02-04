@@ -7,6 +7,7 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3513801Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
+import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -49,20 +50,22 @@ public class City3513801Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3513801Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513801Dictionary.DATA_HORA_EMISSAO)) {
-                int index = i + 1;
-                //String[] strings = content.get(index).split(" ");
-                try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(index), dateFormat));
-                    indexVisited.add(index);
-                } catch (Exception e) {
-                    log.error(e.getMessage());
+                int numberOfLines = i + 3;
+                DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    String stringDhEmissao = content.get(line);
+                    if (dateValidator.isValid(stringDhEmissao)) {
+                        nfse.setDhEmissao(LocalDateTime.parse(stringDhEmissao, dateFormat));
+                        indexVisited.add(line);
+                        break;
+                    }
                 }
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3513801Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513801Dictionary.CODIGO_VERIFICACAO)) {
                 indexVisited.add(i);
-                int index = i + 3;
+                int index = i + 4;
                 while (index < content.size()) {
                     if (content.get(index).matches("\\S*")) {
                         nfse.setCodigoVerificacao(content.get(index));
