@@ -148,24 +148,6 @@ public class City2927408Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(City2927408Dictionary.CODIGO_SERVICO) && labelVisited.add(City2927408Dictionary.CODIGO_SERVICO)) {
-                String codigoServico = getCodigoServico(content.get(i + 1));
-                if (codigoServico != null){
-                    nfse.setServico(codigoServico);
-                }
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City2927408Dictionary.CODIGO_SERVICO_LC116) && labelVisited.add(City2927408Dictionary.CODIGO_SERVICO_LC116)) {
-                String codigoServico = getCodigoServico(content.get(i + 1));
-                if (codigoServico != null){
-                    nfse.setServicoLC116(codigoServico);
-                }
-                indexVisited.add(i + 1);
-                continue;
-            }
-
             if (TextSimilarityComparator.findSimilarity(City2927408Dictionary.VALOR_TOTAL_DEDUCOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2927408Dictionary.VALOR_TOTAL_DEDUCOES)) {
                 nfse.setValorDeducao(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
@@ -217,6 +199,16 @@ public class City2927408Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City2927408Dictionary.VALOR_LIQUIDO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2927408Dictionary.VALOR_LIQUIDO_NOTA)) {
                 nfse.setValorNota(convertValueToDouble(content.get(i + 7)));
                 indexVisited.add(i + 7);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City2927408Dictionary.CODIGO_SERVICO) && labelVisited.add(City2927408Dictionary.CODIGO_SERVICO)) {
+                String codigoServico = getCodigoServico(normalizedContent.split(":")[1]);
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                    nfse.setServicoLC116(codigoServico);
+                }
+                indexVisited.add(i + 1);
             }
         }
 

@@ -220,18 +220,10 @@ public class City2919207Handler implements CityHandler {
                 indexVisited.add(i + 5);
             }
 
-            if (normalizedContent.startsWith(City2919207Dictionary.CODIGO_SERVICO) && labelVisited.add(City2919207Dictionary.CODIGO_SERVICO)) {
-                String codigoServico = getCodigoServico(content.get(i + 1));
-                if (codigoServico != null){
-                    nfse.setServico(codigoServico);
-                }
-                indexVisited.add(i + 1);
-                continue;
-            }
-
             if (normalizedContent.startsWith(City2919207Dictionary.CODIGO_SERVICO_LC_116) && labelVisited.add(City2919207Dictionary.CODIGO_SERVICO_LC_116)) {
                 String codigoServico = getCodigoServico(content.get(i + 1));
                 if (codigoServico != null){
+                    nfse.setServico(codigoServico);
                     nfse.setServicoLC116(codigoServico);
                 }
                 indexVisited.add(i + 1);
