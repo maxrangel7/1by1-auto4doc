@@ -160,7 +160,7 @@ public enum AvailableCities {
     VALINHOS("Valinhos", "3556206", "SP", new City3556206Handler()),
     VARGINHA("Varginha", "3170701", "MG", new City3170701Handler()),
     VARZEA_GRANDE("Várzea Grande", "5108402", "MT", new City5108402Handler()),
-    VESPASIANO("Vespasiano", "3171204", "MG", null),
+    VESPASIANO("Vespasiano", "3171204", "MG", new City3171204Handler()),
     VILA_VELHA("Vila Velha", "3205200", "ES", new City3205200Handler()),
     VOLTA_REDONDA("Volta Redonda", "3306305", "RJ", new City3306305Handler());
 
