@@ -107,7 +107,11 @@ public class City3501608Handler implements CityHandler{
                 while (TextSimilarityComparator.findSimilarity(City3501608Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3501608Dictionary.RAZAO_SOCIAL)) {
-                        estabelecimento.setNome(content.get(line).split(":")[1]);
+                        if (lineContent.contains(":")) {
+                            estabelecimento.setNome(content.get(line).split(":")[1]);
+                        } else {
+                            estabelecimento.setNome(content.get(line).split("Nome/Razão Social ")[1]);
+                        }
                     }
 
                     // Usa regexpara identificar o CNPJ
