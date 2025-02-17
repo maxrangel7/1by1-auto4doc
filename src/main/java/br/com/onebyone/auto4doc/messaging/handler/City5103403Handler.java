@@ -147,9 +147,12 @@ public class City5103403Handler implements CityHandler {
 
                     if (normalizeString.startsWith(City5103403Dictionary.RAZAO_SOCIAL)) {
                         String[] strings = content.get(line).split("Razão Social ");
-                        estabelecimento.setNome(strings[1]);
+                        if (strings.length > 1) {
+                            estabelecimento.setNome(strings[1]);
+                        } else {
+                            estabelecimento.setNome(content.get(line - 1));
+                        }
                     }
-
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
                         break;

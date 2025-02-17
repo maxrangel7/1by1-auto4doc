@@ -79,7 +79,7 @@ public class City3171204Handler implements CityHandler{
                     String lineContent = ConvertValues.normalizeString(content.get(line));
 
                     if (lineContent.startsWith(City3171204Dictionary.RAZAO_SOCIAL)) {
-                        String prestadorNome = content.get(line).split(":")[1];
+                        String prestadorNome = content.get(line).split(":")[1].trim();
                         prestador.setNome(prestadorNome);
                     }
 
@@ -110,7 +110,7 @@ public class City3171204Handler implements CityHandler{
                     String lineContent = ConvertValues.normalizeString(content.get(line));
 
                     if (lineContent.startsWith(City3171204Dictionary.RAZAO_SOCIAL)) {
-                        String estabelecimentoNome = content.get(line).split(":")[1];
+                        String estabelecimentoNome = content.get(line).split(":")[1].trim();
                         estabelecimento.setNome(estabelecimentoNome);
                     }
 
