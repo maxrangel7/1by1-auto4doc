@@ -97,6 +97,7 @@ public enum AvailableCities {
     MANAUS("Manaus", "1302603", "13", new City1302603Handler()),
     MAUA("Mauá", "3529401", "SP", new City3529401Handler()),
     MOGI_DAS_CRUZES("Mogi das Cruzes", "3530607", "SP", new City3530607Handler()),
+    MONDAI("Mondaí", "4211009", "SC", new City4211009Handler()),
     MONTEIRO_LOBATO("Monteiro Lobato", "3531704", "SP", new City3531704Handler()),
     MOSSORO("Mossoró", "2408003", "RN", new City2408003Handler()),
     NATAL("Natal", "2408102", "RN", new City2408102Handler()),
