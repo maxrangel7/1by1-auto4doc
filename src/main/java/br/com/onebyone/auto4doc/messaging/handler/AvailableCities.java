@@ -102,6 +102,7 @@ public enum AvailableCities {
     NATAL("Natal", "2408102", "RN", new City2408102Handler()),
     NITEROI("Niteroi", "3303302", "RJ", new City3303302Handler()),
     NOVA_LIMA("Nova Lima", "3144805", "MG", new City3144805Handler()),
+    NOVA_SANTA_RITA("Nova Santa Rita", "4313375", "SC", new City4313375Handler()),
     OLINDA("Olinda", "2609600", "PE", new City2609600Handler()),
     OSASCO("Osasco", "3534401", "SP", new City3534401Handler()),
     OVNIPLAST("OVNIPLAST", "9000002", "AR", new CityOvniplastHandler()),
