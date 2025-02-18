@@ -188,11 +188,20 @@ public class City3508504Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3508504Dictionary.VALOR_TOTAL_NOTA)) {
-                String[] strings = normalizedContent.split("=");
-                double valor = convertValueToDouble(strings[1]);
-                nfse.setValorNota(valor);
-                nfse.setValorServico(valor);
-                continue;
+                if (normalizedContent.contains("=")) {
+                    String[] strings = normalizedContent.split("=");
+                    double valor = convertValueToDouble(strings[1]);
+                    nfse.setValorNota(valor);
+                    nfse.setValorServico(valor);
+                    continue;
+                } else {
+                    String[] strings = normalizedContent.split(":");
+                    double valor = convertValueToDouble(strings[1]);
+                    nfse.setValorNota(valor);
+                    nfse.setValorServico(valor);
+                    continue;
+                }
+
             }
 
             if (normalizedContent.startsWith(City3508504Dictionary.CODIGO_SERVICO)) {
