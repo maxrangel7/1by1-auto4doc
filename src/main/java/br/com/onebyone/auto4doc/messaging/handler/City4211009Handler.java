@@ -57,39 +57,82 @@ public class City4211009Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City4211009Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4211009Dictionary.NUMERO_NOTA)) {
-                if (content.get(i + 2).matches(".*\\d.*")) {
-                    if (content.get(i + 2).contains("-")) {
-                        String[] numeroSerie = content.get(i + 2).split("-");
-                        nfse.setNumeroNota(numeroSerie[0]);
-                        nfse.setSerie(numeroSerie[1]);
-                        indexVisited.add(i + 2);
+                if (content.get(i + 1).contains("PREFEITURA")) {
+                    if (content.get(i + 3).matches(".*\\d.*")) {
+                        if (content.get(i + 3).contains("-")) {
+                            String[] numeroSerie = content.get(i + 3).split("-");
+                            nfse.setNumeroNota(numeroSerie[0]);
+                            nfse.setSerie(numeroSerie[1]);
+                            indexVisited.add(i + 3);
+                        } else {
+                            String[] numeroSerie = content.get(i + 3).split(" ");
+                            if (numeroSerie.length > 1) {
+                                nfse.setNumeroNota(numeroSerie[0]);
+                                nfse.setSerie(numeroSerie[1]);
+                                indexVisited.add(i + 3);
+                            } else {
+                                nfse.setNumeroNota(content.get(i + 3));
+                                indexVisited.add(i + 3);
+                            }
+                        }
                     } else {
-                        String[] numeroSerie = content.get(i + 2).split(" ");
-                        if (numeroSerie.length > 1) {
+                        if (content.get(i + 2).contains("-")) {
+                            String[] numeroSerie = content.get(i + 2).split("-");
                             nfse.setNumeroNota(numeroSerie[0]);
                             nfse.setSerie(numeroSerie[1]);
                             indexVisited.add(i + 2);
                         } else {
-                            nfse.setNumeroNota(content.get(i + 2));
-                            indexVisited.add(i + 2);
+                            String[] numeroSerie = content.get(i + 2).split(" ");
+                            if (numeroSerie.length > 1) {
+                                nfse.setNumeroNota(numeroSerie[0]);
+                                nfse.setSerie(numeroSerie[1]);
+                                indexVisited.add(i + 2);
+                            } else {
+                                nfse.setNumeroNota(content.get(i + 2));
+                                indexVisited.add(i + 2);
+                            }
                         }
-
                     }
+                    continue;
                 } else {
-                    if (content.get(i + 1).contains("-")) {
-                        String[] numeroSerie = content.get(i + 1).split("-");
-                        nfse.setNumeroNota(numeroSerie[0]);
-                        nfse.setSerie(numeroSerie[1]);
-                        indexVisited.add(i + 1);
+                    if (content.get(i + 2).matches(".*\\d.*")) {
+                        if (content.get(i + 2).contains("-")) {
+                            String[] numeroSerie = content.get(i + 2).split("-");
+                            nfse.setNumeroNota(numeroSerie[0]);
+                            nfse.setSerie(numeroSerie[1]);
+                            indexVisited.add(i + 2);
+                        } else {
+                            String[] numeroSerie = content.get(i + 2).split(" ");
+                            if (numeroSerie.length > 1) {
+                                nfse.setNumeroNota(numeroSerie[0]);
+                                nfse.setSerie(numeroSerie[1]);
+                                indexVisited.add(i + 2);
+                            } else {
+                                nfse.setNumeroNota(content.get(i + 2));
+                                indexVisited.add(i + 2);
+                            }
+
+                        }
                     } else {
-                        String[] numeroSerie = content.get(i + 1).split(" ");
-                        nfse.setNumeroNota(numeroSerie[0]);
-                        nfse.setSerie(numeroSerie[1]);
-                        indexVisited.add(i + 1);
+                        if (content.get(i + 1).contains("-")) {
+                            String[] numeroSerie = content.get(i + 1).split("-");
+                            nfse.setNumeroNota(numeroSerie[0]);
+                            nfse.setSerie(numeroSerie[1]);
+                            indexVisited.add(i + 1);
+                        } else {
+                            String[] numeroSerie = content.get(i + 1).split(" ");
+                            if (numeroSerie.length > 1) {
+                                nfse.setNumeroNota(numeroSerie[0]);
+                                nfse.setSerie(numeroSerie[1]);
+                                indexVisited.add(i + 1);
+                            } else {
+                                nfse.setNumeroNota(content.get(i + 1));
+                                indexVisited.add(i + 1);
+                            }
+                        }
                     }
+                    continue;
                 }
-                nfse.setCancelada("N");
-                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City4211009Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4211009Dictionary.DATA_HORA_EMISSAO)) {
