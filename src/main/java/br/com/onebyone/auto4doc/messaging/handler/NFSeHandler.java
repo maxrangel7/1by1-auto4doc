@@ -194,6 +194,7 @@ public class NFSeHandler {
                 " de (.*?) - estado",
                 " de (.*?) estado de sao paulo",
                 " de (.*?)/",
+                " de (.*?) - secretaria",
                 " de (.*?) secretaria",
                 " de (.*?) -",
                 " de (.*?) mg",
