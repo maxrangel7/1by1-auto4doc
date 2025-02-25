@@ -218,14 +218,14 @@ public class City3549904Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.ALIQUOTA_ISSQN, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549904Dictionary.ALIQUOTA_ISSQN)) {
+            if (normalizedContent.startsWith(City3549904Dictionary.ALIQUOTA_ISSQN) && labelVisited.add(City3549904Dictionary.ALIQUOTA_ISSQN)) {
                 if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.ISS_RETIDO, normalizeString(content.get(i + 6))) > THRESHOLD_COMPARISON) continue;
                 nfse.setAliqIss(convertValueToDouble(content.get(i + 6), 5) / 10);
                 indexVisited.add(i + 6);
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549904Dictionary.VALOR_ISS)) {
+            if (normalizedContent.startsWith(City3549904Dictionary.VALOR_ISS) && labelVisited.add(City3549904Dictionary.VALOR_ISS)) {
                 if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.ISS_RETIDO, normalizeString(content.get(i + 5))) > THRESHOLD_COMPARISON) continue;
                 nfse.setValorIss(convertValueToDouble(content.get(i + 6)));
                 indexVisited.add(i + 6);
