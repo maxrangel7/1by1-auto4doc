@@ -62,7 +62,7 @@ public class City3549904Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549904Dictionary.NUMERO_NOTA)) {
+            if (normalizedContent.contains(City3549904Dictionary.NUMERO_NOTA) && labelVisited.add(City3549904Dictionary.NUMERO_NOTA)) {
                 if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) {
                     String[] splitValues;
                     if (content.get(i + 4).contains("/")) {
