@@ -44,6 +44,31 @@ public class City3549904Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3549904Dictionary.DATA_HORA_EMISSAO)) {
+                if (normalizedContent.endsWith("serie")) {
+                    if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) {
+                        String[] splitValues;
+                        if (content.get(i + 4).contains("/")) {
+                            splitValues = content.get(i + 4).split("/");
+                        } else {
+                            splitValues = content.get(i + 4).split(" ");
+                        }
+                        nfse.setNumeroNota(splitValues[0].trim());
+                        nfse.setSerie(splitValues.length > 1 ? splitValues[1].trim() : null);
+                        nfse.setCancelada("N");
+                        indexVisited.add(i + 4);
+                    } else {
+                        String[] splitValues;
+                        if (content.get(i + 6).contains("/")) {
+                            splitValues = content.get(i + 6).split("/");
+                        } else {
+                            splitValues = content.get(i + 6).split(" ");
+                        }
+                        nfse.setNumeroNota(splitValues[0].trim());
+                        nfse.setSerie(splitValues.length > 1 ? splitValues[1].trim() : null);
+                        nfse.setCancelada("N");
+                        indexVisited.add(i + 6);
+                    }
+                }
                 if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 3))) > THRESHOLD_COMPARISON) {
                     try {
                         nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 4), dateTimeFormatter));
@@ -53,6 +78,17 @@ public class City3549904Handler implements CityHandler {
                     }
                     continue;
                 }
+
+                if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) {
+                    try {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 2), dateTimeFormatter));
+                        indexVisited.add(i + 2);
+                    } catch (Exception e) {
+                        log.error(e.getMessage());
+                    }
+                    continue;
+                }
+
                 try {
                     nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 6), dateTimeFormatter));
                     indexVisited.add(i + 6);
@@ -62,7 +98,7 @@ public class City3549904Handler implements CityHandler {
                 continue;
             }
 
-            if (normalizedContent.contains(City3549904Dictionary.NUMERO_NOTA) && labelVisited.add(City3549904Dictionary.NUMERO_NOTA)) {
+            if (normalizedContent.startsWith(City3549904Dictionary.NUMERO_NOTA) && normalizedContent.endsWith("serie")) {
                 if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) {
                     String[] splitValues;
                     if (content.get(i + 4).contains("/")) {
@@ -84,7 +120,20 @@ public class City3549904Handler implements CityHandler {
                 }
                 nfse.setNumeroNota(splitValues[0].trim());
                 nfse.setSerie(splitValues.length > 1 ? splitValues[1].trim() : null);
+                indexVisited.add(i + 4);
                 nfse.setCancelada("N");
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549904Dictionary.RPS)) {
+                String[] splitValues;
+                if (content.get(i + 6).contains("/")) {
+                    splitValues = content.get(i + 6).split("/");
+                } else {
+                    splitValues = content.get(i + 6).split(" ");
+                }
+                nfse.setRpsNumero(splitValues[0].trim());
+                nfse.setRpsSerie(splitValues.length > 1 ? splitValues[1].trim() : null);
                 indexVisited.add(i + 6);
                 continue;
             }
