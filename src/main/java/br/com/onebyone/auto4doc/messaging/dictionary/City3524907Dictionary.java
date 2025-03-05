@@ -7,7 +7,7 @@ public class City3524907Dictionary {
     public static final String DATA_HORA_EMISSAO = "data da emissao da nota";
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao";
     public static final String PRESTADOR_SERVICOS = "prestador de servicos";
-    public static final String RAZAO_SOCIAL = "nome/razao social:";
+    public static final String RAZAO_SOCIAL = "nome/razao";
     public static final String CPF_CNPJ = "cpf/cnpj:";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
