@@ -206,7 +206,7 @@ public class City3552205Handler implements CityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(c City3552205Dictionary.VALOR_ISS) && labelVisited.add(City3552205Dictionary.VALOR_ISS)) {
+            if (normalizedContent.startsWith(City3552205Dictionary.VALOR_ISS) && labelVisited.add(City3552205Dictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 6)));
                 indexVisited.add(i + 6);
                 continue;
