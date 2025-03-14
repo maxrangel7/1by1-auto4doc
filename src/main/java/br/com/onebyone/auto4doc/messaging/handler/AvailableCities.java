@@ -91,6 +91,7 @@ public enum AvailableCities {
     JUNDIAI("Jundiaí", "3525904", "SP", new City3525904Handler()),
     LAURO_FREITAS("Lauro de Freitas", "2919207", "29", new City2919207Handler()),
     LAVRAS("Lavras", "3138203", "31", new City3138203Handler()),
+    LIMEIRA("Limeira", "3526902", "SP", new City3526902Handler()),
     LONDRINA("Londrina", "4113700", "41", new City4113700Handler()),
     LORENA("Lorena", "3527207", "35", new City3527207Handler()),
     MACEIO("Maceió", "2704302", "AL", new City2704302Handler()),
