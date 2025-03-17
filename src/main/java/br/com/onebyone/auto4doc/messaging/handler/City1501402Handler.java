@@ -71,8 +71,13 @@ public class City1501402Handler implements CityHandler{
                     String lineContent = normalizeString(content.get(line));
 
                     if (lineContent.startsWith(City1501402Dictionary.RAZAO_SOCIAL)) {
-                        String prestadorName = content.get(line).split(":")[1];
-                        prestador.setNome(prestadorName);
+                        if (content.get(line).contains(":")) {
+                            String prestadorName = content.get(line).split(":")[1];
+                            prestador.setNome(prestadorName);
+                        } else {
+                            String prestadorName = content.get(line).split("Nome / Razão Social")[1].stripLeading();
+                            prestador.setNome(prestadorName);
+                        }
                     }
 
                     if (!cnpjExtracted) {
@@ -102,8 +107,13 @@ public class City1501402Handler implements CityHandler{
                     String lineContent = normalizeString(content.get(line));
 
                     if (lineContent.startsWith(City1501402Dictionary.RAZAO_SOCIAL)) {
-                        String estabelecimentoName = content.get(line).split(":")[1];
-                        estabelecimento.setNome(estabelecimentoName);
+                        if (content.get(line).contains(":")) {
+                            String estabelecimentoName = content.get(line).split(":")[1];
+                            estabelecimento.setNome(estabelecimentoName);
+                        } else {
+                            String estabelecimentoName = content.get(line).split("Nome / Razão Social")[1].stripLeading();
+                            estabelecimento.setNome(estabelecimentoName);
+                        }
                     }
 
                     if (!cnpjExtracted) {
