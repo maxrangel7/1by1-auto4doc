@@ -40,9 +40,9 @@ public class City3543402Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543402Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
             }
+
             if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.SERIE_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543402Dictionary.SERIE_NOTA)) {
-                nfse.setSerie(content.get(i + 5).split(" ")[1]);
-                indexVisited.add(i + 5);
+                nfse.setSerie("NFS-e");
                 continue;
             }
 
@@ -59,8 +59,8 @@ public class City3543402Handler implements CityHandler{
                 while (TextSimilarityComparator.findSimilarity(City3543402Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3543402Dictionary.DATA_HORA_EMISSAO)) {
-                        prestador.setNome(content.get(line - 1));
-                        nfse.setDhEmissao(LocalDate.parse(content.get(line + 2), dateFormat).atStartOfDay());
+                        prestador.setNome(content.get(line + 1));
+                        nfse.setDhEmissao(LocalDate.parse(content.get(line + 2).split(" ")[0], dateFormat).atStartOfDay());
                     }
 
                     if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.CODIGO_VERIFICACAO,lineContent) > THRESHOLD_COMPARISON) {
