@@ -4,9 +4,9 @@ public class City1100205Dictionary {
     public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servicos eletronica - nfse";
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao para autenticacao:";
     public static final String DATA_HORA_EMISSAO = "emitido em";
-    public static final String NUMERO_RPS = "numero rps";
+    public static final String NUMERO_RPS = "tributacao normal";
     public static final String TIPO_RECOLHIMENTO = "tipo de recolhimento";
-    public static final String NUMERO_NOTA = "n da nota fiscal";
+    public static final String NUMERO_NOTA = "local de recolhimento";
     public static final String PRESTADOR_SERVICOS = "prestador";
     public static final String RAZAO_SOCIAL = "razao social:";
     public static final String CPF_CNPJ = "cpf/cnpj:";
