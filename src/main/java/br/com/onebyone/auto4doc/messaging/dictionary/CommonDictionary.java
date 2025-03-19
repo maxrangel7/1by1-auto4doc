@@ -21,6 +21,7 @@ public class CommonDictionary {
             "prefeitura da estancia turistica de",
             "prefeitura da estancia de",
             "prefeitura da cidade do",
+            "prefeitura da cidade de",
             "prefeitura do municipio de",
             "prefeitura do",
             "prefeitura de",
