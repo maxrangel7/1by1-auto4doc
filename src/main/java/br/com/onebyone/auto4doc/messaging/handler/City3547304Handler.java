@@ -186,12 +186,23 @@ public class City3547304Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3547304Dictionary.VALOR_TOTAL_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3547304Dictionary.VALOR_TOTAL_NOTA)) {
-                double valorNota = convertValueToDouble(content.get(i + 10));
-                if (valorNota > 0) {
+                if (content.get(i + 1).contains("Valor aproximado")) {
+                    if (content.get(i + 10).contains("Assinatura Digital")) {
+                        nfse.setValorServico(convertValueToDouble(content.get(i + 9)));
+                        nfse.setValorNota(convertValueToDouble(content.get(i + 9)));
+                        indexVisited.add(i + 9);
+                        continue;
+                    }
                     nfse.setValorServico(convertValueToDouble(content.get(i + 10)));
                     nfse.setValorNota(convertValueToDouble(content.get(i + 10)));
                     indexVisited.add(i + 10);
                 } else {
+                    if (content.get(i + 8).contains("Assinatura Digital")) {
+                        nfse.setValorServico(convertValueToDouble(content.get(i + 7)));
+                        nfse.setValorNota(convertValueToDouble(content.get(i + 7)));
+                        indexVisited.add(i + 7);
+                        continue;
+                    }
                     nfse.setValorServico(convertValueToDouble(content.get(i + 8)));
                     nfse.setValorNota(convertValueToDouble(content.get(i + 8)));
                     indexVisited.add(i + 8);
