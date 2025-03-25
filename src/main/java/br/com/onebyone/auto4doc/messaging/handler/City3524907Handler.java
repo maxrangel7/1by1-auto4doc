@@ -232,10 +232,10 @@ public class City3524907Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3524907Dictionary.ISS_RETIDO) && labelVisited.add(City3524907Dictionary.ISS_RETIDO)) {
-                if (normalizedContent.contains("devido fora deste municipio")) {
-                    nfse.setIssRetido("S");
-                } else {
+                if (normalizedContent.contains("tributacao fora do municipio")) {
                     nfse.setIssRetido("N");
+                } else if (normalizedContent.contains("tributacao no municipio")) {
+                    nfse.setIssRetido("S");
                 }
             }
         }
