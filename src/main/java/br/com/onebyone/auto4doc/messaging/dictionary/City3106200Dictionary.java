@@ -12,6 +12,7 @@ public class City3106200Dictionary {
     public static final String CODIGO_SERVICO_LC_116 = "subitem lista de servicos lc 116/03 / descricao";
     public static final String VALOR_SERVICO_NOTA = "valor dos servicos:";
     public static final String VALOR_TOTAL_DEDUCOES = "(-) deducoes";
+    public static final String ISS_RETIDO = "(-) iss retido na fonte:";
     public static final String ALIQUOTA_ISSQN = "(x) aliquota";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido";
     public static final String VALOR_ISS = "(=)valor do iss:";
