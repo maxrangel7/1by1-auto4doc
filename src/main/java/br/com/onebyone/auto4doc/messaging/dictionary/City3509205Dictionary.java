@@ -20,5 +20,6 @@ public class City3509205Dictionary {
     public static final String ALIQUOTA_ISS = "aliquota (%)";
     public static final String VALOR_ISS = "valor do iss (r$)";
     public static final String VALOR_TOTAL_NOTA = "valor total da nota =";
+    public static final String ISS_RETIDO = "o iss desta nfse e devido no municipio pelo prestador";
     public static final String NUMERO_RPS = "esta nota fiscal eletronica refere-se ao rps";
 }
