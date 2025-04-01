@@ -44,6 +44,7 @@ public class City3538709Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3538709Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3538709Dictionary.NUMERO_NOTA)) {
                 nfse.setNumeroNota(content.get(i + 2));
+                nfse.setCancelada("N");
                 indexVisited.add(i + 2);
                 continue;
             }
@@ -53,17 +54,27 @@ public class City3538709Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3538709Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3538709Dictionary.DATA_HORA_EMISSAO)) {
+            if (normalizedContent.startsWith(City3538709Dictionary.DATA_HORA_EMISSAO) && labelVisited.add(City3538709Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    nfse.setDhEmissao(LocalDate.parse(content.get(i + 1), dateFormat).atStartOfDay());
-                    indexVisited.add(i + 1);
+                    String[] dataEmissao = normalizedContent.split(":");
+                    if (dataEmissao.length > 1) {
+                        nfse.setDhEmissao(LocalDate.parse(dataEmissao[1].trim(), dateFormat).atStartOfDay());
+                    } else {
+                        nfse.setDhEmissao(LocalDate.parse(content.get(i + 1), dateFormat).atStartOfDay());
+                        indexVisited.add(i + 1);
+                    }
                 } catch (Exception e) {
                     log.error(e.getMessage());
                 }
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3538709Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3538709Dictionary.CODIGO_VERIFICACAO)) {
+            if (normalizedContent.startsWith(City3538709Dictionary.CODIGO_VERIFICACAO) && labelVisited.add(City3538709Dictionary.CODIGO_VERIFICACAO)) {
+                String[] codigoVerificacao = normalizedContent.split(":");
+                if (codigoVerificacao.length > 1) {
+                    nfse.setCodigoVerificacao(codigoVerificacao[1].trim());
+                    continue;
+                }
                 nfse.setCodigoVerificacao(content.get(i + 1));
                 indexVisited.add(i + 1);
                 continue;
