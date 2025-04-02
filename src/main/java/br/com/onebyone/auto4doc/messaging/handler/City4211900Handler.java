@@ -152,9 +152,10 @@ public class City4211900Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City4211900Dictionary.VALOR_ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4211900Dictionary.VALOR_ISS_RETIDO)) {
                 if (convertValueToDouble(content.get(i + 5)) > 0) {
-                    nfse.setIssRetido("S");
-                } else {
                     nfse.setIssRetido("N");
+                    nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
+                } else {
+                    nfse.setIssRetido("S");
                 }
                 indexVisited.add(i + 5);
                 continue;
