@@ -35,7 +35,7 @@ public enum AvailableCities {
     CAIEIRAS("Caieiras", "3509007", "35", new City3509007Handler()),
     CAJAMAR("Cajamar", "3509205", "SP", new City3509205Handler()),
     CAMPESTRE("Campestre", "3111002", "MG", new City3111002Handler()),
-    CAMPINAS("Campinas", "3509502", "35", new CampinasHandler()),
+    CAMPINAS("Campinas", "3509502", "SP", new City3509502Handler()),
     CAMPO_BOM("Campo Bom", "4303905", "RS", new City4303905Handler()),
     CAMPO_FORMOSO("Campo Formoso", "2906006", "BA", new City2906006Handler()),
     CAMPO_GRANDE("Campo Grande", "5002704", "50", new City5002704Handler()),

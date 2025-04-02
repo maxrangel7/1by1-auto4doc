@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.messaging.dictionary;
 
-public class CampinasDictionary {
+public class City3509502OldDictionary {
     public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servicos eletronica";
     public static final String NUMERO_NOTA = "numero nota";
     public static final String DATA_HORA_EMISSAO = "data hora emissao";
