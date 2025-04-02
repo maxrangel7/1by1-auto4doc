@@ -216,7 +216,7 @@ public class City3106200Handler implements CityHandler{
                         nfse.setValorCsll(convertValueToDouble(valoresRetencoes[11].trim()));
                     }
 
-                    if (valoresRetencoes.length > 2 && valoresRetencoes[12].contains("INSS:")) {
+                    if (valoresRetencoes.length > 12 && valoresRetencoes[12].contains("INSS:")) {
                         nfse.setValorInss(convertValueToDouble(valoresRetencoes[14].trim()));
                     }
                 }
