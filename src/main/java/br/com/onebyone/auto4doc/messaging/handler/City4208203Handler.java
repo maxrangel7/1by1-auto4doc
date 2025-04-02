@@ -42,9 +42,15 @@ public class City4208203Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4208203Dictionary.NUMERO_SERIE_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4208203Dictionary.NUMERO_SERIE_NOTA)) {
-                nfse.setNumeroNota(content.get(i + 1).split(" / ")[0]);
-                nfse.setSerie(content.get(i + 1).split(" / ")[1]);
-                nfse.setCancelada("N");
+                if (content.get(i + 1).contains("/")) {
+                    nfse.setNumeroNota(content.get(i + 1).split(" / ")[0]);
+                    nfse.setSerie(content.get(i + 1).split(" / ")[1]);
+                    nfse.setCancelada("N");
+                } else {
+                    nfse.setNumeroNota(content.get(i + 1).split(" I ")[0]);
+                    nfse.setSerie(content.get(i + 1).split(" I ")[1]);
+                    nfse.setCancelada("N");
+                }
                 indexVisited.add(i + 1);
                 continue;
             }
