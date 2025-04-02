@@ -78,6 +78,7 @@ public enum AvailableCities {
     ITAPEVI("Itapevi", "3522505", "SP", new City3522505Handler()),
     ITAPOA("Itapoa", "4208450", "SC", new City4208450Handler()),
     ITAQUAQUECETUBA("Itaquaquecetuba", "3523107", "SP", new City3523107Handler()),
+    ITATIBA("Itatiba", "3523404", "SP", new City3523404Handler()),
     ITAUNA("Itaúna", "3133808", "MG", new City3133808Handler()),
     ITU("Itu", "3523909", "SP", new City3523909Handler()),
     ITUPEVA("Itupeva", "3524006", "SP", new City3524006Handler()),
