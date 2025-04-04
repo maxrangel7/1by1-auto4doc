@@ -230,10 +230,9 @@ public class City2304400Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.ISS_RETIDO)) {
-                String[] strings = content.get(i + 1).split(" ");
-                if (strings[0].equals("(x)")) {
+                if (content.get(i + 1).contains("(X) Sim")) {
                     nfse.setIssRetido("S");
-                } else {
+                } else if (content.get(i + 1).contains("(X) Não")) {
                     nfse.setIssRetido("N");
                 }
                 indexVisited.add(i + 1);

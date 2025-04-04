@@ -65,7 +65,6 @@ public class SaoPauloHandler implements CityHandler {
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.DATA_HORA_EMISSAO)) {
                 try {
                     nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
-
                     indexVisited.add(i + 1);
                     continue;
                 } catch (Exception e) {
