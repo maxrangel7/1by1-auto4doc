@@ -217,9 +217,10 @@ public class City2304400Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.VALOR_ISS)) {
+            if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.ISS_RETIDO)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.SERVICO)) {
@@ -229,11 +230,19 @@ public class City2304400Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.ISS_RETIDO)) {
+            if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.ISS_A_RETER, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.ISS_A_RETER)) {
                 if (content.get(i + 1).contains("(X) Sim")) {
                     nfse.setIssRetido("S");
                 } else if (content.get(i + 1).contains("(X) Não")) {
                     nfse.setIssRetido("N");
+                }
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.VALOR_ISS)) {
+                if (convertValueToDouble(content.get(i + 1)) > 0) {
+                    nfse.setValorIss(convertValueToDouble(content.get(i + 1)));
                 }
                 indexVisited.add(i + 1);
             }
