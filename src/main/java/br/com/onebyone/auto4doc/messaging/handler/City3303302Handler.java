@@ -165,6 +165,12 @@ public class City3303302Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3303302Dictionary.VALOR_TOTAL_NOTA)) {
+                if (normalizedContent.contains(":")) {
+                    String valor = normalizedContent.split(":")[1];
+                    nfse.setValorServico(convertValueToDouble(valor));
+                    nfse.setValorNota(convertValueToDouble(valor));
+                    continue;
+                }
                 String valor = normalizedContent.split("=")[1];
                 nfse.setValorServico(convertValueToDouble(valor));
                 nfse.setValorNota(convertValueToDouble(valor));
