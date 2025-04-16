@@ -43,6 +43,7 @@ public class City3539202Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3539202Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3539202Dictionary.NUMERO_NOTA)) {
                 nfse.setNumeroNota(content.get(i + 1));
+                nfse.setCancelada("N");
                 indexVisited.add(i + 1);
                 continue;
             }
