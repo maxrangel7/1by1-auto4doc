@@ -85,6 +85,7 @@ public enum AvailableCities {
     JACAREI("Jacareí", "3524402", "SP", new City3524402Handler()),
     JAMBEIRO("Jambeiro", "3524907", "SP", new City3524907Handler()),
     JANDIRA("Jandira", "3525003", "SP", new City3525003Handler()),
+    JARAGUA_DO_SUL("Jaraguá do Sul", "4208906", "SC", new City4208906Handler()),
     JARINU("Jarinu", "3525201", "SP", new City3525201Handler()),
     JOAO_PESSOA("João Pessoa", "2507507", "PB", new City2507507Handler()),
     JOINVILLE("Joinville", "4209102", "SC", new City4209102Handler()),
