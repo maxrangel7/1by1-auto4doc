@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
@@ -26,10 +27,11 @@ public class City3513009Handler implements CityHandler{
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
-        DateTimeFormatter dateTimeFormatter =
-                new DateTimeFormatterBuilder().parseCaseInsensitive()
-                        .appendPattern("dd/MMM/yyyy HH:mm:ss")
-                        .toFormatter();
+        Locale brazilLocale = new Locale("pt", "BR");
+        DateTimeFormatter dateFormat = new DateTimeFormatterBuilder()
+                .parseCaseInsensitive()
+                .appendPattern("dd/MMM/yyyy HH:mm:ss")
+                .toFormatter(brazilLocale);
 
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
@@ -63,7 +65,7 @@ public class City3513009Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3513009Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513009Dictionary.DATA_HORA_EMISSAO)) {
                 try {
                     String dateTime = content.get(i + 2) + " " + content.get(i + 4);
-                    nfse.setDhEmissao(LocalDateTime.parse(dateTime, dateTimeFormatter));
+                    nfse.setDhEmissao(LocalDateTime.parse(dateTime, dateFormat));
                     indexVisited.add(i + 2);
                     indexVisited.add(i + 4);
                 } catch (Exception e) {
