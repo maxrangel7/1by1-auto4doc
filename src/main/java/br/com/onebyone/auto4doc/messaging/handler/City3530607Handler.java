@@ -75,7 +75,7 @@ public class City3530607Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3530607Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3530607Dictionary.CODIGO_VERIFICACAO)) {
-                if (normalizeString(content.get(i + 8)).startsWith(City3530607Dictionary.CPF_CNPJ)) {
+                if (normalizeString(content.get(i + 8)).contains(City3530607Dictionary.CPF_CNPJ)) {
                     nfse.setCodigoVerificacao(content.get(i + 3));
                     prestador.setNome(content.get(i + 5));
 
@@ -100,15 +100,32 @@ public class City3530607Handler implements CityHandler{
                     }
 
                     indexVisited.add(i + 3);
-                    continue;
-                }
-                nfse.setCodigoVerificacao(content.get(i + 4));
-                prestador.setNome(content.get(i + 6));
-                indexVisited.add(i + 4);
+                } else {
+                    nfse.setCodigoVerificacao(content.get(i + 4));
+                    prestador.setNome(content.get(i + 6));
+                    indexVisited.add(i + 4);
 
-                String prestadorId = content.get(i + 9).replaceAll("[^0-9]", "");
-                prestador.setId(prestadorId);
-                nfse.setPrestador(prestadorId);
+                    int line = i + 1;
+                    boolean cnpjExtracted = false;
+                    while (!(normalizeString(content.get(line)).startsWith(City3530607Dictionary.CODIGO_SERVICO))) {
+                        if (!cnpjExtracted) {
+                            String cnpj = getCnpj(content.get(line));
+                            if (cnpj != null){
+                                cnpj = cnpj.replaceAll("[^0-9]", "");
+                                prestador.setId(cnpj);
+                                nfse.setPrestador(cnpj);
+
+                                cnpjExtracted = true;
+                            }
+                        }
+
+                        if (StringUtils.hasLength(prestador.getNome()) && StringUtils.hasLength(prestador.getId())) {
+                            break;
+                        }
+                        line++;
+                    }
+                }
+
                 continue;
             }
 
