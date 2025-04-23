@@ -49,6 +49,7 @@ public class City3303906Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.NUMERO_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.NUMERO_RPS)) {
+                if (content.get(i + 2).contains("SECRETARIA")) continue;
                 nfse.setRpsNumero(content.get(i + 2));
                 indexVisited.add(i + 2);
                 continue;
@@ -143,8 +144,13 @@ public class City3303906Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.VALOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.VALOR_SERVICO)) {
-                nfse.setValorServico(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
+                if (content.get(i + 1).contains(",00")) {
+                    nfse.setValorServico(convertValueToDouble(content.get(i + 1)));
+                    indexVisited.add(i + 1);
+                } else {
+                    nfse.setValorServico(convertValueToDouble(content.get(i + 2)));
+                    indexVisited.add(i + 2);
+                }
                 continue;
             }
 
@@ -225,7 +231,12 @@ public class City3303906Handler implements CityHandler{
 
             if (normalizedContent.startsWith(City3303906Dictionary.CODIGO_VERIFICACAO)) {
                 String codigo = normalizedContent.split("codigo de validacao ")[1];
-                nfse.setCodigoVerificacao(codigo);
+                if (codigo.contains("-")) {
+                    nfse.setCodigoVerificacao(codigo.replaceAll("- ", ""));
+                } else {
+                    nfse.setCodigoVerificacao(codigo);
+
+                }
             }
         }
 

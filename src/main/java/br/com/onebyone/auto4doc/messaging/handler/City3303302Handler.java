@@ -195,33 +195,12 @@ public class City3303302Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3303302Dictionary.VALOR_COFINS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303302Dictionary.VALOR_COFINS)) {
-                nfse.setValorCofins(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3303302Dictionary.VALOR_CSLL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303302Dictionary.VALOR_CSLL)) {
-                nfse.setValorCsll(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3303302Dictionary.VALOR_INSS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303302Dictionary.VALOR_INSS)) {
-                nfse.setValorInss(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3303302Dictionary.VALOR_IR, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303302Dictionary.VALOR_IR)) {
-                nfse.setValorIrrf(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3303302Dictionary.VALOR_PIS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303302Dictionary.VALOR_PIS)) {
-                nfse.setValorPis(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
+            if (TextSimilarityComparator.findSimilarity(City3303302Dictionary.RETENCOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303302Dictionary.RETENCOES)) {
+                nfse.setValorCofins(convertValueToDouble(content.get(i + 1)));
+                nfse.setValorCsll(convertValueToDouble(content.get(i + 2)));
+                nfse.setValorInss(convertValueToDouble(content.get(i + 3)));
+                nfse.setValorIrrf(convertValueToDouble(content.get(i + 4)));
+                nfse.setValorPis(convertValueToDouble(content.get(i + 5)));
             }
         }
 

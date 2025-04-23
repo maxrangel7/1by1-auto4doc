@@ -17,9 +17,6 @@ public class City3303302Dictionary {
     public static final String ISS_VALOR = "valor do iss (r$)";
     public static final String ISS_ALIQUOTA = "aliquota (%)";
     public static final String VALOR_COFINS = "retencao cofins";
-    public static final String VALOR_CSLL = "retencao csll";
-    public static final String VALOR_INSS = "retencao inss";
-    public static final String VALOR_IR = "retencao ir";
-    public static final String VALOR_PIS = "retencao pis";
+    public static final String RETENCOES = "outras retencoes";
 }
 
