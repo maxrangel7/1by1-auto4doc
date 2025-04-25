@@ -24,4 +24,5 @@ public class City3518404Dictionary {
     public static final String CSLL = "retencao csll";
     public static final String IR = "retencao irrf";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nota =";
+    public static final String ISS_RETIDO = "retencao no municipio";
 }

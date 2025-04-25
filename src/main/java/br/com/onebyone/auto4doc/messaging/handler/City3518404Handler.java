@@ -29,6 +29,7 @@ public class City3518404Handler implements CityHandler{
         Set<String> labelVisited = new HashSet<>();
 
         boolean isInvoice = false;
+        nfse.setIssRetido("N");
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -233,6 +234,11 @@ public class City3518404Handler implements CityHandler{
 
             if (normalizedContent.startsWith(City3518404Dictionary.VALOR_LIQUIDO_NOTA)) {
                 nfse.setValorNota(convertValueToDouble(normalizedContent.split("=")[1]));
+                continue;
+            }
+
+            if (normalizedContent.contains(City3518404Dictionary.ISS_RETIDO)) {
+                nfse.setIssRetido("S");
             }
         }
 
