@@ -165,7 +165,8 @@ public class NFSeService {
             nfSeFlatDTOS.add(new NFSeEntityToNFSeFlatDTO().transform(nfse));
         }
 
-        return new ExcelFileCreator().createFile(nfSeFlatDTOS,
+        //return new ExcelFileCreator().createFile(nfSeFlatDTOS,String.format("nfse_%s.xlsx", dateFormat.format(new Date())));
+        return new ExcelFileCreator().createLargeFile(nfSeFlatDTOS,
                 String.format("nfse_%s.xlsx", dateFormat.format(new Date())));
     }
 
