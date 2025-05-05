@@ -6,7 +6,7 @@ public class City3554102Dictionary {
     public static final String CODIGO_VERIFICACAO = "autenticidade";
     public static final String DATA_HORA_EMISSAO = "data da emissao:";
     public static final String PRESTADOR_SERVICOS = "prestador de servicos";
-    public static final String RAZAO_SOCIAL = "razao social:";
+    public static final String RAZAO_SOCIAL = "razao social";
     public static final String CPF_CNPJ = "cnpj/cpf:";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";

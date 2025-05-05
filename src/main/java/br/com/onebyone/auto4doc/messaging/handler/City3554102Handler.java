@@ -73,8 +73,13 @@ public class City3554102Handler implements CityHandler{
                 while (TextSimilarityComparator.findSimilarity(City3554102Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3554102Dictionary.RAZAO_SOCIAL)) {
-                        String prestadorNome = content.get(line).split(":")[1];
-                        prestador.setNome(prestadorNome);
+                        if (lineContent.contains(":")) {
+                            String prestadorNome = content.get(line).split(":")[1];
+                            prestador.setNome(prestadorNome);
+                        } else {
+                            String prestadorNome = content.get(line).split("Razão Social ")[1];
+                            prestador.setNome(prestadorNome);
+                        }
                     }
 
                     if (!cnpjExtracted) {
@@ -103,8 +108,13 @@ public class City3554102Handler implements CityHandler{
                 while (TextSimilarityComparator.findSimilarity(City3554102Dictionary.DESCRICAO_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON || line >= content.size()) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3554102Dictionary.RAZAO_SOCIAL)) {
-                        String estabelecimentoNome = content.get(line).split(": ")[1];
-                        estabelecimento.setNome(estabelecimentoNome);
+                        if (lineContent.contains(":")) {
+                            String estabelecimentoNome = content.get(line).split(":")[1];
+                            estabelecimento.setNome(estabelecimentoNome);
+                        } else {
+                            String estabelecimentoNome = content.get(line).split("Razão Social ")[1];
+                            estabelecimento.setNome(estabelecimentoNome);
+                        }
                     }
 
                     if (!cnpjExtracted) {
