@@ -58,7 +58,7 @@ dependencies {
 
     // POI Java API To Access Microsoft Format Files
     // https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml
-    implementation 'org.apache.poi:poi-ooxml:5.2.5'
+    implementation("org.apache.poi:poi-ooxml:5.4.1")
 
     // https://mvnrepository.com/artifact/org.apache.pdfbox/pdfbox
     implementation 'org.apache.pdfbox:pdfbox:2.0.27'
