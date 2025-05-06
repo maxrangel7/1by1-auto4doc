@@ -65,6 +65,16 @@ public class City4314902Handler implements CityHandler{
                 continue;
             }
 
+            if (normalizedContent.startsWith(City4314902Dictionary.NUMERO_NOTA_2) && labelVisited.add(City4314902Dictionary.NUMERO_NOTA_2)) {
+                Pattern patternNumero = Pattern.compile("([0-9]{4}[\\\\/][0-9]{1,4})");
+                Matcher matcher = patternNumero.matcher(normalizedContent);
+                if (matcher.find()) {
+                    nfse.setNumeroNota(matcher.group(1));
+                    nfse.setCancelada("N");
+                }
+                continue;
+            }
+
             if (TextSimilarityComparator.findSimilarity(City4314902Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4314902Dictionary.CODIGO_VERIFICACAO)) {
                 if (content.get(i + 3).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
                     nfse.setCodigoVerificacao(content.get(i + 3));
