@@ -196,7 +196,7 @@ public class City3549904Handler implements CityHandler {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(City3549904Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
-
+                    String lineContent = normalizeString(content.get(line));
                     // Usa regexpara identificar o CNPJ
                     if (!cnpjExtracted) {
                         String cnpj = getCnpj(content.get(line));
@@ -209,7 +209,7 @@ public class City3549904Handler implements CityHandler {
                         }
                     }
 
-                    if (TextSimilarityComparator.findSimilarity(City3549904Dictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
+                    if (lineContent.startsWith(City3549904Dictionary.RAZAO_SOCIAL)) {
                         estabelecimento.setNome(content.get(line + 2));
                     }
 
