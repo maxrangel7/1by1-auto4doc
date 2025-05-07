@@ -122,6 +122,29 @@ public class UsuarioController {
         }
     }
 
+    @ApiOperation(value = "Alterar usuario no sistema")
+    @PutMapping("/externo/{id}")
+    public ResponseEntity<ResponseDTO> alterarUsuarioExterno(@PathVariable Integer id, @RequestBody UsuarioDTO usuario) {
+        try {
+            UsuarioEntity usuarioAlterado = usuarioService.alteraUsuario(id, usuario);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message(CHANGED_SUCCESS)
+                    .content(usuarioAlterado)
+                    .build();
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(UNEXPECTED_ERROR)
+                    .build();
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(response);
+        }
+    }
+
 
     @ApiOperation(value = "Buscar pelo id do usuario")
     @GetMapping("/{id}")
