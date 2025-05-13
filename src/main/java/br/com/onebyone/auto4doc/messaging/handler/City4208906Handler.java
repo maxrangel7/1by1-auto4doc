@@ -230,9 +230,9 @@ public class City4208906Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City4208906Dictionary.ISS_RETIDO) && labelVisited.add(City4208906Dictionary.ISS_RETIDO)) {
-                if (normalizedContent.contains("tributacao fora do municipio")) {
+                if (normalizedContent.contains("tributacao no municipio")) {
                     nfse.setIssRetido("N");
-                } else if (normalizedContent.contains("tributacao no municipio")) {
+                } else if (normalizedContent.contains("tributacao fora do municipio")) {
                     nfse.setIssRetido("S");
                 }
             }
