@@ -51,6 +51,12 @@ public class City4104808Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City4104808Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4104808Dictionary.NUMERO_NOTA)) {
+                if (content.get(i + 2).matches(".*[A-Z].*")) {
+                    nfse.setNumeroNota(content.get(i + 3));
+                    nfse.setSerie("NFS-e");
+                    indexVisited.add(i + 3);
+                    continue;
+                }
                 nfse.setNumeroNota(content.get(i + 2));
                 nfse.setSerie("NFS-e");
                 indexVisited.add(i + 2);
