@@ -56,7 +56,7 @@ public class City3136702Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3136702Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3136702Dictionary.DATA_HORA_EMISSAO)) {
+            if (normalizedContent.contains(City3136702Dictionary.DATA_HORA_EMISSAO) && labelVisited.add(City3136702Dictionary.DATA_HORA_EMISSAO)) {
                 int numberOfLines = i + 3;
                 DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
                 for (int line = i + 1; line <= numberOfLines; line++) {
