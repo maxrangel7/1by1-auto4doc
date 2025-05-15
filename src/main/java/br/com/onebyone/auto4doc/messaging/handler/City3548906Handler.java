@@ -63,6 +63,7 @@ public class City3548906Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.RPS)) {
+                if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 2))) > THRESHOLD_COMPARISON) continue;
                 nfse.setRpsNumero(content.get(i + 2).replaceAll("\\s+",""));
                 indexVisited.add(i + 2);
                 continue;
