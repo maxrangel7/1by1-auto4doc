@@ -56,7 +56,12 @@ public class City2408102Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City2408102Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(normalizedContent.split(": ")[1]);
+                String[] codigo = normalizedContent.split(":");
+                if (codigo.length > 1) {
+                    nfse.setCodigoVerificacao(codigo[1].trim());
+                } else {
+                    nfse.setCodigoVerificacao(content.get(i + 1));
+                }
                 continue;
             }
 
