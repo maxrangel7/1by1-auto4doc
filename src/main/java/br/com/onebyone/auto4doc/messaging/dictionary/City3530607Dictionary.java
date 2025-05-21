@@ -13,6 +13,7 @@ public class City3530607Dictionary {
     public static final String DESCRICAO_SERVICOS = "un discriminacao dos servicos";
     public static final String OBSERVACAO = "observacao:";
     public static final String VALOR_SERVICO_NOTA = "total dos servicos";
+    public static final String VALOR_SERVICO_NOTA_2 = "total dos servi??os";
     public static final String VALOR_TOTAL_DEDUCOES = "total de deducoes";
     public static final String ALIQUOTA_ISS = "iss sem retencao";
     public static final String VALOR_LIQUIDO_NOTA = "total liquido";

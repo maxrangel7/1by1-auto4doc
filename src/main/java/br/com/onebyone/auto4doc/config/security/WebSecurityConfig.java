@@ -81,7 +81,7 @@ public class WebSecurityConfig {
                     .antMatchers(HttpMethod.POST, "/prestadores/usuarios").permitAll()
                     .antMatchers("/prestadores/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers(HttpMethod.POST, "/usuarios/esqueceu-senha").permitAll()
-                    .antMatchers("/usuarios/externo/**").access("hasRole('EXTERNO') and isFullyAuthenticated()")
+                    .antMatchers("/usuarios/externo/**").permitAll()
                     .antMatchers("/usuarios/me").permitAll()
                     .antMatchers("/usuarios/altera-senha").access("hasRole('EXTERNO') and isFullyAuthenticated()")
                     .antMatchers("/usuarios/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
