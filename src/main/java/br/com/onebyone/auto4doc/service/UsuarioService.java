@@ -99,7 +99,7 @@ public class UsuarioService {
 
         UsuarioEntity usuario = new UsuarioEntity();
         usuario.setNome(usuarioExterno.getNome());
-        usuario.setEmpresaUsuarioExterno(usuarioExterno.getEmpresa());
+        usuario.setEmpresaUsuarioExterno(usuarioExterno.getEmpresaUsuarioExterno());
         usuario.setEmail(usuarioExterno.getEmail());
         usuario.setNotifica(usuarioExterno.isNotifica());
 
@@ -160,6 +160,25 @@ public class UsuarioService {
                     usuario.setPerfil(usuarioAlterado.getPerfil());
                     usuario.setAtivo(usuarioAlterado.isAtivo());
                     usuario.setNotifica(usuarioAlterado.isNotifica());
+                    usuario.setPrimeiroAcesso(false);
+                    return usuarioRepository.save(usuario);
+                })
+                .orElse(null);
+    }
+
+    public UsuarioEntity alteraUsuarioExterno(Integer id, UsuarioExternoDTO usuarioExternoAlterado) {
+        // Remove all user permissions from the database
+        List<UsuarioPermissaoEntity> usuarioPermissaoEntities =
+                usuarioPermissaoRepository.findByUsuarioId(id);
+        usuarioPermissaoRepository.deleteAll(usuarioPermissaoEntities);
+        usuarioPermissaoRepository.flush();
+
+        return usuarioRepository.findById(id)
+                .map(usuario -> {
+                    usuario.setNome(usuarioExternoAlterado.getNome());
+                    usuario.setEmail(usuarioExternoAlterado.getEmail());
+                    usuario.setEmpresaUsuarioExterno(usuarioExternoAlterado.getEmpresaUsuarioExterno());
+                    usuario.setNotifica(usuarioExternoAlterado.isNotifica());
                     usuario.setPrimeiroAcesso(false);
                     return usuarioRepository.save(usuario);
                 })

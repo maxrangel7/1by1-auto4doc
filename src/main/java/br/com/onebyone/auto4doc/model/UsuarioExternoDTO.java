@@ -13,4 +13,6 @@ public class UsuarioExternoDTO {
     private String email;
     @JsonProperty(required = true)
     private boolean notifica;
+    @JsonProperty
+    private String empresaUsuarioExterno;
 }

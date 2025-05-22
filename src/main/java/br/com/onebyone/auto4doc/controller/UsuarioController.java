@@ -124,9 +124,9 @@ public class UsuarioController {
 
     @ApiOperation(value = "Alterar usuario no sistema")
     @PutMapping("/externo/{id}")
-    public ResponseEntity<ResponseDTO> alterarUsuarioExterno(@PathVariable Integer id, @RequestBody UsuarioDTO usuario) {
+    public ResponseEntity<ResponseDTO> alterarUsuarioExterno(@PathVariable Integer id, @RequestBody UsuarioExternoDTO usuarioExterno) {
         try {
-            UsuarioEntity usuarioAlterado = usuarioService.alteraUsuario(id, usuario);
+            UsuarioEntity usuarioAlterado = usuarioService.alteraUsuarioExterno(id, usuarioExterno);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .message(CHANGED_SUCCESS)
