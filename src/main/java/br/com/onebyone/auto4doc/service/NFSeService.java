@@ -8,6 +8,7 @@ import br.com.onebyone.auto4doc.db.model.UpdateOrdemNumberDTO;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
+import br.com.onebyone.auto4doc.db.repository.UploadRepository;
 import br.com.onebyone.auto4doc.db.repository.SumarioRepository;
 import br.com.onebyone.auto4doc.model.*;
 import br.com.onebyone.auto4doc.model.transformation.NFSeEntityToNFSeDTO;
@@ -52,6 +53,7 @@ import java.util.zip.ZipOutputStream;
 public class NFSeService {
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
     private final NFSeRepository nfSeRepository;
+    private final UploadRepository uploadRepository;
     private final NFSeHistoricoService nfSeHistoricoService;
     private final NFSeCCeService nfSeCCeService;
     private final SumarioRepository sumarioRepository;
@@ -66,10 +68,11 @@ public class NFSeService {
 
     private static final Map<String, Future<String>> CACHE_ESTABELECIMENTO = new ConcurrentHashMap<>();
 
-    public NFSeService(NFSeRepository nfSeRepository, NFSeHistoricoService nfSeHistoricoService, NFSeCCeService nfSeCCeService,
+    public NFSeService(NFSeRepository nfSeRepository, UploadRepository uploadRepository, NFSeHistoricoService nfSeHistoricoService, NFSeCCeService nfSeCCeService,
                        SumarioRepository sumarioRepository, EstabelecimentoService estabelecimentoService, PrestadorService prestadorService,
                        DocumentService documentService, UploadService uploadService, MensagemService mensagemService, EmailSenderService emailSenderService, UsuarioService usuarioService, AwsS3Config awsS3Config) {
         this.nfSeRepository = nfSeRepository;
+        this.uploadRepository = uploadRepository;
         this.nfSeHistoricoService = nfSeHistoricoService;
         this.nfSeCCeService = nfSeCCeService;
         this.sumarioRepository = sumarioRepository;
@@ -125,6 +128,20 @@ public class NFSeService {
     public List<NFSeEntity> search(NFSeFilter nfSeFilter) {
         setFilterEstabelecimentos(nfSeFilter);
         return nfSeRepository.search(nfSeFilter);
+    }
+
+    public List<Object> listarNotasParaAnalise() {
+        List<UploadStatus> statusUpload = Arrays.asList(UploadStatus.PROCESSING, UploadStatus.WAITING);
+        List<UploadEntity> uploads = uploadRepository.findBySituacaoIn(statusUpload);
+
+        List<String> codigosErro = Arrays.asList("001", "002", "003", "004", "005");
+        List<NFSeEntity> rejeitadas = nfSeRepository.findRejectedWithSpecificErrorCodes(codigosErro);
+
+        List<Object> resultado = new ArrayList<>();
+        resultado.addAll(uploads);
+        resultado.addAll(rejeitadas);
+
+        return resultado;
     }
 
     public NFSeDTOList integration(NFSeFilter nfSeFilter) {
