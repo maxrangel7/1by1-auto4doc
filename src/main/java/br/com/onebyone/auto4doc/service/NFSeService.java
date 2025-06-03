@@ -130,20 +130,6 @@ public class NFSeService {
         return nfSeRepository.search(nfSeFilter);
     }
 
-    public List<Object> listarNotasParaAnalise() {
-        List<UploadStatus> statusUpload = Arrays.asList(UploadStatus.PROCESSING, UploadStatus.WAITING);
-        List<UploadEntity> uploads = uploadRepository.findBySituacaoIn(statusUpload);
-
-        List<String> codigosErro = Arrays.asList("001", "002", "003", "004", "005");
-        List<NFSeEntity> rejeitadas = nfSeRepository.findRejectedWithSpecificErrorCodes(codigosErro);
-
-        List<Object> resultado = new ArrayList<>();
-        resultado.addAll(uploads);
-        resultado.addAll(rejeitadas);
-
-        return resultado;
-    }
-
     public NFSeDTOList integration(NFSeFilter nfSeFilter) {
         setFilterEstabelecimentos(nfSeFilter);
         List<NFSeEntity> nfseEntities = nfSeRepository.search(nfSeFilter);

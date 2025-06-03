@@ -182,8 +182,14 @@ public class City4318705Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City4318705Dictionary.VALOR_LIQUIDO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4318705Dictionary.VALOR_LIQUIDO_NOTA)) {
-                nfse.setValorNota(convertValueToDouble(content.get(i + 8)));
-                indexVisited.add(i + 8);
+                double valorNota = convertValueToDouble(content.get(i + 8));
+                if (valorNota != 0) {
+                    nfse.setValorNota(valorNota);
+                    indexVisited.add(i + 8);
+                } else {
+                    nfse.setValorNota(convertValueToDouble(content.get(i + 9)));
+                    indexVisited.add(i + 9);
+                }
                 continue;
             }
 

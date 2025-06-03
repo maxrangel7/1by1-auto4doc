@@ -68,13 +68,6 @@ public class NFSeController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retorna notas para análise")
-    @GetMapping("/analise")
-    public ResponseEntity<List<Object>> buscarNotasParaAnalise() {
-        List<Object> resultado = nfseService.listarNotasParaAnalise();
-        return ResponseEntity.ok(resultado);
-    }
-
     @ApiOperation(value = "Retorna lista de notas de serviço para integração entre sistemas")
     @GetMapping("/integration/nfses")
     public ResponseEntity<String> integration(

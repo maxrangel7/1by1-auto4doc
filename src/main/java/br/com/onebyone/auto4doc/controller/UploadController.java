@@ -386,4 +386,11 @@ public class UploadController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
+
+    @ApiOperation(value = "Retorna notas para análise")
+    @GetMapping("/analise")
+    public ResponseEntity<List<Object>> buscarNotasParaAnalise() {
+        List<Object> resultado = uploadService.listarNotasParaAnalise();
+        return ResponseEntity.ok(resultado);
+    }
 }

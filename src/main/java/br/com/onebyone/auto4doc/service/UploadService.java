@@ -63,6 +63,20 @@ public class UploadService {
         return uploadRepository.search(uploadFilter);
     }
 
+    public List<Object> listarNotasParaAnalise() {
+        List<UploadStatus> statusUpload = Arrays.asList(UploadStatus.PROCESSING, UploadStatus.WAITING);
+        List<UploadEntity> uploads = uploadRepository.findBySituacaoIn(statusUpload);
+
+        List<String> codigosErro = Arrays.asList("001", "002", "003", "004", "005");
+        List<UploadEntity> rejeitadas = uploadRepository.findRejectedWithSpecificErrorCodes(codigosErro);
+
+        List<Object> resultado = new ArrayList<>();
+        resultado.addAll(uploads);
+        resultado.addAll(rejeitadas);
+
+        return resultado;
+    }
+
     public boolean sendNFSeToS3(UsuarioEntity user, MultipartFile[] filesToUpload) {
         log.info("Sending files to S3");
         for (MultipartFile file : filesToUpload) {
