@@ -16,7 +16,4 @@ public interface NFSeRepository extends JpaRepository<NFSeEntity, Long>, NFSeRep
     List<NFSeEntity> findByIdIn(List<Long> ids);
 
     Optional<NFSeEntity> findByUploadId(UUID id);
-
-    @Query("SELECT n FROM NFSeEntity n WHERE n.status = 'REJECTED' AND n.mensagem.codigo IN (:codigos)")
-    List<NFSeEntity> findRejectedWithSpecificErrorCodes(@Param("codigos") List<String> codigos);
 }
