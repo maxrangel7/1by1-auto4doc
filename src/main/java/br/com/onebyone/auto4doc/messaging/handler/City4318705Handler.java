@@ -252,7 +252,11 @@ public class City4318705Handler implements CityHandler {
                         }
 
                         if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL:")) {
-                            nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL: R$", "").trim()));
+                            if (!valoresRetencoes[2].contains("R$")) {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL:", "").trim()));
+                            } else {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL: R$", "").trim()));
+                            }
                         }
 
                         if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("IRRF:")) {
@@ -277,8 +281,11 @@ public class City4318705Handler implements CityHandler {
                     }
 
                     if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL:")) {
-                        nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL: R$", "").trim()));
-                    }
+                        if (!valoresRetencoes[2].contains("R$")) {
+                            nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL:", "").trim()));
+                        } else {
+                            nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL: R$", "").trim()));
+                        }                    }
 
                     if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("IRRF:")) {
                         nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[3].replace("IRRF: R$", "").trim()));
