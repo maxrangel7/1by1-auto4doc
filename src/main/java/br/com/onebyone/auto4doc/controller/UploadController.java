@@ -389,8 +389,48 @@ public class UploadController {
 
     @ApiOperation(value = "Retorna notas para análise")
     @GetMapping("/analise")
-    public ResponseEntity<List<Object>> buscarNotasParaAnalise() {
-        List<Object> resultado = uploadService.listarNotasParaAnalise();
-        return ResponseEntity.ok(resultado);
+    public ResponseEntity<List<UploadEntity>> listarNotasParaAnalise(UploadFilter filter) {
+        List<UploadEntity> uploads = uploadService.search(filter);
+        return ResponseEntity.ok(uploads);
+    }
+
+    @ApiOperation(value = "Visualizar arquivo pdf da lista de upload de notas")
+    @GetMapping("/analise/view/{id}")
+    public ResponseEntity<Object> viewPdfAnalise(@PathVariable String id) {
+        File file = null;
+        try {
+            file = uploadService.getNFSeFile(id);
+            Path path = Paths.get(file.getAbsolutePath());
+            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+
+            HttpHeaders httpHeaders = new HttpHeaders();
+            httpHeaders.setContentType(MediaType.parseMediaType("application/pdf"));
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", file.getName()));
+            httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+            return ResponseEntity.ok()
+                    .headers(httpHeaders)
+                    .body(resource);
+        } catch (IOException | NullPointerException e) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Erro ao obter registro")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        } catch (Exception e) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message("Arquivo não encontrado")
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        } finally {
+            if (file != null) {
+                try {
+                    Files.delete(file.toPath());
+                } catch (IOException e) {
+                    log.error(e.toString());
+                }
+            }
+        }
     }
 }

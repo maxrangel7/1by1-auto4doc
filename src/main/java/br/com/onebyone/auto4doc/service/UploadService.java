@@ -25,6 +25,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -63,19 +64,24 @@ public class UploadService {
         return uploadRepository.search(uploadFilter);
     }
 
-    public List<Object> listarNotasParaAnalise() {
-        List<UploadStatus> statusUpload = Arrays.asList(UploadStatus.PROCESSING, UploadStatus.WAITING);
-        List<UploadEntity> uploads = uploadRepository.findBySituacaoIn(statusUpload);
+    public List<UploadEntity> listarNotasParaAnalise(UploadFilter filter) {
+        List<UploadStatus> situacoes = List.of(UploadStatus.PROCESSING, UploadStatus.WAITING);
 
-        List<String> codigosErro = Arrays.asList("001", "002", "003", "004", "005");
-        List<UploadEntity> rejeitadas = uploadRepository.findRejectedWithSpecificErrorCodes(codigosErro);
+        // Filtra os de PROCESSING e WAITING
+        filter.setSituacao(null); // Remove filtro externo de situação
+        List<UploadEntity> situacoesNormais = uploadRepository.search(filter).stream()
+                .filter(u -> situacoes.contains(u.getSituacao()))
+                .collect(Collectors.toList());
 
-        List<Object> resultado = new ArrayList<>();
-        resultado.addAll(uploads);
-        resultado.addAll(rejeitadas);
+        // Filtra os REJECTED com códigos específicos
+        List<UploadEntity> rejeitadas = uploadRepository.findRejectedWithSpecificErrorCodes(List.of("001", "002", "003", "004", "005"));
 
-        return resultado;
+        // Opcional: aplicar filtros do UploadFilter manualmente nas rejeitadas
+
+        situacoesNormais.addAll(rejeitadas);
+        return situacoesNormais;
     }
+
 
     public boolean sendNFSeToS3(UsuarioEntity user, MultipartFile[] filesToUpload) {
         log.info("Sending files to S3");
