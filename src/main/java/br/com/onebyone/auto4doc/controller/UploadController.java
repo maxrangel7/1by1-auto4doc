@@ -390,7 +390,7 @@ public class UploadController {
     @ApiOperation(value = "Retorna notas para análise")
     @GetMapping("/analise")
     public ResponseEntity<List<UploadEntity>> listarNotasParaAnalise(UploadFilter filter) {
-        List<UploadEntity> uploads = uploadService.search(filter);
+        List<UploadEntity> uploads = uploadService.searchNotasParaAnalise(filter);
         return ResponseEntity.ok(uploads);
     }
 

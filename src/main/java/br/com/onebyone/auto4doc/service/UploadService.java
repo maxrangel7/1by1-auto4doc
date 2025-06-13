@@ -64,23 +64,31 @@ public class UploadService {
         return uploadRepository.search(uploadFilter);
     }
 
-    public List<UploadEntity> listarNotasParaAnalise(UploadFilter filter) {
-        List<UploadStatus> situacoes = List.of(UploadStatus.PROCESSING, UploadStatus.WAITING);
+    public List<UploadEntity> searchNotasParaAnalise(UploadFilter filter) {
+        List<UploadEntity> allFiltered = uploadRepository.search(filter);
 
-        // Filtra os de PROCESSING e WAITING
-        filter.setSituacao(null); // Remove filtro externo de situação
-        List<UploadEntity> situacoesNormais = uploadRepository.search(filter).stream()
-                .filter(u -> situacoes.contains(u.getSituacao()))
+        return allFiltered.stream()
+                .filter(upload -> {
+                    UploadStatus status = upload.getSituacao();
+
+                    if (status == UploadStatus.PROCESSING || status == UploadStatus.WAITING) {
+                        return true;
+                    }
+
+                    if (status == UploadStatus.REJECTED && upload.getMensagem() != null) {
+                        try {
+                            int codigo = Integer.parseInt(upload.getMensagem().getCodigo());
+                            return codigo >= 1 && codigo <= 5;
+                        } catch (NumberFormatException e) {
+                            return false;
+                        }
+                    }
+
+                    return false;
+                })
                 .collect(Collectors.toList());
-
-        // Filtra os REJECTED com códigos específicos
-        List<UploadEntity> rejeitadas = uploadRepository.findRejectedWithSpecificErrorCodes(List.of("001", "002", "003", "004", "005"));
-
-        // Opcional: aplicar filtros do UploadFilter manualmente nas rejeitadas
-
-        situacoesNormais.addAll(rejeitadas);
-        return situacoesNormais;
     }
+
 
 
     public boolean sendNFSeToS3(UsuarioEntity user, MultipartFile[] filesToUpload) {
