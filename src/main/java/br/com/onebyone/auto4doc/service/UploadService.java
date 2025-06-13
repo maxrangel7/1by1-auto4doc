@@ -25,6 +25,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -63,19 +64,32 @@ public class UploadService {
         return uploadRepository.search(uploadFilter);
     }
 
-    public List<Object> listarNotasParaAnalise() {
-        List<UploadStatus> statusUpload = Arrays.asList(UploadStatus.PROCESSING, UploadStatus.WAITING);
-        List<UploadEntity> uploads = uploadRepository.findBySituacaoIn(statusUpload);
+    public List<UploadEntity> searchNotasParaAnalise(UploadFilter filter) {
+        List<UploadEntity> allFiltered = uploadRepository.search(filter);
 
-        List<String> codigosErro = Arrays.asList("001", "002", "003", "004", "005");
-        List<UploadEntity> rejeitadas = uploadRepository.findRejectedWithSpecificErrorCodes(codigosErro);
+        return allFiltered.stream()
+                .filter(upload -> {
+                    UploadStatus status = upload.getSituacao();
 
-        List<Object> resultado = new ArrayList<>();
-        resultado.addAll(uploads);
-        resultado.addAll(rejeitadas);
+                    if (status == UploadStatus.PROCESSING || status == UploadStatus.WAITING) {
+                        return true;
+                    }
 
-        return resultado;
+                    if (status == UploadStatus.REJECTED && upload.getMensagem() != null) {
+                        try {
+                            int codigo = Integer.parseInt(upload.getMensagem().getCodigo());
+                            return codigo >= 1 && codigo <= 5;
+                        } catch (NumberFormatException e) {
+                            return false;
+                        }
+                    }
+
+                    return false;
+                })
+                .collect(Collectors.toList());
     }
+
+
 
     public boolean sendNFSeToS3(UsuarioEntity user, MultipartFile[] filesToUpload) {
         log.info("Sending files to S3");
