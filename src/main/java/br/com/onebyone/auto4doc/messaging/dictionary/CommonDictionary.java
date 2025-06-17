@@ -15,6 +15,7 @@ public class CommonDictionary {
             "danfps-e",
             "danfpse",
             "prefeitura municipal da estancia turistica de",
+            "prefeitura municipal da",
             "prefeitura municipal de",
             "prefeitura municipal do",
             "prefeitura municipal",
