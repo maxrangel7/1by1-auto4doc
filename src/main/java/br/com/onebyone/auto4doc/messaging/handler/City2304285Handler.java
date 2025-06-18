@@ -220,13 +220,18 @@ public class City2304285Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.DATA_HORA_EMISSAO)) {
+            if (normalizedContent.startsWith(City2304285Dictionary.DATA_HORA_EMISSAO) && labelVisited.add(City2304285Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
+                    if (normalizedContent.split(":", 2).length > 1) {
+                        String dataEmissao = normalizedContent.split(":", 2)[1].trim();
+                        nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
+                    } else {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
+                        indexVisited.add(i + 1);
+                    }
                 } catch (Exception e) {
                     log.error(e.getMessage());
                 }
-                indexVisited.add(i + 1);
             }
         }
 

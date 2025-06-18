@@ -154,6 +154,7 @@ public enum AvailableCities {
     SAO_JOSE_DOS_CAMPOS("São José dos Campos", "3549904", "SP", new City3549904Handler()),
     SAO_LEOPOLDO("São Leopoldo", "4318705", "RS", new City4318705Handler()),
     SAO_PAULO("São Paulo", "3550308", "35", new SaoPauloHandler()),
+    SERRA("Serra", "3205002", "ES", new City3205002Handler()),
     SETE_LAGOAS("Sete Lagoas", "3167202", "MG", new City3167202Handler()),
     SILVIANOPOLIS("Silvianópolis", "3167400", "MG", new City3167400Handler()),
     SINOP("Sinop", "5107909", "MT", new City5107909Handler()),
