@@ -239,7 +239,11 @@ public class City3523909Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3523909Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3523909Dictionary.ISS_RETIDO)) {
                 if (content.get(i + 1).equals("( ) Sim (X) Não")) {
                     nfse.setIssRetido("N");
-                } else {
+                } else if (content.get(i + 1).equals("() Sim (X) Não")) {
+                    nfse.setIssRetido("N");
+                } else if (content.get(i + 1).equals("(X) Sim ( ) Não")) {
+                    nfse.setIssRetido("S");
+                } else if (content.get(i + 1).equals("(X) Sim () Não")) {
                     nfse.setIssRetido("S");
                 }
                 indexVisited.add(i + 1);
