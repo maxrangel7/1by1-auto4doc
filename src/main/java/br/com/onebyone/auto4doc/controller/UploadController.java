@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateOrdemNumberDTO;
+import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.UploadFilter;
 import br.com.onebyone.auto4doc.model.UploadDTO;
 import br.com.onebyone.auto4doc.model.transformation.UploadEntityToUploadDTO;
@@ -35,6 +36,7 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Api(value = "Upload")
 @RestController
@@ -389,9 +391,31 @@ public class UploadController {
 
     @ApiOperation(value = "Retorna notas para análise")
     @GetMapping("/analise")
-    public ResponseEntity<List<UploadEntity>> listarNotasParaAnalise(UploadFilter filter) {
-        List<UploadEntity> uploads = uploadService.searchNotasParaAnalise(filter);
-        return ResponseEntity.ok(uploads);
+    public ResponseEntity<ResponseDTO> listarNotasParaAnalise(UploadFilter filter, Pageable pageable) {
+        Optional<Page<UploadEntity>> uploadEntities = Optional.ofNullable(uploadService.search(filter, pageable));
+        if(uploadEntities.isEmpty()) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(RECORD_NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        List<UploadEntity> filtered = uploadEntities.get().stream()
+                .filter(e -> e.getSituacao() != UploadStatus.RECEIVED)
+                .filter(e -> {
+                    if (e.getSituacao() == UploadStatus.REJECTED) {
+                        return List.of("001", "002", "003", "004", "005").contains(e.getMensagem().getCodigo());
+                    }
+                    return true; // mantém PROCESSING, WAITING, etc.
+                })
+                .collect(Collectors.toList());
+
+
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(filtered)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @ApiOperation(value = "Visualizar arquivo pdf da lista de upload de notas")
