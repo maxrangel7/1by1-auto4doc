@@ -96,10 +96,15 @@ public class City3543303Handler implements CityHandler{
                 while (TextSimilarityComparator.findSimilarity(City3543303Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3543303Dictionary.RAZAO_SOCIAL)) {
-                        if (content.get(line).contains(":")) {
-                            prestador.setNome(content.get(line).split(":")[1].trim());
+                        String[] razaoSocial = content.get(line).split(":");
+                        if (razaoSocial.length > 1) {
+                            if (content.get(line).contains(":")) {
+                                prestador.setNome(content.get(line).split(":")[1].trim());
+                            } else {
+                                prestador.setNome(content.get(line).split("Nome/Razão Social")[1].trim());
+                            }
                         } else {
-                            prestador.setNome(content.get(line).split("Nome/Razão Social")[1].trim());
+                            prestador.setNome(content.get(line + 1));
                         }
                     }
 
@@ -129,10 +134,15 @@ public class City3543303Handler implements CityHandler{
                 while (TextSimilarityComparator.findSimilarity(City3543303Dictionary.CODIGO_SERVICO, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3543303Dictionary.RAZAO_SOCIAL)) {
-                        if (content.get(line).contains(":")) {
-                            estabelecimento.setNome(content.get(line).split(":")[1].trim());
+                        String[] razaoSocial = content.get(line).split(":");
+                        if (razaoSocial.length > 1) {
+                            if (content.get(line).contains(":")) {
+                                estabelecimento.setNome(content.get(line).split(":")[1].trim());
+                            } else {
+                                estabelecimento.setNome(content.get(line).split("Nome/Razão Social")[1].trim());
+                            }
                         } else {
-                            estabelecimento.setNome(content.get(line).split("Nome/Razão Social")[1].trim());
+                            estabelecimento.setNome(content.get(line + 1));
                         }
                     }
 
