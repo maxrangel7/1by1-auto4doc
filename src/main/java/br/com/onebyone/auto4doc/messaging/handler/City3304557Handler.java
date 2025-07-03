@@ -188,7 +188,7 @@ public class City3304557Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3304557Dictionary.VALOR_TOTAL)) {
-                String valorNota = normalizedContent.split("r\\$")[1];
+                String valorNota = normalizedContent.split("=")[1];
                 nfse.setValorNota(convertValueToDouble(valorNota));
                 nfse.setValorServico(convertValueToDouble(valorNota));
                 continue;

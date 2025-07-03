@@ -18,6 +18,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -392,30 +393,45 @@ public class UploadController {
     @ApiOperation(value = "Retorna notas para análise")
     @GetMapping("/analise")
     public ResponseEntity<ResponseDTO> listarNotasParaAnalise(UploadFilter filter, Pageable pageable) {
-        Optional<Page<UploadEntity>> uploadEntities = Optional.ofNullable(uploadService.search(filter, pageable));
-        if(uploadEntities.isEmpty()) {
+        Optional<Page<UploadEntity>> uploadEntitiesOptional = Optional.ofNullable(uploadService.search(filter, pageable));
+
+        if (uploadEntitiesOptional.isEmpty()) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message(RECORD_NOT_FOUND)
+                    .message("Nenhum registro encontrado.")
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
-        List<UploadEntity> filtered = uploadEntities.get().stream()
+
+        Page<UploadEntity> page = uploadEntitiesOptional.get();
+
+        // Aplica filtro apenas nos elementos da página atual (evita filtrar tudo)
+        List<UploadEntity> filteredContent = page.getContent().stream()
                 .filter(e -> e.getSituacao() != UploadStatus.RECEIVED)
                 .filter(e -> e.getSituacao() != UploadStatus.ACCEPTED)
                 .filter(e -> {
                     if (e.getSituacao() == UploadStatus.REJECTED) {
-                        return List.of("001", "002", "003", "004", "005").contains(e.getMensagem().getCodigo());
+                        // Proteção contra null
+                        return e.getMensagem() != null &&
+                                List.of("001", "002", "003", "004", "005").contains(e.getMensagem().getCodigo());
                     }
                     return true; // mantém PROCESSING, WAITING, etc.
                 })
                 .collect(Collectors.toList());
 
+        // Cria nova página com os dados filtrados (na mesma paginação original)
+        Page<UploadEntity> filteredPage = new PageImpl<>(
+                filteredContent,
+                page.getPageable(),
+                page.getTotalElements() // ou filteredContent.size() se quiser contar só os visíveis
+        );
 
         ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.INFO)
-                .content(filtered)
+                .content(filteredPage)
                 .build();
+
         return ResponseEntity.ok(response);
     }
+
 }
