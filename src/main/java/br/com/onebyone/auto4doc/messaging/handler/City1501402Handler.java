@@ -72,11 +72,24 @@ public class City1501402Handler implements CityHandler{
 
                     if (lineContent.startsWith(City1501402Dictionary.RAZAO_SOCIAL)) {
                         if (content.get(line).contains(":")) {
-                            String prestadorName = content.get(line).split(":")[1];
-                            prestador.setNome(prestadorName);
+                            String[] razaoSocial = content.get(line).split(":");
+                            if (razaoSocial.length > 1) {
+                                String prestadorName = content.get(line).split(":")[1];
+                                prestador.setNome(prestadorName);
+                            } else {
+                                String prestadorName = content.get(line + 1);
+                                prestador.setNome(prestadorName);
+                            }
+
                         } else {
-                            String prestadorName = content.get(line).split("Nome / Razão Social")[1].stripLeading();
-                            prestador.setNome(prestadorName);
+                            String[] razaoSocial = content.get(line).split("Social");
+                            if (razaoSocial.length > 1) {
+                                String prestadorName = content.get(line).split("Social")[1];
+                                prestador.setNome(prestadorName);
+                            } else {
+                                String prestadorName = content.get(line + 1);
+                                prestador.setNome(prestadorName);
+                            }
                         }
                     }
 
@@ -108,11 +121,24 @@ public class City1501402Handler implements CityHandler{
 
                     if (lineContent.startsWith(City1501402Dictionary.RAZAO_SOCIAL)) {
                         if (content.get(line).contains(":")) {
-                            String estabelecimentoName = content.get(line).split(":")[1];
-                            estabelecimento.setNome(estabelecimentoName);
+                            String[] razaoSocial = content.get(line).split(":");
+                            if (razaoSocial.length > 1) {
+                                String estabelecimentoName = content.get(line).split(":")[1];
+                                estabelecimento.setNome(estabelecimentoName);
+                            } else {
+                                String estabelecimentoName = content.get(line + 1);
+                                estabelecimento.setNome(estabelecimentoName);
+                            }
+
                         } else {
-                            String estabelecimentoName = content.get(line).split("Nome / Razão Social")[1].stripLeading();
-                            estabelecimento.setNome(estabelecimentoName);
+                            String[] razaoSocial = content.get(line).split("Social");
+                            if (razaoSocial.length > 1) {
+                                String estabelecimentoName = content.get(line).split("Social")[1];
+                                estabelecimento.setNome(estabelecimentoName);
+                            } else {
+                                String estabelecimentoName = content.get(line + 1);
+                                estabelecimento.setNome(estabelecimentoName);
+                            }
                         }
                     }
 

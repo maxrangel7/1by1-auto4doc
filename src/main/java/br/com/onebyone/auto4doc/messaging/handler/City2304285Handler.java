@@ -222,7 +222,7 @@ public class City2304285Handler implements CityHandler{
 
             if (normalizedContent.startsWith(City2304285Dictionary.DATA_HORA_EMISSAO) && labelVisited.add(City2304285Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    if (normalizedContent.split(":", 2).length > 1) {
+                    if (normalizedContent.split(":").length > 1) {
                         String dataEmissao = normalizedContent.split(":", 2)[1].trim();
                         nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
                     } else {
