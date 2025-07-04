@@ -37,11 +37,8 @@ public class City3303906Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.NOTA_FISCAL_SERVICOS)) {
-                isInvoice = true;
-            }
-
             if (TextSimilarityComparator.findSimilarity(City3303906Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3303906Dictionary.NUMERO_NOTA)) {
+                isInvoice = true;
                 nfse.setNumeroNota(content.get(i + 1));
                 nfse.setCancelada("N");
                 indexVisited.add(i + 1);
