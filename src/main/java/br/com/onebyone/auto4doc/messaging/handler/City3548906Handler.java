@@ -194,50 +194,86 @@ public class City3548906Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.VALOR_LIQUIDO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.VALOR_LIQUIDO_NOTA)) {
-                if (content.get(i - 2).equals("(R$)")) {
-                    nfse.setValorIss(convertValueToDouble(content.get(i - 3)));
-                    indexVisited.add(i - 3);
-                } else if (content.get(i - 2).contains("(R$)")){
-                    nfse.setValorIss(convertValueToDouble(content.get(i - 2).split(" ")[0]));
-                    indexVisited.add(i - 2);
-                } else {
-                    nfse.setValorIss(convertValueToDouble(content.get(i - 2)));
-                    indexVisited.add(i - 2);
+            if (normalizedContent.startsWith(City3548906Dictionary.PIS) && labelVisited.add(City3548906Dictionary.PIS)) {
+                if (content.get(i + 5).equals("(R$)")) {
+                    nfse.setValorPis(convertValueToDouble(content.get(i + 6)));
+                    indexVisited.add(i + 6);
+                    continue;
                 }
-                nfse.setValorNota(convertValueToDouble(content.get(i - 1)));
-                indexVisited.add(i - 1);
+                nfse.setValorPis(convertValueToDouble(content.get(i + 5)));
+                indexVisited.add(i + 5);
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.PIS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.PIS)) {
-                nfse.setValorPis(convertValueToDouble(content.get(i + 5)));
+            if (normalizedContent.startsWith(City3548906Dictionary.COFINS) && labelVisited.add(City3548906Dictionary.COFINS)) {
+                if (content.get(i + 5).equals("(R$)")) {
+                    nfse.setValorCofins(convertValueToDouble(content.get(i + 6)));
+                    indexVisited.add(i + 6);
+                    continue;
+                }
+                nfse.setValorCofins(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
+                continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.COFINS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.COFINS)) {
-                nfse.setValorCofins(convertValueToDouble(content.get(i + 6)));
-                indexVisited.add(i + 6);
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.INSS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.INSS)) {
+            if (normalizedContent.startsWith(City3548906Dictionary.INSS) && labelVisited.add(City3548906Dictionary.INSS)) {
+                if (content.get(i + 5).equals("(R$)")) {
+                    nfse.setValorInss(convertValueToDouble(content.get(i + 6)));
+                    indexVisited.add(i + 6);
+                    continue;
+                }
                 nfse.setValorInss(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
+                continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.IR, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.IR)) {
+            if (normalizedContent.startsWith(City3548906Dictionary.IR) && labelVisited.add(City3548906Dictionary.IR)) {
+                if (content.get(i + 5).equals("(R$)")) {
+                    nfse.setValorIrrf(convertValueToDouble(content.get(i + 6)));
+                    indexVisited.add(i + 6);
+                    continue;
+                }
                 nfse.setValorIrrf(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
+                continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.CSLL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.CSLL)) {
+            if (normalizedContent.startsWith(City3548906Dictionary.CSLL) && labelVisited.add(City3548906Dictionary.CSLL)) {
+                if (content.get(i + 5).equals("(R$)")) {
+                    nfse.setValorCsll(convertValueToDouble(content.get(i + 6)));
+                    indexVisited.add(i + 6);
+                    continue;
+                }
                 nfse.setValorCsll(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548906Dictionary.ALIQUOTA_ISSQN, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548906Dictionary.ALIQUOTA_ISSQN)) {
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 7)));
-                indexVisited.add(i + 7);
+                nfse.setAliqIss(convertValueToDouble(content.get(i + 6)));
+                indexVisited.add(i + 6);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City3548906Dictionary.VALOR_ISS) && labelVisited.add(City3548906Dictionary.VALOR_ISS)) {
+                if (content.get(i + 6).equals("(R$)")) {
+                    nfse.setValorIss(convertValueToDouble(content.get(i + 7)));
+                    indexVisited.add(i + 7);
+                    continue;
+                }
+                nfse.setValorIss(convertValueToDouble(content.get(i + 6)));
+                indexVisited.add(i + 6);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City3548906Dictionary.VALOR_LIQUIDO_NOTA) && labelVisited.add(City3548906Dictionary.VALOR_LIQUIDO_NOTA)) {
+                if (content.get(i + 6).equals("(R$)")) {
+                    nfse.setValorNota(convertValueToDouble(content.get(i + 7)));
+                    indexVisited.add(i + 7);
+                    continue;
+                }
+                nfse.setValorNota(convertValueToDouble(content.get(i + 6)));
+                indexVisited.add(i + 6);
                 continue;
             }
 
