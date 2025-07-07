@@ -270,14 +270,19 @@ public class City4318705Handler implements CityHandler {
                     }
 
                     if (valoresRetencoes.length > 0 && valor.startsWith("PIS:")) {
-                        nfse.setValorPis(convertValueToDouble(valoresRetencoes[0].replace("PIS: R$", "").trim()));
+                        if (!valoresRetencoes[0].contains("R$")) {
+                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[0].replace("PIS:", "").trim()));
+                        } else {
+                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[0].replace("PIS: R$", "").trim()));
+                        }
                     }
 
                     if (valoresRetencoes.length > 1 && valoresRetencoes[1].contains("COFINS:")) {
                         if (!valoresRetencoes[1].contains("R$")) {
                             nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS: $", "").trim()));
+                        } else {
+                            nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS: R$", "").trim()));
                         }
-                        nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS: R$", "").trim()));
                     }
 
                     if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL:")) {
@@ -285,14 +290,19 @@ public class City4318705Handler implements CityHandler {
                             nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL:", "").trim()));
                         } else {
                             nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL: R$", "").trim()));
-                        }                    }
+                        }
+                    }
 
                     if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("IRRF:")) {
                         nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[3].replace("IRRF: R$", "").trim()));
                     }
 
                     if (valoresRetencoes.length > 4 && valoresRetencoes[4].contains("INSS:")) {
-                        nfse.setValorInss(convertValueToDouble(valoresRetencoes[4].replace("INSS: R$", "").trim()));
+                        if (!valoresRetencoes[4].contains("R$")) {
+                            nfse.setValorInss(convertValueToDouble(valoresRetencoes[4].replace("INSS:", "").trim()));
+                        } else {
+                            nfse.setValorInss(convertValueToDouble(valoresRetencoes[4].replace("INSS: R$", "").trim()));
+                        }
                     }
                 }
             }
