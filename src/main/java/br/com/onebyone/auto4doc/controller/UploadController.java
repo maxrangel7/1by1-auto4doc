@@ -393,45 +393,13 @@ public class UploadController {
     @ApiOperation(value = "Retorna notas para análise")
     @GetMapping("/analise")
     public ResponseEntity<ResponseDTO> listarNotasParaAnalise(UploadFilter filter, Pageable pageable) {
-        Optional<Page<UploadEntity>> uploadEntitiesOptional = Optional.ofNullable(uploadService.search(filter, pageable));
-
-        if (uploadEntitiesOptional.isEmpty()) {
-            ResponseDTO response = ResponseDTO.builder()
-                    .level(ResponseLevel.ERROR)
-                    .message("Nenhum registro encontrado.")
-                    .build();
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-        }
-
-        Page<UploadEntity> page = uploadEntitiesOptional.get();
-
-        // Aplica filtro apenas nos elementos da página atual (evita filtrar tudo)
-        List<UploadEntity> filteredContent = page.getContent().stream()
-                .filter(e -> e.getSituacao() != UploadStatus.RECEIVED)
-                .filter(e -> e.getSituacao() != UploadStatus.ACCEPTED)
-                .filter(e -> {
-                    if (e.getSituacao() == UploadStatus.REJECTED) {
-                        // Proteção contra null
-                        return e.getMensagem() != null &&
-                                List.of("001", "002", "003", "004", "005").contains(e.getMensagem().getCodigo());
-                    }
-                    return true; // mantém PROCESSING, WAITING, etc.
-                })
-                .collect(Collectors.toList());
-
-        // Cria nova página com os dados filtrados (na mesma paginação original)
-        Page<UploadEntity> filteredPage = new PageImpl<>(
-                filteredContent,
-                page.getPageable(),
-                page.getTotalElements() // ou filteredContent.size() se quiser contar só os visíveis
-        );
-
+        Page<UploadEntity> uploadEntities = uploadService.searchParaAnalise(filter, pageable);
         ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.INFO)
-                .content(filteredPage)
+                .content(uploadEntities)
                 .build();
-
         return ResponseEntity.ok(response);
     }
+
 
 }

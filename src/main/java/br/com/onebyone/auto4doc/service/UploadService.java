@@ -248,4 +248,9 @@ public class UploadService {
         }
         return null;
     }
+
+    public Page<UploadEntity> searchParaAnalise(UploadFilter filter, Pageable pageable) {
+        return uploadRepository.searchParaAnalise(filter, pageable);
+    }
+
 }
