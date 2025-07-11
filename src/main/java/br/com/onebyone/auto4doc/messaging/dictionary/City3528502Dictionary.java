@@ -18,8 +18,5 @@ public class City3528502Dictionary {
     public static final String ISS_RETIDO = "issqn retido na fonte";
     public static final String ALIQUOTA_ISSQN = "aliquota issqn (%)";
     public static final String VALOR_ISS = "valor do issqn (r$)";
-    public static final String PIS = "pis";
-    public static final String COFINS = "cofins";
-    public static final String CSLL = "csll";
     public static final String VALOR_LIQUIDO = "valor liquido";
 }
