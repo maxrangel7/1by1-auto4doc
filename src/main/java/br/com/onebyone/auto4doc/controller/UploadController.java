@@ -401,5 +401,16 @@ public class UploadController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(value = "Reprocessamento de notas")
+    @PutMapping("/reprocess/{uploadId}")
+    public ResponseEntity<String> reprocess(@PathVariable String uploadId) {
+        boolean sucesso = uploadService.reprocessarViaId(uploadId);
+
+        if (sucesso) {
+            return ResponseEntity.ok("Reprocessamento iniciado com sucesso.");
+        } else {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Falha ao reprocessar o arquivo.");
+        }
+    }
 
 }

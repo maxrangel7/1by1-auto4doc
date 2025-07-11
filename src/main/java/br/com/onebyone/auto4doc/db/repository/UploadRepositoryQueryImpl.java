@@ -84,32 +84,22 @@ public class UploadRepositoryQueryImpl implements UploadRepositoryQuery {
     public Page<UploadEntity> searchParaAnalise(UploadFilter uploadFilter, Pageable pageable) {
         CriteriaBuilder builder = manager.getCriteriaBuilder();
         CriteriaQuery<UploadEntity> criteria = builder.createQuery(UploadEntity.class);
-
         Root<UploadEntity> root = criteria.from(UploadEntity.class);
-        List<Predicate> predicates = new ArrayList<>();
 
-        // Filtros padrões do filtro de pesquisa
+        List<Predicate> predicates = new ArrayList<>();
         predicates.addAll(List.of(createConstraints(uploadFilter, builder, root)));
 
-        // >>> Filtro adicional exclusivo da análise <<<
-        Predicate notReceived = builder.notEqual(root.get(UploadEntity_.SITUACAO), UploadStatus.RECEIVED);
-        Predicate notAccepted = builder.notEqual(root.get(UploadEntity_.SITUACAO), UploadStatus.ACCEPTED);
-
-        Predicate baseStatusFilter = builder.and(notReceived, notAccepted);
-
-        Predicate rejectedWithValidCodes = builder.and(
-                builder.equal(root.get(UploadEntity_.SITUACAO), UploadStatus.REJECTED),
-                root.get("mensagem").get("codigo").in("001", "002", "003", "004", "005")
-        );
-
-        Predicate statusFiltro = builder.or(
+        Predicate statusFiltro = builder.and(
                 builder.not(root.get(UploadEntity_.SITUACAO).in(UploadStatus.RECEIVED, UploadStatus.ACCEPTED)),
-                rejectedWithValidCodes
+                builder.or(
+                        builder.notEqual(root.get(UploadEntity_.SITUACAO), UploadStatus.REJECTED),
+                        root.get("mensagem").get("codigo").in("001", "002", "003", "004", "005")
+                )
         );
+
 
         predicates.add(statusFiltro);
-
-        criteria.where(predicates.toArray(Predicate[]::new));
+        criteria.where(predicates.toArray(new Predicate[0]));
 
         if (pageable.getSort().isSorted()) {
             criteria.orderBy(QueryUtils.toOrders(pageable.getSort(), root, builder));
@@ -130,20 +120,19 @@ public class UploadRepositoryQueryImpl implements UploadRepositoryQuery {
         List<Predicate> predicates = new ArrayList<>();
         predicates.addAll(List.of(createConstraints(uploadFilter, builder, root)));
 
-        Predicate rejectedWithValidCodes = builder.and(
-                builder.equal(root.get(UploadEntity_.SITUACAO), UploadStatus.REJECTED),
-                root.get("mensagem").get("codigo").in("001", "002", "003", "004", "005")
+        Predicate statusFiltro = builder.and(
+                builder.not(root.get(UploadEntity_.SITUACAO).in(UploadStatus.RECEIVED, UploadStatus.ACCEPTED)),
+                builder.or(
+                        builder.notEqual(root.get(UploadEntity_.SITUACAO), UploadStatus.REJECTED),
+                        root.get("mensagem").get("codigo").in("001", "002", "003", "004", "005")
+                )
         );
 
-        Predicate statusFiltro = builder.or(
-                builder.not(root.get(UploadEntity_.SITUACAO).in(UploadStatus.RECEIVED, UploadStatus.ACCEPTED)),
-                rejectedWithValidCodes
-        );
 
         predicates.add(statusFiltro);
-
-        criteria.where(predicates.toArray(Predicate[]::new));
+        criteria.where(predicates.toArray(new Predicate[0]));
         criteria.select(builder.count(root));
+
         return manager.createQuery(criteria).getSingleResult();
     }
 

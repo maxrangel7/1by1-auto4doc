@@ -3,6 +3,7 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.MensagemEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
@@ -11,6 +12,7 @@ import br.com.onebyone.auto4doc.db.repository.UploadRepository;
 import br.com.onebyone.auto4doc.model.UploadDTO;
 import br.com.onebyone.auto4doc.model.transformation.UploadEntityToUploadDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
+import br.com.onebyone.auto4doc.util.FileToMultipartFile;
 import br.com.onebyone.auto4doc.util.ProtocolPdfGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -20,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -37,7 +40,7 @@ public class UploadService {
     private final AwsS3Config awsS3Config;
 
     public UploadService(UploadRepository uploadRepository,
-                         DocumentService documentService, MensagemService mensagemService, AwsS3Config awsS3Config) {
+                         DocumentService documentService, MensagemService mensagemService, AwsS3Config awsS3Config, NFSeRepository nfSeRepository) {
         this.uploadRepository = uploadRepository;
         this.documentService = documentService;
         this.mensagemService = mensagemService;
@@ -251,6 +254,40 @@ public class UploadService {
 
     public Page<UploadEntity> searchParaAnalise(UploadFilter filter, Pageable pageable) {
         return uploadRepository.searchParaAnalise(filter, pageable);
+    }
+
+    public boolean reprocessarViaId(String uploadId) {
+        try {
+            UUID id = UUID.fromString(uploadId);
+            UploadEntity upload = uploadRepository.findById(id).orElse(null);
+            if (upload == null) return false;
+
+            String filename = upload.getId().toString() + ".pdf";
+            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
+
+            File pdf = documentService.downloadPdfFile(bucketname, filename);
+            if (pdf == null || !pdf.exists()) return false;
+
+            // 🔁 Reexecutar a lógica de extração da nota
+            try {
+                MultipartFile multipartFile = new FileToMultipartFile(pdf, "application/pdf");
+                this.documentService.sendFileToS3(multipartFile, filename, bucketname);
+            } catch (Exception e) {
+                // Se falhar de novo, atualiza com erro
+                upload.setSituacao(UploadStatus.REJECTED);
+                MensagemEntity mensagem = new MensagemEntity();
+                mensagem.setCodigo("ERRO_LEITURA");
+                mensagem.setDescricao("Falha ao processar o PDF: " + e.getMessage());
+                upload.setMensagem(mensagem);
+                uploadRepository.save(upload);
+            }
+
+            return true;
+
+        } catch (Exception e) {
+            log.error("Erro ao reprocessar upload {}: {}", uploadId, e.getMessage(), e);
+            return false;
+        }
     }
 
 }
