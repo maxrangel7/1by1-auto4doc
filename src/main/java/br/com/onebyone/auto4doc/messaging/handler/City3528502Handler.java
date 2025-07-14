@@ -30,6 +30,7 @@ public class City3528502Handler implements CityHandler {
         Set<String> labelVisited = new HashSet<>();
 
         boolean isInvoice = false;
+        boolean isIr = false;
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -220,6 +221,37 @@ public class City3528502Handler implements CityHandler {
             if (TextSimilarityComparator.findSimilarity(City3528502Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3528502Dictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 2)));
                 indexVisited.add(i + 2);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3528502Dictionary.IR, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3528502Dictionary.IR)) {
+                isIr = true;
+                nfse.setValorIrrf(convertValueToDouble(content.get(i + 9)));
+                indexVisited.add(i + 9);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3528502Dictionary.PIS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3528502Dictionary.PIS)) {
+                int numberOfLines = 7;
+                if (isIr) numberOfLines = numberOfLines + 1;
+                nfse.setValorPis(convertValueToDouble(content.get(i + numberOfLines)));
+                indexVisited.add(i + numberOfLines);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3528502Dictionary.COFINS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3528502Dictionary.COFINS)) {
+                int numberOfLines = 6;
+                if (isIr) numberOfLines = numberOfLines + 1;
+                nfse.setValorCofins(convertValueToDouble(content.get(i + numberOfLines)));
+                indexVisited.add(i + numberOfLines);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3528502Dictionary.CSLL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3528502Dictionary.CSLL)) {
+                int numberOfLines = 5;
+                if (isIr) numberOfLines = numberOfLines + 1;
+                nfse.setValorCsll(convertValueToDouble(content.get(i + numberOfLines)));
+                indexVisited.add(i + numberOfLines);
                 continue;
             }
 
