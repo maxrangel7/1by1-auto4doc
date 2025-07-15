@@ -80,6 +80,63 @@ public class UploadRepositoryQueryImpl implements UploadRepositoryQuery {
         return manager.createQuery(criteria).getSingleResult();
     }
 
+    @Override
+    public Page<UploadEntity> searchParaAnalise(UploadFilter uploadFilter, Pageable pageable) {
+        CriteriaBuilder builder = manager.getCriteriaBuilder();
+        CriteriaQuery<UploadEntity> criteria = builder.createQuery(UploadEntity.class);
+        Root<UploadEntity> root = criteria.from(UploadEntity.class);
+
+        List<Predicate> predicates = new ArrayList<>();
+        predicates.addAll(List.of(createConstraints(uploadFilter, builder, root)));
+
+        Predicate statusFiltro = builder.and(
+                builder.not(root.get(UploadEntity_.SITUACAO).in(UploadStatus.RECEIVED, UploadStatus.ACCEPTED)),
+                builder.or(
+                        builder.notEqual(root.get(UploadEntity_.SITUACAO), UploadStatus.REJECTED),
+                        root.get("mensagem").get("codigo").in("001", "002", "003", "004", "005")
+                )
+        );
+
+
+        predicates.add(statusFiltro);
+        criteria.where(predicates.toArray(new Predicate[0]));
+
+        if (pageable.getSort().isSorted()) {
+            criteria.orderBy(QueryUtils.toOrders(pageable.getSort(), root, builder));
+        }
+
+        TypedQuery<UploadEntity> query = manager.createQuery(criteria);
+        addPageableConstraints(query, pageable);
+
+        Long total = totalRecordsParaAnalise(uploadFilter);
+        return new PageImpl<>(query.getResultList(), pageable, total);
+    }
+
+    private Long totalRecordsParaAnalise(UploadFilter uploadFilter) {
+        CriteriaBuilder builder = manager.getCriteriaBuilder();
+        CriteriaQuery<Long> criteria = builder.createQuery(Long.class);
+        Root<UploadEntity> root = criteria.from(UploadEntity.class);
+
+        List<Predicate> predicates = new ArrayList<>();
+        predicates.addAll(List.of(createConstraints(uploadFilter, builder, root)));
+
+        Predicate statusFiltro = builder.and(
+                builder.not(root.get(UploadEntity_.SITUACAO).in(UploadStatus.RECEIVED, UploadStatus.ACCEPTED)),
+                builder.or(
+                        builder.notEqual(root.get(UploadEntity_.SITUACAO), UploadStatus.REJECTED),
+                        root.get("mensagem").get("codigo").in("001", "002", "003", "004", "005")
+                )
+        );
+
+
+        predicates.add(statusFiltro);
+        criteria.where(predicates.toArray(new Predicate[0]));
+        criteria.select(builder.count(root));
+
+        return manager.createQuery(criteria).getSingleResult();
+    }
+
+
     private Predicate[] createConstraints(UploadFilter uploadFilter, CriteriaBuilder builder, Root<UploadEntity> root) {
         List<Predicate> predicates = new ArrayList<>();
 

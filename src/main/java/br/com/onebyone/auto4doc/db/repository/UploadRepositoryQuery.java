@@ -9,4 +9,5 @@ import java.util.List;
 public interface UploadRepositoryQuery {
     Page<UploadEntity> search(UploadFilter uploadFilter, Pageable pageable);
     List<UploadEntity> search(UploadFilter uploadFilter);
+    Page<UploadEntity> searchParaAnalise(UploadFilter filter, Pageable pageable);
 }
