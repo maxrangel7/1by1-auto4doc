@@ -73,7 +73,7 @@ public class City4119152Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City4119152Dictionary.NUMERO_NOTA)) {
-                int numberOfLines = i + 2;
+                int numberOfLines = i + 3;
                 for (int line = i; line <= numberOfLines; line++) {
                     if (content.get(line).matches("([0-9]{1,14})")) {
                         nfse.setNumeroNota(content.get(line));
@@ -88,8 +88,15 @@ public class City4119152Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4119152Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4119152Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 1));
-                indexVisited.add(i + 1);
+                int index = i + 2;
+                while (index < content.size()) {
+                    if (content.get(index).matches(".*\\d+.*")) {
+                        nfse.setCodigoVerificacao(content.get(index));
+                        indexVisited.add(index);
+                        break;
+                    }
+                    index++;
+                }
                 continue;
             }
 
@@ -158,6 +165,15 @@ public class City4119152Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4119152Dictionary.ALIQUOTA_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4119152Dictionary.ALIQUOTA_ISS)) {
+                double aliquota = convertValueToDouble(content.get(i + 8));
+                String convert = String.valueOf(aliquota)
+                        .replace(".", "")
+                        .replace(",", "");
+                if (convert.length() > 1) {
+                    nfse.setAliqIss(convertValueToDouble(content.get(i + 8), 4));
+                    indexVisited.add(i + 8);
+                    continue;
+                }
                 nfse.setAliqIss(convertValueToDouble(content.get(i + 8), 0));
                 indexVisited.add(i + 8);
                 continue;
