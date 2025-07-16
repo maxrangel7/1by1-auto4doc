@@ -124,7 +124,12 @@ public interface CityHandler {
                 Matcher m = p.matcher(normalizedText);
                 if(m.find()) {
                     //result = m.group(1).replaceAll("\\s+","");
-                    ordemCompra.setLinha(m.group(1).replaceAll("\\s+","").replaceAll("\\D", ""));
+                    String linha = m.group(1).replaceAll("\\s+","").replaceAll("\\D", "");
+                    if (linha.length() > 4) {
+                        ordemCompra.setLinha(linha.substring(linha.length() - 4));
+                    } else {
+                        ordemCompra.setLinha(linha);
+                    }
                     //ordemCompra.setLinha(m.group(1));
                     break;
                 }
