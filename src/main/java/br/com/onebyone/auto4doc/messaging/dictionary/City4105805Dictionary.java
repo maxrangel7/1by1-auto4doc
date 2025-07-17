@@ -11,7 +11,7 @@ public class City4105805Dictionary {
     public static final String CPF_CNPJ_TOMADOR = "cpf/cnpj";
     public static final String CODIGO_SERVICO = "servico";
     public static final String ALIQUOTA_ISS = "aliquota";
-    public static final String VALOR_ISS = "valor iss";
+    public static final String VALOR_ISS = "issqn";
     public static final String VALOR_TOTAL = "valor total";
     public static final String ISS_RETIDO = "issrf";
     public static final String DESCRICAO_SERVICOS = "descricao do servico:";
