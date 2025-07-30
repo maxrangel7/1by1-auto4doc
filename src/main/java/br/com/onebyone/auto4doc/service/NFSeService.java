@@ -2,10 +2,7 @@ package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.*;
-import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
-import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
-import br.com.onebyone.auto4doc.db.model.UpdateOrdemNumberDTO;
-import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import br.com.onebyone.auto4doc.db.model.*;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.repository.UploadRepository;
@@ -36,6 +33,7 @@ import org.springframework.core.NestedExceptionUtils;
 
 import javax.mail.MessagingException;
 import java.io.*;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -408,23 +406,27 @@ public class NFSeService {
     }
 
     public void updateStatus(NFSeEntity nfSeEntity, UpdateNFSeDTO nfseToUpdate) throws IllegalArgumentException, MessagingException {
+        System.out.println("ENTROU NO UPDATE STATUS");
+        // 1. Atualiza status
         if (nfseToUpdate.getStatus() != null) {
             nfSeEntity.setStatus(UploadStatus.valueOf(nfseToUpdate.getStatus()));
         }
 
+        // 2. Atualiza mensagem
         boolean customMessage = false;
         boolean sendMail = false;
-        if (nfseToUpdate.getCodigoMensagem() != null && (!nfseToUpdate.getCodigoMensagem().equals("100"))) {
-            MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getCodigoMensagem());
+        if (nfseToUpdate.getMensagem() != null && nfseToUpdate.getMensagem().getCodigo() != null && (!nfseToUpdate.getMensagem().getCodigo().equals("100"))) {
+            MensagemEntity mensagemEntity = mensagemService.get(nfseToUpdate.getMensagem().getCodigo());
             if (this.notEqual(nfSeEntity.getMensagem(), mensagemEntity)) {
                 nfSeEntity.setMensagem(mensagemEntity);
                 sendMail = true;
             }
-            if (nfseToUpdate.getCodigoMensagem().equals("999")) customMessage = true;
+            if (nfseToUpdate.getMensagem().getCodigo().equals("999")) customMessage = true;
         } else {
             nfSeEntity.setMensagem(null);
         }
 
+        // 3. Campos básicos
         nfSeEntity.setObservacao(nfseToUpdate.getObservacao());
         nfSeEntity.setDhPrevisaoPagamento(nfseToUpdate.getDhPrevisaoPagamento());
 
@@ -434,20 +436,63 @@ public class NFSeService {
             nfSeEntity.setIndIntegrado("S");
         }
 
-        String observacao = buildUploadMessage(nfSeEntity);
-        if (customMessage) {
-            if (nfseToUpdate.getDescricaoMensagem() != null) {
-                observacao = observacao.replace("{0}", nfseToUpdate.getDescricaoMensagem());
-                nfSeEntity.setObservacao(observacao);
-            }
+        if (nfseToUpdate.getIndBaixado() != null) {
+            nfSeEntity.setIndBaixado(nfseToUpdate.getIndBaixado());
         }
 
+        // 4. Campos adicionais do DTO
+        nfSeEntity.setCodigoVerificacao(nfseToUpdate.getCodigoVerificacao());
+        nfSeEntity.setServico(nfseToUpdate.getCodigoServico());
+        nfSeEntity.setOrdemServico(nfseToUpdate.getOrdemServico());
+        nfSeEntity.setOrdemServicoLinha(nfseToUpdate.getOrdemServicoLinha());
+
+        // Conversões de campos numéricos
+        try {
+            if (nfseToUpdate.getValorNota() != null)
+                nfSeEntity.setValorNota(Double.parseDouble(nfseToUpdate.getValorNota()));
+            if (nfseToUpdate.getValorServico() != null)
+                nfSeEntity.setValorServico(Double.parseDouble(nfseToUpdate.getValorServico()));
+            if (nfseToUpdate.getValorIss() != null)
+                nfSeEntity.setValorIss(Double.parseDouble(nfseToUpdate.getValorIss()));
+            if (nfseToUpdate.getValorPis() != null)
+                nfSeEntity.setValorPis(Double.parseDouble(nfseToUpdate.getValorPis()));
+            if (nfseToUpdate.getValorCofins() != null)
+                nfSeEntity.setValorCofins(Double.parseDouble(nfseToUpdate.getValorCofins()));
+            if (nfseToUpdate.getValorIrrf() != null)
+                nfSeEntity.setValorIrrf(Double.parseDouble(nfseToUpdate.getValorIrrf()));
+            if (nfseToUpdate.getValorInss() != null)
+                nfSeEntity.setValorInss(Double.parseDouble(nfseToUpdate.getValorInss()));
+            if (nfseToUpdate.getValorCsll() != null)
+                nfSeEntity.setValorCsll(Double.parseDouble(nfseToUpdate.getValorCsll()));
+            if (nfseToUpdate.getValorDeducao() != null)
+                nfSeEntity.setValorDeducao(Double.parseDouble(nfseToUpdate.getValorDeducao()));
+            if (nfseToUpdate.getAliqIss() != null)
+                nfSeEntity.setAliqIss(Double.parseDouble(nfseToUpdate.getAliqIss()));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Erro ao converter valores numéricos no DTO", e);
+        }
+
+        // Conversões de flags "S"/"N"
+        if (nfseToUpdate.getCancelada() != null)
+            nfSeEntity.setCancelada(nfseToUpdate.getCancelada());
+        if (nfseToUpdate.getIssRetido() != null)
+            nfSeEntity.setIssRetido(nfseToUpdate.getIssRetido());
+
+        // 5. Montagem da observação final
+        String observacao = buildUploadMessage(nfSeEntity);
+        if (customMessage && nfseToUpdate.getMensagem().getDescricao() != null) {
+            observacao = observacao.replace("{0}", nfseToUpdate.getMensagem().getDescricao());
+            nfSeEntity.setObservacao(observacao);
+        }
+
+        // 6. Atualiza Upload vinculado
         UploadEntity upload = nfSeEntity.getUpload();
         if (upload != null) {
             upload.setSituacao(nfSeEntity.getStatus());
             upload.setObservacao(observacao);
             upload.setDhPrevisaoPagamento(nfSeEntity.getDhPrevisaoPagamento());
             upload.setMensagem(nfSeEntity.getMensagem());
+
             if (nfSeEntity.getStatus().name().equals("ACCEPTED")) {
                 upload.setEditable(false);
                 upload.setIndEditar("N");
@@ -456,7 +501,7 @@ public class NFSeService {
                     upload.setEditable(!nfSeEntity.getMensagem().getCodigo().equals("207"));
                     upload.setIndEditar(nfSeEntity.getMensagem().getCodigo().equals("207") ? "N" : "S");
 
-                    // send email to supplier
+                    // Envia e-mail se necessário
                     if (upload.getUsuario().isNotifica() && sendMail) {
                         String subject = "Auto4Doc - Atualização da situação da nota";
                         Map<String, Object> templateModel = new HashMap<>();
@@ -467,23 +512,28 @@ public class NFSeService {
                         templateModel.put("tomador_cnpj", upload.getTomador().getId());
                         templateModel.put("status", upload.getSituacao().getLabel());
                         templateModel.put("observacao", upload.getObservacao());
+
                         emailSenderService.sendMessageUsingThymeleafTemplate(
                                 upload.getUsuario().getEmail(),
                                 subject, "notificacao-nota", templateModel);
                     }
                 }
             }
+
             uploadService.saveUploadData(upload);
         }
+
+        // 7. Persiste NFSe
         this.saveNFSe(nfSeEntity);
 
-        // Save invoice history
+        // 8. Historico
         this.saveNFSeHistorico(
                 nfSeEntity.getId(),
                 "Alteração do status",
                 "Integração",
                 LocalDateTime.now(),
-                null);
+                null
+        );
     }
 
     /**

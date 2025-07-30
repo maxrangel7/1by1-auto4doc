@@ -3,10 +3,7 @@ package br.com.onebyone.auto4doc.controller;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeHistoricoEntity;
 import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
-import br.com.onebyone.auto4doc.db.model.EmpresaFilter;
-import br.com.onebyone.auto4doc.db.model.ResponseDTO;
-import br.com.onebyone.auto4doc.db.model.ResponseLevel;
-import br.com.onebyone.auto4doc.db.model.UpdateNFSeDTO;
+import br.com.onebyone.auto4doc.db.model.*;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.model.*;
 import br.com.onebyone.auto4doc.service.NFSeService;
@@ -67,6 +64,34 @@ public class NFSeController {
                 .build();
         return ResponseEntity.ok(response);
     }
+
+    @ApiOperation(value = "Retorna uma nota fiscal de serviço pelo ID")
+    @GetMapping("/{id}")
+    public ResponseEntity<ResponseDTO> getNFSeById(@PathVariable Long id) {
+        try {
+            NFSeEntity nfse = nfseService.findById(id); // Busca a nota no banco
+            if (nfse == null) {
+                ResponseDTO response = ResponseDTO.builder()
+                        .level(ResponseLevel.ERROR)
+                        .message(RECORD_NOT_FOUND)
+                        .build();
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            }
+
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(nfse) // retorna o objeto NFSeEntity
+                    .build();
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(UNEXPECTED_ERROR)
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
 
     @ApiOperation(value = "Retorna lista de notas de serviço para integração entre sistemas")
     @GetMapping("/integration/nfses")
@@ -332,7 +357,7 @@ public class NFSeController {
     }
 
     @ApiOperation(value = "Atualizar nota fiscal de serviço")
-    @PutMapping("/{id}")
+    @PutMapping("/update/{id}")
     public ResponseEntity<ResponseDTO> updateNFSe(@PathVariable Long id, @RequestBody UpdateNFSeDTO dto) {
         try {
             NFSeEntity nfse = this.nfseService.findById(id);
