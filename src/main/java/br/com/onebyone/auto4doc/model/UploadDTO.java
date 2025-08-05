@@ -59,11 +59,8 @@ public class UploadDTO implements DestinationModel {
     @SheetColumnName(name = "Observação")
     private String observacao;
 
-    @SheetColumnName(name = "Codigo Mensagem")
-    private String codigoMensagem;
-
-    @SheetColumnName(name = "Descricao Mensagem")
-    private String descricaoMensagem;
+    @SheetColumnName(name = "Mensagem")
+    private MensagemDTO mensagem;
 
     @SheetColumnName(name = "Protocolo")
     private String protocolo;

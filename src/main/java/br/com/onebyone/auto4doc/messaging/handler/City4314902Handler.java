@@ -45,10 +45,21 @@ public class City4314902Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City4314902Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4314902Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    String dataHoraString = content.get(i + 4).replace("às", "");
-                    dataHoraString = dataHoraString.replaceAll("\\s+", " ");
-                    nfse.setDhEmissao(LocalDateTime.parse(dataHoraString, dateFormat));
-                    indexVisited.add(i + 4);
+                    String dataHoraString = content.get(i + 4);
+                    if (dataHoraString.contains("às")) {
+                        String dataHora = dataHoraString.replace("às", "");
+                        dataHora = dataHora.replaceAll("\\s+", " ");
+                        nfse.setDhEmissao(LocalDateTime.parse(dataHora, dateFormat));
+                        indexVisited.add(i + 4);
+                    } else {
+                        String data = content.get(i + 4);
+                        String hora = content.get(i + 5).replace("às", "");
+                        String dataHora = data + hora;
+                        dataHora = dataHora.replaceAll("\\s+", " ");
+                        nfse.setDhEmissao(LocalDateTime.parse(dataHora, dateFormat));
+                        indexVisited.add(i + 4);
+                        indexVisited.add(i + 5);
+                    }
                 } catch (Exception e) {
                     log.error(e.getMessage());
                 }
@@ -77,7 +88,15 @@ public class City4314902Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City4314902Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4314902Dictionary.CODIGO_VERIFICACAO)) {
                 if (content.get(i + 3).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
-                    nfse.setCodigoVerificacao(content.get(i + 3));
+                    if (content.get(i + 3).contains("às")) {
+                        if (content.get(i + 4).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
+                            nfse.setCodigoVerificacao(content.get(i + 4));
+                        } else {
+                            nfse.setCodigoVerificacao(content.get(i + 5));
+                        }
+                    } else {
+                        nfse.setCodigoVerificacao(content.get(i + 3));
+                    }
                 } else {
                     nfse.setCodigoVerificacao(content.get(i + 4));
                 }
