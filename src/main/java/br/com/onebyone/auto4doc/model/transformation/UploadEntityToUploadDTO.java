@@ -1,6 +1,7 @@
 package br.com.onebyone.auto4doc.model.transformation;
 
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
+import br.com.onebyone.auto4doc.model.MensagemDTO;
 import br.com.onebyone.auto4doc.model.UploadDTO;
 
 public class UploadEntityToUploadDTO implements ModelTransformer<UploadEntity, UploadDTO>{
@@ -12,6 +13,15 @@ public class UploadEntityToUploadDTO implements ModelTransformer<UploadEntity, U
         if (source == null) {
             throw new NullPointerException(ERR_MSG_SRC_REQUIRED);
         }
+
+        MensagemDTO mensagemDTO = null;
+        if (source.getMensagem() != null) {
+            mensagemDTO = MensagemDTO.builder()
+                    .codigo(source.getMensagem().getCodigo())
+                    .descricao(source.getMensagem().getDescricao())
+                    .build();
+        }
+
         return UploadDTO
                 .builder()
                 .id(source.getId())
@@ -26,8 +36,7 @@ public class UploadEntityToUploadDTO implements ModelTransformer<UploadEntity, U
                 .serieNota(source.getSerieNota())
                 .dataEmissao(source.getDataEmissao())
                 .observacao(source.getObservacao())
-                .codigoMensagem(source.getMensagem() != null? source.getMensagem().getCodigo(): null)
-                .descricaoMensagem(source.getMensagem() != null? source.getMensagem().getDescricao(): null)
+                .mensagem(mensagemDTO)
                 .protocolo(source.getProtocolo())
                 .dhPrevisaoPagamento(source.getDhPrevisaoPagamento())
                 .ordemServico(source.getOrdemServico())
