@@ -18,19 +18,34 @@ def document_text_detection(bucket, document):
                 'Bucket': bucket,
                 'Name': document
             }
-        })
+        }
+    )
     job_id = job['JobId']
     print('Job_id: ' + job_id)
 
-    response = '';
+    response = None
     status = 'IN_PROGRESS'
+
+    delay = 2  # tempo inicial de espera em segundos
+
     while status == 'IN_PROGRESS':
-        response = textract.get_document_text_detection(JobId=job_id)
-        status = response['JobStatus']
+        try:
+            time.sleep(delay)
+            response = textract.get_document_text_detection(JobId=job_id)
+            status = response['JobStatus']
+
+            # se ainda estiver processando, aumenta o delay (até 20s)
+            if status == 'IN_PROGRESS':
+                delay = min(delay * 2, 20)
+
+        except textract.exceptions.ProvisionedThroughputExceededException as e:
+            print(f"Throughput excedido. Aguardando {delay}s antes de tentar novamente.")
+            time.sleep(delay)
+            delay = min(delay * 2, 20)  # aumenta espera em caso de limite atingido
 
     detectedText = ''
 
-    for item in response['Blocks']:
+    for item in response.get('Blocks', []):
         if item['BlockType'] == 'LINE':
             detectedText += item['Text'] + '\n'
 
