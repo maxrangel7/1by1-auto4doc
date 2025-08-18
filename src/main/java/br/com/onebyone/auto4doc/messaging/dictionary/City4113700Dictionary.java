@@ -26,6 +26,6 @@ public class City4113700Dictionary {
     public static final String VALOR_ISS = "valor iss (r$)";
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String CANCELADA = "foi cancelada em";
-    public static final String ESPELHO = "data/hora geracao deste espelho:";
+    public static final String ISS_RETIDO = "iss a ser recolhido pelo prestador";
     public static final String OS = "os grp ";
 }
