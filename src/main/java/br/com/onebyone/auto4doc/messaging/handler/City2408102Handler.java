@@ -83,7 +83,12 @@ public class City2408102Handler implements CityHandler{
                     }
 
                     if (lineContent.startsWith(City2408102Dictionary.RAZAO_SOCIAL_PRESTADOR)) {
-                        prestador.setNome(content.get(line).split(": ")[1]);
+                        String[] razaoSocial = content.get(line).split(":");
+                        if (razaoSocial.length > 1) {
+                            prestador.setNome(razaoSocial[1].trim());
+                        } else {
+                            prestador.setNome(content.get(line + 1));
+                        }
                     }
 
                     indexVisited.add(line);
@@ -101,7 +106,12 @@ public class City2408102Handler implements CityHandler{
                 while (TextSimilarityComparator.findSimilarity(City2408102Dictionary.CODIGO_SERVICO, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City2408102Dictionary.RAZAO_SOCIAL_TOMADOR)) {
-                        estabelecimento.setNome(content.get(line).split(": ")[1]);
+                        String[] razaoSocial = content.get(line).split(":");
+                        if (razaoSocial.length > 1) {
+                            estabelecimento.setNome(razaoSocial[1].trim());
+                        } else {
+                            estabelecimento.setNome(content.get(line + 1));
+                        }
                     }
 
                     // Usa regexpara identificar o CNPJ
