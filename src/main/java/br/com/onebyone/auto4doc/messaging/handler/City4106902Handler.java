@@ -57,14 +57,26 @@ public class City4106902Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4106902Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4106902Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 3));
-                indexVisited.add(i + 3);
+                if (content.get(i + 1).startsWith("RPS")) {
+                    nfse.setCodigoVerificacao(content.get(i + 3));
+                    indexVisited.add(i + 3);
+                    continue;
+                }
+                nfse.setCodigoVerificacao(content.get(i + 1));
+                indexVisited.add(i + 1);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City4106902Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4106902Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
+                    if (content.get(i + 1).contains(" ")) {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
+                    } else {
+                        String date = content.get(i + 1).substring(0, 10);
+                        String time = content.get(i + 1).substring(10, 18);
+                        String dateTime = date + " " + time;
+                        nfse.setDhEmissao(LocalDateTime.parse(dateTime, dateFormat));
+                    }
                 } catch (Exception e) {
                     log.error(e.getMessage());
                 }
@@ -171,6 +183,11 @@ public class City4106902Handler implements CityHandler{
                 String line = content.get(i + 1).replaceAll("-", ".");
                 String codigoServico = getCodigoServico(line);
                 if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                    nfse.setServicoLC116(codigoServico);
+                } else {
+                    line = content.get(i + 1).replaceAll(" ", ".");
+                    codigoServico = getCodigoServico(line);
                     nfse.setServico(codigoServico);
                     nfse.setServicoLC116(codigoServico);
                 }
