@@ -16,7 +16,7 @@ public class City1100205Dictionary {
     public static final String OBSERVACAO = "observacao";
     public static final String VALOR_SERVICO_NOTA = "valor servico (r$)";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes";
-    public static final String DESCONTO = "desconto incondicional (r$)";
+    public static final String DESCONTO = "desconto incondicional";
     public static final String ALIQUOTA_ISS = "aliquota (%)";
     public static final String VALOR_ISS = "iss";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido (r$)";
