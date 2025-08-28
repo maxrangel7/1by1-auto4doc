@@ -49,6 +49,7 @@ public enum AvailableCities {
     COLOMBO("Colombo", "4105805", "PR", new City4105805Handler()),
     CONCEICAO_OUROS("Conceição dos Ouros", "3117801", "31", new City3117801Handler()),
     CONGONHAL("Congonhal", "3117900", "MG", new City3117900Handler()),
+    CONTAGEM("Contagem", "3118601", "MG", new City3118601Handler()),
     CORNELIO_PROCOPIO("Cornélio Procópio", "4106407", "PR", new City4106407Handler()),
     COTIA("Cotia", "3513009", "SP", new City3513009Handler()),
     CUIABA("Cuiabá", "5103403", "MT", new City5103403Handler()),
