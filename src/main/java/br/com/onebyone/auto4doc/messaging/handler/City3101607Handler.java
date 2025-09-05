@@ -131,12 +131,22 @@ public class City3101607Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3101607Dictionary.CODIGO_SERVICO_LC116, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3101607Dictionary.CODIGO_SERVICO_LC116)) {
-                String codigoServico = getCodigoServico(content.get(i + 7));
-                if (codigoServico != null){
-                    nfse.setServico(codigoServico);
-                    nfse.setServicoLC116(codigoServico);
+                String line = content.get(i + 7);
+                if (line.equals("ISS")) {
+                    String codigoServico = getCodigoServico(content.get(i + 8));
+                    if (codigoServico != null){
+                        nfse.setServico(codigoServico);
+                        nfse.setServicoLC116(codigoServico);
+                    }
+                    indexVisited.add(i + 8);
+                } else {
+                    String codigoServico = getCodigoServico(line);
+                    if (codigoServico != null){
+                        nfse.setServico(codigoServico);
+                        nfse.setServicoLC116(codigoServico);
+                    }
+                    indexVisited.add(i + 7);
                 }
-                indexVisited.add(i + 7);
                 continue;
             }
 

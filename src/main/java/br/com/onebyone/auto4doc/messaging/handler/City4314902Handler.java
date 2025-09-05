@@ -53,12 +53,21 @@ public class City4314902Handler implements CityHandler{
                         indexVisited.add(i + 4);
                     } else {
                         String data = content.get(i + 4);
-                        String hora = content.get(i + 5).replace("às", "");
-                        String dataHora = data + hora;
-                        dataHora = dataHora.replaceAll("\\s+", " ");
-                        nfse.setDhEmissao(LocalDateTime.parse(dataHora, dateFormat));
-                        indexVisited.add(i + 4);
-                        indexVisited.add(i + 5);
+                        String[] hora = content.get(i + 5).split("às");
+                        if (hora.length > 0) {
+                            String dataHora = data + " " + hora[1];
+                            dataHora = dataHora.replaceAll("\\s+", " ");
+                            nfse.setDhEmissao(LocalDateTime.parse(dataHora, dateFormat));
+                            indexVisited.add(i + 4);
+                            indexVisited.add(i + 5);
+                        } else {
+                            String hora2 = content.get(i + 6);
+                            String dataHora = data + " " + hora2;
+                            dataHora = dataHora.replaceAll("\\s+", " ");
+                            nfse.setDhEmissao(LocalDateTime.parse(dataHora, dateFormat));
+                            indexVisited.add(i + 4);
+                            indexVisited.add(i + 5);
+                        }
                     }
                 } catch (Exception e) {
                     log.error(e.getMessage());
@@ -97,8 +106,12 @@ public class City4314902Handler implements CityHandler{
                     } else {
                         nfse.setCodigoVerificacao(content.get(i + 3));
                     }
-                } else {
+                } else if (content.get(i + 4).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
                     nfse.setCodigoVerificacao(content.get(i + 4));
+                } else if (content.get(i + 5).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
+                    nfse.setCodigoVerificacao(content.get(i + 5));
+                } else {
+                    nfse.setCodigoVerificacao(content.get(i + 6));
                 }
 
                 boolean cnpjExtracted = false;
