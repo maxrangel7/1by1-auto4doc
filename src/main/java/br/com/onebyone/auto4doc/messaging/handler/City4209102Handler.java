@@ -47,10 +47,22 @@ public class City4209102Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4209102Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4209102Dictionary.NUMERO_NOTA)) {
-                String[] numeroSerie = content.get(i + 1).split(" / ");
-                nfse.setNumeroNota(numeroSerie[0]);
-                nfse.setSerie(numeroSerie[1]);
-                nfse.setCancelada("N");
+                if (content.get(i + 1).contains("/")) {
+                    String[] numeroSerie = content.get(i + 1).split(" / ");
+                    nfse.setNumeroNota(numeroSerie[0]);
+                    nfse.setSerie(numeroSerie[1]);
+                    nfse.setCancelada("N");
+                } else if (content.get(i + 1).contains("I")) {
+                    String[] numeroSerie = content.get(i + 1).split(" I ");
+                    nfse.setNumeroNota(numeroSerie[0]);
+                    nfse.setSerie(numeroSerie[1]);
+                    nfse.setCancelada("N");
+                } else {
+                    String[] numeroSerie = content.get(i + 1).split(" ");
+                    nfse.setNumeroNota(numeroSerie[0]);
+                    nfse.setSerie(numeroSerie[1]);
+                    nfse.setCancelada("N");
+                }
                 indexVisited.add(i + 1);
                 continue;
             }
