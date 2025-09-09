@@ -50,8 +50,13 @@ public class City3506359Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3506359Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3506359Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
-                    indexVisited.add(i + 1);
+                    if (TextSimilarityComparator.findSimilarity(City3506359Dictionary.CODIGO_VERIFICACAO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 2), dateFormat));
+                        indexVisited.add(i + 2);
+                    } else {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
+                        indexVisited.add(i + 1);
+                    }
                 } catch (Exception e) {
                     log.error(e.getMessage());
                 }
@@ -59,9 +64,9 @@ public class City3506359Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3506359Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3506359Dictionary.CODIGO_VERIFICACAO)) {
-                int index = i + 2;
+                int index = i + 4;
                 while (index < content.size()) {
-                    if (content.get(index).matches("\\S*")) {
+                    if (content.get(index).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
                         nfse.setCodigoVerificacao(content.get(index));
                         indexVisited.add(index);
                         break;
