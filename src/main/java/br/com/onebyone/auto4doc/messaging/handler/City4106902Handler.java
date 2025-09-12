@@ -258,7 +258,7 @@ public class City4106902Handler implements CityHandler{
                             if (!valoresRetencoes[3].contains("-")) {
                                 nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
                             } else {
-                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));0-
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
                             }
                         }
                     }
