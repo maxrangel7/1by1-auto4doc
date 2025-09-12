@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City4106902Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City4318705Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +32,8 @@ public class City4106902Handler implements CityHandler{
         Set<String> labelVisited = new HashSet<>();
 
         boolean isInvoice = false;
+        boolean valorLiquido = false;
+        nfse.setIssRetido("N");
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -172,11 +175,117 @@ public class City4106902Handler implements CityHandler{
                     }
 
                     discriminacao.append(content.get(line)).append("\n");
-                    indexVisited.add(line);
                     line++;
                 }
                 nfse.setDescricao(discriminacao.toString());
                 continue;
+            }
+
+            if (normalizedContent.startsWith(City4106902Dictionary.RETENCOES)) {
+                String retencoes = content.get(i);
+                String[] valoresRetencoes = retencoes.split("/");
+
+                for (String valor : valoresRetencoes) {
+                    valor = valor.trim(); // Remove espaços em branco ao redor
+                    if (valor.equals("IR")) {
+                        valor = content.get(i + 2);
+                        valoresRetencoes = valor.split(";");
+
+                        if (valoresRetencoes.length > 0 && valor.startsWith("R$")) {
+                            nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[0].replace("R$", "").trim()));
+                        }
+
+                        // Identifica e converte o valor de Cofins (segundo valor)
+                        if (valoresRetencoes.length > 1 && valoresRetencoes[1].contains("COFINS")) {
+                            if (!valoresRetencoes[1].contains("R$")) {
+                                nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - $", "").trim()));
+                            } else {
+                                nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - R$", "").trim()));
+                            }
+                        }
+
+                        if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL")) {
+                            if (!valoresRetencoes[2].contains("R$")) {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL -", "").trim()));
+                            } else {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL - R$", "").trim()));
+                            }
+                        }
+
+                        if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("PIS")) {
+                            if (!valoresRetencoes[3].contains("R$")) {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
+                            } else {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
+                            }
+                        }
+
+                        break;
+                    }
+
+                    if (valoresRetencoes.length > 0 && valor.startsWith("IR")) {
+                        if (!valoresRetencoes[0].contains("R$")) {
+                            nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[0].replace("IR", "").trim()));
+                        } else {
+                            nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[0].replace("IR - R$", "").trim()));
+                        }
+                    }
+
+                    if (valoresRetencoes.length > 1 && valoresRetencoes[1].contains("COFINS")) {
+                        if (!valoresRetencoes[1].contains("R$")) {
+                            nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - $", "").trim()));
+                        } else {
+                            nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - R$", "").trim()));
+                        }
+                    }
+
+                    if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL")) {
+                        if (!valoresRetencoes[2].contains("R$")) {
+                            nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL -", "").trim()));
+                        } else {
+                            if (!valoresRetencoes[2].contains("-")) {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL R$", "").trim()));
+                            } else {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL - R$", "").trim()));
+                            }
+                        }
+                    }
+
+                    if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("PIS")) {
+                        if (!valoresRetencoes[3].contains("R$")) {
+                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
+                        } else {
+                            if (!valoresRetencoes[3].contains("-")) {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
+                            } else {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));0-
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (normalizedContent.startsWith(City4106902Dictionary.VALOR_LIQUIDO_NOTA)) {
+                String[] strings = normalizedContent.split("=");
+                double valor = convertValueToDouble(strings[strings.length - 1]);
+                nfse.setValorNota(valor);
+                valorLiquido = true;
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City4106902Dictionary.VALOR_TOTAL_NOTA)) {
+                if (!valorLiquido) {
+                    String[] strings = normalizedContent.split(" ");
+                    double valor = convertValueToDouble(strings[strings.length - 1]);
+                    nfse.setValorNota(valor);
+                    nfse.setValorServico(valor);
+                    continue;
+                } else {
+                    String[] strings = normalizedContent.split(" ");
+                    double valor = convertValueToDouble(strings[strings.length - 1]);
+                    nfse.setValorServico(valor);
+                    continue;
+                }
             }
 
             if (TextSimilarityComparator.findSimilarity(City4106902Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4106902Dictionary.CODIGO_SERVICO)) {
@@ -186,10 +295,17 @@ public class City4106902Handler implements CityHandler{
                     nfse.setServico(codigoServico);
                     nfse.setServicoLC116(codigoServico);
                 } else {
-                    line = content.get(i + 1).replaceAll(" ", ".");
+                    line = content.get(i + 1).replaceAll(" - ", ".");
                     codigoServico = getCodigoServico(line);
-                    nfse.setServico(codigoServico);
-                    nfse.setServicoLC116(codigoServico);
+                    if (codigoServico != null){
+                        nfse.setServico(codigoServico);
+                        nfse.setServicoLC116(codigoServico);
+                    } else {
+                        line = content.get(i + 1).replaceAll(" ", ".");
+                        codigoServico = getCodigoServico(line);
+                        nfse.setServico(codigoServico);
+                        nfse.setServicoLC116(codigoServico);
+                    }
                 }
                 continue;
             }
@@ -209,14 +325,6 @@ public class City4106902Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City4106902Dictionary.ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4106902Dictionary.ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City4106902Dictionary.VALOR_TOTAL_NOTA)) {
-                String[] strings = normalizedContent.split(" ");
-                double valor = convertValueToDouble(strings[strings.length - 1]);
-                nfse.setValorNota(valor);
-                nfse.setValorServico(valor);
                 continue;
             }
 
