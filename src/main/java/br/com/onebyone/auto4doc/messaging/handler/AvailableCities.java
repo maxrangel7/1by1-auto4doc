@@ -177,6 +177,7 @@ public enum AvailableCities {
     VESPASIANO("Vespasiano", "3171204", "MG", new City3171204Handler()),
     VILA_VELHA("Vila Velha", "3205200", "ES", new City3205200Handler()),
     VITORIA("Vitória", "3205309", "ES", new City3205309Handler()),
+    VITORIA_DE_SANTO_ANTAO("Vitória de Santo Antão", "2616407", "PE", new City2616407Handler()),
     VOLTA_REDONDA("Volta Redonda", "3306305", "RJ", new City3306305Handler());
 
     private final String name;
