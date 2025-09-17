@@ -105,6 +105,7 @@ public enum AvailableCities {
     MANAUS("Manaus", "1302603", "13", new City1302603Handler()),
     MAUA("Mauá", "3529401", "SP", new City3529401Handler()),
     MOGI_DAS_CRUZES("Mogi das Cruzes", "3530607", "SP", new City3530607Handler()),
+    MOGI_GUACU("Mogi Guaçu", "3530706", "SP", new City3530706Handler()),
     MONDAI("Mondaí", "4211009", "SC", new City4211009Handler()),
     MONTEIRO_LOBATO("Monteiro Lobato", "3531704", "SP", new City3531704Handler()),
     MOSSORO("Mossoró", "2408003", "RN", new City2408003Handler()),
@@ -177,6 +178,7 @@ public enum AvailableCities {
     VESPASIANO("Vespasiano", "3171204", "MG", new City3171204Handler()),
     VILA_VELHA("Vila Velha", "3205200", "ES", new City3205200Handler()),
     VITORIA("Vitória", "3205309", "ES", new City3205309Handler()),
+    VITORIA_DE_SANTO_ANTAO("Vitória de Santo Antão", "2616407", "PE", new City2616407Handler()),
     VOLTA_REDONDA("Volta Redonda", "3306305", "RJ", new City3306305Handler());
 
     private final String name;
