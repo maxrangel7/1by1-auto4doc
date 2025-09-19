@@ -11,6 +11,7 @@ import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -28,9 +29,13 @@ public class City3513009Handler implements CityHandler{
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
         Locale brazilLocale = new Locale("pt", "BR");
-        DateTimeFormatter dateFormat = new DateTimeFormatterBuilder()
+        DateTimeFormatter dateTimeFormat = new DateTimeFormatterBuilder()
                 .parseCaseInsensitive()
                 .appendPattern("dd/MMM/yyyy HH:mm:ss")
+                .toFormatter(brazilLocale);
+        DateTimeFormatter dateFormat = new DateTimeFormatterBuilder()
+                .parseCaseInsensitive()
+                .appendPattern("dd/MMM/yyyy")
                 .toFormatter(brazilLocale);
 
         Set<Integer> indexVisited = new HashSet<>();
@@ -56,6 +61,13 @@ public class City3513009Handler implements CityHandler{
                 continue;
             }
 
+            if (normalizedContent.startsWith(City3513009Dictionary.NUMERO_NOTA_2)) {
+                String[] strings = normalizedContent.split(":");
+                nfse.setNumeroNota(strings[1].replaceAll("\\s+",""));
+                nfse.setCancelada("N");
+                continue;
+            }
+
             if (normalizedContent.contains(City3513009Dictionary.RPS)) {
                 String[] strings = normalizedContent.split(":");
                 if (strings.length > 1) nfse.setRpsNumero(strings[1].replaceAll("\\s+",""));
@@ -64,10 +76,16 @@ public class City3513009Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3513009Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513009Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    String dateTime = content.get(i + 2) + " " + content.get(i + 4);
-                    nfse.setDhEmissao(LocalDateTime.parse(dateTime, dateFormat));
-                    indexVisited.add(i + 2);
-                    indexVisited.add(i + 4);
+                    if (content.get(i + 4).contains(":")) {
+                        String dateTime = content.get(i + 2) + " " + content.get(i + 4);
+                        nfse.setDhEmissao(LocalDateTime.parse(dateTime, dateTimeFormat));
+                        indexVisited.add(i + 2);
+                        indexVisited.add(i + 4);
+                    } else {
+                        String date = content.get(i + 2);
+                        nfse.setDhEmissao(LocalDate.parse(date, dateFormat).atStartOfDay());
+                        indexVisited.add(i + 2);
+                    }
                 } catch (Exception e) {
                     log.error(e.getMessage());
                 }
@@ -75,7 +93,7 @@ public class City3513009Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3513009Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513009Dictionary.CODIGO_VERIFICACAO)) {
-                int index = i + 3;
+                int index = i + 1;
                 while (index < content.size()) {
                     if (content.get(index).matches("\\S*")) {
                         nfse.setCodigoVerificacao(content.get(index));
