@@ -183,7 +183,7 @@ public class City5108402Handler implements CityHandler {
                     }
                     indexVisited.add(i - 1);
                 }
-                nfse.setServico(codigoServico);
+                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City5108402Dictionary.VALOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5108402Dictionary.VALOR_SERVICO)) {
