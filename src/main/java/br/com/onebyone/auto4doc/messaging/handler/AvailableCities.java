@@ -72,6 +72,7 @@ public enum AvailableCities {
     GARUVA("Garuva", "4205803", "SC", new City4205803Handler()),
     GOIANIA("Goiânia", "5208707", "GO", new City5208707Handler()),
     GUARATINGUETA("Guaratinguetá", "3518404", "SP", new City3518404Handler()),
+    GUARUJA("Guarujá", "3518701", "SP", new City3518701Handler()),
     GUARULHOS("Guarulhos", "3518800", "SP", new City3518800Handler()),
     HORTOLANDIA("Hortolândia", "3519071", "SP", new City3519071Handler()),
     INDAIATUBA("Indaiatuba", "3520509", "SP", new City3520509Handler()),
