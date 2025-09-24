@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City1302603Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City5108402Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -40,6 +41,7 @@ public class City1302603Handler implements CityHandler {
         Set<String> labelVisited = new HashSet<>();
 
         boolean isInvoice = false;
+        nfse.setCancelada("N");
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -148,14 +150,9 @@ public class City1302603Handler implements CityHandler {
 
             // Extract DISCRIMINACAO_SERVICOS and SERVICO
             if ((TextSimilarityComparator.findSimilarity(City1302603Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.DISCRIMINACAO_SERVICOS)) {
-                Pattern p = Pattern.compile("(^[0-9]{2}[.][0-9]{2}.*|^[0-9][.][0-9]{2}).*");
-
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-
-                // Monta a discriminacao ate encontrar a palavra "servico" ou o codigo do servico no formato 99.99 no inicio da linha
-                String codigoServico;
-                while ((!p.matcher(content.get(line)).matches()) && !(normalizeString(content.get(line)).contains(City1302603Dictionary.SERVICO)))  {
+                while (!(TextSimilarityComparator.findSimilarity(City1302603Dictionary.SERVICO, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
@@ -167,22 +164,32 @@ public class City1302603Handler implements CityHandler {
                     discriminacao.append("\n");
                     indexVisited.add(line);
                     line++;
-
                 }
                 nfse.setDescricao(discriminacao.toString());
+                continue;
+            }
 
-                // Extrai o codigo do servico a partir da ultima linha lida do laco anterior
-                while (!(normalizeString(content.get(line)).startsWith(City1302603Dictionary.VALOR_SERVICO)))  {
-                    codigoServico = getCodigoServico(content.get(line));
-
-                    if (codigoServico != null) {
+            if (TextSimilarityComparator.findSimilarity(City1302603Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1302603Dictionary.SERVICO)) {
+                String codigoServico;
+                double d = convertValueToDouble(content.get(i + 1).replaceAll("[^0-9.]", ""));
+                if (d > 0) {
+                    codigoServico = getCodigoServico(content.get(i + 1));
+                    if (codigoServico != null){
                         nfse.setServico(codigoServico);
                         nfse.setServicoLC116(codigoServico);
-                        indexVisited.add(line);
-                        break;
                     }
-                    indexVisited.add(line);
-                    line++;
+                    indexVisited.add(i + 1);
+                } else {
+                    codigoServico = getCodigoServico(content.get(i - 1));
+                    if (codigoServico != null){
+                        nfse.setServico(codigoServico);
+                        nfse.setServicoLC116(codigoServico);
+                    } else {
+                        codigoServico = getCodigoServico(content.get(i - 2));
+                        nfse.setServico(codigoServico);
+                        nfse.setServicoLC116(codigoServico);
+                    }
+                    indexVisited.add(i - 1);
                 }
                 continue;
             }

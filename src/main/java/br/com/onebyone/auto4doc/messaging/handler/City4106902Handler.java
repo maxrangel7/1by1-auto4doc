@@ -189,7 +189,7 @@ public class City4106902Handler implements CityHandler{
                     valor = valor.trim(); // Remove espaços em branco ao redor
                     if (valor.equals("IR")) {
                         valor = content.get(i + 2);
-                        valoresRetencoes = valor.split(";");
+                        valoresRetencoes = valor.split("/");
 
                         if (valoresRetencoes.length > 0 && valor.startsWith("R$")) {
                             nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[0].replace("R$", "").trim()));
@@ -199,14 +199,18 @@ public class City4106902Handler implements CityHandler{
                         if (valoresRetencoes.length > 1 && valoresRetencoes[1].contains("COFINS")) {
                             if (!valoresRetencoes[1].contains("R$")) {
                                 nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - $", "").trim()));
-                            } else {
+                            } else if (valoresRetencoes[1].contains("-")) {
                                 nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - R$", "").trim()));
+                            } else {
+                                nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS R$", "").trim()));
                             }
                         }
 
                         if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL")) {
                             if (!valoresRetencoes[2].contains("R$")) {
                                 nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL -", "").trim()));
+                            } else if (!valoresRetencoes[2].contains("-")) {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL R$", "").trim()));
                             } else {
                                 nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL - R$", "").trim()));
                             }
@@ -215,6 +219,8 @@ public class City4106902Handler implements CityHandler{
                         if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("PIS")) {
                             if (!valoresRetencoes[3].contains("R$")) {
                                 nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
+                            } else if (!valoresRetencoes[3].contains("-")) {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
                             } else {
                                 nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
                             }
@@ -226,40 +232,40 @@ public class City4106902Handler implements CityHandler{
                     if (valoresRetencoes.length > 0 && valor.startsWith("IR")) {
                         if (!valoresRetencoes[0].contains("R$")) {
                             nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[0].replace("IR", "").trim()));
-                        } else {
+                        } else if (valoresRetencoes[0].contains("-"))  {
                             nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[0].replace("IR - R$", "").trim()));
+                        } else {
+                            nfse.setValorIrrf(convertValueToDouble(valoresRetencoes[0].replace("IR R$", "").trim()));
                         }
                     }
 
                     if (valoresRetencoes.length > 1 && valoresRetencoes[1].contains("COFINS")) {
                         if (!valoresRetencoes[1].contains("R$")) {
                             nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - $", "").trim()));
-                        } else {
+                        } else if (valoresRetencoes[1].contains("-")) {
                             nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - R$", "").trim()));
+                        } else {
+                            nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS R$", "").trim()));
                         }
                     }
 
                     if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL")) {
                         if (!valoresRetencoes[2].contains("R$")) {
                             nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL -", "").trim()));
+                        } else if (!valoresRetencoes[2].contains("-")) {
+                            nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL R$", "").trim()));
                         } else {
-                            if (!valoresRetencoes[2].contains("-")) {
-                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL R$", "").trim()));
-                            } else {
-                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL - R$", "").trim()));
-                            }
+                            nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL - R$", "").trim()));
                         }
                     }
 
                     if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("PIS")) {
                         if (!valoresRetencoes[3].contains("R$")) {
                             nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
+                        } else if (!valoresRetencoes[3].contains("-")) {
+                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
                         } else {
-                            if (!valoresRetencoes[3].contains("-")) {
-                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
-                            } else {
-                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
-                            }
+                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
                         }
                     }
                 }
