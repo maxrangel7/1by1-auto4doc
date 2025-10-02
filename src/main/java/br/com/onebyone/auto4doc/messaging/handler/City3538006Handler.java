@@ -50,7 +50,8 @@ public class City3538006Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3538006Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3538006Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 2), dateTimeFormatter));
+                    String dataEmissao = content.get(i + 2).replaceAll("[.,;]","").trim();
+                    nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateTimeFormatter));
                     indexVisited.add(i + 2);
                 } catch (Exception e) {
                     log.error(e.getMessage());
