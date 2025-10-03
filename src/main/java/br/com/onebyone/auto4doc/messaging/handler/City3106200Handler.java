@@ -211,6 +211,11 @@ public class City3106200Handler implements CityHandler{
                 for (String valor : valoresRetencoes) {
                     valor = valor.trim(); // Remove espaços em branco ao redor
 
+                    if (valor.equals("INSS:")) {
+                        nfse.setValorInss(convertValueToDouble(content.get(i + 1).replace("INSS: R$", "").trim()));
+                        break;
+                    }
+
                     if (valoresRetencoes.length > 0 && valor.startsWith("PIS:")) {
                         nfse.setValorPis(convertValueToDouble(valoresRetencoes[2].trim()));
                     }
