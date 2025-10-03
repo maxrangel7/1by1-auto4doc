@@ -57,7 +57,7 @@ public class ProtocolPdfGenerator {
             contentStream.setFont(pdfFont, fontSize);
             contentStream.newLineAtOffset(startX, startY);
 
-            String textNL = "Auto4Doc - Protocolo de recepção de NFS-e\n" +
+            String textNL = "Rec4Doc - Protocolo de recepção de NFS-e\n" +
                     "\n" +
                     "Numero: " + numero + "\n" +
                     "Data/hora: " + (dhEmissao == null ? "" : dhEmissao.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))) + "\n" +

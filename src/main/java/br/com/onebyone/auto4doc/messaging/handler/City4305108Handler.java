@@ -33,6 +33,7 @@ public class City4305108Handler implements CityHandler{
 
         boolean isInvoice = false;
 
+        nfse.setIssRetido("S");
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
             if (!indexVisited.add(i)) {
@@ -98,6 +99,13 @@ public class City4305108Handler implements CityHandler{
                 continue;
             }
 
+            if (TextSimilarityComparator.findSimilarity(City4305108Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4305108Dictionary.ISS_RETIDO)) {
+                if (content.get(i + 4).equals("Prestador de Serviço")) {
+                    nfse.setIssRetido("N");
+                }
+                continue;
+            }
+
             if (TextSimilarityComparator.findSimilarity(City4305108Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4305108Dictionary.TOMADOR_SERVICOS)) {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
@@ -147,9 +155,23 @@ public class City4305108Handler implements CityHandler{
                     line++;
                 }
                 nfse.setDescricao(discriminacao.toString());
-                nfse.setServico(getCodigoServico(content.get(i + 10)));
-                nfse.setServicoLC116(getCodigoServico(content.get(i + 10)));
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 11), 2));
+                String codigoServico = getCodigoServico(content.get(i + 10));
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico);
+                    nfse.setServicoLC116(codigoServico);
+                    double aliquota = convertValueToDouble(content.get(i + 11));
+                    if (aliquota > 0) {
+                        nfse.setAliqIss(convertValueToDouble(content.get(i + 11), 8));
+                    }
+                } else {
+                    codigoServico = getCodigoServico(content.get(i + 11));
+                    nfse.setServico(codigoServico);
+                    nfse.setServicoLC116(codigoServico);
+                    double aliquota = convertValueToDouble(content.get(i + 12));
+                    if (aliquota > 0) {
+                        nfse.setAliqIss(convertValueToDouble(content.get(i + 12), 8));
+                    }
+                }
                 continue;
             }
 
