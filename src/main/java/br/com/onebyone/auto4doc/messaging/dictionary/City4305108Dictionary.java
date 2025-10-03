@@ -13,6 +13,7 @@ public class City4305108Dictionary {
     public static final String DESCRICAO_SERVICOS_LIMITE = "valor total da nota fiscal:";
     public static final String VALOR_SERVICO_NOTA = "valor de servico";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes";
+    public static final String ISS_RETIDO = "responsabilidade pelo issqn";
     public static final String VALOR_ISS = "issqn";
     public static final String INSS = "inss (r$)";
     public static final String IR = "ir (r$)";
