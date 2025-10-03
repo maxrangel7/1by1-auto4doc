@@ -503,7 +503,7 @@ public class NFSeService {
 
                     // Envia e-mail se necessário
                     if (upload.getUsuario().isNotifica() && sendMail) {
-                        String subject = "Auto4Doc - Atualização da situação da nota";
+                        String subject = "Rec4Doc - Atualização da situação da nota";
                         Map<String, Object> templateModel = new HashMap<>();
                         templateModel.put("nome", upload.getUsuario().getNome());
                         templateModel.put("nota", upload.getNumeroNota());
@@ -663,7 +663,7 @@ public class NFSeService {
 
                                             // send email to supplier
                                             if (upload.getUsuario().isNotifica() && sendEmail) {
-                                                String subject = "Auto4Doc - Atualização da situação da nota";
+                                                String subject = "Rec4Doc - Atualização da situação da nota";
                                                 Map<String, Object> templateModel = new HashMap<>();
                                                 templateModel.put("nome", upload.getUsuario().getNome());
                                                 templateModel.put("nota", upload.getNumeroNota());

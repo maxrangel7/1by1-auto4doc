@@ -467,7 +467,7 @@ public class TextractHandler {
         try {
             emailSenderService.sendMessageUsingThymeleafTemplate(
                     "suporte.rec4doc@1by1.com.br",
-                    "Auto4DOC - Ambiente: " + environment.toUpperCase() + " - " + subject,
+                    "Rec4DOC - Ambiente: " + environment.toUpperCase() + " - " + subject,
                     "suporte-erro-processamento",
                     templateModel);
         } catch (MessagingException e) {

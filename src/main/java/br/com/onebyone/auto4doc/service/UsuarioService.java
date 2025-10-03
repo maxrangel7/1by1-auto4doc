@@ -82,7 +82,7 @@ public class UsuarioService {
         }
 
         // Send email with temporary password
-        String subject = "Auto4Doc - Cadastro de usuário";
+        String subject = "Rec4Doc - Cadastro de usuário";
         Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("nome", usuario.getNome());
         templateModel.put("senha", password);
@@ -121,7 +121,7 @@ public class UsuarioService {
         usuario.setSenha(encriptPassword(password));
 
         // Send email
-        String subject = "Auto4Doc - Cadastro de usuário";
+        String subject = "Rec4Doc - Cadastro de usuário";
         Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("nome", usuario.getNome());
         templateModel.put("senha", password);
@@ -257,7 +257,7 @@ public class UsuarioService {
             usuarioRepository.save(user);
 
             // Send email
-            String subject = "Auto4Doc - Recuperação de senha";
+            String subject = "Rec4Doc - Recuperação de senha";
             Map<String, Object> templateModel = new HashMap<>();
             templateModel.put("nome", user.getNome());
             templateModel.put("senha", password);
