@@ -23,7 +23,7 @@ spring:
   jpa:
     open-in-view: false
   profiles:
-    active: dev
+    active: qa
   application:
     name: auto4doc
   mvc:
