@@ -81,12 +81,14 @@ public class City3509502Handler implements CityHandler {
                     } else if (content.get(i + 5).contains("/")) {
                         nfse.setNumeroNota(content.get(i + 5).split("/")[0].trim());
                         nfse.setSerie(content.get(i + 5).split("/")[1].trim());
-                    } else {
+                    } else if (content.get(i + 5).matches("\\d+")){
                         nfse.setNumeroNota(content.get(i + 5).split(" ")[0].trim());
                         nfse.setSerie(content.get(i + 5).split(" ")[1].trim());
+                    } else {
+                        nfse.setNumeroNota(content.get(i + 4).split(" ")[0].trim());
+                        nfse.setSerie(content.get(i + 4).split(" ")[1].trim());
                     }
                     nfse.setCancelada("N");
-                    indexVisited.add(i + 5);
                 }
                 continue;
             }
