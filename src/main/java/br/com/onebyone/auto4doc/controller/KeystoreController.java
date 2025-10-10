@@ -1,0 +1,156 @@
+package br.com.onebyone.auto4doc.controller;
+
+import br.com.onebyone.auto4doc.config.AwsS3Config;
+import br.com.onebyone.auto4doc.db.entity.KeystoreEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEmpresaEstabelecimentoEntity;
+import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
+import br.com.onebyone.auto4doc.db.model.ResponseDTO;
+import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.service.KeystoreService;
+import br.com.onebyone.auto4doc.service.UsuarioService;
+import io.swagger.annotations.Api;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@Api(value = "Keystore")
+@RestController
+@CrossOrigin(origins = "*")
+@RequestMapping(value = "/keystore")
+public class KeystoreController {
+    private final KeystoreService keystoreService;
+    private final AwsS3Config awsService;
+    private UsuarioService usuarioService;
+
+    @Autowired
+    public KeystoreController(KeystoreService keystoreService, AwsS3Config awsService, UsuarioService usuarioService) {
+        this.keystoreService = keystoreService;
+        this.awsService = awsService;
+        this.usuarioService = usuarioService;
+    }
+
+    @GetMapping
+    public ResponseEntity<ResponseDTO> findAll() {
+        List<KeystoreEntity> entities = keystoreService.findAll();
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(entities)
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{empresaId}")
+    public ResponseEntity<ResponseDTO> findById(@PathVariable String empresaId) {
+        Optional<KeystoreEntity> entity = keystoreService.findByEmpresa(empresaId);
+        ResponseDTO response = ResponseDTO.builder()
+                .level(ResponseLevel.INFO)
+                .content(entity)
+                .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{empresaId}/info")
+    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId) {
+        try {
+            List<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(empresaId);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(certificados)
+                    .build();
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/{empresaId}/certInfo")
+    public ResponseEntity<?> getCertificateByAlias(
+            @PathVariable String empresaId,
+            @RequestParam(required = false) String alias
+    ) {
+        try {
+            Map<String, String> certInfo = keystoreService.getCertificateByAlias(empresaId, alias);
+            return ResponseEntity.ok(certInfo);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<KeystoreEntity> create(@RequestBody KeystoreEntity entity) {
+        KeystoreEntity savedEntity = keystoreService.save(entity);
+        return ResponseEntity.ok(savedEntity);
+    }
+
+    @PutMapping("/{empresaId}")
+    public ResponseEntity<KeystoreEntity> update(@PathVariable String empresaId, @RequestBody KeystoreEntity entity) {
+        if (!keystoreService.existsById(empresaId)) {
+            return ResponseEntity.notFound().build();
+        }
+        entity.setEmpresaId(empresaId);
+        KeystoreEntity updatedEntity = keystoreService.save(entity);
+        return ResponseEntity.ok(updatedEntity);
+    }
+
+    @DeleteMapping("/{empresaId}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        if (!keystoreService.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        keystoreService.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/upload-jks")
+    public ResponseEntity<?> uploadJks(
+            Authentication authentication,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("fileName") String fileName,
+            @RequestParam("password") String password
+    ) {
+        if (authentication == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        try {
+            UsuarioEntity usuarioLogado = (UsuarioEntity) authentication.getPrincipal();
+            Integer usuarioId = usuarioLogado.getId();
+
+            Optional<UsuarioEmpresaEstabelecimentoEntity> usuarioEmpresaOpt =
+                    usuarioService.findByUsuarioId(usuarioId);
+
+            if (usuarioEmpresaOpt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Usuário/empresa não encontrada para ID: " + usuarioId);
+            }
+
+            UsuarioEmpresaEstabelecimentoEntity usuarioEmpresa = usuarioEmpresaOpt.get();
+
+            String empresaId = usuarioEmpresa.getEmpresaId();
+            String bucketName = awsService.getBaseBucketName();
+
+
+            if (!fileName.toLowerCase().endsWith(".jks")) {
+                fileName = fileName + ".jks";
+            }
+
+            KeystoreEntity certificados = keystoreService.uploadJks(
+                    empresaId,
+                    bucketName,
+                    fileName,
+                    file.getBytes(),
+                    password
+            );
+
+            return ResponseEntity.ok(certificados);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
+}
