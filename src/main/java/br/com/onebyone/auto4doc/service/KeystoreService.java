@@ -9,6 +9,9 @@ import com.amazonaws.services.s3.model.S3ObjectInputStream;
 import com.amazonaws.util.IOUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import br.com.onebyone.auto4doc.db.repository.KeystoreRepository;
@@ -159,7 +162,7 @@ public class KeystoreService {
     }
 
 
-    public List<Map<String, String>> extractCertificatesFromS3(String empresaId) throws Exception {
+    public Page<Map<String, String>> extractCertificatesFromS3(String empresaId, Pageable pageable) throws Exception {
         // 1. Buscar a entidade no banco
         KeystoreEntity entity = keystoreRepository.findByEmpresaId(empresaId)
                 .stream()
@@ -177,8 +180,15 @@ public class KeystoreService {
             jksContent = IOUtils.toByteArray(s3is);
         }
 
-        // 3. Extrair os certificados (chama o método já pronto)
-        return extractCertificates(jksContent, decryptedPassword);
+        List<Map<String, String>> allCerts = extractCertificates(jksContent, decryptedPassword);
+
+        // 4. Aplicar a paginação manualmente
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), allCerts.size());
+        List<Map<String, String>> pageContent = allCerts.subList(start, end);
+
+        // 5. Retornar a Page
+        return new PageImpl<>(pageContent, pageable, allCerts.size());
     }
 
     public Map<String, String> getCertificateByAlias(String empresaId, String aliasFilter) throws Exception {

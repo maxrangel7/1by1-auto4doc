@@ -10,6 +10,8 @@ import br.com.onebyone.auto4doc.service.KeystoreService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -57,9 +59,9 @@ public class KeystoreController {
     }
 
     @GetMapping("/{empresaId}/info")
-    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId) {
+    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, Pageable pageable) {
         try {
-            List<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(empresaId);
+            Page<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(empresaId, pageable);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(certificados)
@@ -89,7 +91,7 @@ public class KeystoreController {
         return ResponseEntity.ok(savedEntity);
     }
 
-    @PutMapping("/{empresaId}")
+    @PutMapping("/update")
     public ResponseEntity<KeystoreEntity> update(@PathVariable String empresaId, @RequestBody KeystoreEntity entity) {
         if (!keystoreService.existsById(empresaId)) {
             return ResponseEntity.notFound().build();
@@ -99,7 +101,7 @@ public class KeystoreController {
         return ResponseEntity.ok(updatedEntity);
     }
 
-    @DeleteMapping("/{empresaId}")
+    @DeleteMapping("/delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         if (!keystoreService.existsById(id)) {
             return ResponseEntity.notFound().build();
