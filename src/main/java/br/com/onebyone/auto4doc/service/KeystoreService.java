@@ -123,6 +123,7 @@ public class KeystoreService {
                         info.put("issuer", x509Cert.getIssuerDN().getName());
                         info.put("validFrom", x509Cert.getNotBefore().toString());
                         info.put("validTo", x509Cert.getNotAfter().toString());
+                        info.put("expired", x509Cert.getNotAfter().before(new Date()) ? "SIM" : "NÃO");
                         info.put("serialNumber", x509Cert.getSerialNumber().toString(16));
                         info.put("type", x509Cert.getType().toString());
                         info.put("publicKey", x509Cert.getPublicKey().toString());
@@ -137,6 +138,7 @@ public class KeystoreService {
                     info.put("issuer", cert.getIssuerDN().getName());
                     info.put("validFrom", cert.getNotBefore().toString());
                     info.put("validTo", cert.getNotAfter().toString());
+                    info.put("expired", cert.getNotAfter().before(new Date()) ? "SIM" : "NÃO");
                     info.put("serialNumber", cert.getSerialNumber().toString(16));
                     info.put("type", cert.getType().toString());
                     info.put("publicKey", cert.getPublicKey().toString());
@@ -151,6 +153,7 @@ public class KeystoreService {
                 info.put("issuer", cert.getIssuerDN().getName());
                 info.put("validFrom", cert.getNotBefore().toString());
                 info.put("validTo", cert.getNotAfter().toString());
+                info.put("expired", cert.getNotAfter().before(new Date()) ? "SIM" : "NÃO");
                 info.put("serialNumber", cert.getSerialNumber().toString(16));
                 info.put("type", cert.getType().toString());
                 info.put("publicKey", cert.getPublicKey().toString());
@@ -226,6 +229,7 @@ public class KeystoreService {
                     info.put("issuer", x509Cert.getIssuerDN().getName());
                     info.put("validFrom", x509Cert.getNotBefore().toString());
                     info.put("validTo", x509Cert.getNotAfter().toString());
+                    info.put("expired", x509Cert.getNotAfter().before(new Date()) ? "SIM" : "NÃO");
                     info.put("serialNumber", x509Cert.getSerialNumber().toString(16));
                     info.put("type", x509Cert.getType());
                     return info;
