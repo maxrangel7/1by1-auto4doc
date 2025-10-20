@@ -194,18 +194,14 @@ public class City3205309Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3205309Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3205309Dictionary.ISS_RETIDO)) {
-                if (convertValueToDouble(content.get(i + 8)) > 0) {
+            if (TextSimilarityComparator.findSimilarity(City3205309Dictionary.IR, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3205309Dictionary.IR)) {
+                if (convertValueToDouble(content.get(i - 2)) > 0) {
                     nfse.setIssRetido("S");
                 } else {
                     nfse.setIssRetido("N");
                 }
-                indexVisited.add(i + 8);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3205309Dictionary.IR, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3205309Dictionary.IR)) {
                 nfse.setValorIrrf(convertValueToDouble(content.get(i + 6)));
+                indexVisited.add(i - 2);
                 indexVisited.add(i + 6);
                 continue;
             }
