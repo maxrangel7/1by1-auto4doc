@@ -209,6 +209,16 @@ public class UsuarioService {
         return usuarioRepository.findByEmail(email).orElse(null);
     }
 
+    public Optional<UsuarioEmpresaEstabelecimentoEntity> findByEmpresaId(String empresaId) {
+        return usuarioEmpresaEstabelecimentoRepository.findByEmpresaId(empresaId);
+    }
+
+    public Optional<UsuarioEmpresaEstabelecimentoEntity> findByUsuarioId(Integer usuarioId) {
+        return usuarioEmpresaEstabelecimentoRepository.findByUsuarioId(usuarioId)
+                .stream()
+                .findFirst();
+    }
+
     @Transactional()
     public void apagaUsuario(String email) throws Exception {
         UsuarioEntity usuario = usuarioRepository.findByEmail(email).orElseThrow(() -> new Exception("Usuário não encontrado"));
