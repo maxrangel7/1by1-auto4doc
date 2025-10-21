@@ -135,6 +135,7 @@ public enum AvailableCities {
     PORTO_ALEGRE("Porto Alegre", "4314902", "RS", new City4314902Handler()),
     PORTO_VELHO("Porto Velho", "1100205", "RO", new City1100205Handler()),
     POUSO_ALEGRE("Pouso Alegre", "3152501", "MG", new City3152501Handler()),
+    RANCHO_QUEIMADO("Rancho Queimado", "4214300", "SC", new City4214300Handler()),
     RECIFE("Recife", "2611606", "PE", new City2611606Handler()),
     RESENDE("Resende", "3304201", "RJ", new City3304201Handler()),
     RIBEIRAO_PIRES("Ribeirão Pires", "3543303", "SP", new City3543303Handler()),
