@@ -241,7 +241,11 @@ public class City4106902Handler implements CityHandler{
 
                     if (valoresRetencoes.length > 1 && valoresRetencoes[1].contains("COFINS")) {
                         if (!valoresRetencoes[1].contains("R$")) {
-                            nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - $", "").trim()));
+                            if (valoresRetencoes[1].contains("-")) {
+                                nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - $", "").trim()));
+                            } else {
+                                nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS $", "").trim()));
+                            }
                         } else if (valoresRetencoes[1].contains("-")) {
                             nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - R$", "").trim()));
                         } else {
@@ -251,7 +255,11 @@ public class City4106902Handler implements CityHandler{
 
                     if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL")) {
                         if (!valoresRetencoes[2].contains("R$")) {
-                            nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL -", "").trim()));
+                            if (!valoresRetencoes[2].contains("-")) {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL", "").trim()));
+                            } else {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL -", "").trim()));
+                            }
                         } else if (!valoresRetencoes[2].contains("-")) {
                             nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL R$", "").trim()));
                         } else {
