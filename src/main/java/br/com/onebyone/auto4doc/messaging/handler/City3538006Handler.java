@@ -186,7 +186,7 @@ public class City3538006Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3538006Dictionary.VALOR_TOTAL_NOTA) && labelVisited.add(City3538006Dictionary.VALOR_TOTAL_NOTA)) {
-                double valor = convertValueToDouble(normalizedContent.split(" = ")[1]);
+                double valor = convertValueToDouble(normalizedContent.split("r\\$")[1].trim());
                 nfse.setValorNota(valor);
                 nfse.setValorServico(valor);
                 continue;
