@@ -6,7 +6,7 @@ auto4doc:
       saida: auto4doc_textract_query_out
     entrada: auto4doc_textract_result
   mail:
-    from: noreply_auto4doc@1by1.com.br
+    from: noreply_rec4doc@1by1.com.br
 
 cloud:
   aws:

@@ -27,6 +27,7 @@ import java.util.Optional;
 @CrossOrigin(origins = "*")
 @RequestMapping(value = "/keystore")
 public class KeystoreController {
+    private static final String RECORD_NOT_FOUND = "Nenhum registro encontrado.";
     private final KeystoreService keystoreService;
     private final AwsS3Config awsService;
     private UsuarioService usuarioService;
@@ -68,7 +69,11 @@ public class KeystoreController {
                     .build();
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(RECORD_NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
 
@@ -115,7 +120,9 @@ public class KeystoreController {
             Authentication authentication,
             @RequestParam("file") MultipartFile file,
             @RequestParam("fileName") String fileName,
-            @RequestParam("password") String password
+            @RequestParam("password") String password,
+            @RequestParam("diasAviso") Integer diasAviso,
+            @RequestParam("emailsNotificacao") String emailsNotificacao
     ) {
         if (authentication == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -147,7 +154,9 @@ public class KeystoreController {
                     bucketName,
                     fileName,
                     file.getBytes(),
-                    password
+                    password,
+                    diasAviso,
+                    emailsNotificacao
             );
 
             return ResponseEntity.ok(certificados);

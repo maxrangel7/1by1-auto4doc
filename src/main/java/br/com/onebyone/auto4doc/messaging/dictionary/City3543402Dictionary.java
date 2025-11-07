@@ -22,6 +22,7 @@ public class City3543402Dictionary {
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes base calculo";
     public static final String VALOR_ISS = "total do issqn";
     public static final String ISS_RETIDO = "issqn retido";
+    public static final String VALOR_ISS_RETIDO = "vi. issqn retido";
     public static final String PIS = "pis";
     public static final String COFINS = "cofins";
     public static final String INSS = "inss";

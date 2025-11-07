@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.KeystoreEntity;
+import br.com.onebyone.auto4doc.service.EmailSenderService;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.util.PasswordCryptoUtils;
 import com.amazonaws.services.s3.model.S3Object;
@@ -9,6 +10,7 @@ import com.amazonaws.services.s3.model.S3ObjectInputStream;
 import com.amazonaws.util.IOUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -20,7 +22,10 @@ import java.io.ByteArrayInputStream;
 import java.security.KeyStore;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Slf4j
@@ -29,12 +34,14 @@ public class KeystoreService {
     private KeystoreRepository keystoreRepository;
     private AwsS3Config awsS3Service;
     private KeystoreStorageService keystoreStorageService;
+    private EmailSenderService emailSenderService;
 
     @Autowired
-    public KeystoreService(KeystoreRepository keystoreRepository, AwsS3Config awsS3Service, KeystoreStorageService keystoreStorageService) {
+    public KeystoreService(KeystoreRepository keystoreRepository, AwsS3Config awsS3Service, KeystoreStorageService keystoreStorageService, EmailSenderService emailSenderService) {
         this.keystoreRepository = keystoreRepository;
         this.awsS3Service = awsS3Service;
         this.keystoreStorageService = keystoreStorageService;
+        this.emailSenderService = emailSenderService;
     }
 
     public List<KeystoreEntity> findAll() {
@@ -78,7 +85,9 @@ public class KeystoreService {
             String bucketName,
             String fileName,
             byte[] jksContent,
-            String password
+            String password,
+            Integer diasAviso,
+            String emailsNotificacao
     ) throws Exception {
 
         // Encripta a senha antes de salvar
@@ -94,8 +103,35 @@ public class KeystoreService {
         keystoreEntity.setSenha(encryptedPassword);
         keystoreEntity.setCaminho("s3://" + bucketName + "/" + fileName);
         keystoreEntity.setDhUltimaAtualizacao(LocalDateTime.now());
+        keystoreEntity.setDiasAviso(diasAviso);
+        keystoreEntity.setEmailsNotificacao(emailsNotificacao);
 
-        return keystoreRepository.save(keystoreEntity);
+        keystoreEntity = keystoreRepository.save(keystoreEntity);
+
+        // Envia e-mail de confirmação se houver e-mails cadastrados
+        if (keystoreEntity.getEmailsNotificacao() != null && !keystoreEntity.getEmailsNotificacao().isEmpty()) {
+            String[] emails = keystoreEntity.getEmailsNotificacao().split(";");
+            for (String email : emails) {
+                String emailTrim = email.trim();
+                if (!emailTrim.isEmpty()) {
+                    try {
+                        emailSenderService.sendMessageUsingThymeleafTemplate(
+                                emailTrim,
+                                "Rec4doc - Upload de certificado realizado com sucesso",
+                                "upload-certificado-sucesso", // novo template
+                                Map.of(
+                                        "nomeArquivo", keystoreEntity.getNomeArquivo(),
+                                        "diasAviso", keystoreEntity.getDiasAviso()
+                                )
+                        );
+                    } catch (Exception e) {
+                        log.error("Erro ao enviar e-mail de confirmação de upload para {}: {}", emailTrim, e.getMessage());
+                    }
+                }
+            }
+        }
+
+        return keystoreEntity;
     }
 
     public List<Map<String, String>> extractCertificates(byte[] jksContent, String password) throws Exception {
@@ -238,5 +274,49 @@ public class KeystoreService {
         }
 
         throw new RuntimeException("Nenhum certificado encontrado para alias: " + aliasFilter);
+    }
+
+    @Scheduled(cron = "0 0 8 * * *") // Executa todo dia às 08:00
+    public void enviarAvisoVencimentoCertificados() {
+        List<KeystoreEntity> certificados = keystoreRepository.findAll();
+
+        for (KeystoreEntity cert : certificados) {
+            try {
+                S3Object s3Object = awsS3Service.amazonS3()
+                        .getObject(awsS3Service.getBaseBucketName(), cert.getNomeArquivo());
+                byte[] jksContent;
+                try (S3ObjectInputStream s3is = s3Object.getObjectContent()) {
+                    jksContent = IOUtils.toByteArray(s3is);
+                }
+
+                String decryptedPassword = PasswordCryptoUtils.decryptPassword(cert.getSenha());
+                List<Map<String, String>> allCerts = extractCertificates(jksContent, decryptedPassword);
+
+                for (Map<String, String> info : allCerts) {
+                    String alias = info.get("alias");
+                    String validToStr = info.get("validTo"); // Supondo que extractCertificates devolve isso
+                    LocalDate validTo = LocalDate.parse(validToStr); // formato yyyy-MM-dd
+                    long diasRestantes = ChronoUnit.DAYS.between(LocalDate.now(), validTo);
+
+                    if (cert.getDiasAviso() != null && diasRestantes == cert.getDiasAviso() && cert.getEmailsNotificacao() != null) {
+                        String[] emails = cert.getEmailsNotificacao().split(";");
+                        for (String email : emails) {
+                            String emailTrim = email.trim();
+                            if (!emailTrim.isEmpty()) {
+                                emailSenderService.sendMessageUsingThymeleafTemplate(
+                                        emailTrim,
+                                        "Rec4doc - Aviso de vencimento de certificado",
+                                        "certificado-vencimento",
+                                        Map.of("alias", alias, "diasRestantes", diasRestantes)
+                                );
+                            }
+                        }
+                    }
+                }
+
+            } catch (Exception e) {
+                log.error("Erro ao enviar aviso de vencimento para certificado {}: {}", cert.getNomeArquivo(), e.getMessage());
+            }
+        }
     }
 }
