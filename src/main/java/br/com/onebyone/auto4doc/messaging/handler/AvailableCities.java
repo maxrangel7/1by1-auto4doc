@@ -10,6 +10,7 @@ public enum AvailableCities {
     ALMIRANTE_TAMANDARE("Almirante Tamandaré", "4100400", "PR", new City4100400Handler()),
     AMERICANA("Americana", "3501608", "SP", new City3501608Handler()),
     AMPACET("AMPACET", "9000001", "AR", new CityAmpacetHandler()),
+    ANALANDIA("Analândia", "3502002", "SP", new City3502002Handler()),
     ANAPOLIS("Anápolis", "5201108", "GO", new City5201108Handler()),
     ARACAJU("Aracaju", "2800308", "SE", new City2800308Handler()),
     ARACATUBA("Araçatuba", "3502804", "SP", new City3502804Handler()),

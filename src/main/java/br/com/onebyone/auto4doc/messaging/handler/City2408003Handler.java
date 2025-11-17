@@ -51,10 +51,17 @@ public class City2408003Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City2408003Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2408003Dictionary.DATA_HORA_EMISSAO)) {
                 try {
-                    String dataHoraString = content.get(i + 2).replace("às", "");
-                    dataHoraString = dataHoraString.replaceAll("\\s+", " ");
-                    nfse.setDhEmissao(LocalDateTime.parse(dataHoraString, dateFormat));
-                    indexVisited.add(i + 2);
+                    if (content.get(i + 2).equals("PREFEITURA")) {
+                        String dataHoraString = content.get(i + 3).replace("às", "");
+                        dataHoraString = dataHoraString.replaceAll("\\s+", " ");
+                        nfse.setDhEmissao(LocalDateTime.parse(dataHoraString, dateFormat));
+                        indexVisited.add(i + 3);
+                    } else {
+                        String dataHoraString = content.get(i + 2).replace("às", "");
+                        dataHoraString = dataHoraString.replaceAll("\\s+", " ");
+                        nfse.setDhEmissao(LocalDateTime.parse(dataHoraString, dateFormat));
+                        indexVisited.add(i + 2);
+                    }
                 } catch (Exception e) {
                     log.error(e.getMessage());
                 }
