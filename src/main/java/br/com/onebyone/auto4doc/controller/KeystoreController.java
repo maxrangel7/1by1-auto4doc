@@ -77,14 +77,18 @@ public class KeystoreController {
         }
     }
 
-    @GetMapping("/{empresaId}/certInfo")
+    @GetMapping("/{empresaId}/certInfo/{alias}")
     public ResponseEntity<?> getCertificateByAlias(
             @PathVariable String empresaId,
-            @RequestParam(required = false) String alias
+            @PathVariable String alias
     ) {
         try {
             Map<String, String> certInfo = keystoreService.getCertificateByAlias(empresaId, alias);
-            return ResponseEntity.ok(certInfo);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(certInfo)
+                    .build();
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
