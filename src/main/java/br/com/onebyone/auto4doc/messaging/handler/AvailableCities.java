@@ -160,6 +160,7 @@ public enum AvailableCities {
     SAO_JOSE("São José", "4216602", "SC", new City4216602Handler()),
     SAO_JOSE_DO_RIO_PRETO("São José do Rio Preto", "3549805", "SP", new City3549805Handler()),
     SAO_JOSE_DOS_CAMPOS("São José dos Campos", "3549904", "SP", new City3549904Handler()),
+    SAO_JOSE_DOS_PINHAIS("São José dos Pinhais", "4125506", "PR", new City4125506Handler()),
     SAO_LEOPOLDO("São Leopoldo", "4318705", "RS", new City4318705Handler()),
     SAO_PAULO("São Paulo", "3550308", "35", new SaoPauloHandler()),
     SERRA("Serra", "3205002", "ES", new City3205002Handler()),
