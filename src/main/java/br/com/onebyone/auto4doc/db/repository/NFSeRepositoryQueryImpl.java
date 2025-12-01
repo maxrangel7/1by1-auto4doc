@@ -83,7 +83,7 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
         } else {
             if (nfSeFilter.getNumeroNota() != null && nfSeFilter.getEstabelecimento() != null) {
                 //predicates.add(builder.equal(root.get(NFSeEntity_.NUMERO_NOTA), nfSeFilter.getNumeroNota()));
-                predicates.add(builder.like(root.get(NFSeEntity_.NUMERO_NOTA), "%" + nfSeFilter.getNumeroNota()));
+                predicates.add(builder.equal(root.get(NFSeEntity_.NUMERO_NOTA), nfSeFilter.getNumeroNota()));
             }
 
             if (nfSeFilter.getEstabelecimento() != null) {
