@@ -168,6 +168,7 @@ public class TextractHandler {
         filter.setEstabelecimento(estabelecimento.getId());
         filter.setPrestador(prestador.getId());
         filter.setNumeroNota(nfse.getNumeroNota());
+        filter.setBuscaExata(true);
 
         List<NFSeEntity> listInvoices = nfSeService.search(filter);
         if (!listInvoices.isEmpty()) {
