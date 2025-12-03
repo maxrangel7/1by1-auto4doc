@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.KeystoreEntity;
+import br.com.onebyone.auto4doc.db.repository.KeystoreFilter;
 import br.com.onebyone.auto4doc.service.EmailSenderService;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.util.PasswordCryptoUtils;
@@ -25,8 +26,10 @@ import java.security.cert.X509Certificate;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.chrono.ChronoLocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -200,17 +203,51 @@ public class KeystoreService {
         return certificadosInfo;
     }
 
+    private boolean matchesFilter(Map<String, String> cert, KeystoreFilter filter) {
 
-    public Page<Map<String, String>> extractCertificatesFromS3(String empresaId, Pageable pageable) throws Exception {
+        // ALIAS
+        if (filter.getAlias() != null &&
+                !cert.get("alias").equalsIgnoreCase(filter.getAlias())) {
+            return false;
+        }
+
+        // EXPIRADO: "true" ou "false"
+        if (filter.getExpired() != null &&
+                !cert.get("expired").equals(filter.getExpired())) {
+            return false;
+        }
+
+        if (filter.getType() != null &&
+                !cert.get("dataEmissao").equals(filter.getType())) {
+            return false;
+        }
+
+        // DATA VALIDADE
+        LocalDateTime certValidFrom = null;
+        if (cert.get("validFrom") != null) {
+            certValidFrom = LocalDateTime.parse(cert.get("validFrom").toString());
+        }
+
+        if (filter.getValidFrom() != null && certValidFrom != null) {
+            if (!certValidFrom.toLocalDate().equals(filter.getValidFrom().toLocalDate())) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+
+    public Page<Map<String, String>> extractCertificatesFromS3(KeystoreFilter filter, Pageable pageable) throws Exception {
         // 1. Buscar a entidade no banco
-        KeystoreEntity entity = keystoreRepository.findByEmpresaId(empresaId)
+        KeystoreEntity entity = keystoreRepository.findByEmpresaId(filter.getEmpresaId())
                 .stream()
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Arquivo não encontrado no banco: " + empresaId));
+                .orElseThrow(() -> new RuntimeException("Arquivo não encontrado no banco: " + filter.getEmpresaId()));
 
         String fileName = entity.getNomeArquivo();
-        String encryptedPassword = entity.getSenha();
-        String decryptedPassword = PasswordCryptoUtils.decryptPassword(encryptedPassword);
+        String decryptedPassword = PasswordCryptoUtils.decryptPassword(entity.getSenha());
 
         // 2. Baixar o arquivo JKS do S3
         S3Object s3Object = awsS3Service.amazonS3().getObject(awsS3Service.getBaseBucketName(), fileName);
@@ -220,6 +257,10 @@ public class KeystoreService {
         }
 
         List<Map<String, String>> allCerts = extractCertificates(jksContent, decryptedPassword);
+
+        List<Map<String, String>> filtered = allCerts.stream()
+                .filter(cert -> matchesFilter(cert, filter))
+                .collect(Collectors.toList());
 
         // 4. Aplicar a paginação manualmente
         int start = (int) pageable.getOffset();

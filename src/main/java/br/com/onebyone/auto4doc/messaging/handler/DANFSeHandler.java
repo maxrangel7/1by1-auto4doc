@@ -319,9 +319,22 @@ public class DANFSeHandler implements CityHandler {
     }
 
     private String extractCity(String text) {
-        // Remove special characters
-        String result = text.replaceAll("[-+.^:,]","");
+        if (text == null) return null;
 
-        return result.substring(0, text.length() - 3).stripTrailing();
+        // Remove caracteres especiais iniciais
+        String cleaned = text.replaceAll("[-+.^:,]", "").trim();
+
+        // Detecta se termina com espaço + UF
+        if (cleaned.matches(".*\\s[A-Za-z]{2}$")) {
+            return cleaned.substring(0, cleaned.length() - 3).stripTrailing();
+        }
+
+        // Detecta se termina com "-" + UF
+        if (cleaned.matches(".*[A-Za-z]{2}$") && text.contains("-")) {
+            return cleaned.substring(0, cleaned.length() - 2).stripTrailing();
+        }
+
+        // Caso não tenha UF — retorna somente a cidade limpa
+        return cleaned;
     }
 }

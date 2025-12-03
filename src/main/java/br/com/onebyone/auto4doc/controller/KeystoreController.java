@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.UsuarioEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.db.repository.KeystoreFilter;
 import br.com.onebyone.auto4doc.service.KeystoreService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
@@ -60,9 +61,10 @@ public class KeystoreController {
     }
 
     @GetMapping("/{empresaId}/info")
-    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, Pageable pageable) {
+    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, @ModelAttribute KeystoreFilter filter, Pageable pageable) {
         try {
-            Page<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(empresaId, pageable);
+            filter.setEmpresaId(empresaId);
+            Page<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(filter, pageable);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(certificados)
