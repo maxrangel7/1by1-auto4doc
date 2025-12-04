@@ -9,6 +9,7 @@ public class City4304606Dictionary {
     public static final String PRESTADOR_SERVICOS = "prestador de servicos";
     public static final String CPF_CNPJ = "cnpj/cpf:";
     public static final String RAZAO_SOCIAL = "nome/razao social:";
+    public static final String ISS_RETIDO = "responsabilidade pelo issqn";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
     public static final String DESCRICAO_SERVICOS_LIMITE = "valor total da nota fiscal:";
@@ -22,5 +23,6 @@ public class City4304606Dictionary {
     public static final String COFINS = "cofins (r$)";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nota fiscal:";
     public static final String CODIGO_SERVICO = "atividade(s) autorizada(s) pelo municipio:";
+    public static final String CODIGO_SERVICO_2 = "servico prestado:";
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao:";
 }

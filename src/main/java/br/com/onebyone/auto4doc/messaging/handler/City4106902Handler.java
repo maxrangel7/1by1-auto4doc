@@ -314,6 +314,11 @@ public class City4106902Handler implements CityHandler{
                     if (codigoServico != null){
                         nfse.setServico(codigoServico);
                         nfse.setServicoLC116(codigoServico);
+                    } else if (content.get(i + 1).contains(" - - ")) {
+                        line = content.get(i + 1).replaceAll(" - - ", ".");
+                        codigoServico = getCodigoServico(line);
+                        nfse.setServico(codigoServico);
+                        nfse.setServicoLC116(codigoServico);
                     } else {
                         line = content.get(i + 1).replaceAll(" ", ".");
                         codigoServico = getCodigoServico(line);
