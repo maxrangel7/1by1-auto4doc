@@ -45,6 +45,7 @@ public class City3513801Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3513801Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513801Dictionary.NUMERO_NOTA)) {
                 nfse.setNumeroNota(content.get(i + 4));
+                nfse.setCancelada("N");
                 indexVisited.add(i + 4);
                 continue;
             }
@@ -55,6 +56,11 @@ public class City3513801Handler implements CityHandler{
                 if (dateValidator.isValid(content.get(i - 2))) {
                     nfse.setDhEmissao(LocalDateTime.parse(content.get(i - 2), dateFormat));
                     indexVisited.add(i - 2);
+                    continue;
+                }
+                if (dateValidator.isValid(content.get(i - 3))) {
+                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i - 3), dateFormat));
+                    indexVisited.add(i - 3);
                     continue;
                 }
                 for (int line = i + 1; line <= numberOfLines; line++) {
@@ -70,7 +76,7 @@ public class City3513801Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3513801Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513801Dictionary.CODIGO_VERIFICACAO)) {
                 indexVisited.add(i);
-                int index = i + 4;
+                int index = i + 3;
                 while (index < content.size()) {
                     if (content.get(index).matches("\\S*")) {
                         nfse.setCodigoVerificacao(content.get(index));
@@ -222,19 +228,6 @@ public class City3513801Handler implements CityHandler{
                 indexVisited.add(i);
                 nfse.setValorIss(convertValueToDouble(content.get(i + 2)));
                 indexVisited.add(i + 2);
-            }
-
-
-            if (TextSimilarityComparator.findSimilarity(City3513801Dictionary.RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513801Dictionary.RPS)) {
-                indexVisited.add(i);
-                String documentValue = content.get(i + 1);
-                // Quando não tem número da rps vem em seguida o local de prestação. Devemos desconsiderar
-                if (TextSimilarityComparator.findSimilarity(City3513801Dictionary.LOCAO_PRESTACAO, ConvertValues.normalizeString(documentValue)) > THRESHOLD_COMPARISON) {
-                    continue;
-                }
-                nfse.setRpsNumero(documentValue);
-                indexVisited.add(i + 1);
-                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3513801Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513801Dictionary.SERVICO)) {
