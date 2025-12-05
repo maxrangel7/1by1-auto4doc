@@ -61,10 +61,9 @@ public class KeystoreController {
     }
 
     @GetMapping("/{empresaId}/info")
-    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, @ModelAttribute KeystoreFilter filter, Pageable pageable) {
+    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, Pageable pageable) {
         try {
-            filter.setEmpresaId(empresaId);
-            Page<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(filter, pageable);
+            Page<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(empresaId, pageable);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(certificados)

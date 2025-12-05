@@ -237,17 +237,16 @@ public class KeystoreService {
         return true;
     }
 
-
-
-    public Page<Map<String, String>> extractCertificatesFromS3(KeystoreFilter filter, Pageable pageable) throws Exception {
+    public Page<Map<String, String>> extractCertificatesFromS3(String empresaId, Pageable pageable) throws Exception {
         // 1. Buscar a entidade no banco
-        KeystoreEntity entity = keystoreRepository.findByEmpresaId(filter.getEmpresaId())
+        KeystoreEntity entity = keystoreRepository.findByEmpresaId(empresaId)
                 .stream()
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Arquivo não encontrado no banco: " + filter.getEmpresaId()));
+                .orElseThrow(() -> new RuntimeException("Arquivo não encontrado no banco: " + empresaId));
 
         String fileName = entity.getNomeArquivo();
-        String decryptedPassword = PasswordCryptoUtils.decryptPassword(entity.getSenha());
+        String encryptedPassword = entity.getSenha();
+        String decryptedPassword = PasswordCryptoUtils.decryptPassword(encryptedPassword);
 
         // 2. Baixar o arquivo JKS do S3
         S3Object s3Object = awsS3Service.amazonS3().getObject(awsS3Service.getBaseBucketName(), fileName);
@@ -257,10 +256,6 @@ public class KeystoreService {
         }
 
         List<Map<String, String>> allCerts = extractCertificates(jksContent, decryptedPassword);
-
-        List<Map<String, String>> filtered = allCerts.stream()
-                .filter(cert -> matchesFilter(cert, filter))
-                .collect(Collectors.toList());
 
         // 4. Aplicar a paginação manualmente
         int start = (int) pageable.getOffset();
