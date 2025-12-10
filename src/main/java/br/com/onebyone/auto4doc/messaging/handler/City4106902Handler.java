@@ -217,12 +217,18 @@ public class City4106902Handler implements CityHandler{
                         }
 
                         if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("PIS")) {
-                            if (!valoresRetencoes[3].contains("R$")) {
-                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
-                            } else if (!valoresRetencoes[3].contains("-")) {
-                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
-                            } else {
-                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
+                             if (!valoresRetencoes[3].contains("-")) {
+                                 if (valoresRetencoes[3].contains("R$")) {
+                                     nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
+                                 } else {
+                                     nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS $", "").trim()));
+                                 }
+                            } else if (valoresRetencoes[3].contains("-")) {
+                                 if (!valoresRetencoes[3].contains("R$")) {
+                                     nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
+                                 } else {
+                                     nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
+                                 }
                             }
                         }
 
@@ -268,12 +274,18 @@ public class City4106902Handler implements CityHandler{
                     }
 
                     if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("PIS")) {
-                        if (!valoresRetencoes[3].contains("R$")) {
-                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
-                        } else if (!valoresRetencoes[3].contains("-")) {
-                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
-                        } else {
-                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
+                        if (!valoresRetencoes[3].contains("-")) {
+                            if (valoresRetencoes[3].contains("R$")) {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
+                            } else {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS $", "").trim()));
+                            }
+                        } else if (valoresRetencoes[3].contains("-")) {
+                            if (!valoresRetencoes[3].contains("R$")) {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
+                            } else {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
+                            }
                         }
                     }
                 }
