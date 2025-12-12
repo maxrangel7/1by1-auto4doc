@@ -19,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -61,9 +62,14 @@ public class KeystoreController {
     }
 
     @GetMapping("/{empresaId}/info")
-    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, Pageable pageable) {
+    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, @RequestParam(required = false) String alias,
+                                                 @RequestParam(required = false) String expired,
+                                                 Pageable pageable) {
         try {
-            Page<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(empresaId, pageable);
+            KeystoreFilter filter = new KeystoreFilter();
+            filter.setAlias(alias);
+            filter.setExpired(expired);
+            Page<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(empresaId, pageable, filter);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(certificados)

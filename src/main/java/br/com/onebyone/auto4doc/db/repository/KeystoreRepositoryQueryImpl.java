@@ -20,65 +20,75 @@ import java.util.List;
 public class KeystoreRepositoryQueryImpl implements KeystoreRepositoryQuery {
 
     @PersistenceContext
-    private EntityManager manager;
+    private EntityManager entityManager;
 
     @Override
     public Page<KeystoreEntity> search(KeystoreFilter filter, Pageable pageable) {
-        List<KeystoreEntity> resultados = filtrar(filter, pageable);
-        Long total = total(filter);
-        return new PageImpl<>(resultados, pageable, total);
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<KeystoreEntity> cq = cb.createQuery(KeystoreEntity.class);
+        Root<KeystoreEntity> root = cq.from(KeystoreEntity.class);
+
+        List<Predicate> predicates = createPredicates(filter, cb, root);
+
+        cq.where(predicates.toArray(new Predicate[0]));
+        cq.orderBy(cb.asc(root.get("alias"))); // ajuste se quiser outro sort padrão
+
+        TypedQuery<KeystoreEntity> query = entityManager.createQuery(cq);
+
+        // Paginação
+        query.setFirstResult((int) pageable.getOffset());
+        query.setMaxResults(pageable.getPageSize());
+
+        List<KeystoreEntity> results = query.getResultList();
+        long total = count(filter);
+
+        return new PageImpl<>(results, pageable, total);
     }
 
     @Override
     public List<KeystoreEntity> search(KeystoreFilter filter) {
-        return filtrar(filter, null);
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<KeystoreEntity> cq = cb.createQuery(KeystoreEntity.class);
+        Root<KeystoreEntity> root = cq.from(KeystoreEntity.class);
+
+        List<Predicate> predicates = createPredicates(filter, cb, root);
+
+        cq.where(predicates.toArray(new Predicate[0]));
+        cq.orderBy(cb.asc(root.get("alias")));
+
+        return entityManager.createQuery(cq).getResultList();
     }
 
-    // ------------------------------------------------------
-    // MÉTODOS PRIVADOS
-    // ------------------------------------------------------
+    private long count(KeystoreFilter filter) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Long> cq = cb.createQuery(Long.class);
+        Root<KeystoreEntity> root = cq.from(KeystoreEntity.class);
 
-    private List<KeystoreEntity> filtrar(KeystoreFilter filter, Pageable pageable) {
-        CriteriaBuilder builder = manager.getCriteriaBuilder();
-        CriteriaQuery<KeystoreEntity> criteria = builder.createQuery(KeystoreEntity.class);
-        Root<KeystoreEntity> root = criteria.from(KeystoreEntity.class);
+        List<Predicate> predicates = createPredicates(filter, cb, root);
 
-        List<Predicate> predicates = criarRestricoes(filter, builder, root);
-        criteria.where(predicates.toArray(new Predicate[0]));
+        cq.where(predicates.toArray(new Predicate[0]));
+        cq.select(cb.count(root));
 
-        TypedQuery<KeystoreEntity> typedQuery = manager.createQuery(criteria);
-
-        if (pageable != null) {
-            typedQuery.setFirstResult((int) pageable.getOffset());
-            typedQuery.setMaxResults(pageable.getPageSize());
-        }
-
-        return typedQuery.getResultList();
+        return entityManager.createQuery(cq).getSingleResult();
     }
 
-    private Long total(KeystoreFilter filter) {
-        CriteriaBuilder builder = manager.getCriteriaBuilder();
-        CriteriaQuery<Long> criteria = builder.createQuery(Long.class);
-        Root<KeystoreEntity> root = criteria.from(KeystoreEntity.class);
-
-        List<Predicate> predicates = criarRestricoes(filter, builder, root);
-        criteria.where(predicates.toArray(new Predicate[0]));
-        criteria.select(builder.count(root));
-
-        return manager.createQuery(criteria).getSingleResult();
-    }
-
-    private List<Predicate> criarRestricoes(
-            KeystoreFilter filter,
-            CriteriaBuilder builder,
-            Root<KeystoreEntity> root
-    ) {
+    private List<Predicate> createPredicates(KeystoreFilter filter, CriteriaBuilder cb, Root<KeystoreEntity> root) {
         List<Predicate> predicates = new ArrayList<>();
 
+        // empresaId (obrigatório)
         if (filter.getEmpresaId() != null) {
-            predicates.add(
-                    builder.equal(root.get("empresaId"), filter.getEmpresaId())
-            );
+            predicates.add(cb.equal(root.get("empresaId"), filter.getEmpresaId()));
+        }
+
+        // alias (opcional)
+        if (filter.getAlias() != null && !filter.getAlias().isBlank()) {
+            predicates.add(cb.like(cb.lower(root.get("alias")),
+                    "%" + filter.getAlias().toLowerCase() + "%"));
+        }
+
+        // expired (opcional) — se for booleano na tabela, ajuste
+        if (filter.getExpired() != null && !filter.getExpired().isBlank()) {
+            predicates.add(cb.equal(root.get("expired"), filter.getExpired()));
         }
 
         return predicates;

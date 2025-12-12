@@ -10,8 +10,5 @@ import java.util.List;
 public class KeystoreFilter {
     private String empresaId;
     private String alias;
-    private String type;
     private String expired;
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime validFrom;
 }
