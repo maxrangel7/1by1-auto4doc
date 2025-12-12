@@ -160,8 +160,10 @@ public class KeystoreService {
                         info.put("alias", alias + " (level " + i + ")");
                         info.put("subject", x509Cert.getSubjectDN().getName());
                         info.put("issuer", x509Cert.getIssuerDN().getName());
-                        info.put("validFrom", x509Cert.getNotBefore().toString());
-                        info.put("validTo", x509Cert.getNotAfter().toString());
+                        LocalDateTime notBefore = LocalDateTime.ofInstant(x509Cert.getNotBefore().toInstant(), ZoneId.systemDefault());
+                        LocalDateTime notAfter = LocalDateTime.ofInstant(x509Cert.getNotAfter().toInstant(), ZoneId.systemDefault());
+                        info.put("validFrom", notBefore.toString());
+                        info.put("validTo", notAfter.toString());
                         info.put("expired", x509Cert.getNotAfter().before(new Date()) ? "SIM" : "NÃO");
                         info.put("serialNumber", x509Cert.getSerialNumber().toString(16));
                         info.put("type", x509Cert.getType().toString());
@@ -175,8 +177,10 @@ public class KeystoreService {
                     info.put("alias", alias);
                     info.put("subject", cert.getSubjectDN().getName());
                     info.put("issuer", cert.getIssuerDN().getName());
-                    info.put("validFrom", cert.getNotBefore().toString());
-                    info.put("validTo", cert.getNotAfter().toString());
+                    LocalDateTime notBefore = LocalDateTime.ofInstant(cert.getNotBefore().toInstant(), ZoneId.systemDefault());
+                    LocalDateTime notAfter = LocalDateTime.ofInstant(cert.getNotAfter().toInstant(), ZoneId.systemDefault());
+                    info.put("validFrom", notBefore.toString());
+                    info.put("validTo", notAfter.toString());
                     info.put("expired", cert.getNotAfter().before(new Date()) ? "SIM" : "NÃO");
                     info.put("serialNumber", cert.getSerialNumber().toString(16));
                     info.put("type", cert.getType().toString());
@@ -190,8 +194,10 @@ public class KeystoreService {
                 info.put("alias", alias);
                 info.put("subject", cert.getSubjectDN().getName());
                 info.put("issuer", cert.getIssuerDN().getName());
-                info.put("validFrom", cert.getNotBefore().toString());
-                info.put("validTo", cert.getNotAfter().toString());
+                LocalDateTime notBefore = LocalDateTime.ofInstant(cert.getNotBefore().toInstant(), ZoneId.systemDefault());
+                LocalDateTime notAfter = LocalDateTime.ofInstant(cert.getNotAfter().toInstant(), ZoneId.systemDefault());
+                info.put("validFrom", notBefore.toString());
+                info.put("validTo", notAfter.toString());
                 info.put("expired", cert.getNotAfter().before(new Date()) ? "SIM" : "NÃO");
                 info.put("serialNumber", cert.getSerialNumber().toString(16));
                 info.put("type", cert.getType().toString());
@@ -204,40 +210,35 @@ public class KeystoreService {
     }
 
     private boolean matchesFilter(Map<String, String> cert, KeystoreFilter filter) {
+        if (filter == null) return true;
 
-        // ALIAS
-        if (filter.getAlias() != null &&
-                !cert.get("alias").equalsIgnoreCase(filter.getAlias())) {
-            return false;
-        }
-
-        // EXPIRADO: "true" ou "false"
-        if (filter.getExpired() != null &&
-                !cert.get("expired").equals(filter.getExpired())) {
-            return false;
-        }
-
-        if (filter.getType() != null &&
-                !cert.get("dataEmissao").equals(filter.getType())) {
-            return false;
-        }
-
-        // DATA VALIDADE
-        LocalDateTime certValidFrom = null;
-        if (cert.get("validFrom") != null) {
-            certValidFrom = LocalDateTime.parse(cert.get("validFrom").toString());
-        }
-
-        if (filter.getValidFrom() != null && certValidFrom != null) {
-            if (!certValidFrom.toLocalDate().equals(filter.getValidFrom().toLocalDate())) {
+        // ALIAS: contains, case-insensitive
+        if (filter.getAlias() != null && !filter.getAlias().isBlank()) {
+            String certAlias = cert.getOrDefault("alias", "");
+            if (!certAlias.toLowerCase().contains(filter.getAlias().toLowerCase())) {
                 return false;
             }
+        }
+
+        // EXPIRADO: aceitar "true"/"false" ou "sim"/"nao"
+        if (filter.getExpired() != null && !filter.getExpired().isBlank()) {
+            String certExpired = cert.getOrDefault("expired", "");
+            boolean certIsExpired = certExpired.equalsIgnoreCase("SIM") || certExpired.equalsIgnoreCase("TRUE");
+            String f = filter.getExpired().trim().toLowerCase();
+            boolean filterExpired;
+            if (f.equals("sim") || f.equals("true")) filterExpired = true;
+            else if (f.equals("nao") || f.equals("não") || f.equals("false")) filterExpired = false;
+            else {
+                // se filtro inválido, não filtra por expired
+                filterExpired = certIsExpired;
+            }
+            if (certIsExpired != filterExpired) return false;
         }
 
         return true;
     }
 
-    public Page<Map<String, String>> extractCertificatesFromS3(String empresaId, Pageable pageable) throws Exception {
+    public Page<Map<String, String>> extractCertificatesFromS3(String empresaId, Pageable pageable, KeystoreFilter filter) throws Exception {
         // 1. Buscar a entidade no banco
         KeystoreEntity entity = keystoreRepository.findByEmpresaId(empresaId)
                 .stream()
@@ -255,15 +256,36 @@ public class KeystoreService {
             jksContent = IOUtils.toByteArray(s3is);
         }
 
+        // 3. Extrai todos os certificados
         List<Map<String, String>> allCerts = extractCertificates(jksContent, decryptedPassword);
 
-        // 4. Aplicar a paginação manualmente
-        int start = (int) pageable.getOffset();
-        int end = Math.min((start + pageable.getPageSize()), allCerts.size());
-        List<Map<String, String>> pageContent = allCerts.subList(start, end);
+        // 4. Aplica filtro (se existir)
+        List<Map<String, String>> filtered = allCerts;
+        if (filter != null) {
+            filtered = allCerts.stream()
+                    .filter(cert -> matchesFilter(cert, filter))
+                    .collect(Collectors.toList());
+        }
 
-        // 5. Retornar a Page
-        return new PageImpl<>(pageContent, pageable, allCerts.size());
+        // 5. Paginação manual (safe)
+        int total = filtered.size();
+        int start = (int) pageable.getOffset();
+        int pageSize = pageable.getPageSize();
+        if (start >= total) {
+            return new PageImpl<>(Collections.emptyList(), pageable, total);
+        }
+        int end = Math.min(start + pageSize, total);
+        List<Map<String, String>> pageContent = filtered.subList(start, end);
+
+        // 6. Retorna Page
+        return new PageImpl<>(pageContent, pageable, total);
+    }
+
+    /**
+     * Mantive assinatura antiga delegando ao novo método (sem filtro).
+     */
+    public Page<Map<String, String>> extractCertificatesFromS3(String empresaId, Pageable pageable) throws Exception {
+        return extractCertificatesFromS3(empresaId, pageable, null);
     }
 
     public Map<String, String> getCertificateByAlias(String empresaId, String aliasFilter) throws Exception {
