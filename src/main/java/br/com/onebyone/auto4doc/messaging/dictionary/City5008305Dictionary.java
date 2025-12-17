@@ -3,7 +3,7 @@ package br.com.onebyone.auto4doc.messaging.dictionary;
 public class City5008305Dictionary {
     public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servicos eletronica nfs-e";
     public static final String NUMERO_NOTA = "numero da nfs-e";
-    public static final String CODIGO_VERIFICACAO = "codigo de verificacao de autenticidade";
+    public static final String CODIGO_VERIFICACAO = "codigo de verificacao";
     public static final String DATA_HORA_EMISSAO = "data e hora de emissao da nfs-e";
     public static final String NUMERO_RPS = "numero do rps";
     public static final String SERIE_RPS = "serie do rps";
@@ -16,7 +16,7 @@ public class City5008305Dictionary {
     public static final String CPF_CNPJ_TOMADOR = "cpf/cnpj/documento";
     public static final String DESCRICAO_SERVICOS = "discriminacao dos servicos";
     public static final String DESCRICAO_SERVICOS_LIMITE = "imposto sobre servicos de qualquer natureza";
-    public static final String CODIGO_SERVICO_LC_116 = "lc 116/2003:";
+    public static final String CODIGO_SERVICO_LC_116 = "lc";
     public static final String ALIQUOTA_ISS = "aliquota";
     public static final String CODIGO_SERVICO = "atividade municipio";
     public static final String VALOR_SERVICO_NOTA = "valor total dos servicos";

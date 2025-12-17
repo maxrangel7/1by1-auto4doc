@@ -158,6 +158,7 @@ public enum AvailableCities {
     SAO_CARLOS("São Carlos", "3548906", "SP", new City3548906Handler()),
     SAO_GONCALO("São Gonçalo", "3304904", "RJ", new City3304904Handler()),
     SAO_JOSE("São José", "4216602", "SC", new City4216602Handler()),
+    SAO_JOSE_DE_RIBAMAR("São José de Ribamar", "2111201", "MA", new City2111201Handler()),
     SAO_JOSE_DO_RIO_PRETO("São José do Rio Preto", "3549805", "SP", new City3549805Handler()),
     SAO_JOSE_DOS_CAMPOS("São José dos Campos", "3549904", "SP", new City3549904Handler()),
     SAO_JOSE_DOS_PINHAIS("São José dos Pinhais", "4125506", "PR", new City4125506Handler()),
