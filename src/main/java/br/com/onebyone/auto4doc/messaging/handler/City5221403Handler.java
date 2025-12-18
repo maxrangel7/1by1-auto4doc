@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3151800Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3159605Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City5008305Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City5221403Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -131,7 +132,7 @@ public class City5221403Handler implements CityHandler{
             if ((TextSimilarityComparator.findSimilarity(City5221403Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City5221403Dictionary.DISCRIMINACAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(TextSimilarityComparator.findSimilarity(City5221403Dictionary.SERVICO_LC116, normalizeString(content.get(line))) > THRESHOLD_COMPARISON)) {
+                while (!(normalizeString(content.get(line)).endsWith(City5221403Dictionary.SERVICO_LC116))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
@@ -148,7 +149,7 @@ public class City5221403Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City5221403Dictionary.SERVICO_LC116, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5221403Dictionary.SERVICO_LC116)) {
+            if (normalizedContent.endsWith(City5221403Dictionary.SERVICO_LC116) && labelVisited.add(City5221403Dictionary.SERVICO_LC116)) {
                 String codigoServico = getCodigoServico(content.get(i + 1));
                 if (codigoServico != null){
                     nfse.setServico(codigoServico);
