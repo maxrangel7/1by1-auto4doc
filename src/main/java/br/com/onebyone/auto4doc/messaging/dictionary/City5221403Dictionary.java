@@ -12,7 +12,7 @@ public class City5221403Dictionary {
     public static final String RAZAO_SOCIAL_TOMADOR = "nome/razao social:";
     public static final String CPF_CNPJ_TOMADOR = "cnpj/cpf:";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao dos servicos";
-    public static final String SERVICO_LC116 = "servico / item-servico";
+    public static final String SERVICO_LC116 = "item-servico";
     public static final String SERVICO = "cnae / atividade municipio";
     public static final String PIS = "pis";
     public static final String COFINS = "cofins";
