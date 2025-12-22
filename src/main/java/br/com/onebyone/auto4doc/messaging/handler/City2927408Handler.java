@@ -30,6 +30,7 @@ public class City2927408Handler implements CityHandler{
         Set<String> labelVisited = new HashSet<>();
 
         boolean isInvoice = false;
+        nfse.setIssRetido("S");
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -207,6 +208,11 @@ public class City2927408Handler implements CityHandler{
                     nfse.setServicoLC116(codigoServico);
                 }
                 indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (normalizedContent.contains(City2927408Dictionary.ISS_RETIDO)) {
+                nfse.setIssRetido("N");
             }
         }
 
