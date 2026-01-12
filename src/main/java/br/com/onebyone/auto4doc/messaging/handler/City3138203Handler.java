@@ -65,9 +65,7 @@ public class City3138203Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3138203Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3138203Dictionary.CODIGO_VERIFICACAO)) {
-                indexVisited.add(i);
-                String[] codigoVerificacao = content.get(i + 1).split(" ");
-                nfse.setCodigoVerificacao(codigoVerificacao[0]);
+                nfse.setCodigoVerificacao(content.get(i + 1));
                 indexVisited.add(i + 1);
                 continue;
             }
