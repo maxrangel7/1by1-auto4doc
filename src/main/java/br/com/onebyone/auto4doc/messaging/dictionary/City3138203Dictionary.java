@@ -4,7 +4,7 @@ public class City3138203Dictionary {
     public static final String NOTA_FISCAL_SERVICOS = "nota fiscal eletronica de servicos";
     public static final String NUMERO_NOTA = "numero / serie";
     public static final String DATA_HORA_EMISSAO = "emissao";
-    public static final String CODIGO_VERIFICACAO = "codigo verificacao";
+    public static final String CODIGO_VERIFICACAO = "cod. de acesso";
     public static final String RPS = "rps";
     public static final String PRESTADOR_SERVICOS = "prestador servicos";
     public static final String TOMADOR_SERVICOS = "tomador servicos";
