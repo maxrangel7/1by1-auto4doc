@@ -15,7 +15,7 @@ public enum AvailableCities {
     ARACAJU("Aracaju", "2800308", "SE", new City2800308Handler()),
     ARACATUBA("Araçatuba", "3502804", "SP", new City3502804Handler()),
     ARAGUAINA("Araguaína", "1702109", "TO", new City1702109Handler()),
-    ARAQUARI("Araquari", "1702109", "SC", new City4201307Handler()),
+    ARAQUARI("Araquari", "4201307", "SC", new City4201307Handler()),
     ARIQUEMES("Ariquemes", "1100023", "RO", new City1100023Handler()),
     ARROIO_DO_MEIO("Arroio do Meio", "4301008", "RS", new City4301008Handler()),
     ARUJA("Arujá", "3503901", "SP", new City3503901Handler()),
