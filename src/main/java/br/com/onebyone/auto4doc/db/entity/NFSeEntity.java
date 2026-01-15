@@ -123,6 +123,14 @@ public class NFSeEntity implements Serializable, SourceModel {
     @SheetColumnName(name = "Valor INSS")
     private double valorInss;
 
+    @Column(name = "vlr_cbs")
+    @SheetColumnName(name = "Valor CBS")
+    private double valorCbs;
+
+    @Column(name = "vlr_ibs")
+    @SheetColumnName(name = "Valor IBS")
+    private double valorIbs;
+
     @Column(name = "rps_serie")
     @SheetColumnName(name = "RPS Série")
     private String rpsSerie;
