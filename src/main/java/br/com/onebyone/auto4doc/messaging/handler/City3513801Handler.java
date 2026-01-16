@@ -76,7 +76,7 @@ public class City3513801Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3513801Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3513801Dictionary.CODIGO_VERIFICACAO)) {
                 indexVisited.add(i);
-                int index = i + 3;
+                int index = i + 5;
                 while (index < content.size()) {
                     if (content.get(index).matches("\\S*")) {
                         nfse.setCodigoVerificacao(content.get(index));
