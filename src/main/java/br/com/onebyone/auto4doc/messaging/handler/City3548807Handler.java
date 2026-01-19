@@ -40,12 +40,10 @@ public class City3548807Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
+                nfse.setNumeroNota(content.get(i + 1));
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.DATA_HORA_EMISSAO)) {
-                // Get invoice number
-                nfse.setNumeroNota(content.get(i - 1));
-
                 try {
                     nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
                     indexVisited.add(i + 1);
@@ -59,6 +57,9 @@ public class City3548807Handler implements CityHandler {
                 int index = i + 1;
                 if (content.get(index).equals("Competência")) {
                     index = index + 2;
+                }
+                if (content.get(index + 2).equals("Competência")) {
+                    index = index + 4;
                 }
                 nfse.setCodigoVerificacao(content.get(index));
                 indexVisited.add(index);
