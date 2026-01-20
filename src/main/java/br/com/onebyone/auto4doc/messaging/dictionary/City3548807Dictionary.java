@@ -26,5 +26,7 @@ public class City3548807Dictionary {
     public static final String ALIQUOTA_ISSQN = "(x) aliquota %";
     public static final String VALOR_ISS = "(=) valor do issqn";
     public static final String ISS_RETIDO = "(-) issqn retido";
+    public static final String IBS = "(-) ibs";
+    public static final String CBS = "(-) cbs";
     public static final String CANCELADA = "";
 }

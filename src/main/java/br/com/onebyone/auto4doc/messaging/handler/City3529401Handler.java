@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3529401Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City3548807Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -76,6 +77,7 @@ public class City3529401Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.NUMERO_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3529401Dictionary.NUMERO_RPS)) {
+                if (content.get(i + 1).contains("Local")) continue;
                 nfse.setRpsNumero(content.get(i + 1));
                 indexVisited.add(i + 1);
                 continue;
@@ -237,6 +239,18 @@ public class City3529401Handler implements CityHandler{
                     nfse.setValorNota(convertValueToDouble(content.get(i + 2)));
                     indexVisited.add(i + 2);
                 }
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3529401Dictionary.IBS)) {
+                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3529401Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3529401Dictionary.CBS)) {
+                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
                 continue;
             }
 

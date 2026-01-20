@@ -24,6 +24,8 @@ public class City3548500Dictionary {
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes previstas em lei";
     public static final String ALIQUOTA_ISS = "aliquota";
     public static final String ISS_RETIDO = "issqn a reter";
+    public static final String VALOR_IBS = "ibs";
+    public static final String VALOR_CBS = "cbs";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido";
     public static final String VALOR_ISS = "issqn";
 }
