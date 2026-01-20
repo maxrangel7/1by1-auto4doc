@@ -224,6 +224,14 @@ public class DANFSeHandler implements CityHandler {
                 indexVisited.add(i + 4);
                 continue;
             }
+            if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.RETENCAO_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.RETENCAO_ISS)) {
+                if (content.get(i + 4).equals("Não Retido")) {
+                    nfse.setIssRetido("N");
+                } else if (content.get(i + 4).equals("Retido")) {
+                    nfse.setIssRetido("S");
+                }
+                continue;
+            }
 
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 4)));

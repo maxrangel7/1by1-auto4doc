@@ -25,7 +25,9 @@ public class City3513801Dictionary {
     public static final String VALOR_TOTAL_DEDUCOES = "(-) deducoes permitidas lei";
     public static final String BASE_CALCULO = "base calculo";
     public static final String ALIQUOTA_ISSQN = "(x) aliquota %";
+    public static final String IBS = "(-) ibs";
     public static final String VALOR_ISS = "(=) valor iss:";
+    public static final String CBS = "(-) cbs";
     public static final String ISS_RETIDO = "(-) iss retido";
     public static final String OUTRAS_INFORMACOES = "observacoes";
     public static final String CANCELADA = "foi cancelada em";

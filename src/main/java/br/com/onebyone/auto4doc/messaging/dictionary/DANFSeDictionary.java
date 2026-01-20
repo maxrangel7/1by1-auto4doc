@@ -28,6 +28,7 @@ public class DANFSeDictionary {
     public static final String VALOR_TOTAL_DEDUCOES = "total deducoes/reducoes";
     public static final String BASE_CALCULO = "bc issqn";
     public static final String ALIQUOTA_ISSQN = "aliquota aplicada";
+    public static final String RETENCAO_ISS = "retencao do issqn";
     public static final String VALOR_ISS = "issqn apurado";
     public static final String OUTRAS_INFORMACOES = "informacoes complementares";
     public static final String CANCELADA = "foi cancelada em";

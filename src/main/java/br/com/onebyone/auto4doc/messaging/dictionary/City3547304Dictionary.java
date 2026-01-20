@@ -22,6 +22,8 @@ public class City3547304Dictionary {
     public static final String BASE_CALCULO = "base calculo";
     public static final String ALIQUOTA_ISSQN = "aliquota";
     public static final String VALOR_ISS = "valor do iss:";
+    public static final String VALOR_IBS = "ibs estadual";
+    public static final String VALOR_CBS = "cbs";
     public static final String RECOLHIMENTO = "recolhimento";
     public static final String OUTRAS_INFORMACOES = "observacoes";
     public static final String CANCELADA = "foi cancelada em";

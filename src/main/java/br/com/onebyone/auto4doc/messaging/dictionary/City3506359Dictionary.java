@@ -20,6 +20,8 @@ public class City3506359Dictionary {
     public static final String VALOR_TOTAL_DEDUCOES = "(-) deducoes permitidas em lei";
     public static final String ALIQUOTA_ISS = "(x) aliquota %";
     public static final String ISS_RETIDO = "iss a reter:";
+    public static final String VALOR_IBS = "(-) ibs";
+    public static final String VALOR_CBS = "(-) cbs";
     public static final String VALOR_LIQUIDO_NOTA = "(=) valor liquido";
     public static final String VALOR_ISS = "(=) valor do iss:";
 }
