@@ -48,8 +48,6 @@ public class NFSeEntityToNFSeFlatDTO implements ModelTransformer<NFSeEntity, NFS
                 .valorCsll(source.getValorCsll())
                 .valorIrrf(source.getValorIrrf())
                 .valorInss(source.getValorInss())
-                .valorCbs(source.getValorCbs())
-                .valorIbs(source.getValorIbs())
                 .rpsSerie(source.getRpsSerie())
                 .rpsNumero(source.getRpsNumero())
                 .codigoVerificacao(source.getCodigoVerificacao())
