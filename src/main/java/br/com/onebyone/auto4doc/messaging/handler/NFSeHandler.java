@@ -91,6 +91,14 @@ public class NFSeHandler {
 
         for (Map.Entry<Integer, String> set : potentialContent.entrySet()) {
             if (set.getValue().startsWith("danfse v")) {
+                MunicipioEntity municipio = staticMunicipioService.get("6100001");
+
+                if (municipio == null) {
+                    throw new TextractHandlerException("Município DANFSe nacional não configurado");
+                }
+
+                nfse.setMunicipio(municipio);
+
                 return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
             }
         }
