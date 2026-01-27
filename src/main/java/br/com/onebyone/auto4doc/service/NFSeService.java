@@ -464,10 +464,6 @@ public class NFSeService {
                 nfSeEntity.setValorInss(Double.parseDouble(nfseToUpdate.getValorInss()));
             if (nfseToUpdate.getValorCsll() != null)
                 nfSeEntity.setValorCsll(Double.parseDouble(nfseToUpdate.getValorCsll()));
-            if (nfseToUpdate.getValorIbs() != null)
-                nfSeEntity.setValorIbs(Double.parseDouble(nfseToUpdate.getValorIbs()));
-            if (nfseToUpdate.getValorCbs() != null)
-                nfSeEntity.setValorCbs(Double.parseDouble(nfseToUpdate.getValorCbs()));
             if (nfseToUpdate.getValorDeducao() != null)
                 nfSeEntity.setValorDeducao(Double.parseDouble(nfseToUpdate.getValorDeducao()));
             if (nfseToUpdate.getAliqIss() != null)
