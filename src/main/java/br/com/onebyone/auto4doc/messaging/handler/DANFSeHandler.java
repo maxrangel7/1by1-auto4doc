@@ -30,20 +30,8 @@ import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalize
 @Slf4j
 public class DANFSeHandler implements CityHandler {
 
-    @Autowired
-    private MunicipioService municipioService;
-
-    private static MunicipioService staticMunicipioService;
-
-    @PostConstruct
-    public void init() {
-        staticMunicipioService = municipioService;
-    }
-
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
-        MunicipioEntity municipio = staticMunicipioService.get("6100001");
-        String textractQuery = municipio.getTextractQuery();
 
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Set<Integer> indexVisited = new HashSet<>();
