@@ -309,10 +309,10 @@ public class TextractHandler {
             uploadEntity.setObservacao(null);
             uploadEntity.setIndExcluir("N");
 
-           prestador = null;
-           estabelecimento = null;
+            prestador = null;
+            estabelecimento = null;
 
-           nfse.setProtocoloRecepcao(null);
+            nfse.setProtocoloRecepcao(null);
         }
 
         log.info("Atualizando status de upload: {}", uploadEntity);
@@ -334,27 +334,15 @@ public class TextractHandler {
     }
 
     private void executeAdditionalQuery(NFSeEntity nfse) {
-        String codigoMunicipio;
+        MunicipioEntity municipio = municipioService.get(nfse.getMunicipio().getCodigo());
 
-        // Se já veio município normal, usa ele
-        if (nfse.getMunicipio() != null) {
-            codigoMunicipio = nfse.getMunicipio().getCodigo();
-        } else {
-            codigoMunicipio = "6100001";
-        }
-
-        MunicipioEntity municipio = municipioService.get(codigoMunicipio);
-
-        if (municipio == null) {
-            return;
-        }
-
-        if (municipio.getTextractQuery() != null && !municipio.getTextractQuery().isEmpty()) {
-            // Bloqueia integração até rodar query adicional
+        if (municipio.getTextractQuery() != null) {
+            // Do not allow integration of the invoice
             nfse.setIndBaixado("S");
             nfse.setIndIntegrado("S");
             nfSeService.saveNFSe(nfse);
 
+            // Send to Textract queue
             Map<String,Object> headers = new HashMap<>();
             headers.put("nfse_id", nfse.getId().toString());
             headers.put("upload_id", nfse.getUpload().getId().toString());

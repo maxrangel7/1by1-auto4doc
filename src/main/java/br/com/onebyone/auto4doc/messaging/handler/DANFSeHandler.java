@@ -30,6 +30,15 @@ import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalize
 @Slf4j
 public class DANFSeHandler implements CityHandler {
 
+    private static final String DANFSE_TEXTRACT_QUERY =
+            "{ \"Queries\": [" +
+                    " { \"Text\": \"INSS\", \"Alias\": \"inss\" }," +
+                    " { \"Text\": \"IR\", \"Alias\": \"irrf\" }," +
+                    " { \"Text\": \"CSLL\", \"Alias\": \"csll\" }," +
+                    " { \"Text\": \"COFINS\", \"Alias\": \"cofins\" }," +
+                    " { \"Text\": \"PIS\", \"Alias\": \"pis\" }" +
+                    "] }";
+
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
 
@@ -141,7 +150,7 @@ public class DANFSeHandler implements CityHandler {
                                             availableCities.getCityCode(),
                                             availableCities.getName(),
                                             availableCities.getUf(),
-                                            null));
+                                            DANFSE_TEXTRACT_QUERY));
                         }
                         indexVisited.add(line + 3);
                     }
