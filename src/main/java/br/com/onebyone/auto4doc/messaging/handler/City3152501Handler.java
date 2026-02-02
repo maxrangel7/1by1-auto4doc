@@ -151,17 +151,14 @@ public class City3152501Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3152501Dictionary.ALIQUOTA_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3152501Dictionary.ALIQUOTA_ISS)) {
-                double aliquota = convertValueToDouble(content.get(i + 8));
-                String convert = String.valueOf(aliquota)
-                        .replace(".", "")
-                        .replace(",", "");
-                if (convert.length() > 1) {
-                    nfse.setAliqIss(convertValueToDouble(content.get(i + 8), 4));
-                    indexVisited.add(i + 8);
-                    continue;
+                int numberOfLines = i + 15;
+                for (int line = i; line <= numberOfLines; line++) {
+                    if (content.get(line).matches("\\d+([.,]\\d+)?\\s*%")) {
+                        nfse.setAliqIss(convertValueToDouble(content.get(line), 2));
+                        indexVisited.add(line);
+                        break;
+                    }
                 }
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 8), 0));
-                indexVisited.add(i + 8);
                 continue;
             }
 

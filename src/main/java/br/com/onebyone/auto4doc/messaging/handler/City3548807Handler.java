@@ -236,16 +236,16 @@ public class City3548807Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.IBS)) {
-                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.CBS)) {
-                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-            }
+//            if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.IBS)) {
+//                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
+//                indexVisited.add(i + 1);
+//                continue;
+//            }
+//
+//            if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.CBS)) {
+//                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
+//                indexVisited.add(i + 1);
+//            }
         }
 
         return isInvoice;

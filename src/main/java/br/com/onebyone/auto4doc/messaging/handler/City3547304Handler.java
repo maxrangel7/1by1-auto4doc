@@ -229,23 +229,23 @@ public class City3547304Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City3547304Dictionary.VALOR_IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3547304Dictionary.VALOR_IBS)) {
-                double ibs = convertValueToDouble(content.get(i + 5));
-                if (ibs > 0) {
-                    nfse.setValorIbs(ibs);
-                    indexVisited.add(i + 5);
-                } else {
-                    nfse.setValorIbs(convertValueToDouble(content.get(i + 6)));
-                    indexVisited.add(i + 6);
-                }
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City3547304Dictionary.VALOR_CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3547304Dictionary.VALOR_CBS)) {
-                nfse.setValorCbs(convertValueToDouble(content.get(i + 5)));
-                indexVisited.add(i + 5);
-                continue;
-            }
+//            if (TextSimilarityComparator.findSimilarity(City3547304Dictionary.VALOR_IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3547304Dictionary.VALOR_IBS)) {
+//                double ibs = convertValueToDouble(content.get(i + 5));
+//                if (ibs > 0) {
+//                    nfse.setValorIbs(ibs);
+//                    indexVisited.add(i + 5);
+//                } else {
+//                    nfse.setValorIbs(convertValueToDouble(content.get(i + 6)));
+//                    indexVisited.add(i + 6);
+//                }
+//                continue;
+//            }
+//
+//            if (TextSimilarityComparator.findSimilarity(City3547304Dictionary.VALOR_CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3547304Dictionary.VALOR_CBS)) {
+//                nfse.setValorCbs(convertValueToDouble(content.get(i + 5)));
+//                indexVisited.add(i + 5);
+//                continue;
+//            }
 
             if (TextSimilarityComparator.findSimilarity(City3547304Dictionary.ENQUADRAMENTO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3547304Dictionary.ENQUADRAMENTO_SERVICO)) {
                 String codigoServico = getCodigoServico(content.get(i + 1));
