@@ -24,6 +24,7 @@ import static br.com.onebyone.auto4doc.messaging.handler.NFSeHandler.handleInvoi
 @Slf4j
 @Component
 public class TextractHandler {
+    private static final String TEXTRACT_QUERY_NACIONAL = "{\"Queries\": [{\"Text\": \"IRRF\", \"Alias\": \"irrf\"}, {\"Text\": \"CP\", \"Alias\": \"inss\"}, {\"Text\": \"CSLL\", \"Alias\": \"csll\"}, {\"Text\": \"PIS\", \"Alias\": \"pis\"}, {\"Text\": \"COFINS\", \"Alias\": \"cofins\"}]}";
     private final PrestadorService prestadorService;
     private final EstabelecimentoService estabelecimentoService;
     private final NFSeService nfSeService;
@@ -309,10 +310,10 @@ public class TextractHandler {
             uploadEntity.setObservacao(null);
             uploadEntity.setIndExcluir("N");
 
-           prestador = null;
-           estabelecimento = null;
+            prestador = null;
+            estabelecimento = null;
 
-           nfse.setProtocoloRecepcao(null);
+            nfse.setProtocoloRecepcao(null);
         }
 
         log.info("Atualizando status de upload: {}", uploadEntity);
@@ -334,6 +335,23 @@ public class TextractHandler {
     }
 
     private void executeAdditionalQuery(NFSeEntity nfse) {
+        if (nfse.isDanfse()) {
+
+            nfse.setIndBaixado("S");
+            nfse.setIndIntegrado("S");
+            nfSeService.saveNFSe(nfse);
+
+            Map<String,Object> headers = new HashMap<>();
+            headers.put("nfse_id", nfse.getId().toString());
+            headers.put("upload_id", nfse.getUpload().getId().toString());
+
+            textractAdditionalQueryPublisher.publish(
+                    TEXTRACT_QUERY_NACIONAL,
+                    headers
+            );
+            return;
+        }
+
         MunicipioEntity municipio = municipioService.get(nfse.getMunicipio().getCodigo());
 
         if (municipio.getTextractQuery() != null) {
