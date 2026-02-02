@@ -231,11 +231,11 @@ public class City3548708Handler implements CityHandler {
                 indexVisited.add(i + 1);
             }
 
-            //if (TextSimilarityComparator.findSimilarity(City3548708Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548708Dictionary.IBS)) {
-            //    nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
-            //    indexVisited.add(i + 1);
-            //    continue;
-            //}
+//            if (TextSimilarityComparator.findSimilarity(City3548708Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548708Dictionary.IBS)) {
+//                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
+//                indexVisited.add(i + 1);
+//                continue;
+//            }
 
             if (TextSimilarityComparator.findSimilarity(City3548708Dictionary.ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548708Dictionary.ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 2)));
@@ -243,11 +243,11 @@ public class City3548708Handler implements CityHandler {
                 continue;
             }
 
-            //if (TextSimilarityComparator.findSimilarity(City3548708Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548708Dictionary.CBS)) {
-            //    nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
-            //    indexVisited.add(i + 1);
-            //    continue;
-            //}
+//            if (TextSimilarityComparator.findSimilarity(City3548708Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548708Dictionary.CBS)) {
+//                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
+//                indexVisited.add(i + 1);
+//                continue;
+//            }
 
             if (TextSimilarityComparator.findSimilarity(City3548708Dictionary.VALOR_LIQUIDO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548708Dictionary.VALOR_LIQUIDO_NOTA)) {
                 nfse.setValorNota(convertValueToDouble(content.get(i + 2)));
