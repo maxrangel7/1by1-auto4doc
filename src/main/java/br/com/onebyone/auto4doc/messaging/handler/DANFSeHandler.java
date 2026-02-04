@@ -234,7 +234,7 @@ public class DANFSeHandler implements CityHandler {
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.RETENCAO_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.RETENCAO_ISS)) {
                 if (content.get(i + 4).equals("Não Retido")) {
                     nfse.setIssRetido("N");
-                } else if (content.get(i + 4).equals("Retido")) {
+                } else {
                     nfse.setIssRetido("S");
                 }
                 continue;
