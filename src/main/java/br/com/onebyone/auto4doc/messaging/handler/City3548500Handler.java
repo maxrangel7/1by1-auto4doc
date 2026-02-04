@@ -190,30 +190,35 @@ public class City3548500Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548500Dictionary.PIS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548500Dictionary.PIS)) {
+                if (nfse.getServico().equals("11.04") || nfse.getServico().equals("1104")) continue;
                 nfse.setValorPis(convertValueToDouble(content.get(i + 9)));
                 indexVisited.add(i + 9);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548500Dictionary.COFINS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548500Dictionary.COFINS)) {
+                if (nfse.getServico().equals("11.04") || nfse.getServico().equals("1104")) continue;
                 nfse.setValorCofins(convertValueToDouble(content.get(i + 9)));
                 indexVisited.add(i + 9);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548500Dictionary.IRRF, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548500Dictionary.IRRF)) {
+                if (nfse.getServico().equals("11.04") || nfse.getServico().equals("1104")) continue;
                 nfse.setValorIrrf(convertValueToDouble(content.get(i + 9)));
                 indexVisited.add(i + 9);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548500Dictionary.INSS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548500Dictionary.INSS)) {
+                if (nfse.getServico().equals("11.04") || nfse.getServico().equals("1104")) continue;
                 nfse.setValorInss(convertValueToDouble(content.get(i + 9)));
                 indexVisited.add(i + 9);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548500Dictionary.CSLL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548500Dictionary.CSLL)) {
+                if (nfse.getServico().equals("11.04") || nfse.getServico().equals("1104")) continue;
                 nfse.setValorCsll(convertValueToDouble(content.get(i + 9)));
                 indexVisited.add(i + 9);
                 continue;
