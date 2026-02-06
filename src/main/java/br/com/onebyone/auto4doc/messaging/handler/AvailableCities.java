@@ -112,6 +112,7 @@ public enum AvailableCities {
     MONTEIRO_LOBATO("Monteiro Lobato", "3531704", "SP", new City3531704Handler()),
     MOSSORO("Mossoró", "2408003", "RN", new City2408003Handler()),
     NATAL("Natal", "2408102", "RN", new City2408102Handler()),
+    NAVEGANTES("Navegantes", "4211306", "SC", new City4211306Handler()),
     NITEROI("Niteroi", "3303302", "RJ", new City3303302Handler()),
     NOVA_IGUACU("Nova Iguaçu", "3303500", "RJ", new City3303500Handler()),
     NOVA_LIMA("Nova Lima", "3144805", "MG", new City3144805Handler()),
