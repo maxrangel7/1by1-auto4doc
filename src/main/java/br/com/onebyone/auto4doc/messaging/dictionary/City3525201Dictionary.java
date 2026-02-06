@@ -1,21 +1,24 @@
 package br.com.onebyone.auto4doc.messaging.dictionary;
 
 public class City3525201Dictionary {
-    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal servico eletronica";
-    public static final String NUMERO_NOTA = "numero nota";
-    public static final String DATA_HORA_EMISSAO = "data emissao";
-    public static final String CODIGO_VERIFICACAO = "codigo verificacao";
-    public static final String PRESTADOR_SERVICOS = "prestador servicos";
-    public static final String TOMADOR_SERVICOS = "tomador servicos";
-    public static final String CPF_CNPJ = "cpf/cnpj";
+    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servico eletronica";
+    public static final String NUMERO_NOTA = "numero da nfs-e";
+    public static final String SERIE_NOTA = "serie da nfs-e";
+    public static final String CODIGO_VERIFICACAO = "codigo verificador";
+    public static final String CNPJ_PRESTADOR = "cnpj / cpf";
+    public static final String DATA_HORA_EMISSAO = "dt. de emissao";
+    public static final String TOMADOR_SERVICOS = "tomador do servico";
     public static final String RAZAO_SOCIAL = "nome/razao social";
-    public static final String VALOR_TOTAL_NOTA = "valor total da nota";
-    public static final String DISCRIMINACAO_SERVICOS = "discriminacao servicos";
-    public static final String PIS = "pis/pasep (r$)";
-    public static final String COFINS = "cofins (r$)";
-    public static final String SERVICO = "codigo servico";
-    public static final String VALOR_TOTAL_DEDUCOES = "valor total das deducoes (r$)";
-    public static final String ALIQUOTA_ISSQN = "aliquota (%)";
-    public static final String VALOR_ISS = "valor iss (r$)";
-    public static final String ISS_RETIDO = "iss retido";
+    public static final String RAZAO_SOCIAL_2 = "nome razao social";
+    public static final String TOMADOR_SERVICOS_LIMITE = "intermediario do servico";
+    public static final String DISCRIMINACAO_SERVICOS = "descricao dos servicos";
+    public static final String ALIQUOTA_ISSQN = "aliq. issqn";
+    public static final String SERVICO = "codigo do servico";
+    public static final String COFINS = "cofins";
+    public static final String PIS = "pis/pasep";
+    public static final String ISS_RETIDO = "valor do issqn retido";
+    public static final String VALOR_ISS = "valor total do issqn";
+    public static final String VALOR_TOTAL_DEDUCOES = "valor deducao";
+    public static final String VALOR_TOTAL_NOTA = "valor total da nfs-e";
+    public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nfs-e";
 }
