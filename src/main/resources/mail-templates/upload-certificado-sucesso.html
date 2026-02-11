@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+</head>
+<body>
+<p>Olá,</p>
+<p>
+    O upload do certificado <strong th:text="${nomeArquivo}">certificado.jks</strong>
+    foi realizado com sucesso.
+</p>
+<p>
+    Este e-mail foi cadastrado para receber avisos de vencimento do certificado
+    com antecedência de <strong th:text="${diasAviso}">15</strong> dias.
+</p>
+<p>Atenciosamente,<br/>Equipe Rec4doc</p>
+</body>
+</html>

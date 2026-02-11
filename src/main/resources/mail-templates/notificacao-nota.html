@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+</head>
+<body>
+<p th:text="${nome + ','}"></p>
+<p>O status da nota abaixo foi alterado:</p>
+<p th:text="${'Nota: ' + nota}"></p>
+<p th:text="${'Emissão: ' + emissao}"></p>
+<p th:text="${'Tomador: ' + tomador + ' / CNPJ: ' + tomador_cnpj}"></p>
+<p th:text="${'Status: ' + status}"></p>
+<p th:text="${'Observação: ' + observacao}"></p>
+<p><br></p>
+<p>Dúvidas entrar em contato com o tomador do serviço.</p>
+<p><br></p>
+<p>Equipe Rec4DOC</p>
+</body>
+</html>

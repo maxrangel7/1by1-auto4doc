@@ -1,0 +1,27 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Template para criar o bucket para o projeto Auto4Doc
+
+Parameters:
+  ReadCapacityUnits:
+    Description : Provisioned read throughput
+    Type : Number
+    Default : 5
+    MinValue: 5
+    MaxValue: 10000
+    ConstraintDescription : Must be between 5 and 10000
+
+  WriteCapacityUnits:
+    Description : Provisioned write throughput
+    Type : Number
+    Default : 5
+    MinValue: 5
+    MaxValue: 10000
+    ConstraintDescription : Must be between 5 and 10000
+
+Resources:
+    #S3 Bucket to store the pdf files
+  FILES-BUCKET:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 1by1-auto4doc-files-bucket-9a7cc545

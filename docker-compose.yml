@@ -1,0 +1,59 @@
+---
+version: '2.1'
+
+services:
+  localstack:
+    # versao da imagem localstack homologada 0.12.14
+    image: localstack/localstack:latest
+    network_mode: bridge
+    ports:
+      - "4566:4566"
+      - "4571:4571"
+      - "5005:5005"
+    environment:
+      - SERVICES=${SERVICES-cloudformation,s3,lambda}
+    networks:
+      - auto4doc
+
+  localstack_setup:
+    image: amazon/aws-cli
+    volumes:
+      - type: bind
+        source: ./auto4doc_localstack_20220505.yml
+        target: /auto4doc_localstack_20220505.yml
+    environment:
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=access_key
+      - AWS_SECRET_ACCESS_KEY=access_key!
+    entrypoint: /bin/sh -c
+    command: >
+      "
+        sleep 30
+        aws --endpoint-url=http://localstack:4566 cloudformation deploy --template /aws_auto4doc_stack_20220505.yml --stack-name auto4doc
+        aws --endpoint-url http://localstack:4566 sqs create-queue --queue-name auto4doc_textract_result
+        tail -f /dev/null
+        
+      "
+    networks:
+      - auto4doc
+    depends_on:
+      - localstack
+
+  mysql:
+    image: mysql:8
+    command: --lower_case_table_names=1
+    ports:
+      - 3306:3306
+    volumes:
+      - mysql_data:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=auto4doc
+    networks:
+      - auto4doc
+volumes:
+  mysql_data:
+  localstack_data:
+
+networks:
+  auto4doc:

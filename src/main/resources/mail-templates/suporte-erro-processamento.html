@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+</head>
+<body>
+<p>Abaixo dados para análise do documento:</p>
+<p th:text="${'ID upload: ' + upload_id}"></p>
+<p th:text="${'Arquivo: ' + upload_file}"></p>
+<p th:text="${'Município: ' + municipio}"></p>
+<p th:text="${'Estado: ' + uf}"></p>
+<p th:text="${'Código IBGE: ' + codigo_ibge}"></p>
+<p th:text="${'Erro/Críticas: ' + erro}"></p>
+<p><br></p>
+<p><br></p>
+<p>Equipe Rec4DOC</p>
+</body>
+</html>
