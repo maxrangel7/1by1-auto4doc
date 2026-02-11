@@ -10,6 +10,7 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -28,10 +29,10 @@ public class MunicipioEntity implements Serializable {
     @Column(name = "nome")
     private String nome;
 
-    @Column(name = "uf")
+    @Transient
     private String uf;
 
-    @Column(name = "textract_query")
+    @Transient
     @JsonIgnore
     private String textractQuery;
 
