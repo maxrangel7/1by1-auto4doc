@@ -200,8 +200,8 @@ public class NFSeEntity implements Serializable, SourceModel {
     @Column(name = "ind_possui_cce")
     private String indPossuiCce;
 
-//    @Transient
-//    private boolean danfse;
+    @Transient
+    private boolean danfse;
 
     @Override
     public boolean equals(Object o) {
