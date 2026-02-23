@@ -43,8 +43,8 @@ public class City1501402Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City1501402Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1501402Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 1));
-                indexVisited.add(i + 1);
+                nfse.setCodigoVerificacao(content.get(i + 2));
+                indexVisited.add(i + 2);
                 continue;
             }
 
@@ -73,7 +73,10 @@ public class City1501402Handler implements CityHandler {
                     nfse.setCancelada("N");
                     indexVisited.add(i + 7);
                 } else {
-                    if (content.get(i + 4).contains("/")) {
+                    if (content.get(i + 3).contains("/")) {
+                        nfse.setNumeroNota(content.get(i + 3).split("/")[0].trim());
+                        nfse.setSerie(content.get(i + 3).split("/")[1].trim());
+                    } else if (content.get(i + 4).contains("/")) {
                         nfse.setNumeroNota(content.get(i + 4).split("/")[0].trim());
                         nfse.setSerie(content.get(i + 4).split("/")[1].trim());
                     } else if (content.get(i + 5).contains("/")) {
