@@ -20,4 +20,6 @@ public class City3509007Dictionary {
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String CANCELADA = "indefinido";
     public static final String PEDIDO = "pedido:";
+    public static final String IBS = "aliq. ibs";
+    public static final String CBS = "aliq. cbs";
 }
