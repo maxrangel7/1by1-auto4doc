@@ -19,6 +19,8 @@ public class City3525201Dictionary {
     public static final String ISS_RETIDO = "valor do issqn retido";
     public static final String VALOR_ISS = "valor total do issqn";
     public static final String VALOR_TOTAL_DEDUCOES = "valor deducao";
+    public static final String VALOR_IBS = "valor do ibs";
+    public static final String VALOR_CBS = "valor do cbs";
     public static final String VALOR_TOTAL_NOTA = "valor total da nfs-e";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nfs-e";
 }
