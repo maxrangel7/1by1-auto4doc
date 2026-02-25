@@ -89,6 +89,7 @@ public enum AvailableCities {
     ITUPEVA("Itupeva", "3524006", "SP", new City3524006Handler()),
     JABOATAO_DOS_GUARARAPES("Jaboatão dos Guararapes", "2607901", "PE", new City2607901Handler()),
     JACAREI("Jacareí", "3524402", "SP", new City3524402Handler()),
+    JAGUARIUNA("Jaguariúna", "3524709", "SP", null),
     JAMBEIRO("Jambeiro", "3524907", "SP", new City3524907Handler()),
     JANDIRA("Jandira", "3525003", "SP", new City3525003Handler()),
     JARAGUA_DO_SUL("Jaraguá do Sul", "4208906", "SC", new City4208906Handler()),

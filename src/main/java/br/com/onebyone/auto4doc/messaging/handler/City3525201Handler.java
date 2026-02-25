@@ -211,6 +211,18 @@ public class City3525201Handler implements CityHandler{
                 continue;
             }
 
+//            if (normalizedContent.startsWith(City3525201Dictionary.VALOR_IBS) && labelVisited.add(City3525201Dictionary.VALOR_IBS)) {
+//                nfse.setValorIbs(convertValueToDouble(content.get(i + 2)));
+//                indexVisited.add(i + 2);
+//                continue;
+//            }
+//
+//            if (normalizedContent.startsWith(City3525201Dictionary.VALOR_CBS) && labelVisited.add(City3525201Dictionary.VALOR_CBS)) {
+//                nfse.setValorCbs(convertValueToDouble(content.get(i + 2)));
+//                indexVisited.add(i + 2);
+//                continue;
+//            }
+
             if (TextSimilarityComparator.findSimilarity(City3525201Dictionary.VALOR_TOTAL_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3525201Dictionary.VALOR_TOTAL_NOTA)) {
                 nfse.setValorServico(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
