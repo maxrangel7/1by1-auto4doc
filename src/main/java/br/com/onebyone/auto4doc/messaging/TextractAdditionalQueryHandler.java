@@ -31,6 +31,7 @@ public class TextractAdditionalQueryHandler {
             nfSeEntity.setValorInss(convertValueToDouble(jsonNode.get("inss").asText()));
             nfSeEntity.setValorPis(convertValueToDouble(jsonNode.get("pis").asText()));
             nfSeEntity.setValorCsll(convertValueToDouble(jsonNode.get("csll").asText()));
+            nfSeEntity.setValorPcc(convertValueToDouble(jsonNode.get("pcc").asText()));
             nfSeEntity.setValorIbs(convertValueToDouble(jsonNode.get("ibs").asText()));
             nfSeEntity.setValorCbs(convertValueToDouble(jsonNode.get("cbs").asText()));
             nfSeEntity.setIndBaixado("N");

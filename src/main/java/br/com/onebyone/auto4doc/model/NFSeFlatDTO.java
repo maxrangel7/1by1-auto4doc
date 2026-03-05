@@ -85,6 +85,9 @@ public class NFSeFlatDTO implements DestinationModel {
     @SheetColumnName(name = "Valor INSS")
     private double valorInss;
 
+    @SheetColumnName(name = "Valor PCC")
+    private double valorPcc;
+
     @SheetColumnName(name = "Valor CBS")
     private double valorCbs;
 
