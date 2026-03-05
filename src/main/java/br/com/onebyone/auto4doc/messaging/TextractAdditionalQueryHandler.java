@@ -26,14 +26,38 @@ public class TextractAdditionalQueryHandler {
             ObjectMapper objectMapper = new ObjectMapper();
             JsonNode jsonNode = objectMapper.readTree(content);
 
-            nfSeEntity.setValorIrrf(convertValueToDouble(jsonNode.get("irrf").asText()));
-            nfSeEntity.setValorCofins(convertValueToDouble(jsonNode.get("cofins").asText()));
-            nfSeEntity.setValorInss(convertValueToDouble(jsonNode.get("inss").asText()));
-            nfSeEntity.setValorPis(convertValueToDouble(jsonNode.get("pis").asText()));
-            nfSeEntity.setValorCsll(convertValueToDouble(jsonNode.get("csll").asText()));
-            nfSeEntity.setValorPcc(convertValueToDouble(jsonNode.get("pcc").asText()));
-            nfSeEntity.setValorIbs(convertValueToDouble(jsonNode.get("ibs").asText()));
-            nfSeEntity.setValorCbs(convertValueToDouble(jsonNode.get("cbs").asText()));
+            if (jsonNode.has("irrf")) {
+                nfSeEntity.setValorIrrf(convertValueToDouble(jsonNode.get("irrf").asText()));
+            }
+
+            if (jsonNode.has("cofins")) {
+                nfSeEntity.setValorCofins(convertValueToDouble(jsonNode.get("cofins").asText()));
+            }
+
+            if (jsonNode.has("inss")) {
+                nfSeEntity.setValorInss(convertValueToDouble(jsonNode.get("inss").asText()));
+            }
+
+            if (jsonNode.has("pis")) {
+                nfSeEntity.setValorPis(convertValueToDouble(jsonNode.get("pis").asText()));
+            }
+
+            if (jsonNode.has("csll")) {
+                nfSeEntity.setValorCsll(convertValueToDouble(jsonNode.get("csll").asText()));
+            }
+
+            if (jsonNode.has("ibs")) {
+                nfSeEntity.setValorIbs(convertValueToDouble(jsonNode.get("ibs").asText()));
+            }
+
+            if (jsonNode.has("cbs")) {
+                nfSeEntity.setValorCbs(convertValueToDouble(jsonNode.get("cbs").asText()));
+            }
+
+            if (jsonNode.has("pcc")) {
+                nfSeEntity.setValorPcc(convertValueToDouble(jsonNode.get("pcc").asText()));
+            }
+
             nfSeEntity.setIndBaixado("N");
             nfSeEntity.setIndIntegrado("N");
 
