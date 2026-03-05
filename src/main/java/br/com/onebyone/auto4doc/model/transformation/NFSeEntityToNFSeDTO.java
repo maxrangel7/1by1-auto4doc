@@ -62,6 +62,7 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
                 .valorCsll(source.getValorCsll())
                 .valorIrrf(source.getValorIrrf())
                 .valorInss(source.getValorInss())
+                .valorPcc(source.getValorPcc())
                 .valorCbs(source.getValorCbs())
                 .valorIbs(source.getValorIbs())
                 .rpsSerie(source.getRpsSerie())

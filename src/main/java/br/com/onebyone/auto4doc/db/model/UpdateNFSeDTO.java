@@ -19,6 +19,7 @@ public class UpdateNFSeDTO {
     private String valorIrrf;
     private String valorInss;
     private String valorCsll;
+    private String valorPcc;
     private String valorCbs;
     private String valorIbs;
     private String valorDeducao;

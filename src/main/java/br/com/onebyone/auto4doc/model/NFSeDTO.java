@@ -113,6 +113,10 @@ public class NFSeDTO implements DestinationModel {
     @JsonProperty("valor_inss")
     private double valorInss;
 
+    @JacksonXmlProperty(localName = "valor_pcc")
+    @JsonProperty("valor_pcc")
+    private double valorPcc;
+
     @JacksonXmlProperty(localName = "valor_cbs")
     @JsonProperty("valor_cbs")
     private double valorCbs;
