@@ -75,18 +75,24 @@ public class City3509502Handler implements CityHandler {
                     nfse.setCancelada("N");
                     indexVisited.add(i + 6);
                 } else {
-                    if (content.get(i + 4).contains("/")) {
-                        nfse.setNumeroNota(content.get(i + 4).split("/")[0].trim());
-                        nfse.setSerie(content.get(i + 4).split("/")[1].trim());
-                    } else if (content.get(i + 5).contains("/")) {
+                    if (content.get(i + 5).contains("/")) {
                         nfse.setNumeroNota(content.get(i + 5).split("/")[0].trim());
                         nfse.setSerie(content.get(i + 5).split("/")[1].trim());
-                    } else if (content.get(i + 5).matches("\\d+")){
+                    } else if (content.get(i + 4).contains("/")) {
+                        nfse.setNumeroNota(content.get(i + 4).split("/")[0].trim());
+                        nfse.setSerie(content.get(i + 4).split("/")[1].trim());
+                    } else if (content.get(i + 3).contains("/")) {
+                        nfse.setNumeroNota(content.get(i + 3).split("/")[0].trim());
+                        nfse.setSerie(content.get(i + 3).split("/")[1].trim());
+                    } else if (content.get(i + 5).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
                         nfse.setNumeroNota(content.get(i + 5).split(" ")[0].trim());
                         nfse.setSerie(content.get(i + 5).split(" ")[1].trim());
-                    } else {
+                    } else if (content.get(i + 4).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
                         nfse.setNumeroNota(content.get(i + 4).split(" ")[0].trim());
                         nfse.setSerie(content.get(i + 4).split(" ")[1].trim());
+                    } else if (content.get(i + 3).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
+                        nfse.setNumeroNota(content.get(i + 3).split(" ")[0].trim());
+                        nfse.setSerie(content.get(i + 3).split(" ")[1].trim());
                     }
                     nfse.setCancelada("N");
                 }
