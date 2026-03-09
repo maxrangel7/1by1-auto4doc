@@ -464,6 +464,12 @@ public class NFSeService {
                 nfSeEntity.setValorInss(Double.parseDouble(nfseToUpdate.getValorInss()));
             if (nfseToUpdate.getValorCsll() != null)
                 nfSeEntity.setValorCsll(Double.parseDouble(nfseToUpdate.getValorCsll()));
+            if (nfseToUpdate.getValorCbs() != null)
+                nfSeEntity.setValorCbs(Double.parseDouble(nfseToUpdate.getValorCbs()));
+            if (nfseToUpdate.getValorIbs() != null)
+                nfSeEntity.setValorIbs(Double.parseDouble(nfseToUpdate.getValorIbs()));
+            if (nfseToUpdate.getValorPcc() != null)
+                nfSeEntity.setValorPcc(Double.parseDouble(nfseToUpdate.getValorPcc()));
             if (nfseToUpdate.getValorDeducao() != null)
                 nfSeEntity.setValorDeducao(Double.parseDouble(nfseToUpdate.getValorDeducao()));
             if (nfseToUpdate.getAliqIss() != null)
@@ -559,13 +565,14 @@ public class NFSeService {
                         NFSeEntity nfSeEntity = nfSeEntityOptional.get();
 
                         // is to change
-                        String modificar = getValueWorksheetCell(row.getCell(30));
+                        String modificar = getValueWorksheetCell(row.getCell(33));
+
                         if (modificar.equals("S")) {
                             boolean changedRecord = false;
                             boolean sendEmail = false;
 
                             // Ordem servico
-                            String ordemServico = getValueWorksheetCell(row.getCell(31));
+                            String ordemServico = getValueWorksheetCell(row.getCell(34));
                             if (ordemServico != null) ordemServico = ordemServico.split("\\.")[0];
                             if (this.notEqual(nfSeEntity.getOrdemServico(), ordemServico)) {
                                 nfSeEntity.setOrdemServico(ordemServico);
@@ -573,7 +580,7 @@ public class NFSeService {
                             }
 
                             // Ordem servico linha
-                            String ordemServicoLinha = getValueWorksheetCell(row.getCell(32));
+                            String ordemServicoLinha = getValueWorksheetCell(row.getCell(35));
                             if (ordemServicoLinha != null) ordemServicoLinha = ordemServicoLinha.split("\\.")[0];
                             if (this.notEqual(nfSeEntity.getOrdemServicoLinha(), ordemServicoLinha)) {
                                 nfSeEntity.setOrdemServicoLinha(ordemServicoLinha);
@@ -581,7 +588,7 @@ public class NFSeService {
                             }
 
                             // Invoice status
-                            UploadStatus status = UploadStatus.forLabel(getValueWorksheetCell(row.getCell(33)));
+                            UploadStatus status = UploadStatus.forLabel(getValueWorksheetCell(row.getCell(36)));
                             if (status != null && !nfSeEntity.getStatus().equals(status)) {
                                 nfSeEntity.setStatus(status);
                                 changedRecord = true;
@@ -589,7 +596,7 @@ public class NFSeService {
 
                             // Message
                             MensagemEntity mensagem = null;
-                            String codigoMensagem = getValueWorksheetCell(row.getCell(34));
+                            String codigoMensagem = getValueWorksheetCell(row.getCell(37));
                             if (codigoMensagem != null) codigoMensagem = codigoMensagem.split("\\.")[0];
                             if (codigoMensagem != null && !codigoMensagem.isEmpty()) {
                                 mensagem = mensagemService.get(codigoMensagem);
@@ -605,14 +612,14 @@ public class NFSeService {
                             }
 
                             // Invoice comment
-                            String observacao = getValueWorksheetCell(row.getCell(36));
+                            String observacao = getValueWorksheetCell(row.getCell(39));
                             if (this.notEqual(nfSeEntity.getObservacao(), observacao)) {
                                 nfSeEntity.setObservacao(observacao);
                                 changedRecord = true;
                             }
 
                             // Payment forecast
-                            String previsaoPagamento = getValueWorksheetCell(row.getCell(37));
+                            String previsaoPagamento = getValueWorksheetCell(row.getCell(40));
                             if (previsaoPagamento != null) {
                                 LocalDateTime dhPrevisaoPagamento = LocalDateTime.parse(previsaoPagamento);
                                 if (this.notEqual(nfSeEntity.getDhPrevisaoPagamento(), dhPrevisaoPagamento)) {
@@ -625,7 +632,7 @@ public class NFSeService {
                             }
 
                             // IndBaixado
-                            String indBaixado = getValueWorksheetCell(row.getCell(38));
+                            String indBaixado = getValueWorksheetCell(row.getCell(41));
                             if (indBaixado.equalsIgnoreCase("S") || indBaixado.equalsIgnoreCase("N")) {
                                 if (this.notEqual(nfSeEntity.getIndBaixado(), indBaixado)) {
                                     nfSeEntity.setIndBaixado(indBaixado.toUpperCase());
@@ -634,7 +641,7 @@ public class NFSeService {
                             }
 
                             // IndIntegrado
-                            String indIntegrado = getValueWorksheetCell(row.getCell(39));
+                            String indIntegrado = getValueWorksheetCell(row.getCell(42));
                             if (indIntegrado.equalsIgnoreCase("S") || indIntegrado.equalsIgnoreCase("N")) {
                                 if (this.notEqual(nfSeEntity.getIndIntegrado(), indIntegrado)) {
                                     nfSeEntity.setIndIntegrado(indIntegrado.toUpperCase());
