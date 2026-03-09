@@ -35,9 +35,9 @@ public class NFSeEntity_ {
     public static volatile SingularAttribute<NFSeEntity, Double> valorCsll;
     public static volatile SingularAttribute<NFSeEntity, Double> valorIrrf;
     public static volatile SingularAttribute<NFSeEntity, Double> valorInss;
-    public static volatile SingularAttribute<NFSeEntity, Double> valorPcc;
     public static volatile SingularAttribute<NFSeEntity, Double> valorIbs;
     public static volatile SingularAttribute<NFSeEntity, Double> valorCbs;
+    public static volatile SingularAttribute<NFSeEntity, Double> valorPcc;
     public static volatile SingularAttribute<NFSeEntity, String> rpsSerie;
     public static volatile SingularAttribute<NFSeEntity, Integer> rpsNumero;
     public static volatile SingularAttribute<NFSeEntity, String> codigoVerificacao;
@@ -79,9 +79,9 @@ public class NFSeEntity_ {
     public static final String VLR_CSLL = "valorCsll";
     public static final String VLR_IRRF = "valorIrrf";
     public static final String VLR_INSS = "valorInss";
-    public static final String VLR_PCC = "valorPcc";
     public static final String VLR_IBS = "valorIbs";
     public static final String VLR_CBS = "valorCbs";
+    public static final String VLR_PCC = "valorPcc";
     public static final String RPS_SERIE = "rpsSerie";
     public static final String RPS_NUMERO = "rpsNumero";
     public static final String CODIGO_VERIFICACAO = "codigoVerificacao";
