@@ -134,19 +134,19 @@ public class City3509007Handler implements CityHandler {
                 continue;
             }
 
-//            if (normalizedContent.startsWith(City3509007Dictionary.IBS) && labelVisited.add(City3509007Dictionary.IBS)) {
-//                String valorIbs = content.get(i + 3).split(":")[1].trim();
-//                nfse.setValorIbs(convertValueToDouble(valorIbs));
-//                indexVisited.add(i + 3);
-//                continue;
-//            }
-//
-//            if (normalizedContent.startsWith(City3509007Dictionary.CBS) && labelVisited.add(City3509007Dictionary.CBS)) {
-//                String valorCbs = content.get(i + 3).split(":")[1].trim();
-//                nfse.setValorCbs(convertValueToDouble(valorCbs));
-//                indexVisited.add(i + 3);
-//                continue;
-//            }
+            if (normalizedContent.startsWith(City3509007Dictionary.IBS) && labelVisited.add(City3509007Dictionary.IBS)) {
+                String valorIbs = content.get(i + 3).split(":")[1].trim();
+                nfse.setValorIbs(convertValueToDouble(valorIbs));
+                indexVisited.add(i + 3);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City3509007Dictionary.CBS) && labelVisited.add(City3509007Dictionary.CBS)) {
+                String valorCbs = content.get(i + 3).split(":")[1].trim();
+                nfse.setValorCbs(convertValueToDouble(valorCbs));
+                indexVisited.add(i + 3);
+                continue;
+            }
 
             if ((TextSimilarityComparator.findSimilarity(City3509007Dictionary.DISCRIMINACAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City3509007Dictionary.DISCRIMINACAO_SERVICOS)) {
                 indexVisited.add(i);

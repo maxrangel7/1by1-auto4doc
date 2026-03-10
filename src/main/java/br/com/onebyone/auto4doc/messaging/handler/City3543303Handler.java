@@ -255,17 +255,17 @@ public class City3543303Handler implements CityHandler{
                 continue;
             }
 
-//            if (TextSimilarityComparator.findSimilarity(City3543303Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543303Dictionary.IBS)) {
-//                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
-//                indexVisited.add(i + 1);
-//                continue;
-//            }
-//
-//            if (TextSimilarityComparator.findSimilarity(City3543303Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543303Dictionary.CBS)) {
-//                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
-//                indexVisited.add(i + 1);
-//                continue;
-//            }
+            if (TextSimilarityComparator.findSimilarity(City3543303Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543303Dictionary.IBS)) {
+                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3543303Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543303Dictionary.CBS)) {
+                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
 
             if (TextSimilarityComparator.findSimilarity(City3543303Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543303Dictionary.ISS_RETIDO)) {
                 if (content.get(i + 1).endsWith("(X) Não")) {

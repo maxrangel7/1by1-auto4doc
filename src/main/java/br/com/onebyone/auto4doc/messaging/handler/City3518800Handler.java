@@ -211,17 +211,17 @@ public class City3518800Handler implements CityHandler {
                 indexVisited.add(i + 2);
             }
 
-//            if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.IBS)) {
-//                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
-//                indexVisited.add(i + 1);
-//                continue;
-//            }
-//
-//            if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.CBS)) {
-//                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
-//                indexVisited.add(i + 1);
-//                continue;
-//            }
+            if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.IBS)) {
+                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.CBS)) {
+                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
 
             if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.SERVICO)) {
                 String codigoServico = getCodigoServico(content.get(i + 1));
