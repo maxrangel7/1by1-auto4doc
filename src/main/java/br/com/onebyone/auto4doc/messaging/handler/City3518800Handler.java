@@ -45,6 +45,7 @@ public class City3518800Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.NUMERO_NOTA)) {
                 nfse.setNumeroNota(content.get(i + 4));
+                nfse.setCancelada("N");
                 indexVisited.add(i + 4);
                 continue;
             }
@@ -160,13 +161,13 @@ public class City3518800Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.VALOR_LIQUIDO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3518800Dictionary.VALOR_LIQUIDO_NOTA)) {
-                if (TextSimilarityComparator.findSimilarity(City3518800Dictionary.VALOR_ISS, normalizeString(content.get(i + 2))) > THRESHOLD_COMPARISON) {
-                    nfse.setValorNota(convertValueToDouble(content.get(i + 1)));
-                    indexVisited.add(i + 1);
+                if (content.get(i + 1).equals("R$")) {
+                    nfse.setValorNota(convertValueToDouble(content.get(i + 2)));
+                    indexVisited.add(i + 2);
                     continue;
                 }
-                nfse.setValorNota(convertValueToDouble(content.get(i + 2)));
-                indexVisited.add(i + 2);
+                nfse.setValorNota(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
                 continue;
             }
 
