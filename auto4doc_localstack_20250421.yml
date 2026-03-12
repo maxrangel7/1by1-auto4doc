@@ -21,37 +21,37 @@ Parameters:
 
 Resources:
   #S3 Bucket to store the pdf files
-  FILES-BUCKET:
+  FilesBucket:
     Type: AWS::S3::Bucket
     Properties:
       BucketName: auto4doc-files-bucket
 
   #Queue
-  auto4doc_textract_resultSQS:
+  auto4docTextractResultSQS:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: auto4doc_textract_result
 
-  auto4doc_textract_query_inSQS:
+  Auto4docTextractQueryInSQS:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: auto4doc_textract_query_in
 
-  auto4doc_textract_query_outSQS:
+  auto4docTextractQueryOutSQS:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: auto4doc_textract_query_out
 
 Outputs:
-  auto4doc_textract_resultUrl:
+  auto4docTextractResultUrl:
     Description: Queue URL result Textract
     Value: !Ref auto4doc_textract_resultSQS
 
-  auto4doc_textract_query_inUrl:
+  auto4docTextractQueryInUrl:
     Description: Queue URL request Textract query
     Value: !Ref auto4doc_textract_query_inSQS
 
-  auto4doc_textract_query_outUrl:
+  auto4docTextractQueryQutUrl:
     Description: Queue URL result Textract query
     Value: !Ref auto4doc_textract_query_outSQS
 

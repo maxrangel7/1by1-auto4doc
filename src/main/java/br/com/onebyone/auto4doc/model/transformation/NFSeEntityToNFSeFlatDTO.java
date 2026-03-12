@@ -1,8 +1,11 @@
 package br.com.onebyone.auto4doc.model.transformation;
 
+import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.model.MensagemDTO;
 import br.com.onebyone.auto4doc.model.NFSeFlatDTO;
+
+import java.util.Optional;
 
 public class NFSeEntityToNFSeFlatDTO implements ModelTransformer<NFSeEntity, NFSeFlatDTO>{
     public static final String ERR_MSG_SRC_REQUIRED =
@@ -56,9 +59,9 @@ public class NFSeEntityToNFSeFlatDTO implements ModelTransformer<NFSeEntity, NFS
                 .codigoVerificacao(source.getCodigoVerificacao())
                 .status(source.getStatus().getLabel())
                 .observacao(source.getObservacao())
-                .municipioCodigo(source.getMunicipio().getCodigo())
-                .municipioNome(source.getMunicipio().getNome())
-                .municipioUF(source.getMunicipio().getUf())
+                .municipioCodigo(Optional.ofNullable(source.getMunicipio()).map(MunicipioEntity::getCodigo).orElse(null))
+                .municipioNome(Optional.ofNullable(source.getMunicipio()).map(MunicipioEntity::getNome).orElse(null))
+                .municipioUF(Optional.ofNullable(source.getMunicipio()).map(MunicipioEntity::getUf).orElse(null))
                 .ordemServico(source.getOrdemServico())
                 .ordemServicoLinha(source.getOrdemServicoLinha())
                 .mensagemCodigo(mensagemDTO != null ? mensagemDTO.getCodigo() : null)

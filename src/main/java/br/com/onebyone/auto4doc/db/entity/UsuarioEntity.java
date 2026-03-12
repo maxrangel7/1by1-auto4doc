@@ -85,6 +85,9 @@ public class UsuarioEntity implements UserDetails, SourceModel {
     @Column(name = "primeiro_acesso")
     private boolean primeiroAcesso;
 
+    @Column(name = "foto_url")
+    private String fotoUrl;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "USUARIO_PERMISSAO_TAB",
@@ -145,11 +148,11 @@ public class UsuarioEntity implements UserDetails, SourceModel {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         UsuarioEntity usuario = (UsuarioEntity) o;
-        return ativo == usuario.ativo && notifica == usuario.notifica && externo == usuario.externo && termoUsoAceito == usuario.termoUsoAceito && deletado == usuario.deletado && primeiroAcesso == usuario.primeiroAcesso && Objects.equals(id, usuario.id) && Objects.equals(email, usuario.email) && Objects.equals(nome, usuario.nome) && Objects.equals(senha, usuario.senha) && Objects.equals(perfil, usuario.perfil) && Objects.equals(empresaUsuarioExterno, usuario.empresaUsuarioExterno) && Objects.equals(dhTermoUsoAceito, usuario.dhTermoUsoAceito) && Objects.equals(createdBy, usuario.createdBy) && Objects.equals(createdDate, usuario.createdDate) && Objects.equals(modifiedBy, usuario.modifiedBy) && Objects.equals(modifiedDate, usuario.modifiedDate) && Objects.equals(permissao, usuario.permissao) && Objects.equals(estabelecimentos, usuario.estabelecimentos);
+        return ativo == usuario.ativo && notifica == usuario.notifica && externo == usuario.externo && termoUsoAceito == usuario.termoUsoAceito && deletado == usuario.deletado && primeiroAcesso == usuario.primeiroAcesso && Objects.equals(id, usuario.id) && Objects.equals(email, usuario.email) && Objects.equals(nome, usuario.nome) && Objects.equals(senha, usuario.senha) && Objects.equals(perfil, usuario.perfil) && Objects.equals(empresaUsuarioExterno, usuario.empresaUsuarioExterno) && Objects.equals(fotoUrl, usuario.fotoUrl) && Objects.equals(dhTermoUsoAceito, usuario.dhTermoUsoAceito) && Objects.equals(createdBy, usuario.createdBy) && Objects.equals(createdDate, usuario.createdDate) && Objects.equals(modifiedBy, usuario.modifiedBy) && Objects.equals(modifiedDate, usuario.modifiedDate) && Objects.equals(permissao, usuario.permissao) && Objects.equals(estabelecimentos, usuario.estabelecimentos);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, email, nome, senha, ativo, notifica, perfil, externo, empresaUsuarioExterno, termoUsoAceito, dhTermoUsoAceito, createdBy, createdDate, modifiedBy, modifiedDate, deletado, primeiroAcesso, permissao, estabelecimentos);
+        return Objects.hash(id, email, nome, senha, ativo, notifica, perfil, externo, empresaUsuarioExterno, termoUsoAceito, fotoUrl, dhTermoUsoAceito, createdBy, createdDate, modifiedBy, modifiedDate, deletado, primeiroAcesso, permissao, estabelecimentos);
     }
 }
