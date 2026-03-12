@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.UsuarioEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
+import br.com.onebyone.auto4doc.db.repository.KeystoreFilter;
 import br.com.onebyone.auto4doc.service.KeystoreService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
@@ -18,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,6 +29,7 @@ import java.util.Optional;
 @CrossOrigin(origins = "*")
 @RequestMapping(value = "/keystore")
 public class KeystoreController {
+    private static final String RECORD_NOT_FOUND = "Nenhum registro encontrado.";
     private final KeystoreService keystoreService;
     private final AwsS3Config awsService;
     private UsuarioService usuarioService;
@@ -59,27 +62,40 @@ public class KeystoreController {
     }
 
     @GetMapping("/{empresaId}/info")
-    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, Pageable pageable) {
+    public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, @RequestParam(required = false) String alias,
+                                                 @RequestParam(required = false) String expired,
+                                                 Pageable pageable) {
         try {
-            Page<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(empresaId, pageable);
+            KeystoreFilter filter = new KeystoreFilter();
+            filter.setAlias(alias);
+            filter.setExpired(expired);
+            Page<Map<String, String>> certificados = keystoreService.extractCertificatesFromS3(empresaId, pageable, filter);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(certificados)
                     .build();
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.ERROR)
+                    .message(RECORD_NOT_FOUND)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
     }
 
-    @GetMapping("/{empresaId}/certInfo")
+    @GetMapping("/{empresaId}/certInfo/{alias}")
     public ResponseEntity<?> getCertificateByAlias(
             @PathVariable String empresaId,
-            @RequestParam(required = false) String alias
+            @PathVariable String alias
     ) {
         try {
             Map<String, String> certInfo = keystoreService.getCertificateByAlias(empresaId, alias);
-            return ResponseEntity.ok(certInfo);
+            ResponseDTO response = ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .content(certInfo)
+                    .build();
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
@@ -115,7 +131,9 @@ public class KeystoreController {
             Authentication authentication,
             @RequestParam("file") MultipartFile file,
             @RequestParam("fileName") String fileName,
-            @RequestParam("password") String password
+            @RequestParam("password") String password,
+            @RequestParam("diasAviso") Integer diasAviso,
+            @RequestParam("emailsNotificacao") String emailsNotificacao
     ) {
         if (authentication == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -147,7 +165,9 @@ public class KeystoreController {
                     bucketName,
                     fileName,
                     file.getBytes(),
-                    password
+                    password,
+                    diasAviso,
+                    emailsNotificacao
             );
 
             return ResponseEntity.ok(certificados);

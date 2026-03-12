@@ -97,6 +97,15 @@ public class City4304606Handler implements CityHandler{
                 continue;
             }
 
+            if (TextSimilarityComparator.findSimilarity(City4304606Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4304606Dictionary.ISS_RETIDO)) {
+                if (content.get(i + 4).equals("Prestador de Serviço")) {
+                    nfse.setIssRetido("N");
+                } else {
+                    nfse.setIssRetido("S");
+                }
+                continue;
+            }
+
             if (TextSimilarityComparator.findSimilarity(City4304606Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4304606Dictionary.TOMADOR_SERVICOS)) {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
@@ -146,7 +155,11 @@ public class City4304606Handler implements CityHandler{
                     line++;
                 }
                 nfse.setDescricao(discriminacao.toString());
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 11)));
+                if (content.get(i + 11).contains(".")) {
+                    nfse.setAliqIss(convertValueToDouble(content.get(i + 12), 8));
+                } else {
+                    nfse.setAliqIss(convertValueToDouble(content.get(i + 11), 8));
+                }
                 continue;
             }
 
@@ -207,6 +220,15 @@ public class City4304606Handler implements CityHandler{
                 if (codigoServico != null){
                     nfse.setServico(codigoServico);
                     nfse.setServicoLC116(codigoServico);
+                }
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City4304606Dictionary.CODIGO_SERVICO_2)) {
+                String codigoServico = getCodigoServico(normalizedContent);
+                if (codigoServico != null){
+                    nfse.setServico(codigoServico.substring(0, 4));
+                    nfse.setServicoLC116(codigoServico.substring(0, 4));
                 }
                 continue;
             }

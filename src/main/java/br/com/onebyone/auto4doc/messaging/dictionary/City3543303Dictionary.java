@@ -17,6 +17,8 @@ public class City3543303Dictionary {
     public static final String COFINS = "cofins";
     public static final String INSS = "inss";
     public static final String IR = "ir";
+    public static final String IBS = "ibs";
+    public static final String CBS = "cbs";
     public static final String CSLL = "csll";
     public static final String VALOR_SERVICO_NOTA = "valor do servico";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes previstas em lei";

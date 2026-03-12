@@ -11,10 +11,9 @@ public class City3501608Dictionary {
     public static final String RAZAO_SOCIAL = "nome/razao social";
     public static final String TOMADOR_SERVICOS = "tomador de servicos";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao dos servicos";
-    public static final String CODIGO_SERVICO = "cnae";
-    public static final String CODIGO_SERVICO_LC_116 = "subitem";
+    public static final String CODIGO_SERVICO = "codigo da atividade prestada";
     public static final String VALOR_TOTAL = "valor total da nota";
-    public static final String VALOR_TOTAL_DEDUCOES = "valor total das deducoes (r$)";
+    public static final String VALOR_TOTAL_DEDUCOES = "deducoes (r$)";
     public static final String ALIQUOTA_ISSQN = "aliquota (%)";
     public static final String VALOR_ISS = "valor do iss (r$)";
 }

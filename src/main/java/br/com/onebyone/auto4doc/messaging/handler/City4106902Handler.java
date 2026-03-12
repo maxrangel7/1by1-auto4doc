@@ -217,12 +217,18 @@ public class City4106902Handler implements CityHandler{
                         }
 
                         if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("PIS")) {
-                            if (!valoresRetencoes[3].contains("R$")) {
-                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
-                            } else if (!valoresRetencoes[3].contains("-")) {
-                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
-                            } else {
-                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
+                             if (!valoresRetencoes[3].contains("-")) {
+                                 if (valoresRetencoes[3].contains("R$")) {
+                                     nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
+                                 } else {
+                                     nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS $", "").trim()));
+                                 }
+                            } else if (valoresRetencoes[3].contains("-")) {
+                                 if (!valoresRetencoes[3].contains("R$")) {
+                                     nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
+                                 } else {
+                                     nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
+                                 }
                             }
                         }
 
@@ -241,7 +247,11 @@ public class City4106902Handler implements CityHandler{
 
                     if (valoresRetencoes.length > 1 && valoresRetencoes[1].contains("COFINS")) {
                         if (!valoresRetencoes[1].contains("R$")) {
-                            nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - $", "").trim()));
+                            if (valoresRetencoes[1].contains("-")) {
+                                nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - $", "").trim()));
+                            } else {
+                                nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS $", "").trim()));
+                            }
                         } else if (valoresRetencoes[1].contains("-")) {
                             nfse.setValorCofins(convertValueToDouble(valoresRetencoes[1].replace("COFINS - R$", "").trim()));
                         } else {
@@ -251,7 +261,11 @@ public class City4106902Handler implements CityHandler{
 
                     if (valoresRetencoes.length > 2 && valoresRetencoes[2].contains("CSLL")) {
                         if (!valoresRetencoes[2].contains("R$")) {
-                            nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL -", "").trim()));
+                            if (!valoresRetencoes[2].contains("-")) {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL", "").trim()));
+                            } else {
+                                nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL -", "").trim()));
+                            }
                         } else if (!valoresRetencoes[2].contains("-")) {
                             nfse.setValorCsll(convertValueToDouble(valoresRetencoes[2].replace("CSLL R$", "").trim()));
                         } else {
@@ -260,12 +274,18 @@ public class City4106902Handler implements CityHandler{
                     }
 
                     if (valoresRetencoes.length > 3 && valoresRetencoes[3].contains("PIS")) {
-                        if (!valoresRetencoes[3].contains("R$")) {
-                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
-                        } else if (!valoresRetencoes[3].contains("-")) {
-                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
-                        } else {
-                            nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
+                        if (!valoresRetencoes[3].contains("-")) {
+                            if (valoresRetencoes[3].contains("R$")) {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS R$", "").trim()));
+                            } else {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS $", "").trim()));
+                            }
+                        } else if (valoresRetencoes[3].contains("-")) {
+                            if (!valoresRetencoes[3].contains("R$")) {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS -", "").trim()));
+                            } else {
+                                nfse.setValorPis(convertValueToDouble(valoresRetencoes[3].replace("PIS - R$", "").trim()));
+                            }
                         }
                     }
                 }
@@ -304,6 +324,11 @@ public class City4106902Handler implements CityHandler{
                     line = content.get(i + 1).replaceAll(" - ", ".");
                     codigoServico = getCodigoServico(line);
                     if (codigoServico != null){
+                        nfse.setServico(codigoServico);
+                        nfse.setServicoLC116(codigoServico);
+                    } else if (content.get(i + 1).contains(" - - ")) {
+                        line = content.get(i + 1).replaceAll(" - - ", ".");
+                        codigoServico = getCodigoServico(line);
                         nfse.setServico(codigoServico);
                         nfse.setServicoLC116(codigoServico);
                     } else {

@@ -7,10 +7,14 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.DANFSeDictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
+import br.com.onebyone.auto4doc.service.MunicipioService;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import javax.annotation.PostConstruct;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
@@ -22,17 +26,20 @@ import java.util.Set;
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalizeString;
 
+@Component
 @Slf4j
 public class DANFSeHandler implements CityHandler {
 
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
+
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
         boolean isInvoice = false;
         boolean tomadorIdentificado = false;
+        nfse.setDanfse(true);
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -224,66 +231,18 @@ public class DANFSeHandler implements CityHandler {
                 indexVisited.add(i + 4);
                 continue;
             }
+            if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.RETENCAO_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.RETENCAO_ISS)) {
+                if (content.get(i + 4).equals("Não Retido")) {
+                    nfse.setIssRetido("N");
+                } else {
+                    nfse.setIssRetido("S");
+                }
+                continue;
+            }
 
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 4)));
                 indexVisited.add(i + 4);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.IR, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.IR)) {
-                Pattern pattern = Pattern.compile("\\d+");
-                Matcher matcher = pattern.matcher(content.get(i + 3));
-                if (matcher.find()) {
-                    nfse.setValorIrrf(convertValueToDouble(content.get(i + 3)));
-                    indexVisited.add(i + 3);
-                    continue;
-                }
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.INSS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.INSS)) {
-                Pattern pattern = Pattern.compile("\\d+");
-                Matcher matcher = pattern.matcher(content.get(i + 3));
-                if (matcher.find()) {
-                    nfse.setValorInss(convertValueToDouble(content.get(i + 3)));
-                    indexVisited.add(i + 3);
-                    continue;
-                }
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CSLL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.CSLL)) {
-                Pattern pattern = Pattern.compile("\\d+");
-                Matcher matcher = pattern.matcher(content.get(i + 3));
-                if (matcher.find()) {
-                    nfse.setValorCsll(convertValueToDouble(content.get(i + 3)));
-                    indexVisited.add(i + 3);
-                    continue;
-                }
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.PIS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.PIS)) {
-                Pattern pattern = Pattern.compile("\\d+");
-                Matcher matcher = pattern.matcher(content.get(i + 4));
-                if (matcher.find()) {
-                    nfse.setValorPis(convertValueToDouble(content.get(i + 4)));
-                    indexVisited.add(i + 4);
-                    continue;
-                }
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.COFINS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.COFINS)) {
-                if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.VALOR_TOTAL_NOTA, normalizeString(content.get(i + 3))) > THRESHOLD_COMPARISON) continue;
-                Pattern pattern = Pattern.compile("\\d+");
-                Matcher matcher = pattern.matcher(content.get(i + 4));
-                if (matcher.find()) {
-                    nfse.setValorCofins(convertValueToDouble(content.get(i + 4)));
-                    indexVisited.add(i + 4);
-                    continue;
-                }
                 continue;
             }
 
@@ -319,9 +278,22 @@ public class DANFSeHandler implements CityHandler {
     }
 
     private String extractCity(String text) {
-        // Remove special characters
-        String result = text.replaceAll("[-+.^:,]","");
+        if (text == null) return null;
 
-        return result.substring(0, text.length() - 3).stripTrailing();
+        // Remove caracteres especiais iniciais
+        String cleaned = text.replaceAll("[-+.^:,]", "").trim();
+
+        // Detecta se termina com espaço + UF
+        if (cleaned.matches(".*\\s[A-Za-z]{2}$")) {
+            return cleaned.substring(0, cleaned.length() - 3).stripTrailing();
+        }
+
+        // Detecta se termina com "-" + UF
+        if (cleaned.matches(".*[A-Za-z]{2}$") && text.contains("-")) {
+            return cleaned.substring(0, cleaned.length() - 2).stripTrailing();
+        }
+
+        // Caso não tenha UF — retorna somente a cidade limpa
+        return cleaned;
     }
 }

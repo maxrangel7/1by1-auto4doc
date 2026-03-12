@@ -1,9 +1,18 @@
-FROM amazoncorretto:11-alpine
-RUN apk update && apk upgrade --no-cache openssl
+FROM amazoncorretto:11
+
+# Atualiza pacotes e garante OpenSSL e timezone atualizados
+RUN yum update -y && \
+    yum install -y openssl tzdata && \
+    yum update -y libtasn1 && \
+    yum clean all
+
+# Apenas para conferência no build (opcional)
+RUN openssl version
+
 VOLUME /tmp
+
 COPY build/libs/*.jar app.jar
-ARG JVM_HEAP_OPTS="-Xms4g -Xmx8g"
-ENV JAVA_TOOL_OPTIONS=${JVM_HEAP_OPTS}
-ENV TZ=America/Sao_Paulo
 
 ENTRYPOINT ["java","-jar","/app.jar"]
+
+ENV TZ=America/Sao_Paulo

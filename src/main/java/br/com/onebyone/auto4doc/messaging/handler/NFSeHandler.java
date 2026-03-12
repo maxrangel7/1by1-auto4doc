@@ -90,7 +90,7 @@ public class NFSeHandler {
 
 
         for (Map.Entry<Integer, String> set : potentialContent.entrySet()) {
-            if (set.getValue().startsWith("danfse")) {
+            if (set.getValue().startsWith("danfse v")) {
                 return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
             }
         }
@@ -200,6 +200,7 @@ public class NFSeHandler {
                 " de (.*?) mg",
                 " de (.*?) sp",
                 " de (.*?) mt",
+                " de (.*?) go",
                 "(.*?) / mt",
                 "(.*?) /",
                 " de (.*?)",

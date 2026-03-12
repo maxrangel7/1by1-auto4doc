@@ -8,6 +8,7 @@ import br.com.onebyone.auto4doc.messaging.dictionary.City3151800Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3539202Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3548807Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
+import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -40,17 +41,19 @@ public class City3548807Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
+                nfse.setNumeroNota(content.get(i + 1));
+                nfse.setCancelada("N");
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.DATA_HORA_EMISSAO)) {
-                // Get invoice number
-                nfse.setNumeroNota(content.get(i - 1));
-
-                try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
-                    indexVisited.add(i + 1);
-                } catch (Exception e) {
-                    log.error(e.getMessage());
+                int numberOfLines = i + 3;
+                DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    if (dateValidator.isValid(content.get(line))) {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(line), dateFormat));
+                        indexVisited.add(line);
+                        break;
+                    }
                 }
                 continue;
             }
@@ -59,6 +62,12 @@ public class City3548807Handler implements CityHandler {
                 int index = i + 1;
                 if (content.get(index).equals("Competência")) {
                     index = index + 2;
+                }
+                if (content.get(index + 1).equals("Competência")) {
+                    index = index + 3;
+                }
+                if (content.get(index + 2).equals("Competência")) {
+                    index = index + 4;
                 }
                 nfse.setCodigoVerificacao(content.get(index));
                 indexVisited.add(index);
@@ -225,12 +234,23 @@ public class City3548807Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.ISS_RETIDO)) {
-                try {
-                    if (convertValueToDouble(content.get(i + 1)) > 0) nfse.setIssRetido("S");
-                } catch (Exception e) {
-                    log.error(e.getMessage());
+                if (convertValueToDouble(content.get(i + 1)) > 0) {
+                    nfse.setIssRetido("S");
+                } else {
                     nfse.setIssRetido("N");
                 }
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.IBS)) {
+                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3548807Dictionary.CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548807Dictionary.CBS)) {
+                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
             }
         }

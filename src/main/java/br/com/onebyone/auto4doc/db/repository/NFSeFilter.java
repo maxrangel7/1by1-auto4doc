@@ -30,4 +30,9 @@ public class NFSeFilter {
     private String indIntegrado;
     private String cancelada;
     private String indPossuiCce;
+    private Boolean buscaExata;
+
+    public Boolean isBuscaExata() {
+        return buscaExata != null && buscaExata;
+    }
 }

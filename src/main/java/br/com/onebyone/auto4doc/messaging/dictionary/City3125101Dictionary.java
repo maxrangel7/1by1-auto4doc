@@ -22,8 +22,10 @@ public class City3125101Dictionary {
     public static final String CSLL = "csll (r$)";
     public static final String VALOR_SERVICO = "valor dos servicos (r$)";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes (r$)";
-    public static final String ALIQUOTA_ISS = "aliquota (%)";
+    public static final String ALIQUOTA_ISS = "aliquota iss (%)";
     public static final String VALOR_ISS = "iss (r$)";
     public static final String ISS_RETIDO = "iss retido (r$)";
+    public static final String IBS = "ibs (r$)";
+    public static final String CBS = "cbs (r$)";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido (r$)";
 }
