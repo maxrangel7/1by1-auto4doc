@@ -3,6 +3,7 @@ package br.com.onebyone.auto4doc.db.repository;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity_;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -13,10 +14,16 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import javax.persistence.criteria.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
+
+    private static final int MAX_NFSES_LIMIT = 500;
+    private static final int MAX_DAYS_INTERVAL = 30;
+
     @PersistenceContext
     private EntityManager manager;
 
@@ -34,10 +41,20 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
         }
 
         TypedQuery<NFSeEntity> query = manager.createQuery(criteria);
-
         addPageableConstraints(query, pageable);
 
-        return new PageImpl<>(query.getResultList(), pageable, totalRecords(nfseFilter));
+        List<NFSeEntity> result = query.getResultList();
+        Long total = totalRecords(nfseFilter);
+
+        log.info(
+                "NFSe search (paged) - page={}, size={}, pageCount={}, total={}",
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                result.size(),
+                total
+        );
+
+        return new PageImpl<>(result, pageable, total);
     }
 
     @Override
@@ -50,8 +67,20 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
         criteria.where(predicates);
 
         TypedQuery<NFSeEntity> query = manager.createQuery(criteria);
+        query.setMaxResults(MAX_NFSES_LIMIT);
 
-        return query.getResultList();
+        List<NFSeEntity> result = query.getResultList();
+
+        log.info(
+                "NFSe search (list) - emissãoDe={}, emissãoAté={}, recepçãoDe={}, recepçãoAté={}, returned={}",
+                nfSeFilter.getDhEmiDe(),
+                nfSeFilter.getDhEmiAte(),
+                nfSeFilter.getDhRecDe(),
+                nfSeFilter.getDhRecAte(),
+                result.size()
+        );
+
+        return result;
     }
 
     private void addPageableConstraints(TypedQuery<NFSeEntity> query, Pageable pageable) {
@@ -81,6 +110,9 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
         if (nfSeFilter.getId() != null) {
             predicates.add(builder.equal(root.get(NFSeEntity_.ID), nfSeFilter.getId()));
         } else {
+//            applyEmissionPeriod(nfSeFilter, builder, root, predicates);
+//            applyReceptionPeriod(nfSeFilter, builder, root, predicates);
+
             if (nfSeFilter.getNumeroNota() != null && nfSeFilter.getEstabelecimento() != null) {
                 //predicates.add(builder.equal(root.get(NFSeEntity_.NUMERO_NOTA), nfSeFilter.getNumeroNota()));
                 predicates.add(builder.like(root.get(NFSeEntity_.NUMERO_NOTA), "%" + nfSeFilter.getNumeroNota()));
@@ -88,8 +120,7 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
 
             if (nfSeFilter.getEstabelecimento() != null) {
                 predicates.add(builder.equal(root.get(NFSeEntity_.ESTABELECIMENTO), nfSeFilter.getEstabelecimento()));
-
-            } else {
+            } else if (nfSeFilter.getEstabelecimentos() != null && !nfSeFilter.getEstabelecimentos().isEmpty()) {
                 Expression<String> exp = root.get(NFSeEntity_.ESTABELECIMENTO);
                 predicates.add(exp.in(nfSeFilter.getEstabelecimentos()));
             }
@@ -101,22 +132,6 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
             if (nfSeFilter.getStatus() != null) {
                 UploadStatus uploadStatus = UploadStatus.valueOf(nfSeFilter.getStatus());
                 predicates.add(builder.equal(root.get(NFSeEntity_.STATUS), uploadStatus));
-            }
-
-            if (nfSeFilter.getDhEmiDe() != null) {
-                predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_EMISSAO), nfSeFilter.getDhEmiDe()));
-            }
-
-            if (nfSeFilter.getDhEmiAte() != null) {
-                predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_EMISSAO), nfSeFilter.getDhEmiAte()));
-            }
-
-            if (nfSeFilter.getDhRecDe() != null) {
-                predicates.add(builder.greaterThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecDe()));
-            }
-
-            if (nfSeFilter.getDhRecAte() != null) {
-                predicates.add(builder.lessThanOrEqualTo(root.get(NFSeEntity_.DH_RECEPCAO), nfSeFilter.getDhRecAte()));
             }
 
             if (nfSeFilter.getDhUltimaAlteracaoPrestador() != null) {
@@ -145,5 +160,71 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
         }
 
         return predicates.toArray(Predicate[]::new);
+    }
+
+    private LocalDateTime normalizePeriod(LocalDateTime from, LocalDateTime to, boolean returnMoreRecent) {
+        LocalDateTime oldest = from.isAfter(to) ? to : from;
+        LocalDateTime latest = from.isAfter(to) ? from : to;
+
+        LocalDateTime maxLatest = oldest.plusDays(MAX_DAYS_INTERVAL);
+        if (latest.isAfter(maxLatest)) {
+            throw new IllegalArgumentException("Período máximo permitido é de " + MAX_DAYS_INTERVAL + " dias.");
+        }
+
+        return returnMoreRecent ? latest : oldest;
+    }
+
+    private void applyPeriod(LocalDateTime from,
+                             LocalDateTime to,
+                             Path<LocalDateTime> field,
+                             String label,
+                             CriteriaBuilder builder,
+                             List<Predicate> predicates) {
+
+        if (from == null && to == null) {
+            return;
+        }
+
+        final LocalDateTime start;
+        final LocalDateTime end;
+
+        if (from != null && to != null) {
+            start = normalizePeriod(from, to, false);
+            end = normalizePeriod(from, to, true);
+        } else if (from != null) {
+            start = from;
+            end = from.plusDays(MAX_DAYS_INTERVAL);
+        } else {
+            start = to.minusDays(MAX_DAYS_INTERVAL);
+            end = to;
+        }
+
+        log.info("NFSe search - período {}: de {} até {}", label, start, end);
+
+        predicates.add(builder.greaterThanOrEqualTo(field, start));
+        predicates.add(builder.lessThanOrEqualTo(field, end));
+    }
+
+    private void applyEmissionPeriod(NFSeFilter nfSeFilter, CriteriaBuilder builder, Root<NFSeEntity> root, List<Predicate> predicates) {
+        LocalDateTime from = nfSeFilter.getDhEmiDe();
+        LocalDateTime to = nfSeFilter.getDhEmiAte();
+
+        if (from == null && to == null && nfSeFilter.getDhRecDe() == null && nfSeFilter.getDhRecAte() == null) {
+            to = LocalDateTime.now();
+            from = to.minusDays(MAX_DAYS_INTERVAL);
+        }
+
+        applyPeriod(from, to, root.get(NFSeEntity_.DH_EMISSAO), "emissão", builder, predicates);
+    }
+
+    private void applyReceptionPeriod(NFSeFilter nfSeFilter, CriteriaBuilder builder, Root<NFSeEntity> root, List<Predicate> predicates) {
+        applyPeriod(
+                nfSeFilter.getDhRecDe(),
+                nfSeFilter.getDhRecAte(),
+                root.get(NFSeEntity_.DH_RECEPCAO),
+                "recepção",
+                builder,
+                predicates
+        );
     }
 }
