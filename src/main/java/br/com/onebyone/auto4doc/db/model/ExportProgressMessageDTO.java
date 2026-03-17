@@ -1,7 +1,12 @@
 package br.com.onebyone.auto4doc.db.model;
 
 import lombok.Builder;
+import lombok.Getter;
 
 @Builder
-public record ExportProgressMessageDTO(int progress, String status, String errorMessage) {
+@Getter
+public class ExportProgressMessageDTO {
+    private int progress;
+    private String status;
+    private String errorMessage;
 }

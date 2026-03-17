@@ -1,7 +1,10 @@
 package br.com.onebyone.auto4doc.db.model;
 
 import lombok.Builder;
+import lombok.Getter;
 
 @Builder
-public record ExportJobResponseDTO(String jobId) {
+@Getter
+public class ExportJobResponseDTO {
+    private String jobId;
 }

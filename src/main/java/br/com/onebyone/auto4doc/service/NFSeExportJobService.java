@@ -130,7 +130,7 @@ public class NFSeExportJobService {
         try {
             String destination = EXPORT_TOPIC_PREFIX + jobId;
             messagingTemplate.convertAndSend(destination, message);
-            log.debug("[Export] jobId={} enviado via WS para {}: progress={} status={}", jobId, destination, message.progress(), message.status());
+            log.debug("[Export] jobId={} enviado via WS para {}: progress={} status={}", jobId, destination, message.getProgress(), message.getStatus());
         } catch (Exception e) {
             log.warn("[Export] jobId={} falha ao enviar progresso via WS: {}", jobId, e.getMessage());
         }

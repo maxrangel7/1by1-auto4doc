@@ -40,7 +40,7 @@ public class ExportProgressSubscribeListener {
                     .build();
             try {
                 messagingTemplate.convertAndSend(destination, dto);
-                log.debug("[Export] jobId={} estado atual enviado ao inscrever: progress={} status={}", jobId, dto.progress(), dto.status());
+                log.debug("[Export] jobId={} estado atual enviado ao inscrever: progress={} status={}", jobId, dto.getProgress(), dto.getStatus());
             } catch (Exception e) {
                 log.warn("[Export] jobId={} falha ao enviar estado ao inscrever: {}", jobId, e.getMessage());
             }

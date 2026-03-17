@@ -105,8 +105,6 @@ public class KeystoreService {
         keystoreEntity.setNomeArquivo(fileName);
         keystoreEntity.setSenha(encryptedPassword);
         keystoreEntity.setCaminho("s3://" + bucketName + "/" + fileName);
-        keystoreEntity.setDiasAviso(30);
-        keystoreEntity.setEmailsNotificacao("");
         keystoreEntity.setDhUltimaAtualizacao(LocalDateTime.now());
         keystoreEntity.setDiasAviso(diasAviso);
         keystoreEntity.setEmailsNotificacao(emailsNotificacao);
