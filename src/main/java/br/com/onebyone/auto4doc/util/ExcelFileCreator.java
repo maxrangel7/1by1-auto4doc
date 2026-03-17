@@ -10,6 +10,7 @@ import org.apache.poi.xssf.streaming.SXSSFRow;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.*;
+import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -24,11 +25,17 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
 
 @Slf4j
+@Component
 public class ExcelFileCreator {
     public File createLargeFile(List<?> instances, String filename) throws Exception {
+        return createLargeFile(instances, filename, null);
+    }
+
+    public File createLargeFile(List<?> instances, String filename, IntConsumer progressConsumer) throws Exception {
         File file = new File(filename);
         int rowWindowSize = 100;
         try (SXSSFWorkbook sxssfWorkbook = new SXSSFWorkbook(rowWindowSize);
@@ -53,10 +60,26 @@ public class ExcelFileCreator {
 
             SXSSFSheet sxssSheet = sxssfWorkbook.createSheet(clazz.getAnnotation(SheetName.class).name());
             createHeaderSXSSF(instances.get(0), sxssSheet, clazz);
-            for (int i = 0; i < instances.size(); i++) {
+
+            int total = instances.size();
+            int lastReportedPercent = -1;
+            log.info("[ExcelFileCreator] createLargeFile: total de linhas={}, progressConsumer={}", total, progressConsumer != null);
+            for (int i = 0; i < total; i++) {
                 SXSSFRow row = sxssSheet.createRow(i + 1);
                 int cellNumber = 0;
                 createColumnWithValueSXSSF(instances.get(i), clazz, row, cellNumber);
+                if (progressConsumer != null && total > 0) {
+                    int percent = Math.min(99, (int) ((i + 1) * 100L / total));
+                    if (percent != lastReportedPercent) {
+                        lastReportedPercent = percent;
+                        log.debug("[ExcelFileCreator] linha {}/{} -> {}%", i + 1, total, percent);
+                        progressConsumer.accept(percent);
+                    }
+                }
+            }
+            if (progressConsumer != null) {
+                log.debug("[ExcelFileCreator] finalizando com 100%");
+                progressConsumer.accept(100);
             }
             sxssfWorkbook.write(outputStream);
             return file;
