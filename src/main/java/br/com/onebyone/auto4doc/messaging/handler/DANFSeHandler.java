@@ -123,12 +123,18 @@ public class DANFSeHandler implements CityHandler {
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.PRESTADOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.PRESTADOR_SERVICO)) {
                 int numberOfLines = i + 20;
                 String municipioNome = null;
+                boolean cnpjExtracted = false;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String normalizedString = normalizeString(content.get(line));
-                    if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CPF_CNPJ, normalizedString) > THRESHOLD_COMPARISON) {
-                        String idPrestador = content.get(line + 4).replaceAll("[^0-9]", "");
-                        prestador.setId(idPrestador);
-                        nfse.setPrestador(idPrestador);
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            prestador.setId(cnpj);
+                            nfse.setPrestador(cnpj);
+
+                            cnpjExtracted = true;
+                        }
                     }
                     if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.RAZAO_SOCIAL, normalizedString) > THRESHOLD_COMPARISON) {
                         prestador.setNome(content.get(line + 2));
@@ -156,16 +162,21 @@ public class DANFSeHandler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.TOMADOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSeDictionary.TOMADOR_SERVICO)) {
                 int numberOfLines = i + 15;
+                boolean cnpjExtracted = false;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String normalizedString = normalizeString(content.get(line));
                     if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.RAZAO_SOCIAL, normalizedString) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(content.get(line + 2));
                     }
-                    //if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CPF_CNPJ, normalizedString) > THRESHOLD_COMPARISON) {
-                    if (TextSimilarityComparator.findSimilarity(DANFSeDictionary.CPF_CNPJ, normalizedString) > 0.74) {
-                        String idTomador = content.get(line + 3).replaceAll("[^0-9]", "");
-                        estabelecimento.setId(idTomador);
-                        nfse.setEstabelecimento(idTomador);
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cnpj);
+                            nfse.setEstabelecimento(cnpj);
+
+                            cnpjExtracted = true;
+                        }
                     }
                     indexVisited.add(line);
                     if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
