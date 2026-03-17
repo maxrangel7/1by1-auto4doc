@@ -18,11 +18,6 @@ public class DANFSeDictionary {
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nfs-e";
     public static final String TOTAIS_APROXIMADO_TRIBUTOS = "totais aproximados dos tributos";
     public static final String DISCRIMINACAO_SERVICOS = "descricao servico";
-    public static final String PIS = "pis";
-    public static final String COFINS = "cofins";
-    public static final String INSS = "cp";
-    public static final String IR = "irrf";
-    public static final String CSLL = "csll";
     public static final String CODIGO_SERVICO_NACIONAL = "codigo de tributacao nacional";
     public static final String CODIGO_SERVICO_MUNICIPAL = "codigo de tributacao municipal";
     public static final String VALOR_TOTAL_DEDUCOES = "total deducoes/reducoes";

@@ -22,7 +22,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -289,6 +291,60 @@ public class UsuarioController {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(response);
+        }
+    }
+
+    @ApiOperation(value = "Enviar foto do usuário logado (máx. 10MB, JPEG/PNG/GIF/WebP)")
+    @PostMapping(value = "/me/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResponseDTO> uploadFoto(Authentication authentication, @RequestParam("file") MultipartFile file) {
+        try {
+            UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
+            if (usuario == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ResponseDTO.builder().level(ResponseLevel.ERROR).message(NO_RECORD_FOUND).build());
+            }
+            UsuarioEntity atualizado = usuarioService.uploadFoto(usuario, file);
+            return ResponseEntity.ok(ResponseDTO.builder()
+                    .level(ResponseLevel.INFO)
+                    .message(CHANGED_SUCCESS)
+                    .content(atualizado)
+                    .build());
+        } catch (br.com.onebyone.auto4doc.exception.UsuarioException e) {
+            log.warn(e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ResponseDTO.builder().level(ResponseLevel.ERROR).message(e.getMessage()).build());
+        } catch (IOException e) {
+            log.error(e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ResponseDTO.builder().level(ResponseLevel.ERROR).message(UNEXPECTED_ERROR).build());
+        }
+    }
+
+    @ApiOperation(value = "Obter foto do usuário logado")
+    @GetMapping(value = "/me/foto", produces = { MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE, "image/webp" })
+    public ResponseEntity<byte[]> getFoto(Authentication authentication) {
+        try {
+            UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
+            if (usuario == null) {
+                return ResponseEntity.notFound().build();
+            }
+            byte[] bytes = usuarioService.getFotoBytes(usuario);
+            if (bytes == null || bytes.length == 0) {
+                return ResponseEntity.notFound().build();
+            }
+            String fotoUrl = usuario.getFotoUrl();
+            String contentType = MediaType.IMAGE_JPEG_VALUE;
+            if (fotoUrl != null) {
+                if (fotoUrl.endsWith(".png")) contentType = MediaType.IMAGE_PNG_VALUE;
+                else if (fotoUrl.endsWith(".gif")) contentType = MediaType.IMAGE_GIF_VALUE;
+                else if (fotoUrl.endsWith(".webp")) contentType = "image/webp";
+            }
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(contentType))
+                    .body(bytes);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 

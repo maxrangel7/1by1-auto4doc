@@ -22,8 +22,9 @@ dist/
 # Maven
 target/
 
-# JetBrains IDE
-.idea/
+# JetBrains IDE (runConfigurations versionado para heap/VM options padrão)
+.idea/*
+!.idea/runConfigurations/
 .classpath
 .project
 .settings
