@@ -138,7 +138,7 @@ public class NFSeHandler {
 
                     if (availableCity == null) {
                         //if (town_hall_label_counter < town_hall_label_size) break;
-                        //municipio = staticMunicipioService.getNome(city);
+                        municipio = staticMunicipioService.getNome(city);
                         if (municipio == null) break;
 
                         if (!StringUtils.isBlank(city)) {
