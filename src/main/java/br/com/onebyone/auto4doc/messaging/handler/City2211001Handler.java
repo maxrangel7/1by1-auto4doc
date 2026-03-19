@@ -5,8 +5,8 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City2211001Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3151800Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
+import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -47,21 +47,57 @@ public class City2211001Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City2211001Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2211001Dictionary.DATA_HORA_EMISSAO)) {
-                try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 4), dateFormat));
-                    indexVisited.add(i + 4);
-                } catch (Exception e) {
-                    log.error(e.getMessage());
+                int numberOfLines = i + 7;
+                DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    if (dateValidator.isValid(content.get(line))) {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(line), dateFormat));
+                        indexVisited.add(line);
+                        break;
+                    }
                 }
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City2211001Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2211001Dictionary.NUMERO_NOTA)) {
-                String[] numeroSerie = content.get(i + 4).split(" / ");
-                nfse.setNumeroNota(numeroSerie[0]);
-                nfse.setSerie(numeroSerie[1]);
-                nfse.setCancelada("N");
-                indexVisited.add(i + 4);
+                if (content.get(i + 1).contains("RPS")) {
+                    if (content.get(i + 7).contains("/")) {
+                        nfse.setNumeroNota(content.get(i + 7).split("/")[0].trim());
+                        nfse.setSerie(content.get(i + 7).split("/")[1].trim());
+                    } else {
+                        nfse.setNumeroNota(content.get(i + 7).split(" ")[0].trim());
+                        nfse.setSerie(content.get(i + 7).split(" ")[1].trim());
+                    }
+                    nfse.setCancelada("N");
+                    indexVisited.add(i + 7);
+                } else {
+                    if (content.get(i + 3).contains("/")) {
+                        nfse.setNumeroNota(content.get(i + 3).split("/")[0].trim());
+                        nfse.setSerie(content.get(i + 3).split("/")[1].trim());
+                    } else if (content.get(i + 4).contains("/")) {
+                        nfse.setNumeroNota(content.get(i + 4).split("/")[0].trim());
+                        nfse.setSerie(content.get(i + 4).split("/")[1].trim());
+                    } else if (content.get(i + 5).contains("/")) {
+                        nfse.setNumeroNota(content.get(i + 5).split("/")[0].trim());
+                        nfse.setSerie(content.get(i + 5).split("/")[1].trim());
+                    } else if (content.get(i + 5).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
+                        nfse.setNumeroNota(content.get(i + 5).split(" ")[0].trim());
+                        nfse.setSerie(content.get(i + 5).split(" ")[1].trim());
+                    } else if (content.get(i + 4).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
+                        nfse.setNumeroNota(content.get(i + 4).split(" ")[0].trim());
+                        nfse.setSerie(content.get(i + 4).split(" ")[1].trim());
+                    } else if (content.get(i + 3).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
+                        nfse.setNumeroNota(content.get(i + 3).split(" ")[0].trim());
+                        nfse.setSerie(content.get(i + 3).split(" ")[1].trim());
+                    }
+                    nfse.setCancelada("N");
+                }
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City2211001Dictionary.CODIGO_VERIFICACAO) && labelVisited.add(City2211001Dictionary.CODIGO_VERIFICACAO)) {
+                nfse.setCodigoVerificacao(content.get(i + 2));
+                indexVisited.add(i + 2);
                 continue;
             }
 
