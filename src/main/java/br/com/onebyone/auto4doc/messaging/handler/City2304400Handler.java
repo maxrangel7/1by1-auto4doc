@@ -40,7 +40,7 @@ public class City2304400Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.NOTA_FISCAL_SERVICOS)) {
+            if (normalizedContent.startsWith(City2304400Dictionary.NOTA_FISCAL_SERVICOS) && labelVisited.add(City2304400Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
             }
 
@@ -241,9 +241,25 @@ public class City2304400Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.VALOR_ISS)) {
-                if (convertValueToDouble(content.get(i + 1)) > 0) {
-                    nfse.setValorIss(convertValueToDouble(content.get(i + 1)));
-                }
+                nfse.setValorIss(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City2304400Dictionary.VALOR_IBS) && labelVisited.add(City2304400Dictionary.VALOR_IBS)) {
+                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City2304400Dictionary.VALOR_IBS_2) && labelVisited.add(City2304400Dictionary.VALOR_IBS_2)) {
+                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City2304400Dictionary.VALOR_CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304400Dictionary.VALOR_CBS)) {
+                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
             }
 
