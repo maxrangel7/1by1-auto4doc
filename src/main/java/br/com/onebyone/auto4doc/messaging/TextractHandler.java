@@ -24,7 +24,7 @@ import static br.com.onebyone.auto4doc.messaging.handler.NFSeHandler.handleInvoi
 @Slf4j
 @Component
 public class TextractHandler {
-    private static final String TEXTRACT_QUERY_NACIONAL = "{\"Queries\": [{\"Text\": \"IRRF\", \"Alias\": \"irrf\"}, {\"Text\":\"CP Retido\", \"Alias\":\"inss\" }, {\"Text\": \"PIS/COFINS/CSLL Retidos\", \"Alias\": \"pcc\"}, {\"Text\": \"PIS Devido\", \"Alias\": \"pis\"}, {\"Text\": \"COFINS Devido\", \"Alias\": \"cofins\"}]}";
+    private static final String TEXTRACT_QUERY_NACIONAL = "{\"Queries\": [{\"Text\": \"IRRF\", \"Alias\": \"irrf\"}, {\"Text\":\"Contribuicao Previdenciaria - Retida\", \"Alias\":\"inss\" }, {\"Text\": \"Contribuicoes Sociais - Retidas\", \"Alias\": \"csll\"}, {\"Text\": \"PIS - Debito Apuracao Propria\", \"Alias\": \"pis\"}, {\"Text\": \"COFINS - Debito Apuracao Propria\", \"Alias\": \"cofins\"}]}";
 //    private static final String TEXTRACT_QUERY_NACIONAL = "{\"Queries\": [{\"Text\": \"IRRF\", \"Alias\": \"irrf\"}, {\"Text\":\"CP Retido em Tributacao Federal\", \"Alias\":\"inss\" }, {\"Text\": \"CSLL\", \"Alias\": \"csll\"}, {\"Text\": \"PIS\", \"Alias\": \"pis\"}, {\"Text\": \"COFINS\", \"Alias\": \"cofins\"}]}";
     private final PrestadorService prestadorService;
     private final EstabelecimentoService estabelecimentoService;
