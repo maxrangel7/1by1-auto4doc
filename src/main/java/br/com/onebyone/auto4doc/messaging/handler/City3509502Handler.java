@@ -45,8 +45,13 @@ public class City3509502Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(City3509502Dictionary.CODIGO_VERIFICACAO) && labelVisited.add(City3509502Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 2));
-                indexVisited.add(i + 2);
+                if (content.get(i + 1).startsWith("Chave de Acesso")) {
+                    nfse.setCodigoVerificacao(content.get(i + 2));
+                    indexVisited.add(i + 2);
+                } else {
+                    nfse.setCodigoVerificacao(content.get(i + 1));
+                    indexVisited.add(i + 1);
+                }
                 continue;
             }
 
