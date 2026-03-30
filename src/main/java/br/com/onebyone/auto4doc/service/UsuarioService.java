@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.service;
 
+import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.model.UsuarioPermissaoId;
 import br.com.onebyone.auto4doc.db.repository.*;
@@ -18,9 +19,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.mail.MessagingException;
 import java.io.File;
+import java.io.IOException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.text.DateFormat;
@@ -31,22 +34,29 @@ import java.util.*;
 @Slf4j
 @Service
 public class UsuarioService {
+    private static final long MAX_FOTO_SIZE_BYTES = 5 * 1024 * 1024; // 10MB
+    private static final String ALLOWED_IMAGE_TYPES = "image/jpeg,image/png,image/gif,image/webp";
+
     private final UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository;
     private final UsuarioPermissaoRepository usuarioPermissaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioPorEmpresaRepository usuarioPorEmpresaRepository;
     private final EmailSenderService emailSenderService;
+    private final DocumentService documentService;
+    private final AwsS3Config awsS3Config;
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
     UsuarioService(UsuarioEmpresaEstabelecimentoRepository usuarioEmpresaEstabelecimentoRepository,
                    UsuarioPermissaoRepository usuarioPermissaoRepository,
                    UsuarioRepository usuarioRepository, UsuarioPorEmpresaRepository usuarioPorEmpresaRepository,
-                   EmailSenderService emailSenderService) {
+                   EmailSenderService emailSenderService, DocumentService documentService, AwsS3Config awsS3Config) {
         this.usuarioEmpresaEstabelecimentoRepository = usuarioEmpresaEstabelecimentoRepository;
         this.usuarioPermissaoRepository = usuarioPermissaoRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioPorEmpresaRepository = usuarioPorEmpresaRepository;
         this.emailSenderService = emailSenderService;
+        this.documentService = documentService;
+        this.awsS3Config = awsS3Config;
     }
 
     public UsuarioEntity criaUsuario(UsuarioDTO usuarioDTO) throws MessagingException {
@@ -315,6 +325,38 @@ public class UsuarioService {
 
     public Page<UsuarioPorEmpresaEntity> search(UsuarioPorEmpresaFilter usuarioPorEmpresaFilter, Pageable pageable) {
         return usuarioPorEmpresaRepository.search(usuarioPorEmpresaFilter, pageable);
+    }
+
+    public UsuarioEntity uploadFoto(UsuarioEntity usuario, MultipartFile file) throws IOException, UsuarioException {
+        if (file == null || file.isEmpty()) {
+            return null;
+        }
+        if (file.getSize() > MAX_FOTO_SIZE_BYTES) {
+            throw new UsuarioException("O tamanho da foto não pode exceder 10MB.");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_IMAGE_TYPES.contains(contentType)) {
+            throw new UsuarioException("Formato inválido. Use JPEG, PNG, GIF ou WebP.");
+        }
+        String baseBucket = awsS3Config.getBaseBucketName().replace("//", "");
+        String filename = file.getOriginalFilename();
+        String s3Key = baseBucket + "/" + AwsS3Config.AVATAR_BUCKET + "/" + usuario.getId() + "/" + filename;
+        documentService.sendFileToS3(file, s3Key, baseBucket, contentType);
+        String fullPath = "s3://" + s3Key;
+        usuario.setFotoUrl(fullPath);
+        return usuarioRepository.save(usuario);
+    }
+
+    public byte[] getFotoBytes(UsuarioEntity usuario) throws IOException {
+        if (usuario == null || !StringUtils.hasText(usuario.getFotoUrl())) {
+            return new byte[0];
+        }
+        String fotoUrl = usuario.getFotoUrl();
+        if (!fotoUrl.startsWith("s3://")) {
+            return new byte[0];
+        }
+        String fullKey = fotoUrl.substring("s3://".length());
+        return documentService.getFileBytes(fullKey);
     }
 
 }

@@ -111,8 +111,8 @@ public class City4211900Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City4211900Dictionary.ALIQUOTA_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4211900Dictionary.ALIQUOTA_ISS)) {
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 8), 0));
-                indexVisited.add(i + 8);
+                nfse.setAliqIss(convertValueToDouble(content.get(i + 11), 0));
+                indexVisited.add(i + 11);
                 continue;
             }
 

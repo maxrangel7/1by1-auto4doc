@@ -71,12 +71,7 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
                 .caminhoPDF(source.getCaminhoPDF())
                 .status(source.getStatus().getLabel())
                 .observacao(source.getObservacao())
-                .municipio(MunicipioDTO
-                        .builder()
-                        .codigo(source.getMunicipio().getCodigo())
-                        .nome((source.getMunicipio().getNome()))
-                        .uf((source.getMunicipio().getUf()))
-                        .build())
+                .municipio(resolveMunicipio(source))
                 .ordemServico(source.getOrdemServico())
                 .ordemServicoLinha(source.getOrdemServicoLinha())
                 .mensagem(mensagemDTO)
@@ -91,5 +86,18 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(outputPattern);
 
         return date.format(dateTimeFormatter);
+    }
+
+    private MunicipioDTO resolveMunicipio(NFSeEntity source) {
+        if (source.getMunicipio() == null) {
+            return null;
+        }
+
+        return MunicipioDTO
+                .builder()
+                .codigo(source.getMunicipio().getCodigo())
+                .nome(source.getMunicipio().getNome())
+                .uf(source.getMunicipio().getUf())
+                .build();
     }
 }

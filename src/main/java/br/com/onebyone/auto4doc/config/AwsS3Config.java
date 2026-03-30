@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Profile;
 public class AwsS3Config {
     public static final String UPLOAD_BUCKET = "upload";
     public static final String TOMADOR_BUCKET = "tomador";
+    public static final String AVATAR_BUCKET = "avatares";
     @Value("${cloud.aws.region.static}")
     private String region;
 
@@ -30,6 +31,7 @@ public class AwsS3Config {
                 .standard()
                 .withCredentials(awsCredentialsProvider())
                 .withEndpointConfiguration(endpointConfiguration())
+                .withPathStyleAccessEnabled(true)
                 .build();
     }
 

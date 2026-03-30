@@ -9,6 +9,7 @@ import java.util.Map;
 public enum UploadStatus {
     PROCESSING("Em processamento"),
     RECEIVED("Recepcionado"),
+    RECEIVED_ADN("Recepcionado ADN"),
     ACCEPTED("Aceito"),
     REJECTED("Rejeitado"),
     WAITING("Em espera");
