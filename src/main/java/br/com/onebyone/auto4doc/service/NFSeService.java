@@ -566,7 +566,6 @@ public class NFSeService {
 
                         // is to change
                         String modificar = getValueWorksheetCell(row.getCell(33));
-
                         if (modificar.equals("S")) {
                             boolean changedRecord = false;
                             boolean sendEmail = false;

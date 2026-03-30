@@ -12,7 +12,6 @@ import java.util.Optional;
 
 @Repository
 public interface KeystoreRepository extends JpaRepository<KeystoreEntity, String> {
-
     Optional<KeystoreEntity> findByEmpresaId(String empresaId);
 
     List<KeystoreEntity> findByNomeArquivo(String nomeArquivo);

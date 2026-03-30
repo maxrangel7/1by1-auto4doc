@@ -30,12 +30,32 @@ public class DocumentService {
     }
 
     public void sendFileToS3(MultipartFile fileToUpload, String filename, String bucketName) throws IOException {
+        sendFileToS3(fileToUpload, filename, bucketName, "application/pdf");
+    }
+
+    public void sendFileToS3(MultipartFile fileToUpload, String filename, String bucketName, String contentType) throws IOException {
         ObjectMetadata metadata = new ObjectMetadata();
-        metadata.setContentType("application/pdf");
+        metadata.setContentType(contentType != null ? contentType : "application/octet-stream");
         metadata.setContentLength(fileToUpload.getSize());
 
         amazonS3.putObject(bucketName, filename, fileToUpload.getInputStream(), metadata);
         log.info(String.format("File %s uploaded", fileToUpload.getName()));
+    }
+
+    /**
+     * Retorna os bytes do arquivo no S3.
+     * @param fullKey key no formato bucketName + "/" + key (ex: auto4doc-files-bucket/avatares/123/foto.png)
+     */
+    public byte[] getFileBytes(String fullKey) throws IOException {
+        if (fullKey == null || !fullKey.contains("/")) {
+            return new byte[0];
+        }
+        int firstSlash = fullKey.indexOf('/');
+        String bucketName = fullKey.substring(0, firstSlash);
+        S3Object s3Object = amazonS3.getObject(bucketName, fullKey);
+        try (S3ObjectInputStream inputStream = s3Object.getObjectContent()) {
+            return IOUtils.toByteArray(inputStream);
+        }
     }
 
     public void copyFileToBucket(String sourceBucketName, String sourceFilename, String destinationBucketName, String destinationFilename) {

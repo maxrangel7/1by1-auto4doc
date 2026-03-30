@@ -6,6 +6,8 @@ import br.com.onebyone.auto4doc.db.entity.SumarioEntity;
 import br.com.onebyone.auto4doc.db.model.*;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.model.*;
+import br.com.onebyone.auto4doc.service.ExportProgressStore;
+import br.com.onebyone.auto4doc.service.NFSeExportJobService;
 import br.com.onebyone.auto4doc.service.NFSeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -32,6 +34,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Api(value = "NFSe")
@@ -42,9 +45,13 @@ public class NFSeController {
     private static final String RECORD_NOT_FOUND = "Nenhum registro encontrado.";
     private static final String UNEXPECTED_ERROR = "Erro não esperado.";
     private final NFSeService nfseService;
+    private final ExportProgressStore exportProgressStore;
+    private final NFSeExportJobService nfSeExportJobService;
 
-    NFSeController(NFSeService nfseService) {
+    NFSeController(NFSeService nfseService, ExportProgressStore exportProgressStore, NFSeExportJobService nfSeExportJobService) {
         this.nfseService = nfseService;
+        this.exportProgressStore = exportProgressStore;
+        this.nfSeExportJobService = nfSeExportJobService;
     }
 
     @ApiOperation(value = "Retorna notas")
@@ -250,6 +257,47 @@ public class NFSeController {
                 .message(RECORD_NOT_FOUND)
                 .build();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ApiOperation(value = "Inicia exportação Excel assíncrona e retorna jobId para acompanhamento via WebSocket")
+    @PostMapping("/excel/export")
+    public ResponseEntity<ExportJobResponseDTO> startExportExcel(@RequestBody NFSeFilter nfSeFilter) {
+        String jobId = UUID.randomUUID().toString();
+        exportProgressStore.put(jobId, ExportJobState.running(0));
+        nfSeExportJobService.runExport(jobId, nfSeFilter);
+        return ResponseEntity.ok(ExportJobResponseDTO.builder().jobId(jobId).build());
+    }
+
+    @ApiOperation(value = "Faz download do arquivo Excel gerado pela exportação assíncrona")
+    @GetMapping("/excel/download/{jobId}")
+    public ResponseEntity<ByteArrayResource> downloadExportExcel(@PathVariable String jobId) {
+        return exportProgressStore.get(jobId)
+                .filter(state -> state.getStatus() == ExportJobStatus.COMPLETED)
+                .filter(state -> state.getFilePath() != null && Files.exists(state.getFilePath()))
+                .map(state -> {
+                    try {
+                        Path path = state.getFilePath();
+                        byte[] bytes = Files.readAllBytes(path);
+                        String filename = state.getFilename() != null ? state.getFilename() : "nfse_export.xlsx";
+                        exportProgressStore.remove(jobId);
+                        Files.deleteIfExists(path);
+                        try {
+                            Files.deleteIfExists(path.getParent());
+                        } catch (IOException ignored) {
+                        }
+                        HttpHeaders httpHeaders = new HttpHeaders();
+                        httpHeaders.add(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition");
+                        httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"" + filename + "\"");
+                        return ResponseEntity.ok()
+                                .contentType(MediaType.valueOf("application/vnd.ms-excel"))
+                                .headers(httpHeaders)
+                                .body(new ByteArrayResource(bytes));
+                    } catch (IOException e) {
+                        log.error("Failed to read export file for job {}: {}", jobId, e.getMessage());
+                        return new ResponseEntity<ByteArrayResource>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
+                    }
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @ApiOperation(value = "Retorna notas da lista em formato xls")

@@ -34,12 +34,12 @@ public class KeystoreEntity {
     @Column(name = "caminho", length = 45, nullable = false)
     private String caminho;
 
-    @Column(name = "dh_ultima_atualizacao", nullable = false)
-    private LocalDateTime dhUltimaAtualizacao;
-
-    @Column(name = "dias_aviso", length = 45, nullable = false)
+    @Column(name = "dias_aviso", nullable = false)
     private Integer diasAviso;
 
-    @Column(name = "emails_notificacao", length = 300, nullable = false)
+    @Column(name = "emails_notificacao")
     private String emailsNotificacao;
+
+    @Column(name = "dh_ultima_atualizacao", nullable = false)
+    private LocalDateTime dhUltimaAtualizacao;
 }
