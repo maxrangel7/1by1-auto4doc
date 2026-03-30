@@ -25,7 +25,8 @@ import static br.com.onebyone.auto4doc.messaging.handler.NFSeHandler.handleInvoi
 @Component
 public class TextractHandler {
     private static final String TEXTRACT_QUERY_NACIONAL = "{\"Queries\": [{\"Text\": \"IRRF\", \"Alias\": \"irrf\"}, {\"Text\":\"Contribuicao Previdenciaria - Retida\", \"Alias\":\"inss\" }, {\"Text\": \"Contribuicoes Sociais - Retidas\", \"Alias\": \"pcc\"}, {\"Text\": \"PIS - Debito\", \"Alias\": \"pis\"}, {\"Text\": \"COFINS - Debito\", \"Alias\": \"cofins\"}]}";
-//    private static final String TEXTRACT_QUERY_NACIONAL = "{\"Queries\": [{\"Text\": \"IRRF\", \"Alias\": \"irrf\"}, {\"Text\":\"CP Retido em Tributacao Federal\", \"Alias\":\"inss\" }, {\"Text\": \"CSLL\", \"Alias\": \"csll\"}, {\"Text\": \"PIS\", \"Alias\": \"pis\"}, {\"Text\": \"COFINS\", \"Alias\": \"cofins\"}]}";
+    private static final Pattern BOLETO_LINHA_DIGITAVEL = Pattern.compile("\\d{5}\\.\\d{5}\\s\\d{5}\\.\\d{6}\\s\\d{5}\\.\\d{6}\\s\\d\\s\\d{14}");
+    private static final Pattern BOLETO_CODIGO_BARRAS = Pattern.compile("\\d{44}");
     private final PrestadorService prestadorService;
     private final EstabelecimentoService estabelecimentoService;
     private final NFSeService nfSeService;
@@ -61,6 +62,34 @@ public class TextractHandler {
         this.emailSenderService = emailSenderService;
         this.municipioService = municipioService;
         this.textractAdditionalQueryPublisher = textractAdditionalQueryPublisher;
+    }
+
+    private String detectDocumentType(String content) {
+        if (content == null || content.isEmpty()) return "UNKNOWN";
+
+        String normalized = content.toUpperCase();
+
+        // BOLETO
+        if (BOLETO_LINHA_DIGITAVEL.matcher(content).find() ||
+                BOLETO_CODIGO_BARRAS.matcher(content).find() ||
+                normalized.contains("LINHA DIGITÁVEL") ||
+                normalized.contains("NOSSO NÚMERO") ||
+                normalized.contains("BOLETO")) {
+
+            return "BOLETO";
+        }
+
+        // NFSE
+        if (normalized.contains("NOTA FISCAL") ||
+                normalized.contains("NFS-E") ||
+                normalized.contains("CODIGO DE VERIFICACAO") ||
+                normalized.contains("PRESTADOR") ||
+                normalized.contains("TOMADOR")) {
+
+            return "NFSE";
+        }
+
+        return "UNKNOWN";
     }
 
     public void handle(String processId, String content) {

@@ -137,6 +137,7 @@ public enum AvailableCities {
     PIRAPOZINHO("Pirapozinho", "3539202", "SP", new City3539202Handler()),
     POCOS_DE_CALDAS("Poços de Caldas", "3151800", "MG", new City3151800Handler()),
     PORTO_ALEGRE("Porto Alegre", "4314902", "RS", new City4314902Handler()),
+    PORTO_FELIZ("Porto Feliz", "3540606", "SP", new City3540606Handler()),
     PORTO_VELHO("Porto Velho", "1100205", "RO", new City1100205Handler()),
     POUSO_ALEGRE("Pouso Alegre", "3152501", "MG", new City3152501Handler()),
     RANCHO_QUEIMADO("Rancho Queimado", "4214300", "SC", new City4214300Handler()),

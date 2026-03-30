@@ -17,7 +17,8 @@ public class City3509502Dictionary {
     public static final String VALOR_TOTAL_NOTA = "valor total da nfse";
     public static final String VALOR_TOTAL_DEDUCOES = "total das deducoes";
     public static final String ALIQUOTA_ISSQN = "aliq. (%)";
-    public static final String VALOR_ISS = "issqn (r$)";
+    public static final String VALOR_ISS = "valor do issqn (r$)";
+    public static final String VALOR_ISS_2 = "issqn (r$)";
     public static final String IR = "irrf (r$)";
     public static final String PIS = "pis (r$)";
     public static final String COFINS = "cofins (r$)";
