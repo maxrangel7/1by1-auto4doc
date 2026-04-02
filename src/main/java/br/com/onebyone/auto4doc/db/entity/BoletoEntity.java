@@ -38,11 +38,15 @@ public class BoletoEntity implements Serializable, SourceModel {
 
     @Column(name = "pagador")
     @SheetColumnName(name = "Pagador")
-    private String pagador;
+    private String estabelecimento;
 
-    @Column(name = "numero")
-    @SheetColumnName(name = "Número do Boleto")
-    private String numeroBoleto;
+    @Column(name = "nosso_numero")
+    @SheetColumnName(name = "Nosso Número")
+    private String nossoNumero;
+
+    @Column(name = "numero_documento")
+    @SheetColumnName(name = "Número do Documento")
+    private String numeroDocumento;
 
     @Column(name = "especie_documento")
     @SheetColumnName(name = "Espécie do Documento")
@@ -61,6 +65,11 @@ public class BoletoEntity implements Serializable, SourceModel {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     @SheetColumnName(name = "Data do Vencimento", datePattern = "yyyy-MM-dd")
     private LocalDate dataVencimento;
+
+    @Column(name = "data_processamento")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @SheetColumnName(name = "Data do Vencimento", datePattern = "yyyy-MM-dd")
+    private LocalDate dataProcessamento;
 
     @Column(name = "vlr_documento")
     @SheetColumnName(name = "Valor Documento")
@@ -118,16 +127,25 @@ public class BoletoEntity implements Serializable, SourceModel {
     @NotFound(action = NotFoundAction.IGNORE)
     private MensagemEntity mensagem;
 
+    @Column(name = "ind_baixado", insertable = false)
+    private String indBaixado;
+
+    @Column(name = "ind_integrado", insertable = false)
+    private String indIntegrado;
+
+    @Column(name = "protocolo_recepcao")
+    private String protocoloRecepcao;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         BoletoEntity that = (BoletoEntity) o;
-        return Double.compare(valorDocumento, that.valorDocumento) == 0 && Double.compare(valorDeducao, that.valorDeducao) == 0 && Double.compare(valorCobrado, that.valorCobrado) == 0 && Double.compare(valorDesconto, that.valorDesconto) == 0 && Double.compare(valorMulta, that.valorMulta) == 0 && Double.compare(valorAcrescimo, that.valorAcrescimo) == 0 && Objects.equals(id, that.id) && Objects.equals(beneficiario, that.beneficiario) && Objects.equals(pagador, that.pagador) && Objects.equals(numeroBoleto, that.numeroBoleto) && Objects.equals(especieDocumento, that.especieDocumento) && Objects.equals(especieMoeda, that.especieMoeda) && Objects.equals(dataDocumento, that.dataDocumento) && Objects.equals(dataVencimento, that.dataVencimento) && Objects.equals(codigoBarras, that.codigoBarras) && Objects.equals(aceite, that.aceite) && Objects.equals(carteira, that.carteira) && Objects.equals(caminhoPDF, that.caminhoPDF) && status == that.status && Objects.equals(mensagem, that.mensagem) && Objects.equals(upload, that.upload);
+        return Double.compare(valorDocumento, that.valorDocumento) == 0 && Double.compare(valorDeducao, that.valorDeducao) == 0 && Double.compare(valorCobrado, that.valorCobrado) == 0 && Double.compare(valorDesconto, that.valorDesconto) == 0 && Double.compare(valorMulta, that.valorMulta) == 0 && Double.compare(valorAcrescimo, that.valorAcrescimo) == 0 && Objects.equals(id, that.id) && Objects.equals(beneficiario, that.beneficiario) && Objects.equals(estabelecimento, that.estabelecimento) && Objects.equals(nossoNumero, that.nossoNumero) && Objects.equals(numeroDocumento, that.numeroDocumento) && Objects.equals(especieDocumento, that.especieDocumento) && Objects.equals(especieMoeda, that.especieMoeda) && Objects.equals(dataDocumento, that.dataDocumento) && Objects.equals(dataVencimento, that.dataVencimento) && Objects.equals(dataProcessamento, that.dataProcessamento) && Objects.equals(codigoBarras, that.codigoBarras) && Objects.equals(aceite, that.aceite) && Objects.equals(carteira, that.carteira) && Objects.equals(caminhoPDF, that.caminhoPDF) && status == that.status && Objects.equals(mensagem, that.mensagem) && Objects.equals(upload, that.upload) && Objects.equals(indBaixado, that.indBaixado) && Objects.equals(indIntegrado, that.indIntegrado) && Objects.equals(protocoloRecepcao, that.protocoloRecepcao);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, beneficiario, pagador, numeroBoleto, especieDocumento, especieMoeda, dataDocumento, dataVencimento, valorDocumento, valorAcrescimo, valorCobrado, valorMulta, valorDesconto, valorDeducao, codigoBarras, aceite, carteira, caminhoPDF, status, mensagem, upload);
+        return Objects.hash(id, beneficiario, estabelecimento, nossoNumero, numeroDocumento, especieDocumento, especieMoeda, dataDocumento, dataVencimento, dataProcessamento, valorDocumento, valorAcrescimo, valorCobrado, valorMulta, valorDesconto, valorDeducao, codigoBarras, aceite, carteira, caminhoPDF, status, mensagem, upload, indBaixado, indIntegrado, protocoloRecepcao);
     }
 }

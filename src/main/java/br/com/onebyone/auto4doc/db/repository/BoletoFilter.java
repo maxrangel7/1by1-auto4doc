@@ -10,14 +10,20 @@ import java.util.List;
 public class BoletoFilter {
     private Long id;
     private List<Long> ids;
-    private String numeroBoleto;
-    private String pagador;
+    private String numeroDocumento;
+    private String empresa;
+    private String estabelecimento;
+    private List<String> estabelecimentos;
     private String beneficiario;
     private String status;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDate dataDocumento;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDate dataVencimento;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    private LocalDate dataProcessamento;
+    private String indBaixado;
+    private String indIntegrado;
     private Boolean buscaExata;
 
     public Boolean isBuscaExata() {

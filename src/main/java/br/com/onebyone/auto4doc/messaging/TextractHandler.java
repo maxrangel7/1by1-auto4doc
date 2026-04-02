@@ -20,6 +20,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 import static br.com.onebyone.auto4doc.messaging.handler.NFSeHandler.handleInvoiceInformation;
+import br.com.onebyone.auto4doc.messaging.handlerBoletos.BoletoHandler;
 
 @Slf4j
 @Component
@@ -38,6 +39,7 @@ public class TextractHandler {
     private final EmailSenderService emailSenderService;
     private final MunicipioService municipioService;
     private final TextractAdditionalQueryPublisher textractAdditionalQueryPublisher;
+    private final BoletoHandler boletoHandler;
 
     @Value("${spring.profiles.active}")
     private String environment;
@@ -50,7 +52,11 @@ public class TextractHandler {
                            EmpresaService empresaService,
                            ServicoService servicoService,
                            MensagemService mensagemService,
-                           EmailSenderService emailSenderService, MunicipioService municipioService, TextractAdditionalQueryPublisher textractAdditionalQueryPublisher) {
+                           EmailSenderService emailSenderService,
+                           MunicipioService municipioService,
+                           TextractAdditionalQueryPublisher textractAdditionalQueryPublisher,
+                           BoletoHandler boletoHandler
+    ) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
         this.nfSeService = nfSeService;
@@ -62,22 +68,13 @@ public class TextractHandler {
         this.emailSenderService = emailSenderService;
         this.municipioService = municipioService;
         this.textractAdditionalQueryPublisher = textractAdditionalQueryPublisher;
+        this.boletoHandler = boletoHandler;
     }
 
     private String detectDocumentType(String content) {
         if (content == null || content.isEmpty()) return "UNKNOWN";
 
         String normalized = content.toUpperCase();
-
-        // BOLETO
-        if (BOLETO_LINHA_DIGITAVEL.matcher(content).find() ||
-                BOLETO_CODIGO_BARRAS.matcher(content).find() ||
-                normalized.contains("LINHA DIGITÁVEL") ||
-                normalized.contains("NOSSO NÚMERO") ||
-                normalized.contains("BOLETO")) {
-
-            return "BOLETO";
-        }
 
         // NFSE
         if (normalized.contains("NOTA FISCAL") ||
@@ -87,6 +84,16 @@ public class TextractHandler {
                 normalized.contains("TOMADOR")) {
 
             return "NFSE";
+        }
+
+        // BOLETO
+        if (BOLETO_LINHA_DIGITAVEL.matcher(content).find() ||
+                BOLETO_CODIGO_BARRAS.matcher(content).find() ||
+                normalized.contains("LINHA DIGITÁVEL") ||
+                normalized.contains("NOSSO NÚMERO") ||
+                normalized.contains("BOLETO")) {
+
+            return "BOLETO";
         }
 
         return "UNKNOWN";
@@ -110,32 +117,83 @@ public class TextractHandler {
         nfse.setDhRecepcao(uploadEntity.getDataEnvio());
         nfse.setDhUltimaAlteracaoPrestador(nfse.getDhRecepcao());
         nfse.setIndPossuiCce("N");
+        String documentType = detectDocumentType(content);
+
         try {
-            if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
+            if ("BOLETO".equals(documentType)) {
+
+                log.info("Documento identificado como BOLETO");
+
+                BoletoEntity boleto = new BoletoEntity();
+                BeneficiarioEntity beneficiario = new BeneficiarioEntity();
+
+                boolean processed = boletoHandler.handleBoletoInformation(
+                        content,
+                        boleto,
+                        beneficiario,
+                        estabelecimento
+                );
+
+                if (!processed) {
+                    MensagemEntity msg = mensagemService.get("001");
+
+                    uploadEntity.setSituacao(UploadStatus.REJECTED);
+                    uploadEntity.setMensagem(msg);
+                    uploadEntity.setObservacao("Documento não reconhecido como boleto válido");
+                    uploadEntity.setIndExcluir("S");
+
+                    uploadService.saveUploadData(uploadEntity);
+                    return;
+                }
+
+                // 👉 Aqui você pode salvar boleto depois (se quiser)
+                log.info("Boleto processado com sucesso: {}", boleto);
+
+                // Por enquanto finaliza aqui
+                uploadEntity.setSituacao(UploadStatus.RECEIVED);
+                uploadService.saveUploadData(uploadEntity);
+
+                return;
+            } else if ("NFSE".equals(documentType)) {
+
+                log.info("Documento identificado como NFSE");
+
+                if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
+
+                    MensagemEntity msg = mensagemService.get("001");
+
+                    uploadEntity.setSituacao(UploadStatus.REJECTED);
+                    uploadEntity.setMensagem(msg);
+                    uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
+                    uploadEntity.setIndExcluir("S");
+
+                    uploadService.saveUploadData(uploadEntity);
+                    return;
+                }
+
+            } else {
+
+                log.warn("Documento não identificado");
+
                 MensagemEntity msg = mensagemService.get("001");
 
                 uploadEntity.setSituacao(UploadStatus.REJECTED);
                 uploadEntity.setMensagem(msg);
-                uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
+                uploadEntity.setObservacao("Tipo de documento não identificado");
                 uploadEntity.setIndExcluir("S");
+
                 uploadService.saveUploadData(uploadEntity);
                 return;
             }
+
         } catch (TextractHandlerException e) {
-            log.info("Documento ID:{} - Arquivo:{} - {}", uploadEntity.getId(), uploadEntity.getNomeArquivo(), e.getMessage());
+            MensagemEntity msg = mensagemService.get("001");
 
-            MensagemEntity msg = mensagemService.get("002");
-
-            uploadEntity.setSituacao(UploadStatus.WAITING);
+            uploadEntity.setSituacao(UploadStatus.REJECTED);
             uploadEntity.setMensagem(msg);
             uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
-            uploadEntity.setIndExcluir("N");
+            uploadEntity.setIndExcluir("S");
             uploadService.saveUploadData(uploadEntity);
-
-            // Send e-mail to support 1by1
-            Map<String, Object> templateModel = getStringObjectMap(nfse, uploadEntity, msg.getDescricao());
-            sendEmail("Prefeitura não habilitada", templateModel);
-
             return;
         }
         // Check nfse data - Only invoce

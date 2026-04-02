@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.db.repository;
 
 import br.com.onebyone.auto4doc.db.entity.BoletoEntity;
 import br.com.onebyone.auto4doc.db.entity.BoletoEntity_;
+import br.com.onebyone.auto4doc.db.entity.NFSeEntity_;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -81,27 +82,25 @@ public class BoletoRepositoryQueryImpl implements BoletoRepositoryQuery {
         if (boletoFilter.getId() != null) {
             predicates.add(builder.equal(root.get(BoletoEntity_.ID), boletoFilter.getId()));
         } else {
-            if (boletoFilter.getNumeroBoleto() != null && boletoFilter.getPagador() != null) {
-                //predicates.add(builder.equal(root.get(BoletoEntity_.NUMERO_NOTA), BoletoFilter.getNumeroNota()));
+            if (boletoFilter.getNumeroDocumento() != null && boletoFilter.getEstabelecimento() != null) {
                 if (boletoFilter.isBuscaExata()) {
                     predicates.add(builder.equal(
-                            root.get(BoletoEntity_.NUMERO_BOLETO),
-                            boletoFilter.getNumeroBoleto()
+                            root.get(BoletoEntity_.NUMERO_DOCUMENTO),
+                            boletoFilter.getNumeroDocumento()
                     ));
                 } else {
                     predicates.add(builder.like(
-                            root.get(BoletoEntity_.NUMERO_BOLETO),
-                            "%" + boletoFilter.getNumeroBoleto()
+                            root.get(BoletoEntity_.NUMERO_DOCUMENTO),
+                            "%" + boletoFilter.getNumeroDocumento()
                     ));
                 }
             }
 
-            if (boletoFilter.getPagador() != null) {
-                predicates.add(builder.equal(root.get(BoletoEntity_.PAGADOR), boletoFilter.getPagador()));
-
-            } else {
-                Expression<String> exp = root.get(BoletoEntity_.PAGADOR);
-                predicates.add(exp.in(boletoFilter.getPagador()));
+            if (boletoFilter.getEstabelecimento() != null) {
+                predicates.add(builder.equal(root.get(BoletoEntity_.ESTABELECIMENTO), boletoFilter.getEstabelecimento()));
+            }  else if (boletoFilter.getEstabelecimentos() != null && !boletoFilter.getEstabelecimentos().isEmpty()) {
+                Expression<String> exp = root.get(BoletoEntity_.ESTABELECIMENTO);
+                predicates.add(exp.in(boletoFilter.getEstabelecimentos()));
             }
 
             if (boletoFilter.getBeneficiario() != null) {
@@ -119,6 +118,10 @@ public class BoletoRepositoryQueryImpl implements BoletoRepositoryQuery {
 
             if (boletoFilter.getDataVencimento() != null) {
                 predicates.add(builder.lessThanOrEqualTo(root.get(BoletoEntity_.DATA_VENCIMENTO), boletoFilter.getDataVencimento()));
+            }
+
+            if (boletoFilter.getDataProcessamento() != null) {
+                predicates.add(builder.lessThanOrEqualTo(root.get(BoletoEntity_.DATA_PROCESSAMENTO), boletoFilter.getDataProcessamento()));
             }
         }
 
