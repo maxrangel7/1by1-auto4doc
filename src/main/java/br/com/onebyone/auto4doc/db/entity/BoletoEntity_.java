@@ -21,6 +21,7 @@ public class BoletoEntity_ {
     public static volatile SingularAttribute<BoletoEntity, LocalDate> dataDocumento;
     public static volatile SingularAttribute<BoletoEntity, LocalDate> dataVencimento;
     public static volatile SingularAttribute<BoletoEntity, LocalDate> dataProcessamento;
+    public static volatile SingularAttribute<BoletoEntity, LocalDateTime> dataUpload;
     public static volatile SingularAttribute<BoletoEntity, Double> valorDeducao;
     public static volatile SingularAttribute<BoletoEntity, Double> valorDocumento;
     public static volatile SingularAttribute<BoletoEntity, Double> valorCobrado;
@@ -48,6 +49,7 @@ public class BoletoEntity_ {
     public static final String DATA_DOCUMENTO = "dataDocumento";
     public static final String DATA_VENCIMENTO = "dataVencimento";
     public static final String DATA_PROCESSAMENTO = "dataProcessamento";
+    public static final String DATA_UPLOAD = "dataUpload";
     public static final String VLR_DOCUMENTO = "valorDocumento";
     public static final String VLR_COBRADO = "valorCobrado";
     public static final String VLR_DESCONTO = "valorDesconto";

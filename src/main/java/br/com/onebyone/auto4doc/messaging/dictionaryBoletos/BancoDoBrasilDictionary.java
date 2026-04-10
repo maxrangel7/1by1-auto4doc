@@ -18,6 +18,6 @@ public class BancoDoBrasilDictionary {
     public static final String ESPECIE_DOCUMENTO = "especie doc.";
     public static final String ACEITE = "aceite";
     public static final String DATA_PROCESSAMENTO = "data process.";
-    public static final String CARTEIRA = "aceite";
+    public static final String CARTEIRA = "carteira";
     public static final String PAGADOR = "pagador";
 }

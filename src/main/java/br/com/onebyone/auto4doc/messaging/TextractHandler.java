@@ -40,6 +40,8 @@ public class TextractHandler {
     private final MunicipioService municipioService;
     private final TextractAdditionalQueryPublisher textractAdditionalQueryPublisher;
     private final BoletoHandler boletoHandler;
+    private final BoletoService boletoService;
+    private final BeneficiarioService beneficiarioService;
 
     @Value("${spring.profiles.active}")
     private String environment;
@@ -55,7 +57,9 @@ public class TextractHandler {
                            EmailSenderService emailSenderService,
                            MunicipioService municipioService,
                            TextractAdditionalQueryPublisher textractAdditionalQueryPublisher,
-                           BoletoHandler boletoHandler
+                           BoletoHandler boletoHandler,
+                           BoletoService boletoService,
+                           BeneficiarioService beneficiarioService
     ) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
@@ -69,6 +73,8 @@ public class TextractHandler {
         this.municipioService = municipioService;
         this.textractAdditionalQueryPublisher = textractAdditionalQueryPublisher;
         this.boletoHandler = boletoHandler;
+        this.boletoService = boletoService;
+        this.beneficiarioService = beneficiarioService;
     }
 
     private String detectDocumentType(String content) {
@@ -127,7 +133,7 @@ public class TextractHandler {
                 BoletoEntity boleto = new BoletoEntity();
                 BeneficiarioEntity beneficiario = new BeneficiarioEntity();
 
-                boolean processed = boletoHandler.handleBoletoInformation(
+                boolean processed = BoletoHandler.handleBoletoInformation(
                         content,
                         boleto,
                         beneficiario,
@@ -146,13 +152,57 @@ public class TextractHandler {
                     return;
                 }
 
-                // 👉 Aqui você pode salvar boleto depois (se quiser)
-                log.info("Boleto processado com sucesso: {}", boleto);
+                try {
+                    boleto.setUpload(uploadEntity);
+                    if (estabelecimento != null) {
+                        boleto.setEstabelecimento(estabelecimento.getId());
+                    }
 
-                // Por enquanto finaliza aqui
-                uploadEntity.setSituacao(UploadStatus.RECEIVED);
-                uploadService.saveUploadData(uploadEntity);
+                    if (beneficiario.getId() != null) {
+                        beneficiarioService.save(beneficiario);
+                        boleto.setBeneficiario(beneficiario.getId());
+                    }
+                    uploadEntity.setBeneficiario(beneficiario);
+                    uploadEntity.setTomador(estabelecimento);
+                    uploadEntity.setDataEnvio(LocalDateTime.now());
+                    uploadEntity.setRazaoSocial(estabelecimento.getNome());
+                    uploadEntity.setNumeroNota(boleto.getNumeroDocumento());
+                    uploadEntity.setDataEmissao(boleto.getDataDocumento().atStartOfDay());
+                    uploadEntity.setSituacao(UploadStatus.RECEIVED);
+                    uploadEntity.setMensagem(null);
+                    uploadEntity.setObservacao(null);
+                    boleto.setStatus(uploadEntity.getSituacao());
+                    boleto.setDataUpload(LocalDateTime.now());
 
+                    String numeroDocumento = boleto.getNumeroDocumento().replaceAll("/", "_");
+                    boleto.setCaminhoPDF("boleto_" + beneficiario.getId() + "_" + StringUtils.leftPad(numeroDocumento,9, "0") + ".pdf");
+
+                    uploadService.saveUploadData(uploadEntity);
+
+                    boletoService.saveBoleto(boleto);
+
+                    String origem = boleto.getUpload().getUsuario().getNome();
+                    boletoService.saveBoletoHistorico(
+                            boleto.getId(),
+                            "Carga no portal",
+                            origem,
+                            LocalDateTime.now()
+                    );
+
+                    log.info("Boleto salvo com sucesso: {}", boleto.getId());
+
+                } catch (Exception e) {
+                    log.error("Erro ao salvar boleto: {}", e.getMessage());
+
+                    MensagemEntity msg = mensagemService.get("001");
+
+                    uploadEntity.setSituacao(UploadStatus.REJECTED);
+                    uploadEntity.setMensagem(msg);
+                    uploadEntity.setObservacao("Erro ao processar boleto");
+                    uploadEntity.setIndExcluir("S");
+
+                    uploadService.saveUploadData(uploadEntity);
+                }
                 return;
             } else if ("NFSE".equals(documentType)) {
 

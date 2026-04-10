@@ -123,6 +123,10 @@ public class BoletoRepositoryQueryImpl implements BoletoRepositoryQuery {
             if (boletoFilter.getDataProcessamento() != null) {
                 predicates.add(builder.lessThanOrEqualTo(root.get(BoletoEntity_.DATA_PROCESSAMENTO), boletoFilter.getDataProcessamento()));
             }
+
+            if (boletoFilter.getDataUpload() != null) {
+                predicates.add(builder.lessThanOrEqualTo(root.get(BoletoEntity_.DATA_UPLOAD), boletoFilter.getDataUpload()));
+            }
         }
 
         return predicates.toArray(Predicate[]::new);

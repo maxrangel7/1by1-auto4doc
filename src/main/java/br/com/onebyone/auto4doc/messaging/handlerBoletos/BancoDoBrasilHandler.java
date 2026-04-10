@@ -34,7 +34,7 @@ public class BancoDoBrasilHandler implements BankHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(BancoDoBrasilDictionary.CODIGO_BARRAS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(BancoDoBrasilDictionary.CODIGO_BARRAS)) {
-                boleto.setCodigoBarras(content.get(i + 2));
+                boleto.setCodigoBarras(content.get(i + 2).replaceAll("[\\s.,]", ""));
                 indexVisited.add(i + 2);
                 continue;
             }
@@ -63,8 +63,8 @@ public class BancoDoBrasilHandler implements BankHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(BancoDoBrasilDictionary.NUMERO_DOCUMENTO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(BancoDoBrasilDictionary.NUMERO_DOCUMENTO)) {
-                boleto.setNumeroDocumento(content.get(i + 4));
-                indexVisited.add(i + 4);
+                boleto.setNumeroDocumento(content.get(i + 5));
+                indexVisited.add(i + 5);
                 continue;
             }
 
@@ -189,12 +189,12 @@ public class BancoDoBrasilHandler implements BankHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(BancoDoBrasilDictionary.CARTEIRA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(BancoDoBrasilDictionary.CARTEIRA)) {
-                if (convertValueToDouble(content.get(i + 6)) < 0) {
-                    boleto.setCarteira(content.get(i + 5));
-                    indexVisited.add(i + 5);
-                } else {
+                if (convertValueToDouble(content.get(i + 6)) > 0) {
                     boleto.setCarteira(content.get(i + 6));
                     indexVisited.add(i + 6);
+                } else {
+                    boleto.setCarteira(content.get(i + 5));
+                    indexVisited.add(i + 5);
                 }
                 continue;
             }

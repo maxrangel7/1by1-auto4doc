@@ -74,7 +74,7 @@ public class SaoPauloHandler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(SaoPauloDictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.CODIGO_VERIFICACAO)) {
                 for (int line = i + 1; line <= i + 4; line++) {
-                    String codigoVerificacao = getCodigoVerificacao(content.get(line),"[A-Z0-9]{4}-[A-Z0-9]{4}");
+                    String codigoVerificacao = getCodigoVerificacao(content.get(line),"[\\p{L}0-9]{4}-[\\p{L}0-9]{4}");
                     if (codigoVerificacao != null) {
                         nfse.setCodigoVerificacao(codigoVerificacao);
                         break;

@@ -71,6 +71,11 @@ public class BoletoEntity implements Serializable, SourceModel {
     @SheetColumnName(name = "Data do Vencimento", datePattern = "yyyy-MM-dd")
     private LocalDate dataProcessamento;
 
+    @Column(name = "data_upload")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @SheetColumnName(name = "Data do Upload", datePattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime dataUpload;
+
     @Column(name = "vlr_documento")
     @SheetColumnName(name = "Valor Documento")
     private double valorDocumento;
@@ -141,11 +146,11 @@ public class BoletoEntity implements Serializable, SourceModel {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         BoletoEntity that = (BoletoEntity) o;
-        return Double.compare(valorDocumento, that.valorDocumento) == 0 && Double.compare(valorDeducao, that.valorDeducao) == 0 && Double.compare(valorCobrado, that.valorCobrado) == 0 && Double.compare(valorDesconto, that.valorDesconto) == 0 && Double.compare(valorMulta, that.valorMulta) == 0 && Double.compare(valorAcrescimo, that.valorAcrescimo) == 0 && Objects.equals(id, that.id) && Objects.equals(beneficiario, that.beneficiario) && Objects.equals(estabelecimento, that.estabelecimento) && Objects.equals(nossoNumero, that.nossoNumero) && Objects.equals(numeroDocumento, that.numeroDocumento) && Objects.equals(especieDocumento, that.especieDocumento) && Objects.equals(especieMoeda, that.especieMoeda) && Objects.equals(dataDocumento, that.dataDocumento) && Objects.equals(dataVencimento, that.dataVencimento) && Objects.equals(dataProcessamento, that.dataProcessamento) && Objects.equals(codigoBarras, that.codigoBarras) && Objects.equals(aceite, that.aceite) && Objects.equals(carteira, that.carteira) && Objects.equals(caminhoPDF, that.caminhoPDF) && status == that.status && Objects.equals(mensagem, that.mensagem) && Objects.equals(upload, that.upload) && Objects.equals(indBaixado, that.indBaixado) && Objects.equals(indIntegrado, that.indIntegrado) && Objects.equals(protocoloRecepcao, that.protocoloRecepcao);
+        return Double.compare(valorDocumento, that.valorDocumento) == 0 && Double.compare(valorDeducao, that.valorDeducao) == 0 && Double.compare(valorCobrado, that.valorCobrado) == 0 && Double.compare(valorDesconto, that.valorDesconto) == 0 && Double.compare(valorMulta, that.valorMulta) == 0 && Double.compare(valorAcrescimo, that.valorAcrescimo) == 0 && Objects.equals(id, that.id) && Objects.equals(beneficiario, that.beneficiario) && Objects.equals(estabelecimento, that.estabelecimento) && Objects.equals(nossoNumero, that.nossoNumero) && Objects.equals(numeroDocumento, that.numeroDocumento) && Objects.equals(especieDocumento, that.especieDocumento) && Objects.equals(especieMoeda, that.especieMoeda) && Objects.equals(dataDocumento, that.dataDocumento) && Objects.equals(dataVencimento, that.dataVencimento) && Objects.equals(dataProcessamento, that.dataProcessamento) && Objects.equals(dataUpload, that.dataUpload) && Objects.equals(codigoBarras, that.codigoBarras) && Objects.equals(aceite, that.aceite) && Objects.equals(carteira, that.carteira) && Objects.equals(caminhoPDF, that.caminhoPDF) && status == that.status && Objects.equals(mensagem, that.mensagem) && Objects.equals(upload, that.upload) && Objects.equals(indBaixado, that.indBaixado) && Objects.equals(indIntegrado, that.indIntegrado) && Objects.equals(protocoloRecepcao, that.protocoloRecepcao);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, beneficiario, estabelecimento, nossoNumero, numeroDocumento, especieDocumento, especieMoeda, dataDocumento, dataVencimento, dataProcessamento, valorDocumento, valorAcrescimo, valorCobrado, valorMulta, valorDesconto, valorDeducao, codigoBarras, aceite, carteira, caminhoPDF, status, mensagem, upload, indBaixado, indIntegrado, protocoloRecepcao);
+        return Objects.hash(id, beneficiario, estabelecimento, nossoNumero, numeroDocumento, especieDocumento, especieMoeda, dataDocumento, dataVencimento, dataProcessamento, dataUpload,  valorDocumento, valorAcrescimo, valorCobrado, valorMulta, valorDesconto, valorDeducao, codigoBarras, aceite, carteira, caminhoPDF, status, mensagem, upload, indBaixado, indIntegrado, protocoloRecepcao);
     }
 }

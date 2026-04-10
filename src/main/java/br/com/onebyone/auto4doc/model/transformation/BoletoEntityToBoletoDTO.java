@@ -12,7 +12,7 @@ public class BoletoEntityToBoletoDTO implements ModelTransformer<BoletoEntity, B
     public static final String ERR_MSG_SRC_REQUIRED =
             "Source is required. Please call method 'from(SourceModel)' before calling transform().";
 
-    public static final String FORMAT_DATE_TIME_DEFAULT = "yyyy-MM-dd'T'HH:mm:ss";
+    public static final String FORMAT_DATE_DEFAULT = "yyyy-MM-dd";
 
     @Override
     public BoletoDTO transform(BoletoEntity source) {
@@ -47,9 +47,9 @@ public class BoletoEntityToBoletoDTO implements ModelTransformer<BoletoEntity, B
                 .nossoNumero(source.getNossoNumero())
                 .especieDocumento(source.getEspecieDocumento())
                 .especieMoeda(source.getEspecieMoeda())
-                .dataDocumento(formatDate(source.getDataDocumento(),FORMAT_DATE_TIME_DEFAULT))
-                .dataVencimento(formatDate(source.getDataVencimento(),FORMAT_DATE_TIME_DEFAULT))
-                .dataProcessamento(formatDate(source.getDataProcessamento(),FORMAT_DATE_TIME_DEFAULT))
+                .dataDocumento(formatDate(source.getDataDocumento(),FORMAT_DATE_DEFAULT))
+                .dataVencimento(formatDate(source.getDataVencimento(),FORMAT_DATE_DEFAULT))
+                .dataProcessamento(formatDate(source.getDataProcessamento(),FORMAT_DATE_DEFAULT))
                 .valorDocumento(source.getValorDocumento())
                 .valorDeducao(source.getValorDeducao())
                 .valorCobrado(source.getValorCobrado())

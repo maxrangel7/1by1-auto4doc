@@ -424,8 +424,6 @@ public class BoletoService {
         }
 
         // 3. Campos básicos
-        boletoEntity.setObservacao(boletoToUpdate.getObservacao());
-        boletoEntity.setDhPrevisaoPagamento(boletoToUpdate.getDhPrevisaoPagamento());
 
         if (boletoToUpdate.getIndIntegrado() != null) {
             boletoEntity.setIndIntegrado(boletoToUpdate.getIndIntegrado());
@@ -438,62 +436,33 @@ public class BoletoService {
         }
 
         // 4. Campos adicionais do DTO
-        boletoEntity.setCodigoVerificacao(boletoToUpdate.getCodigoVerificacao());
-        boletoEntity.setServico(boletoToUpdate.getCodigoServico());
-        boletoEntity.setOrdemServico(boletoToUpdate.getOrdemServico());
-        boletoEntity.setOrdemServicoLinha(boletoToUpdate.getOrdemServicoLinha());
+//        boletoEntity.setCodigoVerificacao(boletoToUpdate.getCodigoVerificacao());
+//        boletoEntity.setServico(boletoToUpdate.getCodigoServico());
+//        boletoEntity.setOrdemServico(boletoToUpdate.getOrdemServico());
+//        boletoEntity.setOrdemServicoLinha(boletoToUpdate.getOrdemServicoLinha());
 
         // Conversões de campos numéricos
         try {
-            if (boletoToUpdate.getValorNota() != null)
-                boletoEntity.setValorNota(Double.parseDouble(boletoToUpdate.getValorNota()));
-            if (boletoToUpdate.getValorServico() != null)
-                boletoEntity.setValorServico(Double.parseDouble(boletoToUpdate.getValorServico()));
-            if (boletoToUpdate.getValorIss() != null)
-                boletoEntity.setValorIss(Double.parseDouble(boletoToUpdate.getValorIss()));
-            if (boletoToUpdate.getValorPis() != null)
-                boletoEntity.setValorPis(Double.parseDouble(boletoToUpdate.getValorPis()));
-            if (boletoToUpdate.getValorCofins() != null)
-                boletoEntity.setValorCofins(Double.parseDouble(boletoToUpdate.getValorCofins()));
-            if (boletoToUpdate.getValorIrrf() != null)
-                boletoEntity.setValorIrrf(Double.parseDouble(boletoToUpdate.getValorIrrf()));
-            if (boletoToUpdate.getValorInss() != null)
-                boletoEntity.setValorInss(Double.parseDouble(boletoToUpdate.getValorInss()));
-            if (boletoToUpdate.getValorCsll() != null)
-                boletoEntity.setValorCsll(Double.parseDouble(boletoToUpdate.getValorCsll()));
-            if (boletoToUpdate.getValorCbs() != null)
-                boletoEntity.setValorCbs(Double.parseDouble(boletoToUpdate.getValorCbs()));
-            if (boletoToUpdate.getValorIbs() != null)
-                boletoEntity.setValorIbs(Double.parseDouble(boletoToUpdate.getValorIbs()));
-            if (boletoToUpdate.getValorPcc() != null)
-                boletoEntity.setValorPcc(Double.parseDouble(boletoToUpdate.getValorPcc()));
+            if (boletoToUpdate.getValorAcrescimo() != null)
+                boletoEntity.setValorAcrescimo(Double.parseDouble(boletoToUpdate.getValorAcrescimo()));
+            if (boletoToUpdate.getValorDesconto() != null)
+                boletoEntity.setValorDesconto(Double.parseDouble(boletoToUpdate.getValorDesconto()));
+            if (boletoToUpdate.getValorCobrado() != null)
+                boletoEntity.setValorCobrado(Double.parseDouble(boletoToUpdate.getValorCobrado()));
+            if (boletoToUpdate.getValorDocumento() != null)
+                boletoEntity.setValorDocumento(Double.parseDouble(boletoToUpdate.getValorDocumento()));
+            if (boletoToUpdate.getValorMulta() != null)
+                boletoEntity.setValorMulta(Double.parseDouble(boletoToUpdate.getValorMulta()));
             if (boletoToUpdate.getValorDeducao() != null)
                 boletoEntity.setValorDeducao(Double.parseDouble(boletoToUpdate.getValorDeducao()));
-            if (boletoToUpdate.getAliqIss() != null)
-                boletoEntity.setAliqIss(Double.parseDouble(boletoToUpdate.getAliqIss()));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Erro ao converter valores numéricos no DTO", e);
-        }
-
-        // Conversões de flags "S"/"N"
-        if (boletoToUpdate.getCancelada() != null)
-            boletoEntity.setCancelada(boletoToUpdate.getCancelada());
-        if (boletoToUpdate.getIssRetido() != null)
-            boletoEntity.setIssRetido(boletoToUpdate.getIssRetido());
-
-        // 5. Montagem da observação final
-        String observacao = buildUploadMessage(boletoEntity);
-        if (customMessage && boletoToUpdate.getMensagem().getDescricao() != null) {
-            observacao = observacao.replace("{0}", boletoToUpdate.getMensagem().getDescricao());
-            boletoEntity.setObservacao(observacao);
         }
 
         // 6. Atualiza Upload vinculado
         UploadEntity upload = boletoEntity.getUpload();
         if (upload != null) {
             upload.setSituacao(boletoEntity.getStatus());
-            upload.setObservacao(observacao);
-            upload.setDhPrevisaoPagamento(boletoEntity.getDhPrevisaoPagamento());
             upload.setMensagem(boletoEntity.getMensagem());
 
             if (boletoEntity.getStatus().name().equals("ACCEPTED")) {
@@ -652,8 +621,8 @@ public class BoletoService {
                                         boletoEntity.getId(),
                                         "Alteração via planilha",
                                         usuario.getNome(),
-                                        LocalDateTime.now(),
-                                        null);
+                                        LocalDateTime.now()
+                                );
                             }
                         }
                     }
