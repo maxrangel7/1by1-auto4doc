@@ -11,6 +11,7 @@ public class UploadFilter {
     private UUID id;
     private String nomeArquivo;
     private String prestador;
+    private String beneficiario;
     private String tomador;
     private String situacao;
     private String mensagem;
