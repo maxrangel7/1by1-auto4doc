@@ -49,6 +49,7 @@ public interface CityHandler {
             "pedido de compra: (.*?) linha",
             "pedido de compra: (.*?)",
             "pedido de compras: (.*?),",
+            "oc:\\s*([a-z0-9]+)",
             "nossa ordem\\s*([a-z0-9]+)"
     };
 
@@ -68,10 +69,6 @@ public interface CityHandler {
             "linha (.*?)$",
             "linha (.*?) ",
     };
-
-
-
-
 
     boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento);
 

@@ -7,6 +7,7 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City2919207Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
+import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -37,24 +38,26 @@ public class City2919207Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2919207Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2919207Dictionary.NOTA_FISCAL_SERVICOS)) {
+            if (normalizedContent.startsWith(City2919207Dictionary.NOTA_FISCAL_SERVICOS) && labelVisited.add(City2919207Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
             }
 
             if (TextSimilarityComparator.findSimilarity(City2919207Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2919207Dictionary.NUMERO_NOTA)) {
                 nfse.setNumeroNota(content.get(i + 2));
+                nfse.setCancelada("N");
                 indexVisited.add(i + 2);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City2919207Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2919207Dictionary.DATA_HORA_EMISSAO)) {
-                String stringDateTime = content.get(i + 2) + " " + content.get(i + 3);
-                indexVisited.add(i + 2);
-                indexVisited.add(i + 3);
-                try {
-                    nfse.setDhEmissao(LocalDateTime.parse(stringDateTime, dateFormat));
-                } catch (Exception e) {
-                    log.error(e.getMessage());
+                int numberOfLines = i + 3;
+                DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    if (dateValidator.isValid(content.get(line))) {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(line), dateFormat));
+                        indexVisited.add(line);
+                        break;
+                    }
                 }
                 continue;
             }
