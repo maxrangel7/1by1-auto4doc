@@ -49,6 +49,7 @@ public interface CityHandler {
             "pedido de compra: (.*?) linha",
             "pedido de compra: (.*?)",
             "pedido de compras: (.*?),",
+            "nossa ordem\\s*([a-z0-9]+)"
     };
 
     String[] PATTERN_ORDEM_COMPRA_LINHA = {
