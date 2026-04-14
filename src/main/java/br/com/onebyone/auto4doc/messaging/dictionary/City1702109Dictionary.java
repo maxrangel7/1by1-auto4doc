@@ -24,6 +24,8 @@ public class City1702109Dictionary {
     public static final String ALIQUOTA_ISS = "aliquota iss (%)";
     public static final String VALOR_ISS = "iss (r$)";
     public static final String ISS_RETIDO = "iss retido (r$)";
+    public static final String VALOR_IBS = "ibs (r$)";
+    public static final String VALOR_CBS = "cbs (r$)";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido (r$)";
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
 }
