@@ -24,7 +24,7 @@ public class PermissaoEntity implements GrantedAuthority {
 
     @Override
     public String getAuthority() {
-        return descricao;
+        return "ROLE_" + descricao;
     }
 
     @Override
