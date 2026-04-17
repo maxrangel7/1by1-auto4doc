@@ -254,10 +254,13 @@ public class DANFSeHandler implements CityHandler {
                         nfse.setValorServico(valor);
                         nfse.setValorNota(valor);
                         indexVisited.add(line + 4);
+                        break;
                     }
                     line++;
                 }
-                nfse.setValorNota(convertValueToDouble(content.get(line - 1)));
+                if (nfse.getValorNota() == 0) {
+                    nfse.setValorNota(convertValueToDouble(content.get(line - 1)));
+                }
                 continue;
             }
 

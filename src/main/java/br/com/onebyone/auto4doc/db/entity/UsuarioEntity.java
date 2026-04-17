@@ -109,7 +109,7 @@ public class UsuarioEntity implements UserDetails, SourceModel {
     @Override
     @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return getPermissao();
+        return permissao != null ? permissao : Set.of();
     }
 
     @Override

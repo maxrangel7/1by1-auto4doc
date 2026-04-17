@@ -25,7 +25,7 @@ public class City3549805Handler implements CityHandler{
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
@@ -96,7 +96,12 @@ public class City3549805Handler implements CityHandler{
                 while (TextSimilarityComparator.findSimilarity(City3549805Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
                     if (lineContent.startsWith(City3549805Dictionary.RAZAO_SOCIAL)) {
-                        prestador.setNome(content.get(line).split(": ")[1]);
+                        String[] nomePrestador = content.get(line).split(":");
+                        if (nomePrestador.length > 1) {
+                            prestador.setNome(content.get(line).split(": ")[1]);
+                        } else {
+                            prestador.setNome(content.get(line + 1));
+                        }
                     }
 
                     if (!cnpjExtracted) {
@@ -233,6 +238,18 @@ public class City3549805Handler implements CityHandler{
 
             if (TextSimilarityComparator.findSimilarity(City3549805Dictionary.VALOR_ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549805Dictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3549805Dictionary.VALOR_IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549805Dictionary.VALOR_IBS)) {
+                nfse.setValorIbs(convertValueToDouble(content.get(i + 1)));
+                indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3549805Dictionary.VALOR_CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3549805Dictionary.VALOR_CBS)) {
+                nfse.setValorCbs(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
                 continue;
             }
