@@ -82,8 +82,8 @@ public class WebSecurityConfig {
                     .antMatchers("/prestadores/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers(HttpMethod.POST, "/usuarios/esqueceu-senha").permitAll()
                     .antMatchers("/usuarios/externo/**").permitAll()
-                    .antMatchers("/usuarios/me").permitAll()
-                    .antMatchers("/usuarios/altera-senha").access("hasRole('EXTERNO') and isFullyAuthenticated()")
+                    .antMatchers("/usuarios/me").authenticated()
+                    .antMatchers("/usuarios/altera-senha").authenticated()
                     .antMatchers("/usuarios/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers("/auth/**").permitAll()
                     .antMatchers("/ws", "/ws/**").permitAll()
@@ -102,17 +102,18 @@ public class WebSecurityConfig {
 
     private static RoleHierarchyImpl getRoleHierarchy() {
         RoleHierarchyImpl hierarchy = new RoleHierarchyImpl();
-        hierarchy.setHierarchy("ADMIN > SUPORTE \n" +
-                "SUPORTE > ADMIN_CLIENTE \n" +
-                "ADMIN_CLIENTE > CLIENTE \n" +
-                "CLIENTE > EXTERNO");
+        hierarchy.setHierarchy(
+                "ROLE_ADMIN > ROLE_SUPORTE \n" +
+                        "ROLE_SUPORTE > ROLE_ADMIN_CLIENTE \n" +
+                        "ROLE_ADMIN_CLIENTE > ROLE_CLIENTE \n" +
+                        "ROLE_CLIENTE > ROLE_EXTERNO"
+        );
         return hierarchy;
     }
 
     public DefaultWebSecurityExpressionHandler customExpressionHandler() {
         DefaultWebSecurityExpressionHandler expressionHandler = new DefaultWebSecurityExpressionHandler();
         expressionHandler.setRoleHierarchy(getRoleHierarchy());
-        expressionHandler.setDefaultRolePrefix("");
         return expressionHandler;
     }
 }

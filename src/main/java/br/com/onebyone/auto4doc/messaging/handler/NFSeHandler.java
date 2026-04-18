@@ -188,6 +188,7 @@ public class NFSeHandler {
     private static String extractCity(String text) {
         String[] patterns = {
                 "(.*?) v1.0",
+                "municipio de (.*?) pr",
                 "municipal de (.*?) rj",
                 " de (.*?) - nota",
                 " de (.*?) nota",
@@ -201,7 +202,6 @@ public class NFSeHandler {
                 " de (.*?) sp",
                 " de (.*?) mt",
                 " de (.*?) go",
-                " de (.*?) pr",
                 "(.*?) / mt",
                 "(.*?) /",
                 " de (.*?)",
