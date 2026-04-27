@@ -5,8 +5,6 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City2507507Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3509601Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -42,12 +40,6 @@ public class City2507507Handler implements CityHandler {
 
             if (normalizedContent.startsWith(City2507507Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
-            }
-
-            if (normalizedContent.startsWith(City2507507Dictionary.CODIGO_VERIFICACAO) && labelVisited.add(City2507507Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 2));
-                indexVisited.add(i + 2);
-                continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City2507507Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2507507Dictionary.DATA_HORA_EMISSAO)) {
@@ -87,6 +79,17 @@ public class City2507507Handler implements CityHandler {
                     nfse.setRpsSerie(content.get(i + 7).split(" ")[1].trim());
                 }
                 indexVisited.add(i + 7);
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City2507507Dictionary.CODIGO_VERIFICACAO) && labelVisited.add(City2507507Dictionary.CODIGO_VERIFICACAO)) {
+                if (content.get(i + 1).startsWith("Chave de Acesso")) {
+                    nfse.setCodigoVerificacao(content.get(i + 2));
+                    indexVisited.add(i + 2);
+                } else {
+                    nfse.setCodigoVerificacao(content.get(i + 1));
+                    indexVisited.add(i + 1);
+                }
                 continue;
             }
 
