@@ -7,6 +7,7 @@ import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3117900Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3502804Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City5103403Dictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.City5300108Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -258,18 +259,33 @@ public class City5103403Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City5103403Dictionary.VALOR_CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5103403Dictionary.VALOR_CBS)) {
+                if (TextSimilarityComparator.findSimilarity(City5300108Dictionary.INFORMACOES_COMPLEMENTARES, normalizeString(content.get(i + 8))) > THRESHOLD_COMPARISON) {
+                    nfse.setValorCbs(convertValueToDouble(content.get(i + 4)));
+                    indexVisited.add(i + 4);
+                    continue;
+                }
                 nfse.setValorCbs(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City5103403Dictionary.VALOR_IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5103403Dictionary.VALOR_IBS)) {
+                if (TextSimilarityComparator.findSimilarity(City5300108Dictionary.INFORMACOES_COMPLEMENTARES, normalizeString(content.get(i + 7))) > THRESHOLD_COMPARISON) {
+                    nfse.setValorIbs(convertValueToDouble(content.get(i + 4)));
+                    indexVisited.add(i + 4);
+                    continue;
+                }
                 nfse.setValorIbs(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City5103403Dictionary.VALOR_LIQUIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5103403Dictionary.VALOR_LIQUIDO)) {
+                if (TextSimilarityComparator.findSimilarity(City5300108Dictionary.INFORMACOES_COMPLEMENTARES, normalizeString(content.get(i + 6))) > THRESHOLD_COMPARISON) {
+                    nfse.setValorNota(convertValueToDouble(content.get(i + 4)));
+                    indexVisited.add(i + 4);
+                    continue;
+                }
                 nfse.setValorNota(convertValueToDouble(content.get(i + 5)));
                 indexVisited.add(i + 5);
             }
