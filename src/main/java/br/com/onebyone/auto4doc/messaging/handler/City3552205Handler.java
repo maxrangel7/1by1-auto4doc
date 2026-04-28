@@ -65,9 +65,22 @@ public class City3552205Handler implements CityHandler{
                     indexVisited.add(i + 4);
                     continue;
                 }
-                String numeroSerieNota = content.get(i + 6);
-                nfse.setNumeroNota(numeroSerieNota.replaceAll("[^0-9]", ""));
-                nfse.setSerie(numeroSerieNota.replaceAll("[^A-Z]", ""));
+                if (content.get(i + 6).contains("/")) {
+                    String numeroSerie = content.get(i + 6);
+                    nfse.setNumeroNota(numeroSerie.split("/")[0].trim());
+                    nfse.setSerie(numeroSerie.split("/")[1].trim());
+                    nfse.setCancelada("N");
+                    indexVisited.add(i + 6);
+                    continue;
+                }
+                String[] numeroSerieNota = content.get(i + 6).split(" ");
+                if (numeroSerieNota.length > 2) {
+                    nfse.setNumeroNota(numeroSerieNota[0].trim());
+                    nfse.setSerie(numeroSerieNota[2].trim());
+                } else {
+                    nfse.setNumeroNota(numeroSerieNota[0].trim());
+                    nfse.setSerie(numeroSerieNota[1].trim());
+                }
                 nfse.setCancelada("N");
                 indexVisited.add(i + 6);
                 continue;
@@ -76,14 +89,14 @@ public class City3552205Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3552205Dictionary.NUMERO_SERIE_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3552205Dictionary.NUMERO_SERIE_RPS)) {
                 if (content.get(i + 6).contains("/")) {
                     String numeroSerieRPS = content.get(i + 6);
-                    nfse.setRpsNumero(numeroSerieRPS.split("/")[0]);
-                    nfse.setRpsSerie(numeroSerieRPS.split("/")[1]);
+                    nfse.setRpsNumero(numeroSerieRPS.split("/")[0].trim());
+                    nfse.setRpsSerie(numeroSerieRPS.split("/")[1].trim());
                     indexVisited.add(i + 6);
                     continue;
                 }
                 String numeroSerieRPS = content.get(i + 6);
-                nfse.setRpsNumero(numeroSerieRPS.split(" ")[0]);
-                nfse.setRpsSerie(numeroSerieRPS.split(" ")[1]);
+                nfse.setRpsNumero(numeroSerieRPS.split(" ")[0].trim());
+                nfse.setRpsSerie(numeroSerieRPS.split(" ")[1].trim());
                 indexVisited.add(i + 6);
                 continue;
             }
