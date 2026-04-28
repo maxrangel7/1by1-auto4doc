@@ -167,6 +167,11 @@ public class City4201307Handler implements CityHandler{
                 }
                 nfse.setDescricao(discriminacao.toString());
                 if (!StringUtils.hasLength(discriminacao.toString())) {
+                    OrdemCompra ordemCompra = getOrdemCompra(normalizedContent);
+                    if (ordemCompra != null){
+                        nfse.setOrdemServico(ordemCompra.getNumero());
+                        nfse.setOrdemServicoLinha(ordemCompra.getLinha());
+                    }
                     nfse.setDescricao(normalizedContent.split(":")[1].trim());
                 }
                 continue;
