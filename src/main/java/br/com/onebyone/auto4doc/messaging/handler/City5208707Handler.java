@@ -120,9 +120,19 @@ public class City5208707Handler implements CityHandler {
                     if (lineContent.startsWith(City5208707Dictionary.RAZAO_SOCIAL)) {
                         if (content.get(line - 1).startsWith("IM")) {
                             if (content.get(line).contains(":")) {
-                                estabelecimento.setNome(content.get(line).split(":")[1]);
+                                String[] estabelecimentoName = content.get(line).split(":");
+                                if (estabelecimentoName.length > 1) {
+                                    estabelecimento.setNome(content.get(line).split(":")[1]);
+                                } else {
+                                    estabelecimento.setNome(content.get(line + 1));
+                                }
                             } else {
-                                estabelecimento.setNome(content.get(line).split("Razão Social")[1]);
+                                String[] estabelecimentoName = content.get(line).split("Social");
+                                if (estabelecimentoName.length > 1) {
+                                    estabelecimento.setNome(content.get(line).split("Social")[1]);
+                                } else {
+                                    estabelecimento.setNome(content.get(line + 1));
+                                }
                             }
                         }
                         estabelecimento.setNome(content.get(line - 1));
