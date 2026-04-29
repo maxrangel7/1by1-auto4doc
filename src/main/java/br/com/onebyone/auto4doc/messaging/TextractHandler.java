@@ -154,14 +154,25 @@ public class TextractHandler {
 
                 try {
                     boleto.setUpload(uploadEntity);
-                    if (estabelecimento != null) {
+                    if (estabelecimento.getId() != null) {
                         boleto.setEstabelecimento(estabelecimento.getId());
                     }
 
                     if (beneficiario.getId() != null) {
-                        beneficiarioService.save(beneficiario);
-                        boleto.setBeneficiario(beneficiario.getId());
+
+                        Optional<BeneficiarioEntity> existente = beneficiarioService.findById(beneficiario.getId());
+
+                        if (existente.isPresent()) {
+                            beneficiario = existente.get(); // usa o que já existe
+                        } else {
+                            beneficiario = beneficiarioService.save(beneficiario); // salva novo
+                        }
+
+                    } else {
+                        // se não tem ID, salva direto
+                        beneficiario = beneficiarioService.save(beneficiario);
                     }
+
                     uploadEntity.setBeneficiario(beneficiario);
                     uploadEntity.setTomador(estabelecimento);
                     uploadEntity.setDataEnvio(LocalDateTime.now());
