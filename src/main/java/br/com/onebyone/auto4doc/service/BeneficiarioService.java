@@ -56,8 +56,8 @@ public class BeneficiarioService {
         return new ExcelFileCreator().createFile(beneficiarios, filename);
     }
 
-    public void save(BeneficiarioEntity beneficiario) {
-        this.repository.save(beneficiario);
+    public BeneficiarioEntity save(BeneficiarioEntity beneficiario) {
+         return repository.save(beneficiario);
     }
 
     /*
