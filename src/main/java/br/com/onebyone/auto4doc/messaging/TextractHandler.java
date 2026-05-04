@@ -114,328 +114,414 @@ public class TextractHandler {
         }
         UploadEntity uploadEntity = optionalUploadEntity.get();
 
-        PrestadorEntity prestador = new PrestadorEntity();
+        if (uploadEntity.getDataEnvio() == null) {
+            uploadEntity.setDataEnvio(LocalDateTime.now());
+        }
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
-        NFSeEntity nfse = new NFSeEntity();
-        nfse.setStatus(UploadStatus.RECEIVED);
-        nfse.setUpload(uploadEntity);
-        nfse.setProtocoloRecepcao(Generator.getProtocolNumber(uploadEntity.getDataEnvio()));
-        nfse.setDhRecepcao(uploadEntity.getDataEnvio());
-        nfse.setDhUltimaAlteracaoPrestador(nfse.getDhRecepcao());
-        nfse.setIndPossuiCce("N");
         String documentType = detectDocumentType(content);
 
         try {
-            if ("BOLETO".equals(documentType)) {
+            switch (documentType) {
+                case "BOLETO":
+                    handleBoleto(content, uploadEntity);
+                    break;
 
-                log.info("Documento identificado como BOLETO");
+                case "NFSE":
+                    handleNFSe(content, uploadEntity);
+                    break;
 
-                BoletoEntity boleto = new BoletoEntity();
-                BeneficiarioEntity beneficiario = new BeneficiarioEntity();
-
-                boolean processed = BoletoHandler.handleBoletoInformation(
-                        content,
-                        boleto,
-                        beneficiario,
-                        estabelecimento
-                );
-
-                if (!processed) {
-                    MensagemEntity msg = mensagemService.get("001");
-
-                    uploadEntity.setSituacao(UploadStatus.REJECTED);
-                    uploadEntity.setMensagem(msg);
-                    uploadEntity.setObservacao("Documento não reconhecido como boleto válido");
-                    uploadEntity.setIndExcluir("S");
-
-                    uploadService.saveUploadData(uploadEntity);
-                    return;
-                }
-
-                try {
-                    boleto.setUpload(uploadEntity);
-                    if (estabelecimento.getId() != null) {
-                        boleto.setEstabelecimento(estabelecimento.getId());
-                    }
-
-                    if (beneficiario.getId() != null) {
-
-                        Optional<BeneficiarioEntity> existente = beneficiarioService.findById(beneficiario.getId());
-
-                        if (existente.isPresent()) {
-                            beneficiario = existente.get(); // usa o que já existe
-                        } else {
-                            beneficiario = beneficiarioService.save(beneficiario); // salva novo
-                        }
-
-                    } else {
-                        // se não tem ID, salva direto
-                        beneficiario = beneficiarioService.save(beneficiario);
-                    }
-
-                    uploadEntity.setBeneficiario(beneficiario);
-                    uploadEntity.setTomador(estabelecimento);
-                    uploadEntity.setDataEnvio(LocalDateTime.now());
-                    uploadEntity.setRazaoSocial(estabelecimento.getNome());
-                    uploadEntity.setNumeroNota(boleto.getNumeroDocumento());
-                    uploadEntity.setDataEmissao(boleto.getDataDocumento().atStartOfDay());
-                    uploadEntity.setSituacao(UploadStatus.RECEIVED);
-                    uploadEntity.setMensagem(null);
-                    uploadEntity.setObservacao(null);
-                    boleto.setStatus(uploadEntity.getSituacao());
-                    boleto.setDataUpload(LocalDateTime.now());
-
-                    String numeroDocumento = boleto.getNumeroDocumento().replaceAll("/", "_");
-                    boleto.setCaminhoPDF("boleto_" + beneficiario.getId() + "_" + StringUtils.leftPad(numeroDocumento,9, "0") + ".pdf");
-
-                    uploadService.saveUploadData(uploadEntity);
-
-                    boletoService.saveBoleto(boleto);
-
-                    String origem = boleto.getUpload().getUsuario().getNome();
-                    boletoService.saveBoletoHistorico(
-                            boleto.getId(),
-                            "Carga no portal",
-                            origem,
-                            LocalDateTime.now()
-                    );
-
-                    log.info("Boleto salvo com sucesso: {}", boleto.getId());
-
-                } catch (Exception e) {
-                    log.error("Erro ao salvar boleto: {}", e.getMessage());
-
-                    MensagemEntity msg = mensagemService.get("001");
-
-                    uploadEntity.setSituacao(UploadStatus.REJECTED);
-                    uploadEntity.setMensagem(msg);
-                    uploadEntity.setObservacao("Erro ao processar boleto");
-                    uploadEntity.setIndExcluir("S");
-
-                    uploadService.saveUploadData(uploadEntity);
-                }
-                return;
-            } else if ("NFSE".equals(documentType)) {
-
-                log.info("Documento identificado como NFSE");
-
-                if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
-
-                    MensagemEntity msg = mensagemService.get("001");
-
-                    uploadEntity.setSituacao(UploadStatus.REJECTED);
-                    uploadEntity.setMensagem(msg);
-                    uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
-                    uploadEntity.setIndExcluir("S");
-
-                    uploadService.saveUploadData(uploadEntity);
-                    return;
-                }
-
-            } else {
-
-                log.warn("Documento não identificado");
-
-                MensagemEntity msg = mensagemService.get("001");
-
-                uploadEntity.setSituacao(UploadStatus.REJECTED);
-                uploadEntity.setMensagem(msg);
-                uploadEntity.setObservacao("Tipo de documento não identificado");
-                uploadEntity.setIndExcluir("S");
-
-                uploadService.saveUploadData(uploadEntity);
-                return;
+                default:
+                    rejectUpload(uploadEntity, "Tipo de documento não identificado");
             }
 
-        } catch (TextractHandlerException e) {
-            MensagemEntity msg = mensagemService.get("001");
+        } catch (Exception e) {
+            log.error("Erro inesperado", e);
+            rejectUpload(uploadEntity, "Erro no processamento");
+        }
+    }
 
-            uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setMensagem(msg);
-            uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
-            uploadEntity.setIndExcluir("S");
-            uploadService.saveUploadData(uploadEntity);
+    private void handleBoleto(String content, UploadEntity upload) {
+
+        log.info("Processando BOLETO");
+
+        EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
+        BoletoEntity boleto = new BoletoEntity();
+        BeneficiarioEntity beneficiario = new BeneficiarioEntity();
+        boolean processed;
+
+        try {
+            processed = boletoHandler.handleBoletoInformation(
+                    content, boleto, beneficiario, estabelecimento
+            );
+        } catch (TextractHandlerException e) {
+            log.error("Erro ao processar boleto", e);
+
+            rejectUpload(upload, "Erro ao processar boleto");
             return;
         }
-        // Check nfse data - Only invoce
-        if (!nfse.getIndPossuiCce().equals("S")) {
-            String comment = checkNfseData(nfse);
-            if (comment != null) {
-                log.error("Erro no leitor - documento: {} / id: {}", nfse.getUpload().getNomeArquivo(),nfse.getUpload().getId());
 
-                Map<String, Object> templateModel = getStringObjectMap(nfse, uploadEntity, comment);
-                sendEmail("Erro no processamento do arquivo pdf", templateModel);
-
-                return;
-            }
+        if (!processed) {
+            rejectUpload(upload, "Documento não reconhecido como boleto válido");
+            return;
         }
 
-        log.info(nfse.toString());
-        log.info(prestador.toString());
-        log.info(estabelecimento.toString());
+        try {
+            beneficiarioService.save(beneficiario);
 
-        Optional<PrestadorEntity> optionalPrestador = prestadorService.findById(prestador.getId());
-        if (optionalPrestador.isEmpty()) {
-            log.info("Prestador não existe");
+            boleto.setUpload(upload);
+            boleto.setEstabelecimento(estabelecimento.getId());
+            boleto.setStatus(UploadStatus.RECEIVED);
+            boleto.setDataUpload(LocalDateTime.now());
+
+            upload.setBeneficiario(beneficiario);
+            upload.setTomador(estabelecimento);
+            upload.setNumeroNota(boleto.getNumeroDocumento());
+            upload.setDataEmissao(boleto.getDataDocumento().atStartOfDay());
+            upload.setSituacao(UploadStatus.RECEIVED);
+
+            uploadService.saveUploadData(upload);
+            boletoService.saveBoleto(boleto);
+
+            String origem = boleto.getUpload().getUsuario().getNome();
+            boletoService.saveBoletoHistorico(
+                    boleto.getId(),
+                    "Carga no portal",
+                    origem,
+                    LocalDateTime.now()
+            );
+
+            salvarNovoBoleto(boleto, upload, beneficiario, estabelecimento);
+        } catch (Exception e) {
+            log.error("Erro ao salvar boleto", e);
+            rejectUpload(upload, "Erro ao processar boleto");
+        }
+    }
+
+    private void handleNFSe(String content, UploadEntity upload) {
+
+        log.info("Processando NFSE");
+
+        PrestadorEntity prestador = new PrestadorEntity();
+        EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
+        NFSeEntity nfse = criarNFSeBase(upload);
+
+        try {
+            if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
+                rejectUpload(upload, "Erro ao ler NFSe");
+                return;
+            }
+        } catch (TextractHandlerException e) {
+            log.error("Erro ao extrair dados da NFSe", e);
+            rejectUpload(upload, "Erro ao processar NFSe");
+            return;
+        }
+
+        validarNFSe(nfse, upload);
+
+        salvarPrestadorSeNaoExiste(prestador);
+
+        preencherUploadComNFSe(upload, nfse, prestador, estabelecimento);
+
+        if (!validarEstabelecimento(upload, estabelecimento)) return;
+
+        if (processarDuplicidadeOuCCe(nfse, upload, prestador, estabelecimento)) return;
+
+        salvarNovaNFSe(nfse, upload, prestador, estabelecimento);
+    }
+
+    private void salvarNovoBoleto(BoletoEntity boleto,
+                                  UploadEntity upload,
+                                  BeneficiarioEntity beneficiario,
+                                  EstabelecimentoEntity estabelecimento) {
+
+        try {
+            // vínculo com upload
+            boleto.setUpload(upload);
+            boleto.setStatus(upload.getSituacao());
+            boleto.setDataUpload(LocalDateTime.now());
+
+            if (estabelecimento.getId() != null) {
+                boleto.setEstabelecimento(estabelecimento.getId());
+            }
+
+            // salvar beneficiário (garantir existência)
+            if (beneficiario.getId() != null) {
+                Optional<BeneficiarioEntity> existente =
+                        beneficiarioService.findById(beneficiario.getId());
+
+                beneficiario = existente.orElseGet(() ->
+                        beneficiarioService.save(beneficiario));
+            } else {
+                beneficiario = beneficiarioService.save(beneficiario);
+            }
+
+            upload.setBeneficiario(beneficiario);
+            upload.setTomador(estabelecimento);
+
+            // dados básicos
+            upload.setNumeroNota(boleto.getNumeroDocumento());
+
+            if (boleto.getDataDocumento() != null) {
+                upload.setDataEmissao(boleto.getDataDocumento().atStartOfDay());
+            }
+
+            upload.setSituacao(UploadStatus.RECEIVED);
+
+            // nome do PDF
+            String numero = boleto.getNumeroDocumento() != null
+                    ? boleto.getNumeroDocumento().replaceAll("/", "_")
+                    : "SEM_NUMERO";
+
+            String beneficiarioId = beneficiario.getId() != null
+                    ? beneficiario.getId()
+                    : "SEM_ID";
+
+            boleto.setCaminhoPDF(
+                    "boleto_" + beneficiarioId + "_" +
+                            StringUtils.leftPad(numero, 9, "0") + ".pdf"
+            );
+
+            // salva upload
+            uploadService.saveUploadData(upload);
+
+            // salva boleto
+            boletoService.saveBoleto(boleto);
+
+            // histórico
+            String origem = upload.getUsuario().getNome();
+
+            boletoService.saveBoletoHistorico(
+                    boleto.getId(),
+                    "Carga no portal",
+                    origem,
+                    LocalDateTime.now()
+            );
+
+            log.info("Boleto salvo com sucesso: {}", boleto.getId());
+
+        } catch (Exception e) {
+            log.error("Erro ao salvar boleto", e);
+
+            sendEmail("Erro processamento boleto",
+                    Map.of("erro", e.getMessage()));
+
+            upload.setSituacao(UploadStatus.REJECTED);
+            upload.setObservacao("Erro ao salvar boleto");
+            upload.setIndExcluir("S");
+
+            uploadService.saveUploadData(upload);
+        }
+    }
+
+    private void rejectUpload(UploadEntity upload, String motivo) {
+        MensagemEntity msg = mensagemService.get("001");
+
+        upload.setSituacao(UploadStatus.REJECTED);
+        upload.setMensagem(msg);
+        upload.setObservacao(motivo);
+        upload.setIndExcluir("S");
+
+        uploadService.saveUploadData(upload);
+    }
+
+    private NFSeEntity criarNFSeBase(UploadEntity upload) {
+        NFSeEntity nfse = new NFSeEntity();
+
+        nfse.setUpload(upload);
+        nfse.setStatus(UploadStatus.RECEIVED);
+        nfse.setDhRecepcao(upload.getDataEnvio());
+        nfse.setProtocoloRecepcao(Generator.getProtocolNumber(upload.getDataEnvio()));
+        nfse.setIndPossuiCce("N");
+
+        return nfse;
+    }
+
+    private boolean validarNFSe(NFSeEntity nfse, UploadEntity upload) {
+        if (!"S".equals(nfse.getIndPossuiCce())) {
+            String erro = checkNfseData(nfse);
+
+            if (erro != null) {
+                sendEmail("Erro leitura NFSe", getStringObjectMap(nfse, upload, erro));
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void salvarPrestadorSeNaoExiste(PrestadorEntity prestador) {
+        if (prestador.getId() == null) return;
+
+        Optional<PrestadorEntity> existente = prestadorService.findById(prestador.getId());
+
+        if (existente.isEmpty()) {
+            log.info("Prestador não existe, salvando...");
             prestadorService.save(prestador);
         }
+    }
 
-        uploadEntity.setRazaoSocial(estabelecimento.getNome());
-        uploadEntity.setPrestador(prestador);
-        uploadEntity.setTomador(estabelecimento);
-        uploadEntity.setNumeroNota(nfse.getNumeroNota());
-        uploadEntity.setSerieNota(nfse.getSerie());
-        uploadEntity.setDataEmissao(nfse.getDhEmissao());
-        uploadEntity.setOrdemServico(nfse.getOrdemServico());
-        uploadEntity.setOrdemServicoLinha(nfse.getOrdemServicoLinha());
-        uploadEntity.setSituacao(UploadStatus.RECEIVED);
-        uploadEntity.setMensagem(null);
-        uploadEntity.setObservacao(null);
+    private void preencherUploadComNFSe(UploadEntity upload,
+                                        NFSeEntity nfse,
+                                        PrestadorEntity prestador,
+                                        EstabelecimentoEntity estabelecimento) {
 
-        // Change slash to underline
+        upload.setPrestador(prestador);
+        upload.setTomador(estabelecimento);
+        upload.setNumeroNota(nfse.getNumeroNota());
+        upload.setSerieNota(nfse.getSerie());
+        upload.setDataEmissao(nfse.getDhEmissao());
+        upload.setOrdemServico(nfse.getOrdemServico());
+        upload.setOrdemServicoLinha(nfse.getOrdemServicoLinha());
+        upload.setSituacao(UploadStatus.RECEIVED);
+        upload.setMensagem(null);
+        upload.setObservacao(null);
+
+        // Nome do PDF
         String numeroNota = nfse.getNumeroNota().replaceAll("/", "_");
-        // File name concatenates CNPJ prestador and invoice number
-        nfse.setCaminhoPDF("nfse_" + prestador.getId() + "_" + StringUtils.leftPad(numeroNota,9, "0") + ".pdf");
 
-        Optional<EstabelecimentoEntity> optionalEstabelecimento = estabelecimentoService.findById(estabelecimento.getId());
-        if (optionalEstabelecimento.isEmpty()) {
+        nfse.setCaminhoPDF(
+                "nfse_" + prestador.getId() + "_" +
+                        StringUtils.leftPad(numeroNota, 9, "0") + ".pdf"
+        );
+    }
+
+    private boolean validarEstabelecimento(UploadEntity upload,
+                                           EstabelecimentoEntity estabelecimento) {
+
+        Optional<EstabelecimentoEntity> optional =
+                estabelecimentoService.findById(estabelecimento.getId());
+
+        if (optional.isEmpty()) {
             MensagemEntity msg = mensagemService.get("003");
 
-            uploadEntity.setSituacao(UploadStatus.REJECTED);
-            uploadEntity.setMensagem(msg);
-            uploadEntity.setObservacao(msg.getCodigo() + " - " + msg.getDescricao() + estabelecimento.getId() + "/" + estabelecimento.getNome());
-            uploadEntity.setTomador(null);
-            uploadService.saveUploadData(uploadEntity);
-            return;
-        } else {
-            String razaoSocial = empresaService.getById(optionalEstabelecimento.get().getEmpresaId()).getNome();
-            uploadEntity.setRazaoSocial(razaoSocial);
-        }
-        estabelecimento = optionalEstabelecimento.get();
+            upload.setSituacao(UploadStatus.REJECTED);
+            upload.setMensagem(msg);
+            upload.setObservacao(
+                    msg.getCodigo() + " - " + msg.getDescricao() +
+                            estabelecimento.getId() + "/" + estabelecimento.getNome()
+            );
+            upload.setTomador(null);
 
-        // Check if the invoice exists
+            uploadService.saveUploadData(upload);
+            return false;
+        }
+
+        // Atualiza razão social da empresa
+        String razaoSocial = empresaService
+                .getById(optional.get().getEmpresaId())
+                .getNome();
+
+        upload.setRazaoSocial(razaoSocial);
+
+        return true;
+    }
+
+    private boolean processarDuplicidadeOuCCe(NFSeEntity nfse,
+                                              UploadEntity upload,
+                                              PrestadorEntity prestador,
+                                              EstabelecimentoEntity estabelecimento) {
+
         NFSeFilter filter = new NFSeFilter();
         filter.setEstabelecimento(estabelecimento.getId());
         filter.setPrestador(prestador.getId());
         filter.setNumeroNota(nfse.getNumeroNota());
         filter.setBuscaExata(true);
 
-        List<NFSeEntity> listInvoices = nfSeService.search(filter);
-        if (!listInvoices.isEmpty()) {
-            NFSeEntity savedInvoice = listInvoices.get(0);
+        List<NFSeEntity> existentes = nfSeService.search(filter);
 
-            // If the new invoice being uploaded is a correction letter.
-            if (nfse.getIndPossuiCce().equals("S")) {
-                savedInvoice.setIndPossuiCce("S");
-                if (nfse.getOrdemServico() != null && (!nfse.getOrdemServico().isEmpty())) {
-                    savedInvoice.setOrdemServico(nfse.getOrdemServico());
-                    savedInvoice.setOrdemServicoLinha(nfse.getOrdemServicoLinha());
-                }
-                nfSeService.saveNFSe(savedInvoice);
+        if (existentes.isEmpty()) return false;
 
-                // Extract data from bbservacao field
-                String[] strings = nfse.getObservacao().split(";");
-                String tipoDocumento = strings[0];
-                String numeroDocumento = strings[1];
-                String dataDocumento = strings[2];
-                String observacaoDocumento = strings[3];
+        NFSeEntity saved = existentes.get(0);
 
-                LocalDateTime dhDocumento = LocalDate.parse(dataDocumento, DateTimeFormatter.ofPattern("dd/MM/yyyy")).atStartOfDay();
+        // ✔️ CCe
+        if ("S".equals(nfse.getIndPossuiCce())) {
 
-                // Save the PDF file of the invoice correction letter.
-                String sufixo = tipoDocumento.equals("CARTA_CORRECAO") ? "_cce_" : "_oco_";
-                String cceFilename = "nfse_" +
-                        prestador.getId() +
-                        "_" +
-                        StringUtils.leftPad(numeroNota, 9, "0") +
-                        sufixo +
-                        dhDocumento.format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
-                        ".pdf";
+            saved.setIndPossuiCce("S");
 
-                nfse.setCaminhoPDF(cceFilename);
-                uploadService.copyNFSeToTomador(nfse);
-
-                // Save invoice correction letter
-                if (tipoDocumento.equals("CARTA_CORRECAO")) {
-                    NFSeCCeEntity nfSeCCeEntity = nfSeService.saveNFSeCCe(
-                            savedInvoice.getId(),
-                            Integer.parseInt(numeroDocumento),
-                            dhDocumento,
-                            nfse.getDhRecepcao(),
-                            nfse.getCaminhoPDF()
-                    );
-                    observacaoDocumento = observacaoDocumento + " - " + dataDocumento;
-                }
-
-                // Save invoice history
-                String origem = nfse.getUpload().getUsuario().getNome();
-                if (nfse.getUpload().getUsuario().isExterno()) origem = "Fornecedor: " + origem;
-                nfSeService.saveNFSeHistorico(
-                        savedInvoice.getId(),
-                        observacaoDocumento,
-                        origem,
-                        nfse.getDhRecepcao(),
-                        nfse.getCaminhoPDF()
-                );
-
-                // Indicates that the upload is an invoice correction letter.
-                uploadEntity.setObservacao(observacaoDocumento);
-                uploadService.saveUploadData(uploadEntity);
-            } else {
-                // Reject - invoice already loaded
-                MensagemEntity msgPadrao = mensagemService.get("211");
-                String descricaoMsgmsgPadrao = msgPadrao.getCodigo() + " - " + msgPadrao.getDescricao().replace("{0}", savedInvoice.getDhRecepcao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
-
-                uploadEntity.setSituacao(UploadStatus.REJECTED);
-                uploadEntity.setMensagem(msgPadrao);
-                uploadEntity.setObservacao(buildUploadMessage(savedInvoice, descricaoMsgmsgPadrao));
-                uploadEntity.setOrdemServico(savedInvoice.getOrdemServico());
-                uploadEntity.setOrdemServicoLinha(savedInvoice.getOrdemServicoLinha());
-                uploadEntity.setDhPrevisaoPagamento(savedInvoice.getDhPrevisaoPagamento());
-                uploadEntity.setProtocolo(savedInvoice.getProtocoloRecepcao());
-                uploadEntity.setIndEditar("N");
-                uploadEntity.setIndExcluir("S");
-                uploadEntity.setEditable(false);
-
-                uploadService.saveUploadData(uploadEntity);
+            if (nfse.getOrdemServico() != null && !nfse.getOrdemServico().isEmpty()) {
+                saved.setOrdemServico(nfse.getOrdemServico());
+                saved.setOrdemServicoLinha(nfse.getOrdemServicoLinha());
             }
-            return;
+
+            nfSeService.saveNFSe(saved);
+
+            // Histórico simples (pode melhorar depois)
+            String origem = upload.getUsuario().getNome();
+            nfSeService.saveNFSeHistorico(
+                    saved.getId(),
+                    "Carta de correção recebida",
+                    origem,
+                    nfse.getDhRecepcao(),
+                    null
+            );
+
+            upload.setObservacao("CCe processada");
+            uploadService.saveUploadData(upload);
+
+            return true;
         }
 
+        // ❌ Nota duplicada
+        MensagemEntity msg = mensagemService.get("211");
+
+        String descricao = msg.getCodigo() + " - " +
+                msg.getDescricao().replace(
+                        "{0}",
+                        saved.getDhRecepcao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+                );
+
+        upload.setSituacao(UploadStatus.REJECTED);
+        upload.setMensagem(msg);
+        upload.setObservacao(descricao);
+        upload.setIndExcluir("S");
+
+        uploadService.saveUploadData(upload);
+
+        return true;
+    }
+
+    private void salvarNovaNFSe(NFSeEntity nfse,
+                                UploadEntity upload,
+                                PrestadorEntity prestador,
+                                EstabelecimentoEntity estabelecimento) {
+
         try {
-            if (!isEnableToSend(estabelecimento, nfse, uploadEntity)) return;
-            log.info("Copiar arquivo de upload para tomador");
+            if (!isEnableToSend(estabelecimento, nfse, upload)) return;
+
             uploadService.copyNFSeToTomador(nfse);
-            nfse.setStatus(uploadEntity.getSituacao());
-            nfse.setObservacao(uploadEntity.getObservacao());
+
+            nfse.setStatus(upload.getSituacao());
+            nfse.setObservacao(upload.getObservacao());
             nfse.setCaminhoPDF(nfse.getCaminhoPDF().replace("upload/", ""));
 
-            if (nfse.getServicoLC116() == null) {
-                log.info("Buscar codigo servico LC116");
-                if (nfse.getServico() != null) {
-                    nfse.setServicoLC116(servicoService.getCodigoServicoLC116(nfse.getMunicipio().getCodigo(), nfse.getServico()));
-                }
+            // Código LC116
+            if (nfse.getServicoLC116() == null && nfse.getServico() != null) {
+                nfse.setServicoLC116(
+                        servicoService.getCodigoServicoLC116(
+                                nfse.getMunicipio().getCodigo(),
+                                nfse.getServico()
+                        )
+                );
             }
+
+            // Validação de prazo
             if (isInvoiceOutOfDate(estabelecimento, prestador, nfse)) {
                 MensagemEntity msg = mensagemService.get("207");
 
                 nfse.setStatus(UploadStatus.REJECTED);
                 nfse.setMensagem(msg);
-                nfse.setIndBaixado("S");
-                nfse.setIndIntegrado("S");
 
-                uploadEntity.setSituacao(UploadStatus.REJECTED);
-                uploadEntity.setMensagem(msg);
-                uploadEntity.setObservacao(buildUploadMessage(nfse,null));
-
-                uploadEntity.setIndExcluir("N");
+                upload.setSituacao(UploadStatus.REJECTED);
+                upload.setMensagem(msg);
             }
 
             nfSeService.saveNFSe(nfse);
 
-            // Save invoice history
-            String origem = nfse.getUpload().getUsuario().getNome();
-            if (nfse.getUpload().getUsuario().isExterno()) origem = "Fornecedor: " + origem;
+            // Histórico
+            String origem = upload.getUsuario().getNome();
+            if (upload.getUsuario().isExterno()) {
+                origem = "Fornecedor: " + origem;
+            }
+
             nfSeService.saveNFSeHistorico(
                     nfse.getId(),
                     "Carga no Portal",
@@ -444,32 +530,21 @@ public class TextractHandler {
                     null
             );
 
-            // Run query in Textract if city requires
-            this.executeAdditionalQuery(nfse);
+            executeAdditionalQuery(nfse);
+
         } catch (Exception e) {
-            log.error(e.toString());
+            log.error("Erro ao salvar NFSe", e);
 
-            // Send e-mail to support 1by1
-            Map<String, Object> templateModel = getStringObjectMap(nfse, uploadEntity, e.toString());
-            sendEmail("Erro no processamento do arquivo pdf", templateModel);
+            sendEmail("Erro no processamento", getStringObjectMap(nfse, upload, e.getMessage()));
 
-            uploadEntity.setSituacao(UploadStatus.PROCESSING);
-            uploadEntity.setRazaoSocial(null);
-            uploadEntity.setNumeroNota(null);
-            uploadEntity.setObservacao(null);
-            uploadEntity.setIndExcluir("N");
+            upload.setSituacao(UploadStatus.PROCESSING);
+            upload.setIndExcluir("N");
 
-            prestador = null;
-            estabelecimento = null;
-
-            nfse.setProtocoloRecepcao(null);
+            uploadService.saveUploadData(upload);
         }
 
-        log.info("Atualizando status de upload: {}", uploadEntity);
-        uploadEntity.setPrestador(prestador);
-        uploadEntity.setTomador(estabelecimento);
-        uploadEntity.setProtocolo(nfse.getProtocoloRecepcao());
-        uploadService.saveUploadData(uploadEntity);
+        upload.setProtocolo(nfse.getProtocoloRecepcao());
+        uploadService.saveUploadData(upload);
     }
 
     private static Map<String, Object> getStringObjectMap(NFSeEntity nfse, UploadEntity uploadEntity, String comment) {

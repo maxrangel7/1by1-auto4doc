@@ -3,6 +3,7 @@ package br.com.onebyone.auto4doc.service;
 import br.com.onebyone.auto4doc.config.AwsS3Config;
 import br.com.onebyone.auto4doc.db.entity.MensagemEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
+import br.com.onebyone.auto4doc.db.entity.BoletoEntity;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
 import br.com.onebyone.auto4doc.db.entity.UploadEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
@@ -176,11 +177,22 @@ public class UploadService {
         String prestadorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
         String prestadorFilename = nfSeEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
 
-        String tomadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfSeEntity.getEstabelecimento();
+        String tomadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NFSE_BUCKET + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfSeEntity.getEstabelecimento();
         String tomadorFilename = nfSeEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
         documentService.copyFileToBucket(prestadorBucket, prestadorFilename, tomadorBucket, tomadorFilename);
         log.info(String.format("Documento %s copiado para o bucket de tomador", nfSeEntity.getNumeroNota()));
+    }
+
+    public void copyBoletoToPagador(BoletoEntity boletoEntity) {
+        String beneficiarioBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String beneficiarioFilename = boletoEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
+
+        String pagadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.BOLETO_BUCKET + "/" + AwsS3Config.PAGADOR_BUCKET + "/" + boletoEntity.getEstabelecimento();
+        String pagadorFilename = boletoEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
+
+        documentService.copyFileToBucket(beneficiarioBucket, beneficiarioFilename, pagadorBucket, pagadorFilename);
+        log.info(String.format("Documento %s copiado para o bucket de tomador", boletoEntity.getNumeroDocumento()));
     }
 
     public File exportExcel(UploadFilter uploadFilter) throws Exception {

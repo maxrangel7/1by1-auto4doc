@@ -219,7 +219,7 @@ public class BoletoService {
         Optional<BoletoEntity> boletoEntityOptional = this.boletoRepository.findById(id);
         if (boletoEntityOptional.isPresent()) {
             String filename = boletoEntityOptional.get().getCaminhoPDF();
-            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + boletoEntityOptional.get().getEstabelecimento();
+            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.BOLETO_BUCKET + "/" + AwsS3Config.PAGADOR_BUCKET + "/" + boletoEntityOptional.get().getEstabelecimento();
             return documentService.downloadPdfFile(bucketname, filename);
         } else {
             return null;
@@ -232,7 +232,7 @@ public class BoletoService {
             String bucketname = null;
             Optional<BoletoEntity> optionalBoletoEntity = this.boletoRepository.findById(optionalBoletoHistorico.get().getBoletoId());
             if (optionalBoletoEntity.isPresent()) {
-                bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + optionalBoletoEntity.get().getEstabelecimento();
+                bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.BOLETO_BUCKET + "/" + AwsS3Config.PAGADOR_BUCKET + "/" + optionalBoletoEntity.get().getEstabelecimento();
             }
             return documentService.downloadPdfFile(bucketname, null);
         }
@@ -346,8 +346,7 @@ public class BoletoService {
         List<String> fileList;
         String bucketName;
         for (BoletoEntity boleto : boletos) {
-            bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + boleto.getEstabelecimento();
-
+            bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.BOLETO_BUCKET + "/" + AwsS3Config.PAGADOR_BUCKET + "/" + boleto.getEstabelecimento();
             fileList = filesHashMap.get(bucketName);
             if (fileList == null) fileList = new ArrayList<>();
             fileList.add(boleto.getCaminhoPDF());
