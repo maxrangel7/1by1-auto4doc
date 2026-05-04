@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.messaging;
 
 import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import br.com.onebyone.auto4doc.db.repository.BoletoFilter;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.service.*;
@@ -145,7 +146,7 @@ public class TextractHandler {
         log.info("Processando BOLETO");
 
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
-        BoletoEntity boleto = new BoletoEntity();
+        BoletoEntity boleto = criarBoletoBase(upload);
         BeneficiarioEntity beneficiario = new BeneficiarioEntity();
         boolean processed;
 
@@ -165,36 +166,15 @@ public class TextractHandler {
             return;
         }
 
-        try {
-            beneficiarioService.save(beneficiario);
+        salvarBeneficiarioSeNaoExiste(beneficiario);
 
-            boleto.setUpload(upload);
-            boleto.setEstabelecimento(estabelecimento.getId());
-            boleto.setStatus(UploadStatus.RECEIVED);
-            boleto.setDataUpload(LocalDateTime.now());
+        preencherUploadComBoleto(upload, boleto, beneficiario, estabelecimento);
 
-            upload.setBeneficiario(beneficiario);
-            upload.setTomador(estabelecimento);
-            upload.setNumeroNota(boleto.getNumeroDocumento());
-            upload.setDataEmissao(boleto.getDataDocumento().atStartOfDay());
-            upload.setSituacao(UploadStatus.RECEIVED);
+        if (!validarEstabelecimento(upload, estabelecimento)) return;
 
-            uploadService.saveUploadData(upload);
-            boletoService.saveBoleto(boleto);
+        if (processarDuplicidadeBoleto(boleto, upload, beneficiario, estabelecimento)) return;
 
-            String origem = boleto.getUpload().getUsuario().getNome();
-            boletoService.saveBoletoHistorico(
-                    boleto.getId(),
-                    "Carga no portal",
-                    origem,
-                    LocalDateTime.now()
-            );
-
-            salvarNovoBoleto(boleto, upload, beneficiario, estabelecimento);
-        } catch (Exception e) {
-            log.error("Erro ao salvar boleto", e);
-            rejectUpload(upload, "Erro ao processar boleto");
-        }
+        salvarNovoBoleto(boleto, upload);
     }
 
     private void handleNFSe(String content, UploadEntity upload) {
@@ -229,91 +209,125 @@ public class TextractHandler {
         salvarNovaNFSe(nfse, upload, prestador, estabelecimento);
     }
 
+    private BoletoEntity criarBoletoBase(UploadEntity upload) {
+        BoletoEntity boleto = new BoletoEntity();
+
+        boleto.setUpload(upload);
+        boleto.setStatus(UploadStatus.RECEIVED);
+        boleto.setDataUpload(upload.getDataEnvio());
+        boleto.setProtocoloRecepcao(Generator.getProtocolNumber(upload.getDataEnvio()));
+
+        return boleto;
+    }
+
+
+    private void salvarBeneficiarioSeNaoExiste(BeneficiarioEntity beneficiario) {
+        if (beneficiario.getId() == null) return;
+
+        Optional<BeneficiarioEntity> existente = beneficiarioService.findById(beneficiario.getId());
+
+        if (existente.isEmpty()) {
+            log.info("Beneficiario não existe, salvando...");
+            beneficiarioService.save(beneficiario);
+        }
+    }
+
+    private void preencherUploadComBoleto(UploadEntity upload,
+                                        BoletoEntity boleto,
+                                        BeneficiarioEntity beneficiario,
+                                        EstabelecimentoEntity estabelecimento) {
+
+        upload.setBeneficiario(beneficiario);
+        upload.setTomador(estabelecimento);
+        upload.setNumeroNota(boleto.getNumeroDocumento());
+        upload.setDataEmissao(boleto.getDataDocumento().atStartOfDay());
+        upload.setSituacao(UploadStatus.RECEIVED);
+        upload.setMensagem(null);
+        upload.setObservacao(null);
+
+        // Nome do PDF
+        String numeroDocumento = boleto.getNumeroDocumento().replaceAll("/", "_");
+
+        boleto.setCaminhoPDF(
+                "boleto_" + beneficiario.getId() + "_" +
+                        StringUtils.leftPad(numeroDocumento, 9, "0") + ".pdf"
+        );
+    }
+
+    private boolean processarDuplicidadeBoleto(BoletoEntity boleto,
+                                              UploadEntity upload,
+                                              BeneficiarioEntity beneficiario,
+                                              EstabelecimentoEntity estabelecimento) {
+
+        BoletoFilter filter = new BoletoFilter();
+        filter.setEstabelecimento(estabelecimento.getId());
+        filter.setBeneficiario(beneficiario.getId());
+        filter.setNumeroDocumento(boleto.getNumeroDocumento());
+        filter.setBuscaExata(true);
+
+        List<BoletoEntity> existentes = boletoService.search(filter);
+
+        if (existentes.isEmpty()) return false;
+
+        BoletoEntity saved = existentes.get(0);
+
+        // ❌ Nota duplicada
+        MensagemEntity msg = mensagemService.get("211");
+
+        String descricao = msg.getCodigo() + " - " +
+                msg.getDescricao().replace(
+                        "{0}",
+                        saved.getDataUpload().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+                );
+
+        upload.setSituacao(UploadStatus.REJECTED);
+        upload.setMensagem(msg);
+        upload.setObservacao(descricao);
+        upload.setIndExcluir("S");
+
+        uploadService.saveUploadData(upload);
+
+        return true;
+    }
+
     private void salvarNovoBoleto(BoletoEntity boleto,
-                                  UploadEntity upload,
-                                  BeneficiarioEntity beneficiario,
-                                  EstabelecimentoEntity estabelecimento) {
+                                  UploadEntity upload
+    ) {
 
         try {
-            // vínculo com upload
-            boleto.setUpload(upload);
+            uploadService.copyBoletoToPagador(boleto);
+
             boleto.setStatus(upload.getSituacao());
-            boleto.setDataUpload(LocalDateTime.now());
+            boleto.setCaminhoPDF(boleto.getCaminhoPDF().replace("upload/", ""));
 
-            if (estabelecimento.getId() != null) {
-                boleto.setEstabelecimento(estabelecimento.getId());
-            }
-
-            // salvar beneficiário (garantir existência)
-            if (beneficiario.getId() != null) {
-                Optional<BeneficiarioEntity> existente =
-                        beneficiarioService.findById(beneficiario.getId());
-
-                if (existente.isPresent()) {
-                    beneficiario = existente.get();
-                } else {
-                    beneficiario = beneficiarioService.save(beneficiario);
-                }
-            } else {
-                beneficiario = beneficiarioService.save(beneficiario);
-            }
-
-            upload.setBeneficiario(beneficiario);
-            upload.setTomador(estabelecimento);
-
-            // dados básicos
-            upload.setNumeroNota(boleto.getNumeroDocumento());
-
-            if (boleto.getDataDocumento() != null) {
-                upload.setDataEmissao(boleto.getDataDocumento().atStartOfDay());
-            }
-
-            upload.setSituacao(UploadStatus.RECEIVED);
-
-            // nome do PDF
-            String numero = boleto.getNumeroDocumento() != null
-                    ? boleto.getNumeroDocumento().replaceAll("/", "_")
-                    : "SEM_NUMERO";
-
-            String beneficiarioId = beneficiario.getId() != null
-                    ? beneficiario.getId()
-                    : "SEM_ID";
-
-            boleto.setCaminhoPDF(
-                    "boleto_" + beneficiarioId + "_" +
-                            StringUtils.leftPad(numero, 9, "0") + ".pdf"
-            );
-
-            // salva upload
-            uploadService.saveUploadData(upload);
-
-            // salva boleto
             boletoService.saveBoleto(boleto);
 
-            // histórico
+            // Histórico
             String origem = upload.getUsuario().getNome();
+            if (upload.getUsuario().isExterno()) {
+                origem = "Beneficiario: " + origem;
+            }
 
             boletoService.saveBoletoHistorico(
                     boleto.getId(),
-                    "Carga no portal",
+                    "Carga no Portal",
                     origem,
                     LocalDateTime.now()
             );
 
-            log.info("Boleto salvo com sucesso: {}", boleto.getId());
-
         } catch (Exception e) {
-            log.error("Erro ao salvar boleto", e);
+            log.error("Erro ao salvar Boleto", e);
 
-            sendEmail("Erro processamento boleto",
-                    Map.of("erro", e.getMessage()));
+            sendEmail("Erro no processamento", getStringObjectMapBoleto(boleto, upload, e.getMessage()));
 
-            upload.setSituacao(UploadStatus.REJECTED);
-            upload.setObservacao("Erro ao salvar boleto");
-            upload.setIndExcluir("S");
+            upload.setSituacao(UploadStatus.PROCESSING);
+            upload.setIndExcluir("N");
 
             uploadService.saveUploadData(upload);
         }
+
+        upload.setProtocolo(boleto.getProtocoloRecepcao());
+        uploadService.saveUploadData(upload);
     }
 
     private void rejectUpload(UploadEntity upload, String motivo) {
@@ -555,6 +569,14 @@ public class TextractHandler {
         templateModel.put("municipio", nfse.getMunicipio() != null ? nfse.getMunicipio().getNome() : "Indefinido");
         templateModel.put("uf", nfse.getMunicipio() != null ? nfse.getMunicipio().getUf() : "Indefinido");
         templateModel.put("codigo_ibge", nfse.getMunicipio() != null ? nfse.getMunicipio().getCodigo() : "Indefinido");
+        templateModel.put("upload_file", uploadEntity.getNomeArquivo());
+        templateModel.put("upload_id", uploadEntity.getId());
+        templateModel.put("erro", comment);
+        return templateModel;
+    }
+
+    private static Map<String, Object> getStringObjectMapBoleto(BoletoEntity boleto, UploadEntity uploadEntity, String comment) {
+        Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("upload_file", uploadEntity.getNomeArquivo());
         templateModel.put("upload_id", uploadEntity.getId());
         templateModel.put("erro", comment);
