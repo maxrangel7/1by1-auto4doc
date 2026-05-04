@@ -249,8 +249,11 @@ public class TextractHandler {
                 Optional<BeneficiarioEntity> existente =
                         beneficiarioService.findById(beneficiario.getId());
 
-                beneficiario = existente.orElseGet(() ->
-                        beneficiarioService.save(beneficiario));
+                if (existente.isPresent()) {
+                    beneficiario = existente.get();
+                } else {
+                    beneficiario = beneficiarioService.save(beneficiario);
+                }
             } else {
                 beneficiario = beneficiarioService.save(beneficiario);
             }
