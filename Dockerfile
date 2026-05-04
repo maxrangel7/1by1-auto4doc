@@ -1,12 +1,13 @@
 FROM amazoncorretto:11
 
-# Atualiza pacotes e garante OpenSSL e timezone atualizados
 RUN yum update -y && \
-    yum install -y openssl tzdata && \
-    yum update -y libtasn1 && \
+    yum install -y openssl tzdata glibc-common && \
+    yum remove -y vim-minimal && \
+    localedef --delete-from-archive IBM1390 || true && \
+    localedef --delete-from-archive IBM1399 || true && \
     yum clean all
 
-# Apenas para conferência no build (opcional)
+# Conferência opcional
 RUN openssl version
 
 VOLUME /tmp
