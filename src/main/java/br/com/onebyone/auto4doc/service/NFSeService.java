@@ -222,7 +222,7 @@ public class NFSeService {
         Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);
         if (nfSeEntityOptional.isPresent()) {
             String filename = nfSeEntityOptional.get().getCaminhoPDF();
-            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfSeEntityOptional.get().getEstabelecimento();
+            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NFSE_BUCKET + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfSeEntityOptional.get().getEstabelecimento();
             return documentService.downloadPdfFile(bucketname, filename);
         } else {
             return null;
@@ -235,7 +235,7 @@ public class NFSeService {
             String bucketname = null;
             Optional<NFSeEntity> optionalNFSeEntity = this.nfSeRepository.findById(optionalNFSeHistorico.get().getNfseId());
             if (optionalNFSeEntity.isPresent()) {
-                bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + optionalNFSeEntity.get().getEstabelecimento();
+                bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NFSE_BUCKET + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + optionalNFSeEntity.get().getEstabelecimento();
             }
             return documentService.downloadPdfFile(bucketname, optionalNFSeHistorico.get().getCaminhoPDF());
         }
@@ -349,7 +349,7 @@ public class NFSeService {
         List<String> fileList;
         String bucketName;
         for (NFSeEntity nfse : nfses) {
-            bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfse.getEstabelecimento();
+            bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NFSE_BUCKET + "/" + AwsS3Config.TOMADOR_BUCKET + "/" + nfse.getEstabelecimento();
 
             fileList = filesHashMap.get(bucketName);
             if (fileList == null) fileList = new ArrayList<>();
