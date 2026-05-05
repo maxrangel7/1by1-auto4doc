@@ -76,6 +76,7 @@ public class WebSecurityConfig {
                     .expressionHandler(customExpressionHandler())
                     .antMatchers("/upload/**").access("hasRole('EXTERNO') and isFullyAuthenticated()")
                     .antMatchers("/nfses/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
+                    .antMatchers("/external-api/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers("/estabelecimentos/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers("/empresas/**").access("hasRole('CLIENTE') and isFullyAuthenticated()")
                     .antMatchers(HttpMethod.POST, "/prestadores/usuarios").permitAll()
