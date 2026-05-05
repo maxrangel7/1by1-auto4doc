@@ -213,6 +213,11 @@ public class City5103403Handler implements CityHandler {
                 continue;
             }
 
+            if (normalizedContent.startsWith(City5103403Dictionary.ALIQUOTA_ISSQN)) {
+                nfse.setAliqIss(convertValueToDouble(normalizedContent.split(":")[1], 0));
+                continue;
+            }
+
             if (normalizedContent.startsWith(City5103403Dictionary.VALOR_ISS)) {
                 nfse.setValorIss(convertValueToDouble(normalizedContent.split(":")[1]));
                 continue;

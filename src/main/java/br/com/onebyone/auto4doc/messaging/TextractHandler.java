@@ -156,7 +156,6 @@ public class TextractHandler {
             );
         } catch (TextractHandlerException e) {
             log.error("Erro ao processar boleto", e);
-
             rejectUpload(upload, "Erro ao processar boleto");
             return;
         }
@@ -170,7 +169,8 @@ public class TextractHandler {
 
         preencherUploadComBoleto(upload, boleto, beneficiario, estabelecimento);
 
-        if (!validarEstabelecimento(upload, estabelecimento)) return;
+        estabelecimento = validarEstabelecimento(upload, estabelecimento);
+        if (estabelecimento == null) return;
 
         if (processarDuplicidadeBoleto(boleto, upload, beneficiario, estabelecimento)) return;
 
@@ -187,7 +187,13 @@ public class TextractHandler {
 
         try {
             if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
-                rejectUpload(upload, "Erro ao ler NFSe");
+                MensagemEntity msg = mensagemService.get("001");
+                upload.setSituacao(UploadStatus.REJECTED);
+                upload.setMensagem(msg);
+                upload.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
+                upload.setIndExcluir("S");
+
+                uploadService.saveUploadData(upload);
                 return;
             }
         } catch (TextractHandlerException e) {
@@ -196,13 +202,14 @@ public class TextractHandler {
             return;
         }
 
-        validarNFSe(nfse, upload);
+        if (!validarNFSe(nfse, upload)) return;
 
         salvarPrestadorSeNaoExiste(prestador);
 
         preencherUploadComNFSe(upload, nfse, prestador, estabelecimento);
 
-        if (!validarEstabelecimento(upload, estabelecimento)) return;
+        estabelecimento = validarEstabelecimento(upload, estabelecimento);
+        if (estabelecimento == null) return;
 
         if (processarDuplicidadeOuCCe(nfse, upload, prestador, estabelecimento)) return;
 
@@ -318,14 +325,20 @@ public class TextractHandler {
         } catch (Exception e) {
             log.error("Erro ao salvar Boleto", e);
 
-            sendEmail("Erro no processamento", getStringObjectMapBoleto(boleto, upload, e.getMessage()));
+            sendEmail("Erro no processamento do arquivo pdf", getStringObjectMapBoleto(boleto, upload, e.getMessage()));
 
             upload.setSituacao(UploadStatus.PROCESSING);
+            upload.setRazaoSocial(null);
+            upload.setNumeroNota(null);
+            upload.setObservacao(null);
             upload.setIndExcluir("N");
 
-            uploadService.saveUploadData(upload);
+            upload.setBeneficiario(null);
+            upload.setTomador(null);
+            boleto.setProtocoloRecepcao(null);
         }
 
+        log.info("Atualizando status de upload: {}", upload);
         upload.setProtocolo(boleto.getProtocoloRecepcao());
         uploadService.saveUploadData(upload);
     }
@@ -348,6 +361,7 @@ public class TextractHandler {
         nfse.setStatus(UploadStatus.RECEIVED);
         nfse.setDhRecepcao(upload.getDataEnvio());
         nfse.setProtocoloRecepcao(Generator.getProtocolNumber(upload.getDataEnvio()));
+        nfse.setDhUltimaAlteracaoPrestador(nfse.getDhRecepcao());
         nfse.setIndPossuiCce("N");
 
         return nfse;
@@ -358,7 +372,8 @@ public class TextractHandler {
             String erro = checkNfseData(nfse);
 
             if (erro != null) {
-                sendEmail("Erro leitura NFSe", getStringObjectMap(nfse, upload, erro));
+                log.error("Erro no leitor - documento: {} / id: {}", nfse.getUpload().getNomeArquivo(),nfse.getUpload().getId());
+                sendEmail("Erro no processamento do arquivo pdf", getStringObjectMap(nfse, upload, erro));
                 return false;
             }
         }
@@ -382,6 +397,7 @@ public class TextractHandler {
                                         EstabelecimentoEntity estabelecimento) {
 
         upload.setPrestador(prestador);
+        upload.setRazaoSocial(estabelecimento.getNome());
         upload.setTomador(estabelecimento);
         upload.setNumeroNota(nfse.getNumeroNota());
         upload.setSerieNota(nfse.getSerie());
@@ -401,7 +417,7 @@ public class TextractHandler {
         );
     }
 
-    private boolean validarEstabelecimento(UploadEntity upload,
+    private EstabelecimentoEntity validarEstabelecimento(UploadEntity upload,
                                            EstabelecimentoEntity estabelecimento) {
 
         Optional<EstabelecimentoEntity> optional =
@@ -419,17 +435,19 @@ public class TextractHandler {
             upload.setTomador(null);
 
             uploadService.saveUploadData(upload);
-            return false;
+            return null;
         }
 
-        // Atualiza razão social da empresa
+        EstabelecimentoEntity estabelecimentoDB = optional.get();
+
+        // 🔥 Aqui resolve o problema do empresaId
         String razaoSocial = empresaService
-                .getById(optional.get().getEmpresaId())
+                .getById(estabelecimentoDB.getEmpresaId())
                 .getNome();
 
         upload.setRazaoSocial(razaoSocial);
 
-        return true;
+        return estabelecimentoDB;
     }
 
     private boolean processarDuplicidadeOuCCe(NFSeEntity nfse,
@@ -442,6 +460,7 @@ public class TextractHandler {
         filter.setPrestador(prestador.getId());
         filter.setNumeroNota(nfse.getNumeroNota());
         filter.setBuscaExata(true);
+        String numeroNota = nfse.getNumeroNota().replaceAll("/", "_");
 
         List<NFSeEntity> existentes = nfSeService.search(filter);
 
@@ -451,7 +470,6 @@ public class TextractHandler {
 
         // ✔️ CCe
         if ("S".equals(nfse.getIndPossuiCce())) {
-
             saved.setIndPossuiCce("S");
 
             if (nfse.getOrdemServico() != null && !nfse.getOrdemServico().isEmpty()) {
@@ -461,17 +479,51 @@ public class TextractHandler {
 
             nfSeService.saveNFSe(saved);
 
-            // Histórico simples (pode melhorar depois)
-            String origem = upload.getUsuario().getNome();
+            String[] strings = nfse.getObservacao().split(";");
+            String tipoDocumento = strings[0];
+            String numeroDocumento = strings[1];
+            String dataDocumento = strings[2];
+            String observacaoDocumento = strings[3];
+
+            LocalDateTime dhDocumento = LocalDate.parse(dataDocumento, DateTimeFormatter.ofPattern("dd/MM/yyyy")).atStartOfDay();
+
+            // Save the PDF file of the invoice correction letter.
+            String sufixo = tipoDocumento.equals("CARTA_CORRECAO") ? "_cce_" : "_oco_";
+            String cceFilename = "nfse_" +
+                    prestador.getId() +
+                    "_" +
+                    StringUtils.leftPad(numeroNota, 9, "0") +
+                    sufixo +
+                    dhDocumento.format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
+                    ".pdf";
+
+            nfse.setCaminhoPDF(cceFilename);
+            uploadService.copyNFSeToTomador(nfse);
+
+            if (tipoDocumento.equals("CARTA_CORRECAO")) {
+                NFSeCCeEntity nfSeCCeEntity = nfSeService.saveNFSeCCe(
+                        saved.getId(),
+                        Integer.parseInt(numeroDocumento),
+                        dhDocumento,
+                        nfse.getDhRecepcao(),
+                        nfse.getCaminhoPDF()
+                );
+                observacaoDocumento = observacaoDocumento + " - " + dataDocumento;
+            }
+
+            // Save invoice history
+            String origem = nfse.getUpload().getUsuario().getNome();
+            if (nfse.getUpload().getUsuario().isExterno()) origem = "Fornecedor: " + origem;
             nfSeService.saveNFSeHistorico(
                     saved.getId(),
-                    "Carta de correção recebida",
+                    observacaoDocumento,
                     origem,
                     nfse.getDhRecepcao(),
-                    null
+                    nfse.getCaminhoPDF()
             );
 
-            upload.setObservacao("CCe processada");
+            // Indicates that the upload is an invoice correction letter.
+            upload.setObservacao(observacaoDocumento);
             uploadService.saveUploadData(upload);
 
             return true;
@@ -488,11 +540,17 @@ public class TextractHandler {
 
         upload.setSituacao(UploadStatus.REJECTED);
         upload.setMensagem(msg);
-        upload.setObservacao(descricao);
+        upload.setObservacao(buildUploadMessage(saved, descricao));
+        upload.setOrdemServico(saved.getOrdemServico());
+        upload.setOrdemServicoLinha(saved.getOrdemServicoLinha());
+        upload.setDhPrevisaoPagamento(saved.getDhPrevisaoPagamento());
+        upload.setProtocolo(saved.getProtocoloRecepcao());
+        upload.setIndEditar("N");
         upload.setIndExcluir("S");
+        upload.setEditable(false);
+
 
         uploadService.saveUploadData(upload);
-
         return true;
     }
 
@@ -526,9 +584,12 @@ public class TextractHandler {
 
                 nfse.setStatus(UploadStatus.REJECTED);
                 nfse.setMensagem(msg);
+                nfse.setIndBaixado("S");
+                nfse.setIndIntegrado("S");
 
                 upload.setSituacao(UploadStatus.REJECTED);
                 upload.setMensagem(msg);
+                upload.setObservacao(buildUploadMessage(nfse, null));
             }
 
             nfSeService.saveNFSe(nfse);
@@ -552,14 +613,23 @@ public class TextractHandler {
         } catch (Exception e) {
             log.error("Erro ao salvar NFSe", e);
 
-            sendEmail("Erro no processamento", getStringObjectMap(nfse, upload, e.getMessage()));
+            sendEmail("Erro no processamento do arquivo pdf", getStringObjectMap(nfse, upload, e.getMessage()));
 
             upload.setSituacao(UploadStatus.PROCESSING);
+            upload.setRazaoSocial(null);
+            upload.setNumeroNota(null);
+            upload.setObservacao(null);
             upload.setIndExcluir("N");
 
-            uploadService.saveUploadData(upload);
+            prestador = null;
+            estabelecimento = null;
+
+            nfse.setProtocoloRecepcao(null);
         }
 
+        log.info("Atualizando status de upload: {}", upload);
+        upload.setPrestador(prestador);
+        upload.setTomador(estabelecimento);
         upload.setProtocolo(nfse.getProtocoloRecepcao());
         uploadService.saveUploadData(upload);
     }
