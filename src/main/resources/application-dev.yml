@@ -19,3 +19,6 @@ cloud:
       bucket-name: auto4doc-files-bucket
     sqs:
       endpoint: http://localhost:4566
+
+dfe:
+  base-url: ${DFE_BASE_URL}

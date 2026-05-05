@@ -26,3 +26,6 @@ cloud:
       bucketname: //auto4doc-prod
     sqs:
       endpoint: https://sqs.us-east-1.amazonaws.com
+
+dfe:
+  base-url: ${DFE_BASE_URL}
