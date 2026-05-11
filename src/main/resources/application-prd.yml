@@ -28,4 +28,4 @@ cloud:
       endpoint: https://sqs.us-east-1.amazonaws.com
 
 dfe:
-  base-url: ${DFE_BASE_URL}
+  base-url: ${DFE_BASE_URL:}

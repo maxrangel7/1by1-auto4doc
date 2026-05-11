@@ -17,7 +17,7 @@ public class DfeProxyService {
 
     private final RestTemplate restTemplate;
 
-    @Value("${dfe.base-url}")
+    @Value("${dfe.base-url:}")
     private String dfeBaseUrl;
 
     public DfeProxyService(RestTemplate restTemplate) {
