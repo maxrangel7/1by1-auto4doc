@@ -7,6 +7,7 @@ public class City3508504Dictionary {
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao";
     public static final String RPS = "rps";
     public static final String PRESTADOR_SERVICOS = "prestador";
+    public static final String PRESTADOR_SERVICOS_2 = "documento emitido por me optante do simples nacional";
     public static final String RAZAO_SOCIAL = "razao social";
     public static final String TOMADOR_SERVICOS = "tomador";
     public static final String VALOR_IBS = "aliq. ibs";

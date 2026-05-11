@@ -27,4 +27,5 @@ public class City5103403Dictionary {
     public static final String VALOR_CBS = "valor total do cbs";
     public static final String VALOR_IBS = "valor total do ibs";
     public static final String VALOR_LIQUIDO = "valor total liquido";
+    public static final String INFORMACOES_COMPLEMENTARES = "informacoes complementares";
 }
