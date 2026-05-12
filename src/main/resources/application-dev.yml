@@ -21,4 +21,4 @@ cloud:
       endpoint: http://localhost:4566
 
 dfe:
-  base-url: ${DFE_BASE_URL}
+  base-url: ${DFE_BASE_URL:}
