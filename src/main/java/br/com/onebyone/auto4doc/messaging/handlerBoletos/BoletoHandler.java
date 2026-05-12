@@ -13,7 +13,7 @@ public class BoletoHandler {
 
     public static Boolean handleBoletoInformation(String content,
                                                    BoletoEntity boleto,
-                                                   BeneficiarioEntity beneficiario,
+                                                   AgenteEntity beneficiario,
                                                    EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         List<String> lines = Arrays.asList(content.split(BREAK_LINE));
 

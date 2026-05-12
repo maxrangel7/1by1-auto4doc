@@ -258,7 +258,7 @@ public class UsuarioController {
             }
             return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
         } catch (Exception e) {
-            log.error(e.getMessage());
+            log.error("Erro ao exportar usuários", e);
             return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }

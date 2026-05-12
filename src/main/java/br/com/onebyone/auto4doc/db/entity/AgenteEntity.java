@@ -19,23 +19,32 @@ import java.util.Objects;
 @ToString
 @RequiredArgsConstructor
 @Entity
-@SheetName(name = "Beneficiário")
-@Table(name = "beneficiario_tab")
-public class BeneficiarioEntity implements Serializable {
+@SheetName(name = "Agente")
+@Table(name = "agente_tab")
+public class AgenteEntity implements Serializable {
     @Id
-    @Column(name = "cpf_cnpj")
-    @SheetColumnName(name = "CPF/CNPJ")
+    @Column(name = "codigo")
+    @SheetColumnName(name = "Codigo")
     private String id;
 
-    @Column(name = "nome")
+    @Column(name = "NOME")
     @SheetColumnName(name = "Nome/Razao Social")
     private String nome;
+
+    @Column(name = "ind_prestador")
+    private String indPrestador = "N";
+
+    @Column(name = "ind_beneficiario")
+    private String indBeneficiario = "N";
+
+    @Column(name = "ind_arrecadador")
+    private String indArrecadador = "N";
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        BeneficiarioEntity that = (BeneficiarioEntity) o;
+        AgenteEntity that = (AgenteEntity) o;
         return Objects.equals(id, that.id) && Objects.equals(nome, that.nome);
     }
 

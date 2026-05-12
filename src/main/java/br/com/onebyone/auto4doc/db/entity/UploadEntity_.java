@@ -16,9 +16,8 @@ public class UploadEntity_ {
     public static volatile SingularAttribute<UploadEntity, LocalDateTime> dataEnvio;
     public static volatile SingularAttribute<UploadEntity, UploadStatus> situacao;
     public static volatile SingularAttribute<UploadEntity, String> razaoSocial;
-    public static volatile SingularAttribute<UploadEntity, PrestadorEntity> prestador;
-    public static volatile SingularAttribute<UploadEntity, BeneficiarioEntity> beneficiario;
-    public static volatile SingularAttribute<UploadEntity, EstabelecimentoEntity> tomador;
+    public static volatile SingularAttribute<UploadEntity, AgenteEntity> agente;
+    public static volatile SingularAttribute<UploadEntity, EstabelecimentoEntity> cliente;
     public static volatile SingularAttribute<UploadEntity, String> numeroNota;
     public static volatile SingularAttribute<UploadEntity, String> serieNota;
     public static volatile SingularAttribute<UploadEntity, LocalDateTime> dataEmissao;
@@ -39,9 +38,8 @@ public class UploadEntity_ {
     public static final String DATA_ENVIO = "dataEnvio";
     public static final String SITUACAO = "situacao";
     public static final String RAZAO_SOCIAL = "razaoSocial";
-    public static final String PRESTADOR = "prestador";
-    public static final String BENEFICIARIO = "beneficiario";
-    public static final String TOMADOR = "tomador";
+    public static final String AGENTE = "agente";
+    public static final String CLIENTE = "cliente";
     public static final String NUMERO_NOTA ="numeroNota";
     public static final String SERIE_NOTA = "serieNota";
     public static final String DATA_EMISSAO = "dataEmissao";

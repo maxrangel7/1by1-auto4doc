@@ -1,12 +1,8 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.AwsS3Config;
-import br.com.onebyone.auto4doc.db.entity.MensagemEntity;
-import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.db.entity.BoletoEntity;
+import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
-import br.com.onebyone.auto4doc.db.entity.UploadEntity;
-import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.UploadFilter;
 import br.com.onebyone.auto4doc.db.repository.UploadRepository;
@@ -129,9 +125,9 @@ public class UploadService {
     public ByteArrayOutputStream getProtocolPdf(String id) throws Exception {
         UploadEntity upload = uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
 
-        String prestador = (upload.getPrestador() != null) ? upload.getPrestador().getNome() : "";
+        String prestador = (upload.getAgente() != null) ? upload.getAgente().getNome() : "";
 
-        String tomador = (upload.getTomador() != null) ? upload.getTomador().getNome() : "";
+        String tomador = (upload.getCliente() != null) ? upload.getCliente().getNome() : "";
 
         String serie = (upload.getSerieNota() != null) ? upload.getSerieNota() : "";
 
@@ -193,6 +189,17 @@ public class UploadService {
 
         documentService.copyFileToBucket(beneficiarioBucket, beneficiarioFilename, pagadorBucket, pagadorFilename);
         log.info(String.format("Documento %s copiado para o bucket de tomador", boletoEntity.getNumeroDocumento()));
+    }
+
+    public void copyGuiaToContribuinte(GuiasEntity guiasEntity) {
+        String arrecadadorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String arrecadadorFilename = guiasEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
+
+        String pagadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.CONTRIBUINTE_BUCKET + "/" + guiasEntity.getEstabelecimento();
+        String pagadorFilename = guiasEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
+
+        documentService.copyFileToBucket(arrecadadorBucket, arrecadadorFilename, pagadorBucket, pagadorFilename);
+        log.info(String.format("Documento %s copiado para o bucket de tomador", guiasEntity.getNumeroGuia()));
     }
 
     public File exportExcel(UploadFilter uploadFilter) throws Exception {

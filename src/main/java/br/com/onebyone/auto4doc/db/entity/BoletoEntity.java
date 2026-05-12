@@ -68,7 +68,7 @@ public class BoletoEntity implements Serializable, SourceModel {
 
     @Column(name = "data_processamento")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @SheetColumnName(name = "Data do Vencimento", datePattern = "yyyy-MM-dd")
+    @SheetColumnName(name = "Data do Processamento", datePattern = "yyyy-MM-dd")
     private LocalDate dataProcessamento;
 
     @Column(name = "data_upload")

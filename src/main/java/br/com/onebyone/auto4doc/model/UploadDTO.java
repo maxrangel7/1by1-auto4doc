@@ -29,17 +29,17 @@ public class UploadDTO implements DestinationModel {
     @SheetColumnName(name = "Status")
     private String situacao;
 
-    @SheetColumnName(name = "CNPJ tomador")
-    private String cnpjTomador;
+    @SheetColumnName(name = "CNPJ cliente")
+    private String cnpjCliente;
 
-    @SheetColumnName(name = "Nome tomador")
-    private String nomeTomador;
+    @SheetColumnName(name = "Nome cliente")
+    private String nomeCliente;
 
-    @SheetColumnName(name = "CNPJ prestador")
-    private String cnpjPrestador;
+    @SheetColumnName(name = "Codigo agente")
+    private String codigoAgente;
 
-    @SheetColumnName(name = "Nome prestador")
-    private String nomePrestador;
+    @SheetColumnName(name = "Nome agente")
+    private String nomeAgente;
 
     @SheetColumnName(name = "Número")
     private String numeroNota;

@@ -3,10 +3,8 @@ package br.com.onebyone.auto4doc.messaging.handler;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City1302603Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City5108402Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -20,7 +18,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalizeString;
@@ -28,7 +25,7 @@ import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalize
 @Slf4j
 public class City1302603Handler implements CityHandler {
     @Override
-    public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
+    public boolean handle(List<String> content, NFSeEntity nfse, AgenteEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
 
         Locale brazilLocale = new Locale("pt", "BR");

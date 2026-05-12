@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.messaging.handlerBoletos;
 
-import br.com.onebyone.auto4doc.db.entity.BeneficiarioEntity;
+import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.db.entity.BoletoEntity;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 
@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 public interface BankHandler {
     double THRESHOLD_COMPARISON = 0.80;
 
-    boolean handle(List<String> content, BoletoEntity boleto, BeneficiarioEntity beneficiario, EstabelecimentoEntity estabelecimento);
+    boolean handle(List<String> content, BoletoEntity boleto, AgenteEntity beneficiario, EstabelecimentoEntity estabelecimento);
 
     default String getCnpj(String text) {
         String result = null;

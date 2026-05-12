@@ -3,8 +3,7 @@ package br.com.onebyone.auto4doc.messaging.handler;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
+import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3531704Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.CommonDictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
@@ -14,10 +13,8 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.*;
@@ -26,7 +23,7 @@ import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.*;
 public class City3531704Handler implements CityHandler {
 
     @Override
-    public boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento) {
+    public boolean handle(List<String> content, NFSeEntity nfse, AgenteEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm:ss");
         Set<Integer> indexVisited = new HashSet<>();

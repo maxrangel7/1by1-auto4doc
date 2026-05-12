@@ -72,7 +72,7 @@ public class BoletoController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retorna uma nota fiscal de serviço pelo ID")
+    @ApiOperation(value = "Retorna um boleto pelo ID")
     @GetMapping("/{id}")
     public ResponseEntity<ResponseDTO> getBoletoById(@PathVariable Long id) {
         try {
@@ -100,7 +100,7 @@ public class BoletoController {
     }
 
 
-    @ApiOperation(value = "Retorna lista de notas de serviço para integração entre sistemas")
+    @ApiOperation(value = "Retorna lista de boletos para integração entre sistemas")
     @GetMapping("/integration/boletos")
     public ResponseEntity<String> integration(
             @RequestParam(name = "xmlformat", defaultValue = "false") boolean xmlFormat,
@@ -115,7 +115,7 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retornar xml da nota")
+    @ApiOperation(value = "Retornar xml do boleto")
     @GetMapping("/xml/{id}")
     public ResponseEntity<ByteArrayResource> viewXml(@PathVariable Long id) {
         BoletoDTO boletoDTO = boletoService.getBoletoDTO(id);
@@ -134,7 +134,7 @@ public class BoletoController {
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
+    @ApiOperation(value = "Retornar arquivos pdfs da lista de boletos")
     @GetMapping("/pdfs")
     public ResponseEntity<ByteArrayResource> downloads(BoletoFilter boletoFilter) {
         File file = boletoService.downloadBoleto(boletoFilter);
@@ -160,7 +160,7 @@ public class BoletoController {
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar arquivos xmls da lista de notas")
+    @ApiOperation(value = "Retornar arquivos xmls da lista de boletos")
     @GetMapping("/xmls")
     public ResponseEntity<ByteArrayResource> downloadXmls(BoletoFilter boletoFilter) {
         File file = boletoService.downloadBoletoXmls(boletoFilter);
@@ -187,7 +187,7 @@ public class BoletoController {
     }
 
 
-    @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
+    @ApiOperation(value = "Visualizar arquivo pdf da lista de boletos")
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
         File file = boletoService.getPdfFile(id);
@@ -223,7 +223,7 @@ public class BoletoController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-    @ApiOperation(value = "Visualizar arquivo pdf do historico da nota")
+    @ApiOperation(value = "Visualizar arquivo pdf do historico do boleto")
     @GetMapping("/historico/view/{id}")
     public ResponseEntity<Object> viewHistoricoPdfFile(@PathVariable Long id) {
         File file = boletoService.getHistoricoPdfFile(id);
@@ -300,7 +300,7 @@ public class BoletoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @ApiOperation(value = "Retorna notas da lista em formato xls")
+    @ApiOperation(value = "Retorna boletos da lista em formato xls")
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportExcel(BoletoFilter boletoFilter) {
         try {
@@ -330,7 +330,7 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retorna notas da lista em formato xls")
+    @ApiOperation(value = "Retorna boletos da lista em formato xls")
     @GetMapping("/csv")
     public ResponseEntity<ByteArrayResource> exportCSV(BoletoFilter boletoFilter) {
         try {
@@ -360,7 +360,7 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
+    @ApiOperation(value = "Retorna quantidade de boletos recepcionadas por periodo/empresa/estabelecimento")
     @GetMapping("/sumario")
     public ResponseEntity<ResponseDTO> apuracao(
             EmpresaFilter empresaFilter,
@@ -374,7 +374,7 @@ public class BoletoController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
+    @ApiOperation(value = "Retorna quantidade de boletos recepcionados por periodo/empresa/estabelecimento")
     @GetMapping("/sumario/excel")
     public ResponseEntity<ByteArrayResource> exportApuracaoExcel(EmpresaFilter empresaFilter) {
         try {
@@ -404,7 +404,7 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Atualizar nota fiscal de serviço")
+    @ApiOperation(value = "Atualizar boleto")
     @PutMapping("/update/{id}")
     public ResponseEntity<ResponseDTO> updateBoleto(@PathVariable Long id, @RequestBody UpdateBoletoDTO dto) {
         try {
@@ -425,7 +425,7 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Atualizar notas por planilha")
+    @ApiOperation(value = "Atualizar boletos por planilha")
     @PostMapping("/status")
     public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload, Authentication authentication) {
         String userEmail = authentication.getName();
@@ -445,7 +445,7 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retorna lista de notas baixadas para alterar o indicador ind_baixado")
+    @ApiOperation(value = "Retorna lista de boletos baixados para alterar o indicador ind_baixado")
     @PutMapping("/integration/boletos/confirmDownload")
     public ResponseEntity<ConfirmDataResponse> confirmDownload(@RequestBody ConfirmDataRequest confirmDataRequest) {
         ConfirmDataResponse confirmDataResponse = new ConfirmDataResponse();
@@ -465,14 +465,14 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retornar o historico da nota")
+    @ApiOperation(value = "Retornar o historico do boleto")
     @GetMapping("/historico/{id}")
     public ResponseEntity<ResponseDTO> getHistorico(@PathVariable Long id, Pageable pageable) {
         try {
             Page<BoletoHistoricoEntity> boletoHistoricoEntityPage = this.boletoService.getHistorico(id, pageable);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .message("Pequisa realizada com sucesso")
+                    .message("Pesquisa realizada com sucesso")
                     .content(boletoHistoricoEntityPage)
                     .build();
             return ResponseEntity.ok(response);

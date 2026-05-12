@@ -32,28 +32,11 @@ public class CommonDictionary {
             "turistica de",
             "governo do",
             "prefeiturado");
-    public static final List<String> BOLETO_LABEL = List.of(
-            "boleto");
-    public static final List<String> BANCO_LABEL = List.of(
-            "banco do brasil",
-            "nubank",
-            "itau",
-            "banco itau",
-            "bradesco",
-            "banco bradesco",
-            "next",
-            "santander",
-            "banco santander",
-            "picpay",
-            "inter",
-            "banco inter",
-            "caixa",
-            "mercado pago",
-            "pagbank",
-            "c6 bank",
-            "banco pan",
-            "btg",
-            "safra");
+    public static final List<String> GUIAS_LABEL = List.of(
+            "guia de recolhimento do estado do",
+            "guia de recolhimento do",
+            "guia de recolhimento da",
+            "guia de recolhimento de");
     public static final List<String> FACTURAS_LABEL = List.of("ovniplast", "ampacet");
     public static final String ORDEM_COMPRA = "ordem compra";
     public static final String ORDEM_COMPRA_LINHA = "linha";

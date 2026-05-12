@@ -4,7 +4,9 @@ import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.BoletoFilter;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
+import br.com.onebyone.auto4doc.db.repository.GuiasFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
+import br.com.onebyone.auto4doc.messaging.handlerGuias.GuiasHandler;
 import br.com.onebyone.auto4doc.service.*;
 import br.com.onebyone.auto4doc.util.Generator;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +45,9 @@ public class TextractHandler {
     private final BoletoHandler boletoHandler;
     private final BoletoService boletoService;
     private final BeneficiarioService beneficiarioService;
+    private final GuiasHandler guiasHandler;
+    private final GuiasService guiasService;
+    private final ArrecadadorService arrecadadorService;
 
     @Value("${spring.profiles.active}")
     private String environment;
@@ -60,7 +65,10 @@ public class TextractHandler {
                            TextractAdditionalQueryPublisher textractAdditionalQueryPublisher,
                            BoletoHandler boletoHandler,
                            BoletoService boletoService,
-                           BeneficiarioService beneficiarioService
+                           BeneficiarioService beneficiarioService,
+                           GuiasHandler guiasHandler,
+                           GuiasService guiasService,
+                           ArrecadadorService arrecadadorService
     ) {
         this.prestadorService = prestadorService;
         this.estabelecimentoService = estabelecimentoService;
@@ -76,6 +84,9 @@ public class TextractHandler {
         this.boletoHandler = boletoHandler;
         this.boletoService = boletoService;
         this.beneficiarioService = beneficiarioService;
+        this.guiasHandler = guiasHandler;
+        this.guiasService = guiasService;
+        this.arrecadadorService = arrecadadorService;
     }
 
     private String detectDocumentType(String content) {
@@ -86,11 +97,17 @@ public class TextractHandler {
         // NFSE
         if (normalized.contains("NOTA FISCAL") ||
                 normalized.contains("NFS-E") ||
-                normalized.contains("CODIGO DE VERIFICACAO") ||
-                normalized.contains("PRESTADOR") ||
-                normalized.contains("TOMADOR")) {
+                normalized.contains("CODIGO DE VERIFICACAO")) {
 
             return "NFSE";
+        }
+
+        // GUIAS
+        if (normalized.contains("GUIA DE RECOLHIMENTO") ||
+                normalized.contains("CONTRIBUINTE") ||
+                normalized.contains("ARRECADADOR")) {
+
+            return "GUIAS";
         }
 
         // BOLETO
@@ -127,6 +144,10 @@ public class TextractHandler {
                     handleBoleto(content, uploadEntity);
                     break;
 
+                case "GUIAS":
+                    handleGuias(content, uploadEntity);
+                    break;
+
                 case "NFSE":
                     handleNFSe(content, uploadEntity);
                     break;
@@ -137,7 +158,9 @@ public class TextractHandler {
 
         } catch (Exception e) {
             log.error("Erro inesperado", e);
-            rejectUpload(uploadEntity, "Erro no processamento");
+
+            sendEmail("Erro no processamento do arquivo pdf", getStringObjectMapUpload(uploadEntity, e.getMessage()));
+            uploadEntity.setSituacao(UploadStatus.PROCESSING);
         }
     }
 
@@ -147,7 +170,7 @@ public class TextractHandler {
 
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         BoletoEntity boleto = criarBoletoBase(upload);
-        BeneficiarioEntity beneficiario = new BeneficiarioEntity();
+        AgenteEntity beneficiario = new AgenteEntity();
         boolean processed;
 
         try {
@@ -177,11 +200,47 @@ public class TextractHandler {
         salvarNovoBoleto(boleto, upload);
     }
 
+    private void handleGuias(String content, UploadEntity upload) {
+
+        log.info("Processando GUIA DE RECOLHIMENTO");
+
+        EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
+        GuiasEntity guia = criarGuiaBase(upload);
+        AgenteEntity arrecadador = new AgenteEntity();
+        boolean processed;
+
+        try {
+            processed = guiasHandler.handleGuiaInformation(
+                    content, guia, arrecadador, estabelecimento
+            );
+        } catch (TextractHandlerException e) {
+            log.error("Erro ao processar guia", e);
+            rejectUpload(upload, "Erro ao processar guia");
+            return;
+        }
+
+        if (!processed) {
+            rejectUpload(upload, "Documento não reconhecido como guia válida");
+            return;
+        }
+
+        salvarArrecadadorSeNaoExiste(arrecadador);
+
+        preencherUploadComGuia(upload, guia, arrecadador, estabelecimento);
+
+        estabelecimento = validarEstabelecimento(upload, estabelecimento);
+        if (estabelecimento == null) return;
+
+        if (processarDuplicidadeGuia(guia, upload, arrecadador, estabelecimento)) return;
+
+        salvarNovaGuia(guia, upload);
+    }
+
     private void handleNFSe(String content, UploadEntity upload) {
 
         log.info("Processando NFSE");
 
-        PrestadorEntity prestador = new PrestadorEntity();
+        AgenteEntity prestador = new AgenteEntity();
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         NFSeEntity nfse = criarNFSeBase(upload);
 
@@ -228,24 +287,32 @@ public class TextractHandler {
     }
 
 
-    private void salvarBeneficiarioSeNaoExiste(BeneficiarioEntity beneficiario) {
+    private void salvarBeneficiarioSeNaoExiste(AgenteEntity beneficiario) {
         if (beneficiario.getId() == null) return;
 
-        Optional<BeneficiarioEntity> existente = beneficiarioService.findById(beneficiario.getId());
+        Optional<AgenteEntity> existente = beneficiarioService.findById(beneficiario.getId());
 
-        if (existente.isEmpty()) {
+        AgenteEntity agente;
+
+        if (existente.isPresent()) {
+            agente = existente.get();
+        } else {
             log.info("Beneficiario não existe, salvando...");
-            beneficiarioService.save(beneficiario);
+            agente = beneficiario;
         }
+
+        agente.setIndBeneficiario("S");
+
+        beneficiarioService.save(agente);
     }
 
     private void preencherUploadComBoleto(UploadEntity upload,
                                         BoletoEntity boleto,
-                                        BeneficiarioEntity beneficiario,
+                                        AgenteEntity beneficiario,
                                         EstabelecimentoEntity estabelecimento) {
 
-        upload.setBeneficiario(beneficiario);
-        upload.setTomador(estabelecimento);
+        upload.setAgente(beneficiario);
+        upload.setCliente(estabelecimento);
         upload.setNumeroNota(boleto.getNumeroDocumento());
         upload.setDataEmissao(boleto.getDataDocumento().atStartOfDay());
         upload.setSituacao(UploadStatus.RECEIVED);
@@ -263,7 +330,7 @@ public class TextractHandler {
 
     private boolean processarDuplicidadeBoleto(BoletoEntity boleto,
                                               UploadEntity upload,
-                                              BeneficiarioEntity beneficiario,
+                                              AgenteEntity beneficiario,
                                               EstabelecimentoEntity estabelecimento) {
 
         BoletoFilter filter = new BoletoFilter();
@@ -325,7 +392,7 @@ public class TextractHandler {
         } catch (Exception e) {
             log.error("Erro ao salvar Boleto", e);
 
-            sendEmail("Erro no processamento do arquivo pdf", getStringObjectMapBoleto(boleto, upload, e.getMessage()));
+            sendEmail("Erro no processamento do arquivo pdf", getStringObjectMapDocs(upload, e.getMessage()));
 
             upload.setSituacao(UploadStatus.PROCESSING);
             upload.setRazaoSocial(null);
@@ -333,8 +400,8 @@ public class TextractHandler {
             upload.setObservacao(null);
             upload.setIndExcluir("N");
 
-            upload.setBeneficiario(null);
-            upload.setTomador(null);
+            upload.setAgente(null);
+            upload.setCliente(null);
             boleto.setProtocoloRecepcao(null);
         }
 
@@ -380,25 +447,33 @@ public class TextractHandler {
         return true;
     }
 
-    private void salvarPrestadorSeNaoExiste(PrestadorEntity prestador) {
+    private void salvarPrestadorSeNaoExiste(AgenteEntity prestador) {
         if (prestador.getId() == null) return;
 
-        Optional<PrestadorEntity> existente = prestadorService.findById(prestador.getId());
+        Optional<AgenteEntity> existente = prestadorService.findById(prestador.getId());
 
-        if (existente.isEmpty()) {
+        AgenteEntity agente;
+
+        if (existente.isPresent()) {
+            agente = existente.get();
+        } else {
             log.info("Prestador não existe, salvando...");
-            prestadorService.save(prestador);
+            agente = prestador;
         }
+
+        agente.setIndPrestador("S");
+
+        prestadorService.save(agente);
     }
 
     private void preencherUploadComNFSe(UploadEntity upload,
                                         NFSeEntity nfse,
-                                        PrestadorEntity prestador,
+                                        AgenteEntity prestador,
                                         EstabelecimentoEntity estabelecimento) {
 
-        upload.setPrestador(prestador);
+        upload.setAgente(prestador);
         upload.setRazaoSocial(estabelecimento.getNome());
-        upload.setTomador(estabelecimento);
+        upload.setCliente(estabelecimento);
         upload.setNumeroNota(nfse.getNumeroNota());
         upload.setSerieNota(nfse.getSerie());
         upload.setDataEmissao(nfse.getDhEmissao());
@@ -432,7 +507,7 @@ public class TextractHandler {
                     msg.getCodigo() + " - " + msg.getDescricao() +
                             estabelecimento.getId() + "/" + estabelecimento.getNome()
             );
-            upload.setTomador(null);
+            upload.setCliente(null);
 
             uploadService.saveUploadData(upload);
             return null;
@@ -452,7 +527,7 @@ public class TextractHandler {
 
     private boolean processarDuplicidadeOuCCe(NFSeEntity nfse,
                                               UploadEntity upload,
-                                              PrestadorEntity prestador,
+                                              AgenteEntity prestador,
                                               EstabelecimentoEntity estabelecimento) {
 
         NFSeFilter filter = new NFSeFilter();
@@ -556,7 +631,7 @@ public class TextractHandler {
 
     private void salvarNovaNFSe(NFSeEntity nfse,
                                 UploadEntity upload,
-                                PrestadorEntity prestador,
+                                AgenteEntity prestador,
                                 EstabelecimentoEntity estabelecimento) {
 
         try {
@@ -628,10 +703,156 @@ public class TextractHandler {
         }
 
         log.info("Atualizando status de upload: {}", upload);
-        upload.setPrestador(prestador);
-        upload.setTomador(estabelecimento);
+        upload.setAgente(prestador);
+        upload.setCliente(estabelecimento);
         upload.setProtocolo(nfse.getProtocoloRecepcao());
         uploadService.saveUploadData(upload);
+    }
+
+    private GuiasEntity criarGuiaBase(UploadEntity upload) {
+        GuiasEntity guia = new GuiasEntity();
+
+        guia.setUpload(upload);
+        guia.setStatus(UploadStatus.RECEIVED);
+        guia.setDataUpload(upload.getDataEnvio());
+        guia.setProtocoloRecepcao(Generator.getProtocolNumber(upload.getDataEnvio()));
+
+        return guia;
+    }
+
+
+    private void salvarArrecadadorSeNaoExiste(AgenteEntity arrecadador) {
+        if (arrecadador.getId() == null) return;
+
+        Optional<AgenteEntity> existente =
+                arrecadadorService.findById(arrecadador.getId());
+
+        AgenteEntity agente;
+
+        if (existente.isPresent()) {
+            agente = existente.get();
+        } else {
+            log.info("Arrecadador não existe, salvando...");
+            agente = arrecadador;
+        }
+
+        agente.setIndArrecadador("S");
+
+        arrecadadorService.save(agente);
+    }
+
+    private void preencherUploadComGuia(UploadEntity upload,
+                                          GuiasEntity guia,
+                                          AgenteEntity arrecadador,
+                                          EstabelecimentoEntity estabelecimento) {
+
+        upload.setAgente(arrecadador);
+        upload.setCliente(estabelecimento);
+        upload.setNumeroNota(guia.getNumeroGuia());
+        if (guia.getDataDocumento() != null) {
+            upload.setDataEmissao(guia.getDataDocumento().atStartOfDay());
+        }
+        upload.setSituacao(UploadStatus.RECEIVED);
+        upload.setMensagem(null);
+        upload.setObservacao(null);
+
+        // Nome do PDF
+        String numeroDocumento = guia.getNumeroGuia().replaceAll("/", "_");
+
+        guia.setCaminhoPDF(
+                "guia_" + arrecadador.getId() + "_" +
+                        StringUtils.leftPad(numeroDocumento, 9, "0") + ".pdf"
+        );
+    }
+
+    private boolean processarDuplicidadeGuia(GuiasEntity guia,
+                                               UploadEntity upload,
+                                               AgenteEntity arrecadador,
+                                               EstabelecimentoEntity estabelecimento) {
+
+        GuiasFilter filter = new GuiasFilter();
+        filter.setEstabelecimento(estabelecimento.getId());
+        filter.setArrecadador(arrecadador.getId());
+        filter.setNumeroGuia(guia.getNumeroGuia());
+        filter.setBuscaExata(true);
+
+        List<GuiasEntity> existentes = guiasService.search(filter);
+
+        if (existentes.isEmpty()) return false;
+
+        GuiasEntity saved = existentes.get(0);
+
+        // ❌ Nota duplicada
+        MensagemEntity msg = mensagemService.get("211");
+
+        String descricao = msg.getCodigo() + " - " +
+                msg.getDescricao().replace(
+                        "{0}",
+                        saved.getDataUpload().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+                );
+
+        upload.setSituacao(UploadStatus.REJECTED);
+        upload.setMensagem(msg);
+        upload.setObservacao(descricao);
+        upload.setIndExcluir("S");
+
+        uploadService.saveUploadData(upload);
+
+        return true;
+    }
+
+    private void salvarNovaGuia(GuiasEntity guias,
+                                  UploadEntity upload
+    ) {
+
+        try {
+            uploadService.copyGuiaToContribuinte(guias);
+
+            guias.setStatus(upload.getSituacao());
+            guias.setCaminhoPDF(guias.getCaminhoPDF().replace("upload/", ""));
+
+            guiasService.saveGuias(guias);
+
+            // Histórico
+            String origem = upload.getUsuario().getNome();
+            if (upload.getUsuario().isExterno()) {
+                origem = "Arrecadador: " + origem;
+            }
+
+            guiasService.saveGuiasHistorico(
+                    guias.getId(),
+                    "Carga no Portal",
+                    origem,
+                    LocalDateTime.now()
+            );
+
+        } catch (Exception e) {
+            log.error("Erro ao salvar guia", e);
+
+            sendEmail("Erro no processamento do arquivo pdf", getStringObjectMapDocs(upload, e.getMessage()));
+
+            upload.setSituacao(UploadStatus.PROCESSING);
+            upload.setRazaoSocial(null);
+            upload.setNumeroNota(null);
+            upload.setObservacao(null);
+            upload.setIndExcluir("N");
+
+            upload.setAgente(null);
+            upload.setCliente(null);
+            guias.setProtocoloRecepcao(null);
+        }
+
+        log.info("Atualizando status de upload: {}", upload);
+        upload.setProtocolo(guias.getProtocoloRecepcao());
+        uploadService.saveUploadData(upload);
+    }
+
+    private static Map<String, Object> getStringObjectMapUpload(UploadEntity uploadEntity, String comment) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("upload_file", uploadEntity.getNomeArquivo());
+        templateModel.put("upload_id", uploadEntity.getId());
+        templateModel.put("erro", comment);
+        return templateModel;
     }
 
     private static Map<String, Object> getStringObjectMap(NFSeEntity nfse, UploadEntity uploadEntity, String comment) {
@@ -645,13 +866,15 @@ public class TextractHandler {
         return templateModel;
     }
 
-    private static Map<String, Object> getStringObjectMapBoleto(BoletoEntity boleto, UploadEntity uploadEntity, String comment) {
+    private static Map<String, Object> getStringObjectMapDocs(UploadEntity uploadEntity, String comment) {
         Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("upload_file", uploadEntity.getNomeArquivo());
         templateModel.put("upload_id", uploadEntity.getId());
         templateModel.put("erro", comment);
         return templateModel;
     }
+
+
 
     private void executeAdditionalQuery(NFSeEntity nfse) {
         if (nfse.isDanfse()) {
@@ -721,7 +944,7 @@ public class TextractHandler {
         return true;
     }
 
-    private boolean isInvoiceOutOfDate(EstabelecimentoEntity estabelecimento, PrestadorEntity prestador, NFSeEntity nfse) {
+    private boolean isInvoiceOutOfDate(EstabelecimentoEntity estabelecimento, AgenteEntity prestador, NFSeEntity nfse) {
         // Verifica se o prestador tem bloqueio
         EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
                 empresaEstabelecimentoPrestadorRepository

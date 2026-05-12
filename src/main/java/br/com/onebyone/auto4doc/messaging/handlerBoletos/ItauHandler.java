@@ -2,7 +2,7 @@ package br.com.onebyone.auto4doc.messaging.handlerBoletos;
 
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.BoletoEntity;
-import br.com.onebyone.auto4doc.db.entity.BeneficiarioEntity;
+import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.messaging.dictionaryBoletos.ItauDictionary;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -22,7 +22,7 @@ import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalize
 @Slf4j
 public class ItauHandler implements BankHandler {
     @Override
-    public boolean handle(List<String> content, BoletoEntity boleto, BeneficiarioEntity beneficiario, EstabelecimentoEntity estabelecimento) {
+    public boolean handle(List<String> content, BoletoEntity boleto, AgenteEntity beneficiario, EstabelecimentoEntity estabelecimento) {
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();

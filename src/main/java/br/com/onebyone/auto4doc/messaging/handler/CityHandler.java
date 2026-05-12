@@ -2,7 +2,7 @@ package br.com.onebyone.auto4doc.messaging.handler;
 
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 
 import java.util.List;
@@ -75,7 +75,7 @@ public interface CityHandler {
             "linha (.*?) ",
     };
 
-    boolean handle(List<String> content, NFSeEntity nfse, PrestadorEntity prestador, EstabelecimentoEntity estabelecimento);
+    boolean handle(List<String> content, NFSeEntity nfse, AgenteEntity prestador, EstabelecimentoEntity estabelecimento);
 
     void setCity(NFSeEntity nfse);
 

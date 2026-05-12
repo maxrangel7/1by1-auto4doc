@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.controller;
 
-import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
@@ -51,7 +51,7 @@ public class PrestadorController {
 
     @GetMapping("/{codigo}")
     public ResponseEntity<ResponseDTO> getByCodigo(@PathVariable String codigo) {
-        Optional<PrestadorEntity> result = prestadorService.findById(codigo);
+        Optional<AgenteEntity> result = prestadorService.findById(codigo);
         ResponseDTO response;
         if (result.isEmpty()) {
             response = ResponseDTO.builder()

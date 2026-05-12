@@ -105,12 +105,12 @@ public class BoletoService {
             boletoDTO.setPagador(pagadorDTO);
 
             // Set beneficario
-            BeneficiarioEntity beneficiarioEntity = beneficiarioService.findById(boletoEntity.getBeneficiario()).orElse(null);
+            AgenteEntity AgenteEntity = beneficiarioService.findById(boletoEntity.getBeneficiario()).orElse(null);
             BeneficiarioDTO beneficiarioDTO =
                     BeneficiarioDTO
                             .builder()
                             .cpf_cnpj(boletoEntity.getBeneficiario())
-                            .nome(beneficiarioEntity != null ? beneficiarioEntity.getNome() : null)
+                            .nome(AgenteEntity != null ? AgenteEntity.getNome() : null)
                             .build();
             boletoDTO.setBeneficiario(beneficiarioDTO);
 
@@ -281,7 +281,7 @@ public class BoletoService {
      * Se tem lista de ids, desconsidera o filtro por atributos
      *
      * @param boletoFilter {@link BoletoFilter}
-     * @return arquivo zip com notas
+     * @return arquivo zip com boletos
      */
     public File downloadBoleto(BoletoFilter boletoFilter) {
         List<BoletoEntity> boletos;
@@ -300,7 +300,7 @@ public class BoletoService {
      * Download de arquivo zip dos xmls retornados pelo filtro
      *
      * @param boletoFilter {@link BoletoFilter}
-     * @return arquivo zip com notas
+     * @return arquivo zip com boletos
      */
     public File downloadBoletoXmls(BoletoFilter boletoFilter) {
         log.info("DownloadBoletoXmls: started - filter {}", boletoFilter.toString());
@@ -474,19 +474,19 @@ public class BoletoService {
 
                     // Envia e-mail se necessário
                     if (upload.getUsuario().isNotifica() && sendMail) {
-                        String subject = "Rec4Doc - Atualização da situação da nota";
+                        String subject = "Rec4Doc - Atualização da situação da boleto";
                         Map<String, Object> templateModel = new HashMap<>();
                         templateModel.put("nome", upload.getUsuario().getNome());
-                        templateModel.put("nota", upload.getNumeroNota());
+                        templateModel.put("boleto", upload.getNumeroNota());
                         templateModel.put("emissao", upload.getDataEmissao());
-                        templateModel.put("tomador", upload.getTomador().getNome());
-                        templateModel.put("tomador_cnpj", upload.getTomador().getId());
+                        templateModel.put("pagador", upload.getCliente().getNome());
+                        templateModel.put("pagador_cnpj", upload.getCliente().getId());
                         templateModel.put("status", upload.getSituacao().getLabel());
                         templateModel.put("observacao", upload.getObservacao());
 
                         emailSenderService.sendMessageUsingThymeleafTemplate(
                                 upload.getUsuario().getEmail(),
-                                subject, "notificacao-nota", templateModel);
+                                subject, "notificacao-boleto", templateModel);
                     }
                 }
             }
@@ -592,19 +592,19 @@ public class BoletoService {
 
                                             // send email to supplier
                                             if (upload.getUsuario().isNotifica() && sendEmail) {
-                                                String subject = "Rec4Doc - Atualização da situação da nota";
+                                                String subject = "Rec4Doc - Atualização da situação da boleto";
                                                 Map<String, Object> templateModel = new HashMap<>();
                                                 templateModel.put("nome", upload.getUsuario().getNome());
-                                                templateModel.put("nota", upload.getNumeroNota());
+                                                templateModel.put("boleto", upload.getNumeroNota());
                                                 templateModel.put("emissao", upload.getDataEmissao());
-                                                templateModel.put("tomador", upload.getTomador().getNome());
-                                                templateModel.put("tomador_cnpj", upload.getTomador().getId());
+                                                templateModel.put("pagador", upload.getCliente().getNome());
+                                                templateModel.put("pagador_cnpj", upload.getCliente().getId());
                                                 templateModel.put("status", upload.getSituacao().getLabel());
                                                 templateModel.put("observacao", upload.getObservacao());
                                                 try {
                                                     emailSenderService.sendMessageUsingThymeleafTemplate(
                                                             upload.getUsuario().getEmail(),
-                                                            subject, "notificacao-nota", templateModel);
+                                                            subject, "notificacao-boleto", templateModel);
                                                 } catch (MessagingException e) {
                                                     throw new RuntimeException(e);
                                                 }

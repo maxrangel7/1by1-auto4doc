@@ -1,8 +1,7 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.BeneficiarioEntity;
+import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.db.entity.EmpresaEstabelecimentoPrestadorEntity;
-import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.model.PrestadorPorEmpresaEstabelecimentoInteface;
 import br.com.onebyone.auto4doc.db.repository.*;
@@ -23,27 +22,27 @@ import java.util.*;
 @Slf4j
 @Service
 public class BeneficiarioService {
-    private final BeneficiarioRepository repository;
+    private final AgenteRepository repository;
     // Relacionamento empresa/estabelecimento/beneficiario
     private final PrestadorPorEmpresaEstabelecimentoRepository prestadorPorEmpresaEstabelecimentoRepository;
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
 
-    public BeneficiarioService(BeneficiarioRepository repository, PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
+    public BeneficiarioService(AgenteRepository repository, PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
         this.repository = repository;
         this.prestadorPorEmpresaEstabelecimentoRepository = porEmpresaEstabelecimentoRepository;
         this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
     }
 
-    public Page<BeneficiarioEntity> getAll(Pageable page) {
+    public Page<AgenteEntity> getAll(Pageable page) {
         return repository.findAll(page);
     }
 
-    public Optional<BeneficiarioEntity> findById(String codigo) {
+    public Optional<AgenteEntity> findById(String codigo) {
         return repository.findById(codigo);
     }
 
-    public BeneficiarioEntity update(String codigo, BeneficiarioEntity beneficiario){
+    public AgenteEntity update(String codigo, AgenteEntity beneficiario){
         return repository.findById(codigo)
                 .map(record -> {
                     record.setNome(beneficiario.getNome());
@@ -51,12 +50,12 @@ public class BeneficiarioService {
                 }).orElse(null);
     }
 
-    public File export(List<BeneficiarioEntity> beneficiarios) throws Exception {
+    public File export(List<AgenteEntity> beneficiarios) throws Exception {
         String filename = String.format("beneficiarios_%s.xlsx", dateFormat.format(new Date()));
         return new ExcelFileCreator().createFile(beneficiarios, filename);
     }
 
-    public BeneficiarioEntity save(BeneficiarioEntity beneficiario) {
+    public AgenteEntity save(AgenteEntity beneficiario) {
          return repository.save(beneficiario);
     }
 
@@ -86,12 +85,12 @@ public class BeneficiarioService {
                     optEmpresaEstabelecimentoPrestador.get();
 
             // Update nome
-            Optional<BeneficiarioEntity> optionalBeneficiario = findById(empresaEstabelecimentoPrestador.getPrestador());
+            Optional<AgenteEntity> optionalBeneficiario = findById(empresaEstabelecimentoPrestador.getPrestador());
             if (optionalBeneficiario.isPresent()){
-                BeneficiarioEntity beneficiarioEntity = optionalBeneficiario.get();
-                if (!Objects.equals(beneficiarioEntity.getNome(), updateDTO.getNome())){
-                    beneficiarioEntity.setNome(updateDTO.getNome());
-                    update(empresaEstabelecimentoPrestador.getPrestador(), beneficiarioEntity);
+                AgenteEntity AgenteEntity = optionalBeneficiario.get();
+                if (!Objects.equals(AgenteEntity.getNome(), updateDTO.getNome())){
+                    AgenteEntity.setNome(updateDTO.getNome());
+                    update(empresaEstabelecimentoPrestador.getPrestador(), AgenteEntity);
                 }
             }
 
