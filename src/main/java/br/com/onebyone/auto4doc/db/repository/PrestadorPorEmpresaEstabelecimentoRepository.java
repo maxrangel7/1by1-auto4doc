@@ -32,10 +32,10 @@ public interface PrestadorPorEmpresaEstabelecimentoRepository extends JpaReposit
                     "  b.nome AS prestadorNome" +
                     " FROM " +
                     "  (emp_estab_prest_tab a" +
-                    "  JOIN prestador_tab b)" +
+                    "  JOIN agente_tab b)" +
                     " WHERE " +
                     "  a.emp_id = :empresa" +
-                    "  AND (a.prest_id = b.cpf_cnpj)" +
+                    "  AND (a.prest_id = b.codigo)" +
                     " GROUP BY a.emp_id , a.prest_id;"
             , nativeQuery = true
     )
@@ -49,11 +49,11 @@ public interface PrestadorPorEmpresaEstabelecimentoRepository extends JpaReposit
                     "  b.nome AS prestadorNome" +
                     " FROM " +
                     "  (emp_estab_prest_tab a" +
-                    "  JOIN prestador_tab b)" +
+                    "  JOIN agente_tab b)" +
                     " WHERE " +
                     "  a.emp_id = :empresa" +
                     "  AND a.estab_id = :estabelecimento" +
-                    "  AND (a.prest_id = b.cpf_cnpj);"
+                    "  AND (a.prest_id = b.codigo);"
             , nativeQuery = true
     )
     List<PrestadorPorEmpresaEstabelecimentoInteface> listByEmpresaAndEstabelecimento(@Param("empresa") String empresa, @Param("estabelecimento") String estabelecimento);

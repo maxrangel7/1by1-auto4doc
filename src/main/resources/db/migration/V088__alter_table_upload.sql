@@ -24,8 +24,8 @@ ADD CONSTRAINT `upload_cliente_fk`
   ON UPDATE NO ACTION;
 
 ALTER TABLE `auto4doc`.`nfse_tab`
-ADD CONSTRAINT `nfse_tomador_fk`
-  FOREIGN KEY (`tomador`)
+ADD CONSTRAINT `nfse_prestador_fk`
+  FOREIGN KEY (`prestador`)
   REFERENCES `auto4doc`.`agente_tab` (`codigo`)
   ON DELETE NO ACTION
   ON UPDATE NO ACTION;
