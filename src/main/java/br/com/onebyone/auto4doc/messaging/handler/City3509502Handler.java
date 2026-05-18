@@ -58,35 +58,23 @@ public class City3509502Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City3509502Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3509502Dictionary.NUMERO_NOTA)) {
-                if (content.get(i + 6).contains("/") && content.get(i + 6).split("/")[1].matches(".*[A-Za-z].*")) {
-                    nfse.setNumeroNota(content.get(i + 6).split("/")[0].trim());
-                    nfse.setSerie(content.get(i + 6).split("/")[1].trim());
-                } else if (content.get(i + 5).contains("/") && content.get(i + 5).split("/")[1].matches(".*[A-Za-z].*")) {
-                    nfse.setNumeroNota(content.get(i + 5).split("/")[0].trim());
-                    nfse.setSerie(content.get(i + 5).split("/")[1].trim());
-                } else if (content.get(i + 4).contains("/") && content.get(i + 4).split("/")[1].matches(".*[A-Za-z].*")) {
-                    nfse.setNumeroNota(content.get(i + 4).split("/")[0].trim());
-                    nfse.setSerie(content.get(i + 4).split("/")[1].trim());
-                } else if (content.get(i + 3).contains("/") && content.get(i + 3).split("/")[1].matches(".*[A-Za-z].*")) {
-                    if (!content.get(i + 3).split("/")[1].matches("[A-Za-z]")) continue;
-                    nfse.setNumeroNota(content.get(i + 3).split("/")[0].trim());
-                    nfse.setSerie(content.get(i + 3).split("/")[1].trim());
-                } else if (content.get(i + 6).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
-                    if (!content.get(i + 6).split(" ")[1].matches("[A-Za-z]")) continue;
-                    nfse.setNumeroNota(content.get(i + 6).split(" ")[0].trim());
-                    nfse.setSerie(content.get(i + 6).split(" ")[1].trim());
-                } else if (content.get(i + 5).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
-                    if (!content.get(i + 5).split(" ")[1].matches("[A-Za-z]")) continue;
-                    nfse.setNumeroNota(content.get(i + 5).split(" ")[0].trim());
-                    nfse.setSerie(content.get(i + 5).split(" ")[1].trim());
-                } else if (content.get(i + 4).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
-                    if (!content.get(i + 4).split(" ")[1].matches("[A-Za-z]")) continue;
-                    nfse.setNumeroNota(content.get(i + 4).split(" ")[0].trim());
-                    nfse.setSerie(content.get(i + 4).split(" ")[1].trim());
-                } else if (content.get(i + 3).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
-                    if (!content.get(i + 3).split(" ")[1].matches("[A-Za-z]")) continue;
-                    nfse.setNumeroNota(content.get(i + 3).split(" ")[0].trim());
-                    nfse.setSerie(content.get(i + 3).split(" ")[1].trim());
+                int line = i + 1;
+                while (!(normalizeString(content.get(line)).startsWith(City3509502Dictionary.TRIBUTACAO))) {
+                    if (content.get(line).contains("/") && content.get(line).split("/")[1].matches(".*[A-Za-z].*")) {
+                        nfse.setNumeroNota(content.get(line).split("/")[0].trim());
+                        nfse.setSerie(content.get(line).split("/")[1].trim());
+                    }
+
+                    if (content.get(line).contains(" ") && content.get(line).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
+                        if (!content.get(line).split(" ")[1].matches("[A-Za-z]")) continue;
+                        nfse.setNumeroNota(content.get(line).split(" ")[0].trim());
+                        nfse.setSerie(content.get(line).split(" ")[1].trim());
+                    }
+
+                    if (StringUtils.hasLength(nfse.getNumeroNota()) && StringUtils.hasLength(nfse.getSerie())) {
+                        break;
+                    }
+                    line++;
                 }
                 nfse.setCancelada("N");
                 continue;
