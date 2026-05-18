@@ -153,7 +153,7 @@ public class KeystoreController {
             UsuarioEmpresaEstabelecimentoEntity usuarioEmpresa = usuarioEmpresaOpt.get();
 
             String empresaId = usuarioEmpresa.getEmpresaId();
-            String bucketName = awsService.getBaseBucketName();
+            String bucketName = awsService.getBaseBucketName() + "/" + AwsS3Config.CERTIFICADOS_BUCKET + "/" + AwsS3Config.KEYSTORE_BUCKET + "/" + empresaId;
 
 
             if (!fileName.toLowerCase().endsWith(".jks")) {
