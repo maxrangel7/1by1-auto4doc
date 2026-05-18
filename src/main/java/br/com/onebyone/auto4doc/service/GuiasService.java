@@ -219,7 +219,7 @@ public class GuiasService {
         Optional<GuiasEntity> guiasEntityOptional = this.guiasRepository.findById(id);
         if (guiasEntityOptional.isPresent()) {
             String filename = guiasEntityOptional.get().getCaminhoPDF();
-            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.PAGADOR_BUCKET + "/" + guiasEntityOptional.get().getEstabelecimento();
+            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.CONTRIBUINTE_BUCKET + "/" + guiasEntityOptional.get().getEstabelecimento();
             return documentService.downloadPdfFile(bucketname, filename);
         } else {
             return null;
@@ -232,7 +232,7 @@ public class GuiasService {
             String bucketname = null;
             Optional<GuiasEntity> optionalGuiasEntity = this.guiasRepository.findById(optionalGuiasHistorico.get().getGuiasId());
             if (optionalGuiasEntity.isPresent()) {
-                bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.PAGADOR_BUCKET + "/" + optionalGuiasEntity.get().getEstabelecimento();
+                bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.CONTRIBUINTE_BUCKET + "/" + optionalGuiasEntity.get().getEstabelecimento();
             }
             return documentService.downloadPdfFile(bucketname, null);
         }
@@ -346,7 +346,7 @@ public class GuiasService {
         List<String> fileList;
         String bucketName;
         for (GuiasEntity guia : guias) {
-            bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.PAGADOR_BUCKET + "/" + guia.getEstabelecimento();
+            bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.CONTRIBUINTE_BUCKET + "/" + guia.getEstabelecimento();
             fileList = filesHashMap.get(bucketName);
             if (fileList == null) fileList = new ArrayList<>();
             fileList.add(guia.getCaminhoPDF());

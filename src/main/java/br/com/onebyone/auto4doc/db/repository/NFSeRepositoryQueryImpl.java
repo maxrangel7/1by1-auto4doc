@@ -110,8 +110,8 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
         if (nfSeFilter.getId() != null) {
             predicates.add(builder.equal(root.get(NFSeEntity_.ID), nfSeFilter.getId()));
         } else {
-//            applyEmissionPeriod(nfSeFilter, builder, root, predicates);
-//            applyReceptionPeriod(nfSeFilter, builder, root, predicates);
+            applyEmissionPeriod(nfSeFilter, builder, root, predicates);
+            applyReceptionPeriod(nfSeFilter, builder, root, predicates);
 
             if (nfSeFilter.getNumeroNota() != null && nfSeFilter.getEstabelecimento() != null) {
                 //predicates.add(builder.equal(root.get(NFSeEntity_.NUMERO_NOTA), nfSeFilter.getNumeroNota()));
@@ -175,11 +175,6 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
     private LocalDateTime normalizePeriod(LocalDateTime from, LocalDateTime to, boolean returnMoreRecent) {
         LocalDateTime oldest = from.isAfter(to) ? to : from;
         LocalDateTime latest = from.isAfter(to) ? from : to;
-
-        LocalDateTime maxLatest = oldest.plusDays(MAX_DAYS_INTERVAL);
-        if (latest.isAfter(maxLatest)) {
-            throw new IllegalArgumentException("Período máximo permitido é de " + MAX_DAYS_INTERVAL + " dias.");
-        }
 
         return returnMoreRecent ? latest : oldest;
     }

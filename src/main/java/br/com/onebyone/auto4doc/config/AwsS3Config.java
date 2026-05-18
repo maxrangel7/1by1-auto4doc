@@ -20,6 +20,9 @@ public class AwsS3Config {
     public static final String TOMADOR_BUCKET = "tomador";
     public static final String PAGADOR_BUCKET = "pagador";
     public static final String CONTRIBUINTE_BUCKET = "contribuinte";
+    public static final String CERTIFICADOS_BUCKET = "certificados";
+    public static final String KEYSTORE_BUCKET = "keystore";
+    public static final String TRUSTSTORE_BUCKET = "truststore";
     public static final String AVATAR_BUCKET = "avatares";
     @Value("${cloud.aws.region.static}")
     private String region;
