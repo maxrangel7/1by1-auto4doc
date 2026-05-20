@@ -25,8 +25,12 @@ public class ParanaHandler implements EntityHandler{
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
-        arrecadador.setNome("Estado do Paraná");
-        guia.setCodigoNumerico(content.get(0).replaceAll("[\\s.,-]", ""));
+        arrecadador.setNome("Secretaria de Estado da Fazenda (SEFA/PR)");
+        String cnpjCampoLargo = "76416890000189";
+        arrecadador.setId(cnpjCampoLargo);
+        guia.setArrecadador(cnpjCampoLargo);
+        String codigo = content.get(0).replaceAll("(\\d{11})[- ]\\d", "$1");
+        guia.setCodigoNumerico(codigo.replaceAll("[\\s+]", ""));
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -35,7 +39,7 @@ public class ParanaHandler implements EntityHandler{
             }
 
             if (normalizedContent.startsWith(ParanaDictionary.NUMERO_GUIA) && labelVisited.add(ParanaDictionary.NUMERO_GUIA)) {
-                guia.setNumeroGuia(normalizedContent.split(":")[1]);
+                guia.setNumeroGuia(normalizedContent.split(":")[1].trim());
                 continue;
             }
 
@@ -55,13 +59,6 @@ public class ParanaHandler implements EntityHandler{
                         break;
                     }
                 }
-                continue;
-            }
-
-            if (normalizedContent.contains(ParanaDictionary.ARRECADADOR) && labelVisited.add(ParanaDictionary.ARRECADADOR)) {
-                String codigoArrecadador = content.get(i + 4).replaceAll("[^0-9]", "");
-                arrecadador.setId(codigoArrecadador);
-                guia.setArrecadador(codigoArrecadador);
                 continue;
             }
 

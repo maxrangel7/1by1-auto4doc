@@ -15,7 +15,8 @@ public class UpdateGuiasDTO {
     private String valorReceita;
     private String valorAcrescimo;
     private String valorJuros;
-    private String valorDeducao;
+    private String valorDeducoes;
+    private String valorCobrado;
     private MensagemDTO mensagem;
     private String indBaixado;
     private String indIntegrado;

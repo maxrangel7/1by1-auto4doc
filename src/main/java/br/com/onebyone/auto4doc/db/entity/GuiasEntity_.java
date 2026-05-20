@@ -15,6 +15,7 @@ public class GuiasEntity_ {
     public static volatile SingularAttribute<GuiasEntity, String> arrecadador;
     public static volatile SingularAttribute<GuiasEntity, String> estabelecimento;
     public static volatile SingularAttribute<GuiasEntity, String> numeroGuia;
+    public static volatile SingularAttribute<GuiasEntity, String> cadastro;
     public static volatile SingularAttribute<GuiasEntity, LocalDate> dataDocumento;
     public static volatile SingularAttribute<GuiasEntity, LocalDate> dataVencimento;
     public static volatile SingularAttribute<GuiasEntity, LocalDateTime> dataUpload;
@@ -23,6 +24,8 @@ public class GuiasEntity_ {
     public static volatile SingularAttribute<GuiasEntity, Double> valorJuros;
     public static volatile SingularAttribute<GuiasEntity, Double> valorMulta;
     public static volatile SingularAttribute<GuiasEntity, Double> valorAcrescimo;
+    public static volatile SingularAttribute<GuiasEntity, Double> valorCobrado;
+    public static volatile SingularAttribute<GuiasEntity, Double> valorDeducoes;
     public static volatile SingularAttribute<GuiasEntity, String> codigoNumerico;
     public static volatile SingularAttribute<GuiasEntity, String> caminhoPDF;
     public static volatile SingularAttribute<GuiasEntity, UploadStatus> status;
@@ -36,6 +39,7 @@ public class GuiasEntity_ {
     public static final String ARRECADADOR = "arrecadador";
     public static final String ESTABELECIMENTO = "estabelecimento";
     public static final String NUMERO_GUIA = "numeroGuia";
+    public static final String CADASTRO = "cadastro";
     public static final String DATA_DOCUMENTO = "dataDocumento";
     public static final String DATA_VENCIMENTO = "dataVencimento";
     public static final String DATA_PROCESSAMENTO = "dataProcessamento";
@@ -45,6 +49,8 @@ public class GuiasEntity_ {
     public static final String VLR_RECEITA = "valorReceita";
     public static final String VLR_MULTA = "valorMulta";
     public static final String VLR_ACRESCIMO = "valorAcrescimo";
+    public static final String VLR_COBRADO = "valorCobrado";
+    public static final String VLR_DEDUCOES = "valorDeducoes";
     public static final String CODIGO_NUMERICO = "codigoNumerico";
     public static final String CAMINHO_PDF = "caminhoPDF";
     public static final String STATUS = "status";

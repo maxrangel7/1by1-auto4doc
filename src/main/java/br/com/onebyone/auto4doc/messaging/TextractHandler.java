@@ -104,6 +104,11 @@ public class TextractHandler {
 
         // GUIAS
         if (normalized.contains("GUIA DE RECOLHIMENTO") ||
+                normalized.contains("DIVIDA ATIVA") ||
+                normalized.contains("ISSQN E TAXAS") ||
+                normalized.contains("DOCUMENTO DE ARRECADAÇÃO") ||
+                normalized.contains("DARF") ||
+                normalized.contains("GNRE") ||
                 normalized.contains("CONTRIBUINTE") ||
                 normalized.contains("ARRECADADOR")) {
 

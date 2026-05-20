@@ -29,6 +29,9 @@ public class GuiasFlatDTO implements DestinationModel {
     @SheetColumnName(name = "Número da Guia")
     private String numeroGuia;
 
+    @SheetColumnName(name = "Cadastro")
+    private String cadastro;
+
     @SheetColumnName(name = "Data do Documento", datePattern = "yyyy-MM-dd")
     private LocalDate dataDocumento;
 
@@ -49,6 +52,12 @@ public class GuiasFlatDTO implements DestinationModel {
 
     @SheetColumnName(name = "Valor Acréscimo")
     private double valorAcrescimo;
+
+    @SheetColumnName(name = "Valor Deduções")
+    private double valorDeducoes;
+
+    @SheetColumnName(name = "Valor Cobrado")
+    private double valorCobrado;
 
     @SheetColumnName(name = "Código Numerico")
     private String codigoNumerico;

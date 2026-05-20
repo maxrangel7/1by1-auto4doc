@@ -7,6 +7,7 @@ import java.util.Arrays;
 
 @Getter
 public enum AvailableEntities {
+    CAMPO_LARGO("Campo Largo", "PR", new CampoLargoHandler()),
     PARANA("Paraná", "PR", new ParanaHandler());
 
     private final String name;

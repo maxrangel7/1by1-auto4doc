@@ -452,6 +452,10 @@ public class GuiasService {
                 guiasEntity.setValorDocumento(Double.parseDouble(guiasToUpdate.getValorDocumento()));
             if (guiasToUpdate.getValorMulta() != null)
                 guiasEntity.setValorMulta(Double.parseDouble(guiasToUpdate.getValorMulta()));
+            if (guiasToUpdate.getValorCobrado() != null)
+                guiasEntity.setValorCobrado(Double.parseDouble(guiasToUpdate.getValorCobrado()));
+            if (guiasToUpdate.getValorDeducoes() != null)
+                guiasEntity.setValorDeducoes(Double.parseDouble(guiasToUpdate.getValorDeducoes()));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Erro ao converter valores numéricos no DTO", e);
         }
