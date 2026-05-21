@@ -7,23 +7,23 @@ import java.util.Arrays;
 
 @Getter
 public enum AvailableEntities {
-    CAMPO_LARGO("Campo Largo", "PR", new CampoLargoHandler()),
-    PARANA("Paraná", "PR", new ParanaHandler());
+    DIVIDA_CAMPO_LARGO("Campo Largo", "Divida Ativa", new DividaAtivaCampoLargoHandler()),
+    GUIA_PARANA("Estado do Paraná", "Guia de Recolhimento", new GuiaRecolhimentoParanaHandler());
 
-    private final String name;
-    private final String governo;
+    private final String orgao;
+    private final String imposto;
     private final EntityHandler entityHandler;
 
-    AvailableEntities(String name, String governo, EntityHandler entityHandler) {
-        this.name = name;
-        this.governo = governo;
+    AvailableEntities(String orgao, String imposto, EntityHandler entityHandler) {
+        this.orgao = orgao;
+        this.imposto = imposto;
         this.entityHandler = entityHandler;
     }
 
-    public static AvailableEntities getEntity(String name) {
+    public static AvailableEntities getEntity(String orgao, String imposto) {
         return Arrays
                 .stream(AvailableEntities.values())
-                .filter(entity -> ConvertValues.normalizeString(entity.name).equals(name))
+                .filter(entity -> ConvertValues.normalizeString(entity.orgao).equals(orgao) && ConvertValues.normalizeString(entity.imposto).equals(imposto))
                 .findFirst()
                 .orElse(null);
     }

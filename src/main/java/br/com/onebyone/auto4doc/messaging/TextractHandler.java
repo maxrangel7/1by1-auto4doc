@@ -207,7 +207,7 @@ public class TextractHandler {
 
     private void handleGuias(String content, UploadEntity upload) {
 
-        log.info("Processando GUIA DE RECOLHIMENTO");
+        log.info("Processando DOCUMENTO DE ARRECADAÇÃO");
 
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         GuiasEntity guia = criarGuiaBase(upload);

@@ -3,7 +3,7 @@ package br.com.onebyone.auto4doc.messaging.handler.guias;
 import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.GuiasEntity;
 import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.guias.CampoLargoDictionary;
+import br.com.onebyone.auto4doc.messaging.dictionary.guias.DividaAtivaCampoLargoDictionary;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +18,7 @@ import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertVa
 import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.normalizeString;
 
 @Slf4j
-public class CampoLargoHandler implements EntityHandler{
+public class DividaAtivaCampoLargoHandler implements EntityHandler{
     @Override
     public boolean handle(List<String> content, GuiasEntity guia, AgenteEntity arrecadador, EstabelecimentoEntity estabelecimento) {
         DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -38,7 +38,7 @@ public class CampoLargoHandler implements EntityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(CampoLargoDictionary.DATA_VENCIMENTO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(CampoLargoDictionary.DATA_VENCIMENTO)) {
+            if (TextSimilarityComparator.findSimilarity(DividaAtivaCampoLargoDictionary.DATA_VENCIMENTO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DividaAtivaCampoLargoDictionary.DATA_VENCIMENTO)) {
                 int numberOfLines = i + 4;
                 DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
                 for (int line = i + 1; line <= numberOfLines; line++) {
@@ -51,7 +51,7 @@ public class CampoLargoHandler implements EntityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(CampoLargoDictionary.VALOR_DOCUMENTO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(CampoLargoDictionary.VALOR_DOCUMENTO)) {
+            if (TextSimilarityComparator.findSimilarity(DividaAtivaCampoLargoDictionary.VALOR_DOCUMENTO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DividaAtivaCampoLargoDictionary.VALOR_DOCUMENTO)) {
                 if (content.get(i + 3).contains("Data Emissão")) {
                     guia.setValorDocumento(convertValueToDouble(content.get(i + 2), 2));
                     indexVisited.add(i + 2);
@@ -62,7 +62,7 @@ public class CampoLargoHandler implements EntityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(CampoLargoDictionary.DATA_DOCUMENTO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(CampoLargoDictionary.DATA_DOCUMENTO)) {
+            if (TextSimilarityComparator.findSimilarity(DividaAtivaCampoLargoDictionary.DATA_DOCUMENTO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DividaAtivaCampoLargoDictionary.DATA_DOCUMENTO)) {
                 int numberOfLines = i + 6;
                 DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
                 for (int line = i + 1; line <= numberOfLines; line++) {
@@ -75,38 +75,38 @@ public class CampoLargoHandler implements EntityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(CampoLargoDictionary.CADASTRO) && labelVisited.add(CampoLargoDictionary.CADASTRO)) {
+            if (normalizedContent.startsWith(DividaAtivaCampoLargoDictionary.CADASTRO) && labelVisited.add(DividaAtivaCampoLargoDictionary.CADASTRO)) {
                 if (content.get(i + 6).matches("^[A-Z]")) continue;
                 guia.setCadastro(content.get(i + 6));
                 indexVisited.add(i + 6);
                 continue;
             }
 
-            if (normalizedContent.startsWith(CampoLargoDictionary.NUMERO_GUIA) && labelVisited.add(CampoLargoDictionary.NUMERO_GUIA)) {
+            if (normalizedContent.startsWith(DividaAtivaCampoLargoDictionary.NUMERO_GUIA) && labelVisited.add(DividaAtivaCampoLargoDictionary.NUMERO_GUIA)) {
                 guia.setNumeroGuia(content.get(i - 2));
                 indexVisited.add(i - 2);
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(CampoLargoDictionary.VALOR_DEDUCOES, normalizedContent) > THRESHOLD_COMPARISON) {
+            if (TextSimilarityComparator.findSimilarity(DividaAtivaCampoLargoDictionary.VALOR_DEDUCOES, normalizedContent) > THRESHOLD_COMPARISON) {
                 guia.setValorDeducoes(convertValueToDouble(content.get(i + 1), 2));
                 indexVisited.add(i + 1);
                 continue;
             }
 
-            if (normalizedContent.startsWith(CampoLargoDictionary.VALOR_MULTA) && labelVisited.add(CampoLargoDictionary.VALOR_MULTA)) {
+            if (normalizedContent.startsWith(DividaAtivaCampoLargoDictionary.VALOR_MULTA) && labelVisited.add(DividaAtivaCampoLargoDictionary.VALOR_MULTA)) {
                 guia.setValorMulta(convertValueToDouble(content.get(i + 1), 2));
                 indexVisited.add(i + 1);
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(CampoLargoDictionary.VALOR_ACRESCIMO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(CampoLargoDictionary.VALOR_ACRESCIMO)) {
+            if (TextSimilarityComparator.findSimilarity(DividaAtivaCampoLargoDictionary.VALOR_ACRESCIMO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DividaAtivaCampoLargoDictionary.VALOR_ACRESCIMO)) {
                 guia.setValorAcrescimo(convertValueToDouble(content.get(i + 1)));
                 indexVisited.add(i + 1);
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(CampoLargoDictionary.VALOR_COBRADO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(CampoLargoDictionary.VALOR_COBRADO)) {
+            if (TextSimilarityComparator.findSimilarity(DividaAtivaCampoLargoDictionary.VALOR_COBRADO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DividaAtivaCampoLargoDictionary.VALOR_COBRADO)) {
                 if (convertValueToDouble(content.get(i + 1)) > 0) {
                     guia.setValorCobrado(convertValueToDouble(content.get(i + 1)));
                     indexVisited.add(i + 1);
@@ -117,7 +117,7 @@ public class CampoLargoHandler implements EntityHandler{
                 continue;
             }
 
-            if (normalizedContent.startsWith(CampoLargoDictionary.CONTRIBUINTE_NOME) && labelVisited.add(CampoLargoDictionary.CONTRIBUINTE_NOME)) {
+            if (normalizedContent.startsWith(DividaAtivaCampoLargoDictionary.CONTRIBUINTE_NOME) && labelVisited.add(DividaAtivaCampoLargoDictionary.CONTRIBUINTE_NOME)) {
                 estabelecimento.setNome(content.get(i + 1));
                 int numberOfLines = i + 5;
                 for (int line = i + 1; line <= numberOfLines; line++) {

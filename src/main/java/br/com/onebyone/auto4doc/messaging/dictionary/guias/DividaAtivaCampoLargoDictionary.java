@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.messaging.dictionary.guias;
 
-public class CampoLargoDictionary {
+public class DividaAtivaCampoLargoDictionary {
     public static final String DATA_VENCIMENTO = "vencimento";
     public static final String VALOR_DOCUMENTO = "(=) valor documento";
     public static final String DATA_DOCUMENTO = "data emissao";

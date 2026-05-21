@@ -52,6 +52,8 @@ public class GuiasHandler {
                             || toFilter.contains("governo")
                             || toFilter.contains("secretaria da fazenda")
                             || toFilter.contains("guia de recolhimento")
+                            || toFilter.contains("divida ativa")
+                            || toFilter.contains("issqn e taxas")
                             || toFilter.contains("arrecadacao");
                 })
                 .collect(toMap(
@@ -61,6 +63,10 @@ public class GuiasHandler {
                         LinkedHashMap::new                            // Usa LinkedHashMap para preservar a ordem
                 ));
 
+        String entity = null;
+        String imposto = null;
+
+        AvailableEntities availableEntities = null;
 
         for (Integer key : potentialContent.keySet()) {
 
@@ -70,89 +76,91 @@ public class GuiasHandler {
                 continue;
             }
 
-            // Procura labels conhecidas
-            for (String label : CommonDictionary.GUIAS_LABEL) {
+            for (int i = 0;
+                 i < MAX_ATTEMPTS_ENTITIES;
+                 i++) {
 
-                if (!line.startsWith(label)
-                        && !line.contains(label)) {
+                int currentIndex = key + i;
+
+                if (!contentLines.containsKey(currentIndex)) {
+                    break;
+                }
+
+                String currentLine =
+                        contentLines.get(currentIndex);
+
+                if (currentLine == null) {
                     continue;
                 }
 
-                String entity = extractEntity(line);
+                String normalizedString =
+                        ConvertValues.normalizeString(currentLine);
 
-                // fallback
+                // tenta descobrir entidade
+                String extractedEntity =
+                        extractEntity(normalizedString);
+
+                if (!StringUtils.isBlank(extractedEntity)) {
+                    entity = extractedEntity;
+                }
+
+                // fallback simples
                 if (StringUtils.isBlank(entity)) {
 
-                    if (line.contains(label)) {
+                    for (String currentLabel : CommonDictionary.GUIAS_LABEL) {
 
-                        int index = line.indexOf(label);
+                        String normalizedLabel =
+                                ConvertValues.normalizeString(currentLabel);
 
-                        entity = line
-                                .substring(index + label.length())
-                                .trim();
+                        if (normalizedString.contains(normalizedLabel)) {
+
+                            int index =
+                                    normalizedString.indexOf(normalizedLabel);
+
+                            entity = normalizedString
+                                    .substring(index + normalizedLabel.length())
+                                    .trim();
+
+                            break;
+                        }
                     }
                 }
 
-                AvailableEntities availableEntities = null;
+                // tenta descobrir imposto
+                String extractedImposto =
+                        extractImposto(normalizedString);
 
-                // Tentativa direta
-                if (!StringUtils.isBlank(entity)) {
+                if (!StringUtils.isBlank(extractedImposto)) {
+                    imposto = extractedImposto;
+                }
+
+                // encontrou ambos
+                if (!StringUtils.isBlank(entity)
+                        && !StringUtils.isBlank(imposto)) {
 
                     availableEntities =
-                            availableEntities.getEntity(entity);
-                }
+                            AvailableEntities.getEntity(
+                                    entity,
+                                    imposto
+                            );
 
-                // OCR costuma quebrar linhas
-                // então tenta procurar próximas linhas
-                if (availableEntities == null) {
-
-                    for (int i = 0;
-                         i < MAX_ATTEMPTS_ENTITIES;
-                         i++) {
-
-                        int currentIndex = key + i;
-
-                        if (!contentLines.containsKey(currentIndex)) {
-                            break;
-                        }
-
-                        String currentLine =
-                                contentLines.get(currentIndex);
-
-                        if (currentLine == null) {
-                            continue;
-                        }
-
-                        String normalizedString =
-                                ConvertValues.normalizeString(currentLine);
-
-                        entity = extractEntity(normalizedString);
-
-                        if (StringUtils.isBlank(entity)) {
-                            entity = normalizedString;
-                        }
-
-                        availableEntities =
-                                availableEntities.getEntity(entity);
-
-                        if (availableEntities != null) {
-                            break;
-                        }
+                    if (availableEntities != null) {
+                        break;
                     }
                 }
+            }
 
-                // Encontrou handler
-                if (availableEntities != null) {
+            // encontrou handler
+            if (availableEntities != null) {
 
-                    return availableEntities
-                            .getEntityHandler()
-                            .handle(
-                                    lines,
-                                    guia,
-                                    arrecadador,
-                                    estabelecimento
-                            );
-                }
+                return availableEntities
+                        .getEntityHandler()
+                        .handle(
+                                lines,
+                                guia,
+                                arrecadador,
+                                estabelecimento
+                        );
             }
         }
         return false;
@@ -179,6 +187,7 @@ public class GuiasHandler {
                 " do (.*?)",
         };
 
+
         String result = null;
         for (String pattern : patterns) {
             Pattern p = Pattern.compile(pattern);
@@ -189,5 +198,23 @@ public class GuiasHandler {
             }
         }
         return result;
+    }
+
+    private static String extractImposto(String text) {
+
+        String normalized =
+                ConvertValues.normalizeString(text);
+
+        for (String label : CommonDictionary.GUIAS_IMPOSTO_LABEL) {
+
+            String normalizedLabel =
+                    ConvertValues.normalizeString(label);
+
+            if (normalized.contains(normalizedLabel)) {
+                return label;
+            }
+        }
+
+        return null;
     }
 }
