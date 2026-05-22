@@ -8,7 +8,8 @@ import java.util.Arrays;
 @Getter
 public enum AvailableEntities {
     DIVIDA_CAMPO_LARGO("Campo Largo", "Divida Ativa", new DividaAtivaCampoLargoHandler()),
-    GUIA_PARANA("Estado do Paraná", "Guia de Recolhimento", new GuiaRecolhimentoParanaHandler());
+    GUIA_PARANA("Estado do Paraná", "Guia de Recolhimento", new GuiaRecolhimentoParanaHandler()),
+    ISSQN_CAMPO_LARGO("Campo Largo", "ISSQN e Taxas", new IssqnTaxasCampoLargoHandler());
 
     private final String orgao;
     private final String imposto;

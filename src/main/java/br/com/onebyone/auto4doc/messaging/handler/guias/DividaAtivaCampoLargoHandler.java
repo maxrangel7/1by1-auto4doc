@@ -76,7 +76,7 @@ public class DividaAtivaCampoLargoHandler implements EntityHandler{
             }
 
             if (normalizedContent.startsWith(DividaAtivaCampoLargoDictionary.CADASTRO) && labelVisited.add(DividaAtivaCampoLargoDictionary.CADASTRO)) {
-                if (content.get(i + 6).matches("^[A-Z]")) continue;
+                if (content.get(i + 6).matches("^[A-Z].*")) continue;
                 guia.setCadastro(content.get(i + 6));
                 indexVisited.add(i + 6);
                 continue;
