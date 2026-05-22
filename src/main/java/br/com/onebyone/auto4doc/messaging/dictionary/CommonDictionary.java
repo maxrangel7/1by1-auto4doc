@@ -33,10 +33,31 @@ public class CommonDictionary {
             "governo do",
             "prefeiturado");
     public static final List<String> GUIAS_LABEL = List.of(
-            "guia de recolhimento do estado do",
             "guia de recolhimento do",
             "guia de recolhimento da",
-            "guia de recolhimento de");
+            "guia de recolhimento de",
+            "prefeitura municipal da estancia turistica de",
+            "prefeitura municipal da",
+            "prefeitura municipal de",
+            "prefeitura municipal do",
+            "prefeitura municipal",
+            "prefeitura da estancia turistica de",
+            "prefeitura da estancia de",
+            "prefeitura da cidade do",
+            "prefeitura da cidade de",
+            "prefeitura do municipio de",
+            "prefeitura do",
+            "prefeitura de",
+            "municipio de",
+            "municipio ");
+
+    public static final List<String> GUIAS_IMPOSTO_LABEL = List.of(
+            "guia de recolhimento",
+            "divida ativa",
+            "issqn e taxas",
+            "iptu",
+            "icms",
+            "arrecadacao");
     public static final List<String> FACTURAS_LABEL = List.of("ovniplast", "ampacet");
     public static final String ORDEM_COMPRA = "ordem compra";
     public static final String ORDEM_COMPRA_LINHA = "linha";

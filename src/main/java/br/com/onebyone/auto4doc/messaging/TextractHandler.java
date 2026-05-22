@@ -104,6 +104,11 @@ public class TextractHandler {
 
         // GUIAS
         if (normalized.contains("GUIA DE RECOLHIMENTO") ||
+                normalized.contains("DIVIDA ATIVA") ||
+                normalized.contains("ISSQN E TAXAS") ||
+                normalized.contains("DOCUMENTO DE ARRECADAÇÃO") ||
+                normalized.contains("DARF") ||
+                normalized.contains("GNRE") ||
                 normalized.contains("CONTRIBUINTE") ||
                 normalized.contains("ARRECADADOR")) {
 
@@ -202,7 +207,7 @@ public class TextractHandler {
 
     private void handleGuias(String content, UploadEntity upload) {
 
-        log.info("Processando GUIA DE RECOLHIMENTO");
+        log.info("Processando DOCUMENTO DE ARRECADAÇÃO");
 
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         GuiasEntity guia = criarGuiaBase(upload);

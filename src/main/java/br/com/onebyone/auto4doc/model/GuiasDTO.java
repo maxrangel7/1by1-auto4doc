@@ -38,6 +38,9 @@ public class GuiasDTO implements DestinationModel {
     @JacksonXmlProperty(localName = "numero_guia")
     private String numeroGuia;
 
+    @JacksonXmlProperty(localName = "cadastro")
+    private String cadastro;
+
     @JacksonXmlProperty(localName = "data_documento")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private String dataDocumento;
@@ -60,6 +63,12 @@ public class GuiasDTO implements DestinationModel {
 
     @JacksonXmlProperty(localName = "valor_acrescimo")
     private double valorAcrescimo;
+
+    @JacksonXmlProperty(localName = "valor_deducoes")
+    private double valorDeducoes;
+
+    @JacksonXmlProperty(localName = "valor_cobrado")
+    private double valorCobrado;
 
     @JacksonXmlProperty(localName = "codigo_numerico")
     private String codigoNumerico;

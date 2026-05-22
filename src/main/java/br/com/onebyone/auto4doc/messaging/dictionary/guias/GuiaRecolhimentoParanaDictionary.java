@@ -1,6 +1,6 @@
 package br.com.onebyone.auto4doc.messaging.dictionary.guias;
 
-public class ParanaDictionary {
+public class GuiaRecolhimentoParanaDictionary {
     public static final String NUMERO_GUIA = "numero sefa";
     public static final String CONTRIBUINTE_NOME = "contribuinte";
     public static final String DATA_VALIDADE = "validade da guia";

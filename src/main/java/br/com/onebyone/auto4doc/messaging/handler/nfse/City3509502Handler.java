@@ -58,7 +58,7 @@ public class City3509502Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3509502Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3509502Dictionary.NUMERO_NOTA)) {
                 int line = i + 1;
-                while (!(normalizeString(content.get(line)).startsWith(City3509502Dictionary.TRIBUTACAO))) {
+                while (!(normalizeString(content.get(line)).startsWith(City3509502Dictionary.CODIGO_VERIFICACAO))) {
                     if (content.get(line).contains("/") && content.get(line).split("/")[1].matches(".*[A-Za-z].*")) {
                         nfse.setNumeroNota(content.get(line).split("/")[0].trim());
                         nfse.setSerie(content.get(line).split("/")[1].trim());
