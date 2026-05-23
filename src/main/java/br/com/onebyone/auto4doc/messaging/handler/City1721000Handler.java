@@ -9,6 +9,7 @@ import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City4303905Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
+import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
@@ -53,11 +54,15 @@ public class City1721000Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City1721000Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1721000Dictionary.DATA_HORA_EMISSAO)) {
-                try {
-                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 4), dateFormat));
-                    indexVisited.add(i + 4);
-                } catch (Exception e) {
-                    log.error(e.getMessage());
+                int numberOfLines = i + 4;
+                DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    String stringDhEmissao = content.get(line).replace(" - "," ");
+                    if (dateValidator.isValid(stringDhEmissao)) {
+                        nfse.setDhEmissao(LocalDateTime.parse(stringDhEmissao, dateFormat));
+                        indexVisited.add(line);
+                        break;
+                    }
                 }
                 continue;
             }
@@ -66,7 +71,7 @@ public class City1721000Handler implements CityHandler{
                 int line = i + 1;
                 boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(City1721000Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
-                    if (TextSimilarityComparator.findSimilarity(City1721000Dictionary.RAZAO_SOCIAL_PRESTADOR,ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
+                    if (TextSimilarityComparator.findSimilarity(City1721000Dictionary.RAZAO_SOCIAL_PRESTADOR, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
                         prestador.setNome(content.get(line + 1));
                         indexVisited.add(line + 1);
                     }

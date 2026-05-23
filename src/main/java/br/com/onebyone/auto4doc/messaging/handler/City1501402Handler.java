@@ -42,12 +42,6 @@ public class City1501402Handler implements CityHandler {
                 isInvoice = true;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City1501402Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1501402Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 2));
-                indexVisited.add(i + 2);
-                continue;
-            }
-
             if (TextSimilarityComparator.findSimilarity(City1501402Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1501402Dictionary.DATA_HORA_EMISSAO)) {
                 int numberOfLines = i + 7;
                 DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
@@ -62,35 +56,25 @@ public class City1501402Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City1501402Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1501402Dictionary.NUMERO_NOTA)) {
-                if (content.get(i + 1).contains("RPS")) {
-                    if (content.get(i + 7).contains("/")) {
-                        nfse.setNumeroNota(content.get(i + 7).split("/")[0].trim());
-                        nfse.setSerie(content.get(i + 7).split("/")[1].trim());
-                    } else {
-                        nfse.setNumeroNota(content.get(i + 7).split(" ")[0].trim());
-                        nfse.setSerie(content.get(i + 7).split(" ")[1].trim());
+                int line = i + 1;
+                while (!(normalizeString(content.get(line)).startsWith(City1501402Dictionary.CODIGO_VERIFICACAO))) {
+                    if (content.get(line).contains("/") && content.get(line).split("/")[1].matches(".*[A-Za-z].*")) {
+                        nfse.setNumeroNota(content.get(line).split("/")[0].trim());
+                        nfse.setSerie(content.get(line).split("/")[1].trim());
                     }
-                    nfse.setCancelada("N");
-                    indexVisited.add(i + 7);
-                } else {
-                    if (content.get(i + 3).contains("/")) {
-                        nfse.setNumeroNota(content.get(i + 3).split("/")[0].trim());
-                        nfse.setSerie(content.get(i + 3).split("/")[1].trim());
-                    } else if (content.get(i + 4).contains("/")) {
-                        nfse.setNumeroNota(content.get(i + 4).split("/")[0].trim());
-                        nfse.setSerie(content.get(i + 4).split("/")[1].trim());
-                    } else if (content.get(i + 5).contains("/")) {
-                        nfse.setNumeroNota(content.get(i + 5).split("/")[0].trim());
-                        nfse.setSerie(content.get(i + 5).split("/")[1].trim());
-                    } else if (content.get(i + 5).matches("\\d+")){
-                        nfse.setNumeroNota(content.get(i + 5).split(" ")[0].trim());
-                        nfse.setSerie(content.get(i + 5).split(" ")[1].trim());
-                    } else {
-                        nfse.setNumeroNota(content.get(i + 4).split(" ")[0].trim());
-                        nfse.setSerie(content.get(i + 4).split(" ")[1].trim());
+
+                    if (content.get(line).contains(" ") && content.get(line).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
+                        if (!content.get(line).split(" ")[1].matches("[A-Za-z]")) continue;
+                        nfse.setNumeroNota(content.get(line).split(" ")[0].trim());
+                        nfse.setSerie(content.get(line).split(" ")[1].trim());
                     }
-                    nfse.setCancelada("N");
+
+                    if (StringUtils.hasLength(nfse.getNumeroNota()) && StringUtils.hasLength(nfse.getSerie())) {
+                        break;
+                    }
+                    line++;
                 }
+                nfse.setCancelada("N");
                 continue;
             }
 
@@ -104,6 +88,17 @@ public class City1501402Handler implements CityHandler {
                     nfse.setRpsSerie(content.get(i + 7).split(" ")[1].trim());
                 }
                 indexVisited.add(i + 7);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City1501402Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City1501402Dictionary.CODIGO_VERIFICACAO)) {
+                if (content.get(i + 1).startsWith("Chave de Acesso")) {
+                    nfse.setCodigoVerificacao(content.get(i + 2));
+                    indexVisited.add(i + 2);
+                } else {
+                    nfse.setCodigoVerificacao(content.get(i + 1));
+                    indexVisited.add(i + 1);
+                }
                 continue;
             }
 

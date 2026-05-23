@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.BoletoFilter;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
+import br.com.onebyone.auto4doc.messaging.handler.NFSeHandler;
 import br.com.onebyone.auto4doc.service.*;
 import br.com.onebyone.auto4doc.util.Generator;
 import lombok.extern.slf4j.Slf4j;
@@ -86,9 +87,7 @@ public class TextractHandler {
         // NFSE
         if (normalized.contains("NOTA FISCAL") ||
                 normalized.contains("NFS-E") ||
-                normalized.contains("CODIGO DE VERIFICACAO") ||
-                normalized.contains("PRESTADOR") ||
-                normalized.contains("TOMADOR")) {
+                normalized.contains("CODIGO DE VERIFICACAO")) {
 
             return "NFSE";
         }
@@ -137,7 +136,9 @@ public class TextractHandler {
 
         } catch (Exception e) {
             log.error("Erro inesperado", e);
-            rejectUpload(uploadEntity, "Erro no processamento");
+
+            sendEmail("Erro no processamento do arquivo pdf", getStringObjectMapUpload(uploadEntity, e.getMessage()));
+            uploadEntity.setSituacao(UploadStatus.PROCESSING);
         }
     }
 
@@ -233,16 +234,22 @@ public class TextractHandler {
 
         Optional<BeneficiarioEntity> existente = beneficiarioService.findById(beneficiario.getId());
 
-        if (existente.isEmpty()) {
+        BeneficiarioEntity agente;
+
+        if (existente.isPresent()) {
+            agente = existente.get();
+        } else {
             log.info("Beneficiario não existe, salvando...");
-            beneficiarioService.save(beneficiario);
+            agente = beneficiario;
         }
+
+        beneficiarioService.save(agente);
     }
 
     private void preencherUploadComBoleto(UploadEntity upload,
-                                        BoletoEntity boleto,
-                                        BeneficiarioEntity beneficiario,
-                                        EstabelecimentoEntity estabelecimento) {
+                                          BoletoEntity boleto,
+                                          BeneficiarioEntity beneficiario,
+                                          EstabelecimentoEntity estabelecimento) {
 
         upload.setBeneficiario(beneficiario);
         upload.setTomador(estabelecimento);
@@ -262,9 +269,9 @@ public class TextractHandler {
     }
 
     private boolean processarDuplicidadeBoleto(BoletoEntity boleto,
-                                              UploadEntity upload,
-                                              BeneficiarioEntity beneficiario,
-                                              EstabelecimentoEntity estabelecimento) {
+                                               UploadEntity upload,
+                                               BeneficiarioEntity beneficiario,
+                                               EstabelecimentoEntity estabelecimento) {
 
         BoletoFilter filter = new BoletoFilter();
         filter.setEstabelecimento(estabelecimento.getId());
@@ -325,7 +332,7 @@ public class TextractHandler {
         } catch (Exception e) {
             log.error("Erro ao salvar Boleto", e);
 
-            sendEmail("Erro no processamento do arquivo pdf", getStringObjectMapBoleto(boleto, upload, e.getMessage()));
+            sendEmail("Erro no processamento do arquivo pdf", getStringObjectMapDocs(upload, e.getMessage()));
 
             upload.setSituacao(UploadStatus.PROCESSING);
             upload.setRazaoSocial(null);
@@ -385,10 +392,15 @@ public class TextractHandler {
 
         Optional<PrestadorEntity> existente = prestadorService.findById(prestador.getId());
 
-        if (existente.isEmpty()) {
+        PrestadorEntity agente;
+
+        if (existente.isPresent()) {
+            agente = existente.get();
+        } else {
             log.info("Prestador não existe, salvando...");
-            prestadorService.save(prestador);
+            agente = prestador;
         }
+        prestadorService.save(agente);
     }
 
     private void preencherUploadComNFSe(UploadEntity upload,
@@ -418,7 +430,7 @@ public class TextractHandler {
     }
 
     private EstabelecimentoEntity validarEstabelecimento(UploadEntity upload,
-                                           EstabelecimentoEntity estabelecimento) {
+                                                         EstabelecimentoEntity estabelecimento) {
 
         Optional<EstabelecimentoEntity> optional =
                 estabelecimentoService.findById(estabelecimento.getId());
@@ -634,6 +646,14 @@ public class TextractHandler {
         uploadService.saveUploadData(upload);
     }
 
+    private static Map<String, Object> getStringObjectMapUpload(UploadEntity uploadEntity, String comment) {
+        Map<String, Object> templateModel = new HashMap<>();
+        templateModel.put("upload_file", uploadEntity.getNomeArquivo());
+        templateModel.put("upload_id", uploadEntity.getId());
+        templateModel.put("erro", comment);
+        return templateModel;
+    }
+
     private static Map<String, Object> getStringObjectMap(NFSeEntity nfse, UploadEntity uploadEntity, String comment) {
         Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("municipio", nfse.getMunicipio() != null ? nfse.getMunicipio().getNome() : "Indefinido");
@@ -645,13 +665,15 @@ public class TextractHandler {
         return templateModel;
     }
 
-    private static Map<String, Object> getStringObjectMapBoleto(BoletoEntity boleto, UploadEntity uploadEntity, String comment) {
+    private static Map<String, Object> getStringObjectMapDocs(UploadEntity uploadEntity, String comment) {
         Map<String, Object> templateModel = new HashMap<>();
         templateModel.put("upload_file", uploadEntity.getNomeArquivo());
         templateModel.put("upload_id", uploadEntity.getId());
         templateModel.put("erro", comment);
         return templateModel;
     }
+
+
 
     private void executeAdditionalQuery(NFSeEntity nfse) {
         if (nfse.isDanfse()) {
