@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import static br.com.onebyone.auto4doc.messaging.handler.ConvertValues.convertValueToDouble;
+import static br.com.onebyone.auto4doc.messaging.model.ConvertValues.convertValueToDouble;
 
 @Slf4j
 @Component

@@ -6,7 +6,7 @@ import br.com.onebyone.auto4doc.db.repository.BoletoFilter;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
 import br.com.onebyone.auto4doc.db.repository.GuiasFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
-import br.com.onebyone.auto4doc.messaging.handler.guias.GuiasHandler;
+import br.com.onebyone.auto4doc.messaging.guias.handler.GuiasHandler;
 import br.com.onebyone.auto4doc.service.*;
 import br.com.onebyone.auto4doc.util.Generator;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +23,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 import static br.com.onebyone.auto4doc.messaging.handler.nfse.NFSeHandler.handleInvoiceInformation;
-import br.com.onebyone.auto4doc.messaging.handler.boletos.BoletoHandler;
+import br.com.onebyone.auto4doc.messaging.boletos.handler.BoletoHandler;
 
 @Slf4j
 @Component

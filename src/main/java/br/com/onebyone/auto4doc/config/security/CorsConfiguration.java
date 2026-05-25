@@ -18,17 +18,13 @@ public class CorsConfiguration implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOrigins("*")
-                .allowedHeaders("*")
-                .allowedMethods(GET, POST, PUT, DELETE, OPTIONS, HEAD, TRACE, CONNECT);
-
-        registry.addMapping("/**")
-                .allowedOrigins("https://main.d2p9m1kkmgjo3.amplifyapp.com")
-                .allowedHeaders("*")
-                .allowedMethods(GET, POST, PUT, DELETE, OPTIONS, HEAD, TRACE, CONNECT);
-
-        registry.addMapping("/**")
-                .allowedOrigins("https://294f-2804-14c-489-676-7c3e-886e-8169-2f44.sa.ngrok.io")
+                .allowedOrigins(
+                        "http://localhost:3000",
+                        "https://main.d2p9m1kkmgjo3.amplifyapp.com",
+                        "https://294f-2804-14c-489-676-7c3e-886e-8169-2f44.sa.ngrok.io",
+                        "https://rec4doc-qas.1by1.com.br",
+                        "https://rec4doc.1by1.com.br"
+                )
                 .allowedHeaders("*")
                 .allowedMethods(GET, POST, PUT, DELETE, OPTIONS, HEAD, TRACE, CONNECT);
     }
