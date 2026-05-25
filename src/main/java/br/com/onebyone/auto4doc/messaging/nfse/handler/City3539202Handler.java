@@ -4,7 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.nfse.City3539202Dictionary;
+import br.com.onebyone.auto4doc.messaging.nfse.dictionary.City3539202Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;

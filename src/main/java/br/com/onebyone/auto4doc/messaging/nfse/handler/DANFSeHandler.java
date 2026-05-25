@@ -5,7 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.messaging.model.CommonDictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.nfse.DANFSeDictionary;
+import br.com.onebyone.auto4doc.messaging.nfse.dictionary.DANFSeDictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
