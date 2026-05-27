@@ -38,6 +38,9 @@ public class GuiasFlatDTO implements DestinationModel {
     @SheetColumnName(name = "Data do Vencimento", datePattern = "yyyy-MM-dd")
     private LocalDate dataVencimento;
 
+    @SheetColumnName(name = "Imposto")
+    private String impostoInfo;
+
     @SheetColumnName(name = "Valor do Documento")
     private double valorDocumento;
 

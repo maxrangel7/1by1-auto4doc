@@ -49,6 +49,9 @@ public class GuiasDTO implements DestinationModel {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private String dataVencimento;
 
+    @JacksonXmlProperty(localName = "imposto_info")
+    private String impostoInfo;
+
     @JacksonXmlProperty(localName = "valor_documento")
     private double valorDocumento;
 

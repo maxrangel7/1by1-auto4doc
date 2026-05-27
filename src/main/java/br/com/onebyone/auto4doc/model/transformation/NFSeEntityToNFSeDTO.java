@@ -34,12 +34,12 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
                 .tomador(TomadorDTO
                         .builder()
                         .cpf_cnpj(source.getEstabelecimento())
-                        //.nome(source.getUpload().getTomador().getNome())
+                        .nome(source.getUpload().getCliente().getNome())
                         .build())
                 .prestador(PrestadorDTO
                         .builder()
                         .cpf_cnpj(source.getPrestador())
-                        //.nome(source.getUpload().getPrestador().getNome())
+                        .nome(source.getUpload().getAgente().getNome())
                         .build())
                 .numeroNota(source.getNumeroNota())
                 .serie(source.getSerie())
