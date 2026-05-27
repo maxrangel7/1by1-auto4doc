@@ -22,7 +22,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Pattern;
 
-import static br.com.onebyone.auto4doc.messaging.handler.nfse.NFSeHandler.handleInvoiceInformation;
+import static br.com.onebyone.auto4doc.messaging.nfse.handler.NFSeHandler.handleInvoiceInformation;
 import br.com.onebyone.auto4doc.messaging.boletos.handler.BoletoHandler;
 
 @Slf4j

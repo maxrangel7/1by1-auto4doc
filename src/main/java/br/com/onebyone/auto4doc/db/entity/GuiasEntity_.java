@@ -19,6 +19,7 @@ public class GuiasEntity_ {
     public static volatile SingularAttribute<GuiasEntity, LocalDate> dataDocumento;
     public static volatile SingularAttribute<GuiasEntity, LocalDate> dataVencimento;
     public static volatile SingularAttribute<GuiasEntity, LocalDateTime> dataUpload;
+    public static volatile SingularAttribute<GuiasEntity, String> impostoInfo;
     public static volatile SingularAttribute<GuiasEntity, Double> valorReceita;
     public static volatile SingularAttribute<GuiasEntity, Double> valorDocumento;
     public static volatile SingularAttribute<GuiasEntity, Double> valorJuros;
@@ -44,6 +45,7 @@ public class GuiasEntity_ {
     public static final String DATA_VENCIMENTO = "dataVencimento";
     public static final String DATA_PROCESSAMENTO = "dataProcessamento";
     public static final String DATA_UPLOAD = "dataUpload";
+    public static final String IMPOSTO_INFO = "impostoInfo";
     public static final String VLR_DOCUMENTO = "valorDocumento";
     public static final String VLR_JUROS = "valorJuros";
     public static final String VLR_RECEITA = "valorReceita";

@@ -26,6 +26,7 @@ public class IssqnTaxasCampoLargoHandler implements EntityHandler{
         Set<String> labelVisited = new HashSet<>();
 
         arrecadador.setNome("PREFEITURA MUNICIPAL DE CAMPO LARGO");
+        guia.setImpostoInfo("DOCUMENTO DE ARRECADAÇÃO DE FISCALIZAÇÃO DE ISSQN E TAXAS");
         String cnpjCampoLargo = "76105618000188";
         arrecadador.setId(cnpjCampoLargo);
         guia.setArrecadador(cnpjCampoLargo);

@@ -40,6 +40,9 @@ public class AgenteEntity implements Serializable {
     @Column(name = "ind_arrecadador")
     private String indArrecadador = "N";
 
+    @Column(name = "ind_fornecedor")
+    private String indFornecedor = "N";
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

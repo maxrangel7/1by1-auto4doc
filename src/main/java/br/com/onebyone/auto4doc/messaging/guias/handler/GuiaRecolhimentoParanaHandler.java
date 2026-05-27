@@ -26,6 +26,7 @@ public class GuiaRecolhimentoParanaHandler implements EntityHandler{
         Set<String> labelVisited = new HashSet<>();
 
         arrecadador.setNome("Secretaria de Estado da Fazenda (SEFA/PR)");
+        guia.setImpostoInfo("Regime Mensal de Apuração - EFD/ICMS, GIA-ST ou DeSTDA");
         String cnpjCampoLargo = "76416890000189";
         arrecadador.setId(cnpjCampoLargo);
         guia.setArrecadador(cnpjCampoLargo);

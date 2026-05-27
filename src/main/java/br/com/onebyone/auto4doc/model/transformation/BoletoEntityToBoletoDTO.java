@@ -36,12 +36,12 @@ public class BoletoEntityToBoletoDTO implements ModelTransformer<BoletoEntity, B
                 .pagador(PagadorDTO
                         .builder()
                         .cpf_cnpj(source.getEstabelecimento())
-                        //.nome(source.getUpload().getTomador().getNome())
+                        .nome(source.getUpload().getCliente().getNome())
                         .build())
                 .beneficiario(BeneficiarioDTO
                         .builder()
                         .cpf_cnpj(source.getBeneficiario())
-                        //.nome(source.getUpload().getPrestador().getNome())
+                        .nome(source.getUpload().getAgente().getNome())
                         .build())
                 .numeroDocumento(source.getNumeroDocumento())
                 .nossoNumero(source.getNossoNumero())
