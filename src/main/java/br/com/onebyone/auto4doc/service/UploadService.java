@@ -188,18 +188,29 @@ public class UploadService {
         String pagadorFilename = boletoEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
         documentService.copyFileToBucket(beneficiarioBucket, beneficiarioFilename, pagadorBucket, pagadorFilename);
-        log.info(String.format("Documento %s copiado para o bucket de tomador", boletoEntity.getNumeroDocumento()));
+        log.info(String.format("Documento %s copiado para o bucket do pagador", boletoEntity.getNumeroDocumento()));
     }
 
     public void copyGuiaToContribuinte(GuiasEntity guiasEntity) {
         String arrecadadorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
         String arrecadadorFilename = guiasEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
 
-        String pagadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.CONTRIBUINTE_BUCKET + "/" + guiasEntity.getEstabelecimento();
-        String pagadorFilename = guiasEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
+        String contribuinteBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.CONTRIBUINTE_BUCKET + "/" + guiasEntity.getEstabelecimento();
+        String contribuinteFilename = guiasEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
-        documentService.copyFileToBucket(arrecadadorBucket, arrecadadorFilename, pagadorBucket, pagadorFilename);
-        log.info(String.format("Documento %s copiado para o bucket de tomador", guiasEntity.getNumeroGuia()));
+        documentService.copyFileToBucket(arrecadadorBucket, arrecadadorFilename, contribuinteBucket, contribuinteFilename);
+        log.info(String.format("Documento %s copiado para o bucket do contribuinte", guiasEntity.getNumeroGuia()));
+    }
+
+    public void copyNotaDebitoToCliente(NotaDebitoEntity notaDebitoEntity) {
+        String fornecedorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String fornecedorFilename = notaDebitoEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
+
+        String clienteBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_DEBITO_BUCKET + "/" + AwsS3Config.CLIENTE_BUCKET + "/" + notaDebitoEntity.getEstabelecimento();
+        String clienteFilename = notaDebitoEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
+
+        documentService.copyFileToBucket(fornecedorBucket, fornecedorFilename, clienteBucket, clienteFilename);
+        log.info(String.format("Documento %s copiado para o bucket do cliente", notaDebitoEntity.getNumero()));
     }
 
     public File exportExcel(UploadFilter uploadFilter) throws Exception {

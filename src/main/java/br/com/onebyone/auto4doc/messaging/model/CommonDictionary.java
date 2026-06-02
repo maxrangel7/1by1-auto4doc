@@ -58,6 +58,10 @@ public class CommonDictionary {
             "iptu",
             "icms",
             "arrecadacao");
+    public static final List<String> NOTA_DEBITO_LABEL = List.of(
+            "voicercom",
+            "dhl",
+            "ceva");
     public static final List<String> FACTURAS_LABEL = List.of("ovniplast", "ampacet");
     public static final String ORDEM_COMPRA = "ordem compra";
     public static final String ORDEM_COMPRA_LINHA = "linha";

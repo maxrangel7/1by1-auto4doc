@@ -219,7 +219,7 @@ public class NotaDebitoService {
         Optional<NotaDebitoEntity> notaDebitoEntityOptional = this.notaDebitoRepository.findById(id);
         if (notaDebitoEntityOptional.isPresent()) {
             String filename = notaDebitoEntityOptional.get().getCaminhoPDF();
-            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_DEBITO_BUCKET + "/" + AwsS3Config.FORNECEDOR_BUCKET + "/" + notaDebitoEntityOptional.get().getEstabelecimento();
+            String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_DEBITO_BUCKET + "/" + AwsS3Config.CLIENTE_BUCKET + "/" + notaDebitoEntityOptional.get().getEstabelecimento();
             return documentService.downloadPdfFile(bucketname, filename);
         } else {
             return null;
@@ -232,7 +232,7 @@ public class NotaDebitoService {
             String bucketname = null;
             Optional<NotaDebitoEntity> optionalNotaDebitoEntity = this.notaDebitoRepository.findById(optionalNotaDebitoHistorico.get().getNotaId());
             if (optionalNotaDebitoEntity.isPresent()) {
-                bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_DEBITO_BUCKET + "/" + AwsS3Config.FORNECEDOR_BUCKET + "/" + optionalNotaDebitoEntity.get().getEstabelecimento();
+                bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_DEBITO_BUCKET + "/" + AwsS3Config.CLIENTE_BUCKET + "/" + optionalNotaDebitoEntity.get().getEstabelecimento();
             }
             return documentService.downloadPdfFile(bucketname, null);
         }
@@ -346,7 +346,7 @@ public class NotaDebitoService {
         List<String> fileList;
         String bucketName;
         for (NotaDebitoEntity nota : notaDebito) {
-            bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_DEBITO_BUCKET + "/" + AwsS3Config.FORNECEDOR_BUCKET + "/" + nota.getEstabelecimento();
+            bucketName = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_DEBITO_BUCKET + "/" + AwsS3Config.CLIENTE_BUCKET + "/" + nota.getEstabelecimento();
             fileList = filesHashMap.get(bucketName);
             if (fileList == null) fileList = new ArrayList<>();
             fileList.add(nota.getCaminhoPDF());
