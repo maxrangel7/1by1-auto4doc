@@ -1,7 +1,6 @@
 -- -----------------------------------------------------
 -- table `auto4doc`.`nota_debito_historico_tab`
 -- -----------------------------------------------------
-
 ALTER TABLE `auto4doc`.`nota_debito_tab`
 CHANGE COLUMN `id` `id` int not null auto_increment;
 
