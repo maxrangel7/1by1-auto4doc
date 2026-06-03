@@ -5,8 +5,7 @@ import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.messaging.dictionary.City3509502Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3507506Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3509601Dictionary;
+import br.com.onebyone.auto4doc.messaging.handler.ConvertValues;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
@@ -59,13 +58,13 @@ public class City3509502Handler implements CityHandler {
 
             if (TextSimilarityComparator.findSimilarity(City3509502Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3509502Dictionary.NUMERO_NOTA)) {
                 int line = i + 1;
-                while (!(normalizeString(content.get(line)).startsWith(City3509502Dictionary.TRIBUTACAO))) {
-                    if (content.get(line).contains("/") && content.get(line).split("/")[1].matches(".*[A-Za-z].*")) {
+                while (!(normalizeString(content.get(line)).startsWith(City3509502Dictionary.CODIGO_VERIFICACAO))) {
+                    if (content.get(line).contains("/") && content.get(line).split("/")[0].trim().matches("\\d+") && content.get(line).split("/")[1].matches(".*[A-Za-z].*")) {
                         nfse.setNumeroNota(content.get(line).split("/")[0].trim());
                         nfse.setSerie(content.get(line).split("/")[1].trim());
                     }
 
-                    if (content.get(line).contains(" ") && content.get(line).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")){
+                    if (content.get(line).contains(" ") && content.get(line).split(" ")[0].trim().matches("\\d+") && content.get(line).split(" ")[1].matches(".*[A-Za-z].*")){
                         if (!content.get(line).split(" ")[1].matches("[A-Za-z]")) continue;
                         nfse.setNumeroNota(content.get(line).split(" ")[0].trim());
                         nfse.setSerie(content.get(line).split(" ")[1].trim());
