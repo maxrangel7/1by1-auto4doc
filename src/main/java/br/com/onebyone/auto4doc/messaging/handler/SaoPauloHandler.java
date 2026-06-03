@@ -4,10 +4,9 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3151800Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.SaoPauloDictionary;
+import br.com.onebyone.auto4doc.messaging.handler.ConvertValues;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
-import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
@@ -162,15 +161,13 @@ public class SaoPauloHandler implements CityHandler {
 
                 if ((TextSimilarityComparator.findSimilarity(SaoPauloDictionary.REGISTRO_OCORRENCIA_DESCRICAO, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.REGISTRO_OCORRENCIA_DESCRICAO)) {
                     indexVisited.add(i);
-                    String[] descricaoLimiteList = {"https://nfe.prefeitura.sp.gov.br", "1 of 1"};
+                    String[] descricaoLimiteList = {"https://nfe.prefeitura.sp.gov.br", "1 of 1", "1/1"};
 
                     int line = i + 1;
-                    boolean running = true;
-                    while (running) {
+                    while (line < content.size()) {
                         String normalizedLineString = content.get(line);
                         for (String descricaoLimite : descricaoLimiteList) {
                             if (normalizedLineString.startsWith(descricaoLimite)) {
-                                running = false;
                                 break;
                             }
                         }
