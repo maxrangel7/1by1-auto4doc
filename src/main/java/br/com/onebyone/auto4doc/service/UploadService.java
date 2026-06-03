@@ -12,6 +12,7 @@ import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import br.com.onebyone.auto4doc.util.FileToMultipartFile;
 import br.com.onebyone.auto4doc.util.ProtocolPdfGenerator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -188,18 +189,60 @@ public class UploadService {
         String pagadorFilename = boletoEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
         documentService.copyFileToBucket(beneficiarioBucket, beneficiarioFilename, pagadorBucket, pagadorFilename);
-        log.info(String.format("Documento %s copiado para o bucket de tomador", boletoEntity.getNumeroDocumento()));
+        log.info(String.format("Documento %s copiado para o bucket do pagador", boletoEntity.getNumeroDocumento()));
     }
 
     public void copyGuiaToContribuinte(GuiasEntity guiasEntity) {
         String arrecadadorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
         String arrecadadorFilename = guiasEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
 
-        String pagadorBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.CONTRIBUINTE_BUCKET + "/" + guiasEntity.getEstabelecimento();
-        String pagadorFilename = guiasEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
+        String contribuinteBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.CONTRIBUINTE_BUCKET + "/" + guiasEntity.getEstabelecimento();
+        String contribuinteFilename = guiasEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
-        documentService.copyFileToBucket(arrecadadorBucket, arrecadadorFilename, pagadorBucket, pagadorFilename);
-        log.info(String.format("Documento %s copiado para o bucket de tomador", guiasEntity.getNumeroGuia()));
+        documentService.copyFileToBucket(arrecadadorBucket, arrecadadorFilename, contribuinteBucket, contribuinteFilename);
+        log.info(String.format("Documento %s copiado para o bucket do contribuinte", guiasEntity.getNumeroGuia()));
+    }
+
+    public void copyNotaDebitoToCliente(NotaDebitoEntity notaDebitoEntity) {
+        String fornecedorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String fornecedorFilename = notaDebitoEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
+
+        String clienteBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_DEBITO_BUCKET + "/" + AwsS3Config.CLIENTE_BUCKET + "/" + notaDebitoEntity.getEstabelecimento();
+        String clienteFilename = notaDebitoEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
+
+        documentService.copyFileToBucket(fornecedorBucket, fornecedorFilename, clienteBucket, clienteFilename);
+        log.info(String.format("Documento %s copiado para o bucket do cliente", notaDebitoEntity.getNumero()));
+    }
+
+    public void copyFaturaToFaturaBucket(FaturaEntity faturaEntity) {
+        String uploadBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String uploadFilename = faturaEntity.getUpload().getId() + ".pdf";
+
+        String faturaBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.FATURA_BUCKET;
+        String faturaFilename = resolveFaturaPdfFilename(faturaEntity.getCaminhoPDF());
+
+        documentService.copyFileToBucket(uploadBucket, uploadFilename, faturaBucket, faturaFilename);
+        log.info("Fatura {} copiada para {}/{}", faturaEntity.getNumeroFatura(), faturaBucket, faturaFilename);
+    }
+
+    public static String buildFaturaCaminhoPdf(String fornecedorId, String numeroFatura) {
+        String numero = numeroFatura.replaceAll("/", "_");
+        return "fatura_" + fornecedorId + "_" + StringUtils.leftPad(numero, 9, "0") + ".pdf";
+    }
+
+    public static String resolveFaturaPdfFilename(String caminhoPdf) {
+        if (caminhoPdf == null || caminhoPdf.isBlank()) {
+            return caminhoPdf;
+        }
+        String normalized = caminhoPdf.replace("\\", "/");
+        String prefix = AwsS3Config.FATURA_BUCKET + "/";
+        if (normalized.startsWith(prefix)) {
+            return normalized.substring(prefix.length());
+        }
+        if (normalized.contains("/")) {
+            return normalized.substring(normalized.lastIndexOf('/') + 1);
+        }
+        return normalized;
     }
 
     public File exportExcel(UploadFilter uploadFilter) throws Exception {
