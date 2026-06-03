@@ -16,6 +16,7 @@ public class AwsS3Config {
     public static final String NFSE_BUCKET = "nfse";
     public static final String BOLETO_BUCKET = "boleto";
     public static final String GUIAS_BUCKET = "guias";
+    public static final String FATURA_BUCKET = "fatura";
     public static final String UPLOAD_BUCKET = "upload";
     public static final String TOMADOR_BUCKET = "tomador";
     public static final String PAGADOR_BUCKET = "pagador";

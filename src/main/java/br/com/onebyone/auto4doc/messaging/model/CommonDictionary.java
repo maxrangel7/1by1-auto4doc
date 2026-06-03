@@ -63,6 +63,10 @@ public class CommonDictionary {
             "dhl",
             "ceva");
     public static final List<String> FACTURAS_LABEL = List.of("ovniplast", "ampacet");
+    public static final List<String> FATURA_FORNECEDOR_LABEL = List.of(
+            "documento fornecedor",
+            "fatura",
+            "faturas");
     public static final String ORDEM_COMPRA = "ordem compra";
     public static final String ORDEM_COMPRA_LINHA = "linha";
 }
