@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.model;
 
+import br.com.onebyone.auto4doc.model.transformation.DestinationModel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,7 +11,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @Builder
-public class FaturaResponseDTO {
+public class FaturaResponseDTO implements DestinationModel {
     private Long id;
     private UUID uploadId;
     private String fornecedor;
