@@ -1,6 +1,5 @@
 package br.com.onebyone.auto4doc.controller;
 
-import br.com.onebyone.auto4doc.db.entity.FaturaEntity;
 import br.com.onebyone.auto4doc.db.entity.FaturaHistoricoEntity;
 import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
@@ -8,6 +7,7 @@ import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateFaturaDTO;
 import br.com.onebyone.auto4doc.db.repository.FaturaFilter;
 import br.com.onebyone.auto4doc.model.FaturaResponseDTO;
+import br.com.onebyone.auto4doc.model.OrigemHistorico;
 import br.com.onebyone.auto4doc.service.FaturaService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
@@ -35,7 +35,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Api(value = "Faturas")
@@ -57,19 +56,15 @@ public class FaturaController {
     @ApiOperation(value = "Retorna faturas")
     @GetMapping
     public ResponseEntity<ResponseDTO> search(FaturaFilter faturaFilter) {
-        List<FaturaEntity> faturas = faturaService.search(faturaFilter);
+        List<FaturaResponseDTO> content = faturaService.search(faturaFilter);
 
-        if (faturas == null || faturas.isEmpty()) {
+        if (content == null || content.isEmpty()) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
                     .message(RECORD_NOT_FOUND)
                     .build();
             return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
         }
-
-        List<FaturaResponseDTO> content = faturas.stream()
-                .map(this::toResponseDTO)
-                .collect(Collectors.toList());
 
         ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.INFO)
@@ -82,10 +77,9 @@ public class FaturaController {
     @GetMapping("/{id}")
     public ResponseEntity<ResponseDTO> getFaturaById(@PathVariable Long id) {
         try {
-            FaturaEntity fatura = faturaService.findById(id);
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .content(toResponseDTO(fatura))
+                    .content(faturaService.findById(id))
                     .build();
             return new ResponseEntity<>(response, HttpStatus.OK);
         } catch (IllegalArgumentException e) {
@@ -158,21 +152,21 @@ public class FaturaController {
                                                     @RequestBody UpdateFaturaDTO dto,
                                                     Authentication authentication) {
         try {
-            FaturaEntity fatura = faturaService.findById(id);
             OrigemHistorico origem = resolverOrigemHistorico(authentication);
-            boolean atualizado = faturaService.updateStatus(fatura, dto, origem.nome(), origem.usuarioId());
+            boolean atualizado = faturaService.updateStatus(id, dto, origem.getNome(), origem.getUsuarioId());
+            FaturaResponseDTO fatura = faturaService.findById(id);
             if (!atualizado) {
                 ResponseDTO response = ResponseDTO.builder()
                         .level(ResponseLevel.WARNING)
                         .message(STATUS_UNCHANGED)
-                        .content(toResponseDTO(fatura))
+                        .content(fatura)
                         .build();
                 return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
             }
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .message("Registro atualizado com sucesso")
-                    .content(toResponseDTO(fatura))
+                    .content(fatura)
                     .build();
             return new ResponseEntity<>(response, HttpStatus.OK);
         } catch (IllegalArgumentException e) {
@@ -196,26 +190,5 @@ public class FaturaController {
             return new OrigemHistorico(nome, usuario.getId());
         }
         return new OrigemHistorico(authentication.getName(), null);
-    }
-
-    private record OrigemHistorico(String nome, Integer usuarioId) {
-    }
-
-    private FaturaResponseDTO toResponseDTO(FaturaEntity faturaEntity) {
-        return FaturaResponseDTO.builder()
-                .id(faturaEntity.getId())
-                .uploadId(faturaEntity.getUpload() != null ? faturaEntity.getUpload().getId() : null)
-                .fornecedor(faturaEntity.getFornecedor())
-                .cliente(faturaEntity.getEstabelecimento())
-                .numeroFatura(faturaEntity.getNumeroFatura())
-                .dataEmissao(faturaEntity.getDataEmissao())
-                .dataVencimento(faturaEntity.getDataVencimento())
-                .valorTotal(faturaEntity.getValorTotal())
-                .status(faturaEntity.getStatus() != null ? faturaEntity.getStatus().name() : null)
-                .caminhoPDF(faturaEntity.getCaminhoPDF())
-                .protocoloRecepcao(faturaEntity.getProtocoloRecepcao())
-                .codigoMensagem(faturaEntity.getMensagem() != null ? faturaEntity.getMensagem().getCodigo() : null)
-                .descricaoMensagem(faturaEntity.getMensagem() != null ? faturaEntity.getMensagem().getDescricao() : null)
-                .build();
     }
 }
