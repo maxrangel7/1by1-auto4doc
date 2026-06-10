@@ -124,7 +124,8 @@ public class TextractHandler {
             return "NFSE";
         }
 
-        if (normalized.contains("NOTA DE DEBITO")) {
+        if (normalized.contains("NOTA DE DEBITO") ||
+                normalized.contains("NOTA DE DÉBITO")) {
             return "NOTA DE DEBITO";
         }
 
