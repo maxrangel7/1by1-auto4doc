@@ -9,6 +9,8 @@ import br.com.onebyone.auto4doc.db.model.UpdateFaturaDTO;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.FaturaFilter;
 import br.com.onebyone.auto4doc.db.repository.FaturaRepository;
+import br.com.onebyone.auto4doc.model.FaturaResponseDTO;
+import br.com.onebyone.auto4doc.model.transformation.FaturaEntityToFaturaResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.data.domain.Page;
@@ -21,10 +23,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 public class FaturaService {
+    private final FaturaEntityToFaturaResponseDTO faturaResponseTransformer = new FaturaEntityToFaturaResponseDTO();
     private final FaturaRepository faturaRepository;
     private final FaturaHistoricoService faturaHistoricoService;
     private final DocumentService documentService;
@@ -46,8 +50,10 @@ public class FaturaService {
         this.mensagemService = mensagemService;
     }
 
-    public List<FaturaEntity> search(FaturaFilter faturaFilter) {
-        return faturaRepository.search(faturaFilter);
+    public List<FaturaResponseDTO> search(FaturaFilter faturaFilter) {
+        return faturaRepository.search(faturaFilter).stream()
+                .map(faturaResponseTransformer::transform)
+                .collect(Collectors.toList());
     }
 
     public void saveFatura(FaturaEntity faturaEntity) {
@@ -106,15 +112,17 @@ public class FaturaService {
         return faturaRepository.findByUploadId(id).orElseThrow(IllegalArgumentException::new);
     }
 
-    public FaturaEntity findById(Long id) {
-        return faturaRepository.findById(id).orElseThrow(IllegalArgumentException::new);
+    public FaturaResponseDTO findById(Long id) {
+        FaturaEntity entity = faturaRepository.findById(id).orElseThrow(IllegalArgumentException::new);
+        return faturaResponseTransformer.transform(entity);
     }
 
     public Page<FaturaHistoricoEntity> getHistorico(Long faturaId, Pageable pageable) {
         return faturaHistoricoService.findByFaturaId(faturaId, pageable);
     }
 
-    public boolean updateStatus(FaturaEntity faturaEntity, UpdateFaturaDTO dto, String origemUsuario, Integer origemUsuarioId) {
+    public boolean updateStatus(Long id, UpdateFaturaDTO dto, String origemUsuario, Integer origemUsuarioId) {
+        FaturaEntity faturaEntity = faturaRepository.findById(id).orElseThrow(IllegalArgumentException::new);
         UploadStatus statusAtual = faturaEntity.getStatus();
         String mensagemAtualCodigo = faturaEntity.getMensagem() != null ? faturaEntity.getMensagem().getCodigo() : null;
 

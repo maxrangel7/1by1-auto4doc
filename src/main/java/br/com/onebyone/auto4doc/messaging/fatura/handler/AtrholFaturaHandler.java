@@ -155,10 +155,10 @@ public class AtrholFaturaHandler implements FornecedorHandler {
         }
 
         Matcher extenso = EMISSAO_EXTENSO_PATTERN.matcher(normalizedContent);
-//        if (extenso.find()) {
-//            fatura.setDataEmissao(parseDateByMonthName(extenso.group(1), extenso.group(2), extenso.group(3)));
-//            return;
-//        }
+        if (extenso.find()) {
+            fatura.setDataEmissao(parseDateByMonthName(extenso.group(1), extenso.group(2), extenso.group(3)));
+            return;
+        }
 
         Matcher numericOnLine = DATE_NUMERIC_PATTERN.matcher(content.get(index));
         if (numericOnLine.find() && dateValidator.isValid(numericOnLine.group())) {
@@ -169,10 +169,10 @@ public class AtrholFaturaHandler implements FornecedorHandler {
         for (int line = index + 1; line <= index + 3 && line < content.size(); line++) {
             String candidate = content.get(line);
             Matcher extensoNext = EMISSAO_EXTENSO_PATTERN.matcher(normalizeString(candidate));
-//            if (extensoNext.find()) {
-//                fatura.setDataEmissao(parseDateByMonthName(extensoNext.group(1), extensoNext.group(2), extensoNext.group(3)));
-//                return;
-//            }
+            if (extensoNext.find()) {
+                fatura.setDataEmissao(parseDateByMonthName(extensoNext.group(1), extensoNext.group(2), extensoNext.group(3)));
+                return;
+            }
             if (dateValidator.isValid(candidate)) {
                 fatura.setDataEmissao(LocalDate.parse(candidate, dateFormat));
                 return;
@@ -432,27 +432,27 @@ public class AtrholFaturaHandler implements FornecedorHandler {
         return true;
     }
 
-//    private LocalDate parseDateByMonthName(String day, String monthName, String year) {
-//        try {
-//            int month = switch (monthName.toLowerCase(Locale.ROOT).trim()) {
-//                case "janeiro" -> 1;
-//                case "fevereiro" -> 2;
-//                case "marco", "março" -> 3;
-//                case "abril" -> 4;
-//                case "maio" -> 5;
-//                case "junho" -> 6;
-//                case "julho" -> 7;
-//                case "agosto" -> 8;
-//                case "setembro" -> 9;
-//                case "outubro" -> 10;
-//                case "novembro" -> 11;
-//                case "dezembro" -> 12;
-//                default -> throw new IllegalArgumentException("Mês inválido: " + monthName);
-//            };
-//            return LocalDate.of(Integer.parseInt(year), month, Integer.parseInt(day));
-//        } catch (Exception e) {
-//            log.warn("Falha ao parsear data por extenso: {} {} {}", day, monthName, year);
-//            return null;
-//        }
-//    }
+    private LocalDate parseDateByMonthName(String day, String monthName, String year) {
+        try {
+            int month = switch (monthName.toLowerCase(Locale.ROOT).trim()) {
+                case "janeiro" -> 1;
+                case "fevereiro" -> 2;
+                case "marco", "março" -> 3;
+                case "abril" -> 4;
+                case "maio" -> 5;
+                case "junho" -> 6;
+                case "julho" -> 7;
+                case "agosto" -> 8;
+                case "setembro" -> 9;
+                case "outubro" -> 10;
+                case "novembro" -> 11;
+                case "dezembro" -> 12;
+                default -> throw new IllegalArgumentException("Mês inválido: " + monthName);
+            };
+            return LocalDate.of(Integer.parseInt(year), month, Integer.parseInt(day));
+        } catch (Exception e) {
+            log.warn("Falha ao parsear data por extenso: {} {} {}", day, monthName, year);
+            return null;
+        }
+    }
 }

@@ -5,11 +5,13 @@ import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.BoletoFilter;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
 import br.com.onebyone.auto4doc.db.repository.FaturaFilter;
+import br.com.onebyone.auto4doc.db.repository.FaturaRepository;
 import br.com.onebyone.auto4doc.db.repository.GuiasFilter;
 import br.com.onebyone.auto4doc.db.repository.NotaDebitoFilter;
 import br.com.onebyone.auto4doc.db.repository.NFSeFilter;
 import br.com.onebyone.auto4doc.messaging.guias.handler.GuiasHandler;
 import br.com.onebyone.auto4doc.messaging.notaDebito.handler.NotaDebitoHandler;
+import br.com.onebyone.auto4doc.messaging.fatura.EstabelecimentoCadastroResult;
 import static br.com.onebyone.auto4doc.messaging.fatura.handler.FaturaHandler.handleFaturaInformation;
 import br.com.onebyone.auto4doc.service.*;
 import br.com.onebyone.auto4doc.util.Generator;
@@ -57,6 +59,7 @@ public class TextractHandler {
     private final NotaDebitoService notaDebitoService;
     private final FornecedorService fornecedorService;
     private final FaturaService faturaService;
+    private final FaturaRepository faturaRepository;
 
     @Value("${spring.profiles.active}")
     private String environment;
@@ -79,6 +82,7 @@ public class TextractHandler {
                            GuiasService guiasService,
                            ArrecadadorService arrecadadorService,
                            FaturaService faturaService,
+                           FaturaRepository faturaRepository,
                            NotaDebitoHandler notaDebitoHandler,
                            NotaDebitoService notaDebitoService,
                            FornecedorService fornecedorService
@@ -104,6 +108,7 @@ public class TextractHandler {
         this.notaDebitoService = notaDebitoService;
         this.fornecedorService = fornecedorService;
         this.faturaService = faturaService;
+        this.faturaRepository = faturaRepository;
     }
 
     private String detectDocumentType(String content) {
@@ -119,7 +124,8 @@ public class TextractHandler {
             return "NFSE";
         }
 
-        if (normalized.contains("NOTA DE DEBITO")) {
+        if (normalized.contains("NOTA DE DEBITO") ||
+                normalized.contains("NOTA DE DÉBITO")) {
             return "NOTA DE DEBITO";
         }
 
@@ -303,13 +309,13 @@ public class TextractHandler {
         preencherUploadComFatura(upload, fatura, fornecedor, estabelecimento);
 
         EstabelecimentoCadastroResult estabelecimentoCadastro = validarOuCriarEstabelecimentoFatura(upload, estabelecimento);
-        estabelecimento = estabelecimentoCadastro.estabelecimento();
+        estabelecimento = estabelecimentoCadastro.getEstabelecimento();
         if (estabelecimento == null) return;
         fatura.setEstabelecimento(estabelecimento.getId());
 
         if (processarDuplicidadeFatura(fatura, upload, fornecedor)) return;
 
-        salvarNovaFatura(fatura, upload, fornecedorCriado, estabelecimentoCadastro.criado());
+        salvarNovaFatura(fatura, upload, fornecedorCriado, estabelecimentoCadastro.isCriado());
     }
 
     private void handleNFSe(String content, UploadEntity upload) {
@@ -914,7 +920,7 @@ public class TextractHandler {
         filter.setNumeroFatura(fatura.getNumeroFatura());
         filter.setBuscaExata(true);
 
-        List<FaturaEntity> existentes = faturaService.search(filter);
+        List<FaturaEntity> existentes = faturaRepository.search(filter);
         if (existentes.isEmpty()) return false;
 
         FaturaEntity saved = existentes.get(0);
@@ -1030,9 +1036,6 @@ public class TextractHandler {
         upload.setRazaoSocial(novoEstabelecimento.getNome());
         upload.setCliente(novoEstabelecimento);
         return new EstabelecimentoCadastroResult(novoEstabelecimento, true);
-    }
-
-    private record EstabelecimentoCadastroResult(EstabelecimentoEntity estabelecimento, boolean criado) {
     }
 
     private void salvarNovaGuia(GuiasEntity guias,
