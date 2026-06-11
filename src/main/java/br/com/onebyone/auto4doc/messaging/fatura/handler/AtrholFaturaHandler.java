@@ -434,21 +434,48 @@ public class AtrholFaturaHandler implements FornecedorHandler {
 
     private LocalDate parseDateByMonthName(String day, String monthName, String year) {
         try {
-            int month = switch (monthName.toLowerCase(Locale.ROOT).trim()) {
-                case "janeiro" -> 1;
-                case "fevereiro" -> 2;
-                case "marco", "março" -> 3;
-                case "abril" -> 4;
-                case "maio" -> 5;
-                case "junho" -> 6;
-                case "julho" -> 7;
-                case "agosto" -> 8;
-                case "setembro" -> 9;
-                case "outubro" -> 10;
-                case "novembro" -> 11;
-                case "dezembro" -> 12;
-                default -> throw new IllegalArgumentException("Mês inválido: " + monthName);
-            };
+            String normalizedMonth = monthName.toLowerCase(Locale.ROOT).trim();
+            int month;
+            switch (normalizedMonth) {
+                case "janeiro":
+                    month = 1;
+                    break;
+                case "fevereiro":
+                    month = 2;
+                    break;
+                case "marco":
+                    month = 3;
+                    break;
+                case "abril":
+                    month = 4;
+                    break;
+                case "maio":
+                    month = 5;
+                    break;
+                case "junho":
+                    month = 6;
+                    break;
+                case "julho":
+                    month = 7;
+                    break;
+                case "agosto":
+                    month = 8;
+                    break;
+                case "setembro":
+                    month = 9;
+                    break;
+                case "outubro":
+                    month = 10;
+                    break;
+                case "novembro":
+                    month = 11;
+                    break;
+                case "dezembro":
+                    month = 12;
+                    break;
+                default:
+                    throw new IllegalArgumentException("Mes invalido: " + monthName);
+            }
             return LocalDate.of(Integer.parseInt(year), month, Integer.parseInt(day));
         } catch (Exception e) {
             log.warn("Falha ao parsear data por extenso: {} {} {}", day, monthName, year);
