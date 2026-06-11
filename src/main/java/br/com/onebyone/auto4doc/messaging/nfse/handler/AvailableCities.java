@@ -63,7 +63,7 @@ public enum AvailableCities {
     DANFSE("DANFSe", "6100001", "61", new DANFSeHandler()),
     DESCALVADO("Descalvado", "3513702", "SP", new City3513702Handler()),
     DIADEMA("Diadema", "3513801", "35", new City3513801Handler()),
-    DISTRITO_FEDERAL("Distrito Federal", "5300108", "DF", new City5300108Handler()),
+    DISTRITO_FEDERAL("Distrito Federal", "5300108", "DF", new City5300108OldHandler()),
     DUQUE_DE_CAXIAS("Duque de Caxias", "3301702", "RJ", new City3301702Handler()),
     EMBU_ARTES("Embu das Artes", "3515004", "SP", new City3515004Handler()),
     ESTEIO("Esteio", "4307708", "43", new City4307708Handler()),
