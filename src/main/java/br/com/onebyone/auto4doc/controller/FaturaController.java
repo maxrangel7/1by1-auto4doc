@@ -1,7 +1,6 @@
 package br.com.onebyone.auto4doc.controller;
 
 import br.com.onebyone.auto4doc.db.entity.FaturaHistoricoEntity;
-import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateFaturaDTO;
@@ -9,7 +8,7 @@ import br.com.onebyone.auto4doc.db.repository.FaturaFilter;
 import br.com.onebyone.auto4doc.model.FaturaResponseDTO;
 import br.com.onebyone.auto4doc.model.OrigemHistorico;
 import br.com.onebyone.auto4doc.service.FaturaService;
-import br.com.onebyone.auto4doc.service.UsuarioService;
+import br.com.onebyone.auto4doc.service.HistoricoOrigemResolver;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -46,11 +45,11 @@ public class FaturaController {
     private static final String UNEXPECTED_ERROR = "Erro não esperado.";
     private static final String STATUS_UNCHANGED = "Nenhuma alteracao realizada (status e mensagem iguais aos atuais).";
     private final FaturaService faturaService;
-    private final UsuarioService usuarioService;
+    private final HistoricoOrigemResolver historicoOrigemResolver;
 
-    public FaturaController(FaturaService faturaService, UsuarioService usuarioService) {
+    public FaturaController(FaturaService faturaService, HistoricoOrigemResolver historicoOrigemResolver) {
         this.faturaService = faturaService;
-        this.usuarioService = usuarioService;
+        this.historicoOrigemResolver = historicoOrigemResolver;
     }
 
     @ApiOperation(value = "Retorna faturas")
@@ -152,7 +151,7 @@ public class FaturaController {
                                                     @RequestBody UpdateFaturaDTO dto,
                                                     Authentication authentication) {
         try {
-            OrigemHistorico origem = resolverOrigemHistorico(authentication);
+            OrigemHistorico origem = historicoOrigemResolver.resolver(authentication);
             boolean atualizado = faturaService.updateStatus(id, dto, origem.getNome(), origem.getUsuarioId());
             FaturaResponseDTO fatura = faturaService.findById(id);
             if (!atualizado) {
@@ -176,19 +175,5 @@ public class FaturaController {
                     .build();
             return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
         }
-    }
-
-    private OrigemHistorico resolverOrigemHistorico(Authentication authentication) {
-        if (authentication == null || authentication.getName() == null || authentication.getName().isBlank()) {
-            return new OrigemHistorico("Sistema", null);
-        }
-        UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
-        if (usuario != null) {
-            String nome = usuario.getNome() != null && !usuario.getNome().isBlank()
-                    ? usuario.getNome()
-                    : authentication.getName();
-            return new OrigemHistorico(nome, usuario.getId());
-        }
-        return new OrigemHistorico(authentication.getName(), null);
     }
 }
