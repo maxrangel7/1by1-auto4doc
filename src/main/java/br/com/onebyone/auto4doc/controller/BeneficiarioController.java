@@ -4,8 +4,8 @@ import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
-import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorFilter;
-import br.com.onebyone.auto4doc.model.EmpresaEstabelecimentoPrestadorDTO;
+import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoBeneficiarioFilter;
+import br.com.onebyone.auto4doc.model.EmpresaEstabelecimentoBeneficiarioDTO;
 import br.com.onebyone.auto4doc.model.UpdateEmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.service.BeneficiarioService;
 import io.swagger.annotations.Api;
@@ -73,7 +73,7 @@ public class BeneficiarioController {
             @PathVariable  String empresa) {
         ResponseDTO response;
         try {
-            List<EmpresaEstabelecimentoPrestadorDTO> beneficiarios = beneficiarioService.findByEmpresa(empresa);
+            List<EmpresaEstabelecimentoBeneficiarioDTO> beneficiarios = beneficiarioService.findByEmpresa(empresa);
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(beneficiarios)
@@ -94,7 +94,7 @@ public class BeneficiarioController {
             @PathVariable  String estabelecimento) {
         ResponseDTO response;
         try {
-            List<EmpresaEstabelecimentoPrestadorDTO> beneficiarios = beneficiarioService.findByEmpresaAndEstabelecimento(empresa, estabelecimento);
+            List<EmpresaEstabelecimentoBeneficiarioDTO> beneficiarios = beneficiarioService.findByEmpresaAndEstabelecimento(empresa, estabelecimento);
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(beneficiarios)
@@ -117,7 +117,7 @@ public class BeneficiarioController {
             Pageable page) {
         ResponseDTO response;
         try {
-            Page<PrestadorPorEmpresaEstabelecimentoEntity> beneficiarios = beneficiarioService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, beneficiario, page);
+            Page<PrestadorPorEmpresaEstabelecimentoEntity> beneficiarios = beneficiarioService.getBeneficiarioByEmpresaEstabelecimento(empresa, estabelecimento, beneficiario, page);
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(beneficiarios)
@@ -136,9 +136,12 @@ public class BeneficiarioController {
     public ResponseEntity<ResponseDTO> getBeneficiarioByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
             @RequestParam(value = "estabelecimento", required = false) String estabelecimento) {
+        System.out.println("empresa=" + empresa);
+        System.out.println("estabelecimento=" + estabelecimento);
         ResponseDTO response;
         try {
-            List<EmpresaEstabelecimentoPrestadorDTO> beneficiarios = beneficiarioService.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
+            List<EmpresaEstabelecimentoBeneficiarioDTO> beneficiarios = beneficiarioService.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
+            System.out.println("Quantidade: " + beneficiarios.size());
             response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
                     .content(beneficiarios)
@@ -158,7 +161,7 @@ public class BeneficiarioController {
     public ResponseEntity<ResponseDTO> updateBeneficiarioByEmpresaEstabelecimento(
             @PathVariable("codigo") String codigo,
             @RequestBody UpdateEmpresaEstabelecimentoPrestadorDTO update) {
-        PrestadorPorEmpresaEstabelecimentoEntity updated = beneficiarioService.updatePrestadorPorEmpresaEstabelecimento(codigo, update);
+        PrestadorPorEmpresaEstabelecimentoEntity updated = beneficiarioService.updateBeneficiarioPorEmpresaEstabelecimento(codigo, update);
         ResponseDTO response;
         if (updated != null) {
             response = ResponseDTO.builder()
@@ -183,7 +186,7 @@ public class BeneficiarioController {
             @RequestParam(value = "estabelecimento", required = false) String estabelecimento,
             @RequestParam(value = "beneficiario", required = false) String beneficiario) {
         List<PrestadorPorEmpresaEstabelecimentoEntity> beneficiarioList =
-                beneficiarioService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, beneficiario, Pageable.unpaged())
+                beneficiarioService.getBeneficiarioByEmpresaEstabelecimento(empresa, estabelecimento, beneficiario, Pageable.unpaged())
                         .getContent();
         if (beneficiarioList.isEmpty()) {
             // No data
@@ -218,8 +221,8 @@ public class BeneficiarioController {
 
     @ApiOperation(value = "Retorna os fornecedores conforme filtro")
     @GetMapping("/search")
-    public ResponseEntity<ResponseDTO> search(EmpresaEstabelecimentoPrestadorFilter filter, Pageable pageable) {
-        Optional<Page<EmpresaEstabelecimentoPrestadorDTO>> beneficiarioPorEmpresaEstabelecimentoEntityPage =
+    public ResponseEntity<ResponseDTO> search(EmpresaEstabelecimentoBeneficiarioFilter filter, Pageable pageable) {
+        Optional<Page<EmpresaEstabelecimentoBeneficiarioDTO>> beneficiarioPorEmpresaEstabelecimentoEntityPage =
                 Optional.ofNullable(beneficiarioService.search(filter, pageable));
         if(beneficiarioPorEmpresaEstabelecimentoEntityPage.isEmpty()) {
             ResponseDTO response = ResponseDTO.builder()
