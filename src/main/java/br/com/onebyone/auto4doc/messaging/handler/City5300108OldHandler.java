@@ -4,8 +4,6 @@ import br.com.onebyone.auto4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3117900Dictionary;
-import br.com.onebyone.auto4doc.messaging.dictionary.City3502804Dictionary;
 import br.com.onebyone.auto4doc.messaging.dictionary.City5300108OldDictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
@@ -13,7 +11,6 @@ import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
@@ -209,6 +206,11 @@ public class City5300108OldHandler implements CityHandler {
                     nfse.setValorDeducao(convertValueToDouble(deducao[1]));
                 }
 
+                continue;
+            }
+
+            if (normalizedContent.startsWith(City5300108OldDictionary.ALIQUOTA_ISSQN)) {
+                nfse.setAliqIss(convertValueToDouble(normalizedContent.split(":")[1], 0));
                 continue;
             }
 
