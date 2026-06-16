@@ -260,6 +260,7 @@ public class City5300108OldHandler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City5300108OldDictionary.VALOR_CBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5300108OldDictionary.VALOR_CBS)) {
+                if (TextSimilarityComparator.findSimilarity(City5300108OldDictionary.INFORMACOES_COMPLEMENTARES, normalizeString(content.get(i + 5))) > THRESHOLD_COMPARISON) continue;
                 if (TextSimilarityComparator.findSimilarity(City5300108OldDictionary.INFORMACOES_COMPLEMENTARES, normalizeString(content.get(i + 8))) > THRESHOLD_COMPARISON) {
                     nfse.setValorCbs(convertValueToDouble(content.get(i + 4)));
                     indexVisited.add(i + 4);
@@ -271,6 +272,7 @@ public class City5300108OldHandler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City5300108OldDictionary.VALOR_IBS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5300108OldDictionary.VALOR_IBS)) {
+                if (TextSimilarityComparator.findSimilarity(City5300108OldDictionary.INFORMACOES_COMPLEMENTARES, normalizeString(content.get(i + 4))) > THRESHOLD_COMPARISON) continue;
                 if (TextSimilarityComparator.findSimilarity(City5300108OldDictionary.INFORMACOES_COMPLEMENTARES, normalizeString(content.get(i + 7))) > THRESHOLD_COMPARISON) {
                     nfse.setValorIbs(convertValueToDouble(content.get(i + 4)));
                     indexVisited.add(i + 4);
@@ -282,6 +284,11 @@ public class City5300108OldHandler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(City5300108OldDictionary.VALOR_LIQUIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City5300108OldDictionary.VALOR_LIQUIDO)) {
+                if (TextSimilarityComparator.findSimilarity(City5300108OldDictionary.INFORMACOES_COMPLEMENTARES, normalizeString(content.get(i + 3))) > THRESHOLD_COMPARISON) {
+                    nfse.setValorNota(convertValueToDouble(content.get(i + 2)));
+                    indexVisited.add(i + 2);
+                    continue;
+                }
                 if (TextSimilarityComparator.findSimilarity(City5300108OldDictionary.INFORMACOES_COMPLEMENTARES, normalizeString(content.get(i + 6))) > THRESHOLD_COMPARISON) {
                     nfse.setValorNota(convertValueToDouble(content.get(i + 4)));
                     indexVisited.add(i + 4);
