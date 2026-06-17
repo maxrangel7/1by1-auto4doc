@@ -5,8 +5,8 @@ public class City1100023Dictionary {
     public static final String NUMERO_NOTA = "numero da nfs-e";
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao de autenticidade";
     public static final String DATA_HORA_EMISSAO = "data e hora de emissao da nfs-e";
-    public static final String NUMERO_RPS = "numero do rps";
-    public static final String SERIE_RPS = "serie do rps";
+    public static final String NUMERO_RPS = "numero da dps";
+    public static final String SERIE_RPS = "serie da dps";
     public static final String OPTANTE = "optante simples nacional";
     public static final String PRESTADOR_SERVICOS = "prestador de servicos";
     public static final String CPF_CNPJ_PRESTADOR = "cpf/cnpj";
@@ -22,10 +22,10 @@ public class City1100023Dictionary {
     public static final String VALOR_SERVICO_NOTA = "valor total dos servicos";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes base calculo";
     public static final String VALOR_ISS = "total do iss";
-    public static final String ISS_RETIDO = "iss retido";
+    public static final String ISS_RETIDO = "retencao do iss";
     public static final String PIS = "pis";
     public static final String COFINS = "cofins";
-    public static final String INSS = "inss";
+    public static final String INSS = "cp";
     public static final String IR = "irrf";
     public static final String CSLL = "csll";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nfs-e:";
