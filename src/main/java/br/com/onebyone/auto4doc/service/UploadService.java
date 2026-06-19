@@ -152,12 +152,15 @@ public class UploadService {
         return pdf.generatePdfInMemory();
     }
 
-    public File getNFSeFile(String id) throws Exception {
-        UploadEntity upload = this.uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
+    public File getUploadPdfFile(UploadEntity upload) {
         String filename = upload.getId() + ".pdf";
         String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
+        return documentService.downloadPdfFile(bucketname, filename);
+    }
 
-        return this.documentService.downloadPdfFile(bucketname, filename);
+    public File getNFSeFile(String id) throws Exception {
+        UploadEntity upload = this.uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
+        return getUploadPdfFile(upload);
     }
 
     public void deleteUploadData(String id) throws Exception {
