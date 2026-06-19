@@ -64,8 +64,7 @@ public class City3509502Handler implements CityHandler {
                         nfse.setSerie(content.get(line).split("/")[1].trim());
                     }
 
-                    if (content.get(line).contains(" ") && content.get(line).split(" ")[0].trim().matches("\\d+") && content.get(line).split(" ")[1].matches(".*[A-Za-z].*")){
-                        if (!content.get(line).split(" ")[1].matches("[A-Za-z]")) continue;
+                    if (content.get(line).contains(" ") && content.get(line).matches("^(?=.*[A-Za-z])(?=.*\\d).+$") && !content.get(line).contains("/")){
                         nfse.setNumeroNota(content.get(line).split(" ")[0].trim());
                         nfse.setSerie(content.get(line).split(" ")[1].trim());
                     }

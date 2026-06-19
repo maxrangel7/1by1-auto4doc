@@ -6,11 +6,13 @@ import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
 import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.messaging.nfse.dictionary.City3543402Dictionary;
 import br.com.onebyone.auto4doc.messaging.model.OrdemCompra;
+import br.com.onebyone.auto4doc.util.DateValidatorUsingDateTimeFormatter;
 import br.com.onebyone.auto4doc.util.TextSimilarityComparator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
@@ -24,7 +26,7 @@ public class City3543402Handler implements CityHandler{
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, AgenteEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
 
@@ -53,14 +55,19 @@ public class City3543402Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3543402Dictionary.PRESTADOR_SERVICOS)) {
+                DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
+                if (dateValidator.isValid(content.get(i + 2))) {
+                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 2), dateFormat));
+                    prestador.setNome(content.get(i + 3));
+                } else {
+                    nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 3), dateFormat));
+                    prestador.setNome(content.get(i + 2));
+                }
+                
                 int line = i + 1;
                 boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(City3543402Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
                     String lineContent = normalizeString(content.get(line));
-                    if (lineContent.startsWith(City3543402Dictionary.DATA_HORA_EMISSAO)) {
-                        prestador.setNome(content.get(line + 1));
-                        nfse.setDhEmissao(LocalDate.parse(content.get(line + 2).split(" ")[0], dateFormat).atStartOfDay());
-                    }
 
                     if (TextSimilarityComparator.findSimilarity(City3543402Dictionary.CODIGO_VERIFICACAO,lineContent) > THRESHOLD_COMPARISON) {
                         for (int index = line + 1; index < line + 5; index++) {

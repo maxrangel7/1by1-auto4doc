@@ -245,6 +245,37 @@ public class UploadService {
         return normalized;
     }
 
+    public void copyNotaCobrancaToBucket(NotaCobrancaEntity notaCobrancaEntity) {
+        String uploadBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String uploadFilename = notaCobrancaEntity.getUpload().getId() + ".pdf";
+
+        String notaBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.NOTA_COBRANCA_BUCKET;
+        String notaFilename = resolveNotaCobrancaPdfFilename(notaCobrancaEntity.getCaminhoPDF());
+
+        documentService.copyFileToBucket(uploadBucket, uploadFilename, notaBucket, notaFilename);
+        log.info("Nota de cobranca {} copiada para {}/{}", notaCobrancaEntity.getNumeroNota(), notaBucket, notaFilename);
+    }
+
+    public static String buildNotaCobrancaCaminhoPdf(String fornecedorId, String numeroNota) {
+        String numero = numeroNota.replaceAll("/", "_");
+        return "nota_cobranca_" + fornecedorId + "_" + StringUtils.leftPad(numero, 9, "0") + ".pdf";
+    }
+
+    public static String resolveNotaCobrancaPdfFilename(String caminhoPdf) {
+        if (caminhoPdf == null || caminhoPdf.isBlank()) {
+            return caminhoPdf;
+        }
+        String normalized = caminhoPdf.replace("\\", "/");
+        String prefix = AwsS3Config.NOTA_COBRANCA_BUCKET + "/";
+        if (normalized.startsWith(prefix)) {
+            return normalized.substring(prefix.length());
+        }
+        if (normalized.contains("/")) {
+            return normalized.substring(normalized.lastIndexOf('/') + 1);
+        }
+        return normalized;
+    }
+
     public File exportExcel(UploadFilter uploadFilter) throws Exception {
         List<UploadEntity> uploadEntityList = search(uploadFilter);
         if (uploadEntityList.isEmpty()) {
