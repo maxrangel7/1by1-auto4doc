@@ -18,13 +18,17 @@ public class BoletoFilter {
     private String beneficiario;
     private String status;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDate dataDocumento;
+    private LocalDate dhEmiDe;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDate dataVencimento;
+    private LocalDate dhEmiAte;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDate dataProcessamento;
+    private LocalDate dhVenDe;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime dataUpload;
+    private LocalDate dhVenAte;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    private LocalDateTime dhRecDe;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    private LocalDateTime dhRecAte;
     private String indBaixado;
     private String indIntegrado;
     private Boolean buscaExata;

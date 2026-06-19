@@ -33,7 +33,6 @@ import org.springframework.core.NestedExceptionUtils;
 
 import javax.mail.MessagingException;
 import java.io.*;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -107,12 +106,12 @@ public class NFSeService {
             nfSeDTO.setTomador(tomadorDTO);
 
             // Set prestador
-            PrestadorEntity prestadorEntity = prestadorService.findById(nfSeEntity.getPrestador()).orElse(null);
+            AgenteEntity agenteEntity = prestadorService.findById(nfSeEntity.getPrestador()).orElse(null);
             PrestadorDTO prestadorDTO =
                     PrestadorDTO
                             .builder()
                             .cpf_cnpj(nfSeEntity.getPrestador())
-                            .nome(prestadorEntity != null ? prestadorEntity.getNome() : null)
+                            .nome(agenteEntity != null ? agenteEntity.getNome() : null)
                             .build();
             nfSeDTO.setPrestador(prestadorDTO);
 
@@ -514,8 +513,8 @@ public class NFSeService {
                         templateModel.put("nome", upload.getUsuario().getNome());
                         templateModel.put("nota", upload.getNumeroNota());
                         templateModel.put("emissao", upload.getDataEmissao());
-                        templateModel.put("tomador", upload.getTomador().getNome());
-                        templateModel.put("tomador_cnpj", upload.getTomador().getId());
+                        templateModel.put("tomador", upload.getCliente().getNome());
+                        templateModel.put("tomador_cnpj", upload.getCliente().getId());
                         templateModel.put("status", upload.getSituacao().getLabel());
                         templateModel.put("observacao", upload.getObservacao());
 
@@ -674,8 +673,8 @@ public class NFSeService {
                                                 templateModel.put("nome", upload.getUsuario().getNome());
                                                 templateModel.put("nota", upload.getNumeroNota());
                                                 templateModel.put("emissao", upload.getDataEmissao());
-                                                templateModel.put("tomador", upload.getTomador().getNome());
-                                                templateModel.put("tomador_cnpj", upload.getTomador().getId());
+                                                templateModel.put("tomador", upload.getAgente().getNome());
+                                                templateModel.put("tomador_cnpj", upload.getAgente().getId());
                                                 templateModel.put("status", upload.getSituacao().getLabel());
                                                 templateModel.put("observacao", upload.getObservacao());
                                                 try {

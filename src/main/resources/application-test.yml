@@ -19,4 +19,4 @@ cloud:
       bucketname: //1by1-auto4doc-files-bucket-9a7cc545
 
 dfe:
-  base-url: ${DFE_BASE_URL}
+  base-url: ${DFE_BASE_URL:}

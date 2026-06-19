@@ -12,6 +12,11 @@ spring:
     generate-ddl: false
     show-sql: true
 
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
 cloud:
   aws:
     s3:
@@ -21,4 +26,4 @@ cloud:
       endpoint: http://localhost:4566
 
 dfe:
-  base-url: ${DFE_BASE_URL}
+  base-url: ${DFE_BASE_URL:}

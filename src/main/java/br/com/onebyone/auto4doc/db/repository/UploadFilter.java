@@ -10,9 +10,8 @@ import java.util.UUID;
 public class UploadFilter {
     private UUID id;
     private String nomeArquivo;
-    private String prestador;
-    private String beneficiario;
-    private String tomador;
+    private String agente;
+    private String cliente;
     private String situacao;
     private String mensagem;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)

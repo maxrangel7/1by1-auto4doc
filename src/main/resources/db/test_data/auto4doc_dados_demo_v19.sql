@@ -51,11 +51,11 @@ INSERT INTO `auto4doc`.`usu_emp_est_tab` (`USU_ID`, `EMP_ID`, `EST_ID`) VALUES (
 INSERT INTO `auto4doc`.`usu_emp_est_tab` (`USU_ID`, `EMP_ID`, `EST_ID`) VALUES (1, '08567533', '08567533864');
 INSERT INTO `auto4doc`.`usu_emp_est_tab` (`USU_ID`, `EMP_ID`, `EST_ID`) VALUES (3, '08567533', '08567533864');
 
--- Table `auto4doc`.`prestador_tab`
-INSERT INTO `auto4doc`.`prestador_tab` (`CPF_CNPJ`, `NOME`) VALUES ('04372548000113', 'MORILLA CONSULTORIA EM SISTEMAS LTDA');
-INSERT INTO `auto4doc`.`prestador_tab` (`CPF_CNPJ`, `NOME`) VALUES ('23344392000108', 'HASHTAG TREINAMENTOS');
-INSERT INTO `auto4doc`.`prestador_tab` (`CPF_CNPJ`, `NOME`) VALUES ('73042962000187', 'THE WALT DISNEY COMPANY (BRASIL) LTDA');
-INSERT INTO `auto4doc`.`prestador_tab` (`CPF_CNPJ`, `NOME`) VALUES ('46124624000111', 'UNIMED CAMPINAS COOPERATIVA DE TRABALHO MEDICO');
+-- Table `auto4doc`.`agente_tab`
+INSERT INTO `auto4doc`.`agente_tab` (`CPF_CNPJ`, `NOME`) VALUES ('04372548000113', 'MORILLA CONSULTORIA EM SISTEMAS LTDA');
+INSERT INTO `auto4doc`.`agente_tab` (`CPF_CNPJ`, `NOME`) VALUES ('23344392000108', 'HASHTAG TREINAMENTOS');
+INSERT INTO `auto4doc`.`agente_tab` (`CPF_CNPJ`, `NOME`) VALUES ('73042962000187', 'THE WALT DISNEY COMPANY (BRASIL) LTDA');
+INSERT INTO `auto4doc`.`agente_tab` (`CPF_CNPJ`, `NOME`) VALUES ('46124624000111', 'UNIMED CAMPINAS COOPERATIVA DE TRABALHO MEDICO');
 
 -- Table `auto4doc`.`emp_estab_prest_tab`
 INSERT INTO `auto4doc`.`emp_estab_prest_tab` (`id`, `emp_id`, `estab_id`, `prest_id`, `upload_bloqueado`) VALUES ('ZDg3ODE0ZjItNjAwMC00MjJlLThlYzAtNDljODk1OGQxOTQ1',  '17150107', '17150107000119', '04372548000113', 0);

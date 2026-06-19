@@ -1,12 +1,8 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.config.AwsS3Config;
-import br.com.onebyone.auto4doc.db.entity.MensagemEntity;
-import br.com.onebyone.auto4doc.db.entity.NFSeEntity;
-import br.com.onebyone.auto4doc.db.entity.BoletoEntity;
+import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.repository.NFSeRepository;
-import br.com.onebyone.auto4doc.db.entity.UploadEntity;
-import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.UploadFilter;
 import br.com.onebyone.auto4doc.db.repository.UploadRepository;
@@ -16,6 +12,7 @@ import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import br.com.onebyone.auto4doc.util.FileToMultipartFile;
 import br.com.onebyone.auto4doc.util.ProtocolPdfGenerator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -129,9 +126,9 @@ public class UploadService {
     public ByteArrayOutputStream getProtocolPdf(String id) throws Exception {
         UploadEntity upload = uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
 
-        String prestador = (upload.getPrestador() != null) ? upload.getPrestador().getNome() : "";
+        String prestador = (upload.getAgente() != null) ? upload.getAgente().getNome() : "";
 
-        String tomador = (upload.getTomador() != null) ? upload.getTomador().getNome() : "";
+        String tomador = (upload.getCliente() != null) ? upload.getCliente().getNome() : "";
 
         String serie = (upload.getSerieNota() != null) ? upload.getSerieNota() : "";
 
@@ -155,12 +152,15 @@ public class UploadService {
         return pdf.generatePdfInMemory();
     }
 
-    public File getNFSeFile(String id) throws Exception {
-        UploadEntity upload = this.uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
+    public File getUploadPdfFile(UploadEntity upload) {
         String filename = upload.getId() + ".pdf";
         String bucketname = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.UPLOAD_BUCKET;
+        return documentService.downloadPdfFile(bucketname, filename);
+    }
 
-        return this.documentService.downloadPdfFile(bucketname, filename);
+    public File getNFSeFile(String id) throws Exception {
+        UploadEntity upload = this.uploadRepository.findById(UUID.fromString(id)).orElseThrow(Exception::new);
+        return getUploadPdfFile(upload);
     }
 
     public void deleteUploadData(String id) throws Exception {
@@ -192,7 +192,91 @@ public class UploadService {
         String pagadorFilename = boletoEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
         documentService.copyFileToBucket(beneficiarioBucket, beneficiarioFilename, pagadorBucket, pagadorFilename);
-        log.info(String.format("Documento %s copiado para o bucket de tomador", boletoEntity.getNumeroDocumento()));
+        log.info(String.format("Documento %s copiado para o bucket do pagador", boletoEntity.getNumeroDocumento()));
+    }
+
+    public void copyGuiaToContribuinte(GuiasEntity guiasEntity) {
+        String arrecadadorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String arrecadadorFilename = guiasEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
+
+        String contribuinteBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.GUIAS_BUCKET + "/" + AwsS3Config.CONTRIBUINTE_BUCKET + "/" + guiasEntity.getEstabelecimento();
+        String contribuinteFilename = guiasEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
+
+        documentService.copyFileToBucket(arrecadadorBucket, arrecadadorFilename, contribuinteBucket, contribuinteFilename);
+        log.info(String.format("Documento %s copiado para o bucket do contribuinte", guiasEntity.getNumeroGuia()));
+    }
+
+    public void copyNotaDebitoToCliente(NotaDebitoEntity notaDebitoEntity) {
+        String fornecedorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String fornecedorFilename = notaDebitoEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
+
+        String clienteBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_DEBITO_BUCKET + "/" + AwsS3Config.CLIENTE_BUCKET + "/" + notaDebitoEntity.getEstabelecimento();
+        String clienteFilename = notaDebitoEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
+
+        documentService.copyFileToBucket(fornecedorBucket, fornecedorFilename, clienteBucket, clienteFilename);
+        log.info(String.format("Documento %s copiado para o bucket do cliente", notaDebitoEntity.getNumero()));
+    }
+
+    public void copyFaturaToFaturaBucket(FaturaEntity faturaEntity) {
+        String uploadBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String uploadFilename = faturaEntity.getUpload().getId() + ".pdf";
+
+        String faturaBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.FATURA_BUCKET;
+        String faturaFilename = resolveFaturaPdfFilename(faturaEntity.getCaminhoPDF());
+
+        documentService.copyFileToBucket(uploadBucket, uploadFilename, faturaBucket, faturaFilename);
+        log.info("Fatura {} copiada para {}/{}", faturaEntity.getNumeroFatura(), faturaBucket, faturaFilename);
+    }
+
+    public static String buildFaturaCaminhoPdf(String fornecedorId, String numeroFatura) {
+        String numero = numeroFatura.replaceAll("/", "_");
+        return "fatura_" + fornecedorId + "_" + StringUtils.leftPad(numero, 9, "0") + ".pdf";
+    }
+
+    public static String resolveFaturaPdfFilename(String caminhoPdf) {
+        if (caminhoPdf == null || caminhoPdf.isBlank()) {
+            return caminhoPdf;
+        }
+        String normalized = caminhoPdf.replace("\\", "/");
+        String prefix = AwsS3Config.FATURA_BUCKET + "/";
+        if (normalized.startsWith(prefix)) {
+            return normalized.substring(prefix.length());
+        }
+        if (normalized.contains("/")) {
+            return normalized.substring(normalized.lastIndexOf('/') + 1);
+        }
+        return normalized;
+    }
+
+    public void copyNotaCobrancaToBucket(NotaCobrancaEntity notaCobrancaEntity) {
+        String uploadBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String uploadFilename = notaCobrancaEntity.getUpload().getId() + ".pdf";
+
+        String notaBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.NOTA_COBRANCA_BUCKET;
+        String notaFilename = resolveNotaCobrancaPdfFilename(notaCobrancaEntity.getCaminhoPDF());
+
+        documentService.copyFileToBucket(uploadBucket, uploadFilename, notaBucket, notaFilename);
+        log.info("Nota de cobranca {} copiada para {}/{}", notaCobrancaEntity.getNumeroNota(), notaBucket, notaFilename);
+    }
+
+    public static String buildNotaCobrancaCaminhoPdf(String fornecedorId, String numeroNota) {
+        String numero = numeroNota.replaceAll("/", "_");
+        return "nota_cobranca_" + fornecedorId + "_" + StringUtils.leftPad(numero, 9, "0") + ".pdf";
+    }
+
+    public static String resolveNotaCobrancaPdfFilename(String caminhoPdf) {
+        if (caminhoPdf == null || caminhoPdf.isBlank()) {
+            return caminhoPdf;
+        }
+        String normalized = caminhoPdf.replace("\\", "/");
+        String prefix = AwsS3Config.NOTA_COBRANCA_BUCKET + "/";
+        if (normalized.startsWith(prefix)) {
+            return normalized.substring(prefix.length());
+        }
+        if (normalized.contains("/")) {
+            return normalized.substring(normalized.lastIndexOf('/') + 1);
+        }
+        return normalized;
     }
 
     public File exportExcel(UploadFilter uploadFilter) throws Exception {

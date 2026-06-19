@@ -248,9 +248,10 @@ public class KeystoreService {
         String fileName = entity.getNomeArquivo();
         String encryptedPassword = entity.getSenha();
         String decryptedPassword = PasswordCryptoUtils.decryptPassword(encryptedPassword);
+        String bucketName = awsS3Service.getBaseBucketName() + "/" + AwsS3Config.CERTIFICADOS_BUCKET + "/" + AwsS3Config.KEYSTORE_BUCKET + "/" + empresaId;
 
         // 2. Baixar o arquivo JKS do S3
-        S3Object s3Object = awsS3Service.amazonS3().getObject(awsS3Service.getBaseBucketName(), fileName);
+        S3Object s3Object = awsS3Service.amazonS3().getObject(bucketName, fileName);
         byte[] jksContent;
         try (S3ObjectInputStream s3is = s3Object.getObjectContent()) {
             jksContent = IOUtils.toByteArray(s3is);
@@ -295,7 +296,8 @@ public class KeystoreService {
 
         // 2. Baixa o JKS do S3
         String fileName = entity.getNomeArquivo();
-        S3Object s3Object = awsS3Service.amazonS3().getObject(awsS3Service.getBaseBucketName(), fileName);
+        String bucketName = awsS3Service.getBaseBucketName() + "/" + AwsS3Config.CERTIFICADOS_BUCKET + "/" + AwsS3Config.KEYSTORE_BUCKET + "/" + empresaId;
+        S3Object s3Object = awsS3Service.amazonS3().getObject(bucketName, fileName);
         byte[] jksContent;
         try (S3ObjectInputStream s3is = s3Object.getObjectContent()) {
             jksContent = IOUtils.toByteArray(s3is);
@@ -340,8 +342,10 @@ public class KeystoreService {
 
         for (KeystoreEntity cert : certificados) {
             try {
+                String empresaId = cert.getEmpresaId();
+                String bucketName = awsS3Service.getBaseBucketName() + "/" + AwsS3Config.CERTIFICADOS_BUCKET + "/" + AwsS3Config.KEYSTORE_BUCKET + "/" + empresaId;
                 S3Object s3Object = awsS3Service.amazonS3()
-                        .getObject(awsS3Service.getBaseBucketName(), cert.getNomeArquivo());
+                        .getObject(bucketName, cert.getNomeArquivo());
                 byte[] jksContent;
                 try (S3ObjectInputStream s3is = s3Object.getObjectContent()) {
                     jksContent = IOUtils.toByteArray(s3is);

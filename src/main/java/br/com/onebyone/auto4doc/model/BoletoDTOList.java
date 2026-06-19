@@ -38,7 +38,7 @@ public class BoletoDTOList implements MessageFormatResponse {
             return objectMapper.writeValueAsString(this);
         } catch (JsonProcessingException e) {
             log.error(
-                    "Error converting NFSeDTO to JSON string, method will return empty string. Object Details = {}",
+                    "Error converting BoletoDTO to JSON string, method will return empty string. Object Details = {}",
                     this,
                     e);
             return "";
@@ -58,7 +58,7 @@ public class BoletoDTOList implements MessageFormatResponse {
             return objectMapper.writeValueAsString(this);
         } catch (JsonProcessingException e) {
             log.error(
-                    "Error converting NFSeDTO to XML string, method will return empty string. Object Details = {}",
+                    "Error converting BoletoDTO to XML string, method will return empty string. Object Details = {}",
                     this,
                     e);
             return "";

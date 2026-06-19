@@ -1,7 +1,7 @@
 package br.com.onebyone.auto4doc.service;
 
 import br.com.onebyone.auto4doc.db.entity.EmpresaEstabelecimentoPrestadorEntity;
-import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
+import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
 import br.com.onebyone.auto4doc.db.model.PrestadorPorEmpresaEstabelecimentoInteface;
 import br.com.onebyone.auto4doc.db.repository.*;
@@ -22,27 +22,27 @@ import java.util.*;
 @Slf4j
 @Service
 public class PrestadorService {
-    private final PrestadorRepository repository;
+    private final AgenteRepository repository;
     // Relacionamento empresa/estabelecimento/prestador
     private final PrestadorPorEmpresaEstabelecimentoRepository prestadorPorEmpresaEstabelecimentoRepository;
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
 
-    public PrestadorService(PrestadorRepository repository, PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
+    public PrestadorService(AgenteRepository repository, PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
         this.repository = repository;
         this.prestadorPorEmpresaEstabelecimentoRepository = porEmpresaEstabelecimentoRepository;
         this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
     }
 
-    public Page<PrestadorEntity> getAll(Pageable page) {
+    public Page<AgenteEntity> getAll(Pageable page) {
         return repository.findAll(page);
     }
 
-    public Optional<PrestadorEntity> findById(String codigo) {
+    public Optional<AgenteEntity> findById(String codigo) {
         return repository.findById(codigo);
     }
 
-    public PrestadorEntity update(String codigo, PrestadorEntity prestador){
+    public AgenteEntity update(String codigo, AgenteEntity prestador){
         return repository.findById(codigo)
                 .map(record -> {
                     record.setNome(prestador.getNome());
@@ -50,12 +50,12 @@ public class PrestadorService {
                 }).orElse(null);
     }
 
-    public File export(List<PrestadorEntity> prestadores) throws Exception {
+    public File export(List<AgenteEntity> prestadores) throws Exception {
         String filename = String.format("prestadores_%s.xlsx", dateFormat.format(new Date()));
         return new ExcelFileCreator().createFile(prestadores, filename);
     }
 
-    public void save(PrestadorEntity prestador) {
+    public void save(AgenteEntity prestador) {
         this.repository.save(prestador);
     }
 
@@ -85,12 +85,12 @@ public class PrestadorService {
                     optEmpresaEstabelecimentoPrestador.get();
 
             // Update nome
-            Optional<PrestadorEntity> optionalPrestador = findById(empresaEstabelecimentoPrestador.getPrestador());
+            Optional<AgenteEntity> optionalPrestador = findById(empresaEstabelecimentoPrestador.getPrestador());
             if (optionalPrestador.isPresent()){
-                PrestadorEntity prestadorEntity = optionalPrestador.get();
-                if (!Objects.equals(prestadorEntity.getNome(), updateDTO.getNome())){
-                    prestadorEntity.setNome(updateDTO.getNome());
-                    update(empresaEstabelecimentoPrestador.getPrestador(), prestadorEntity);
+                AgenteEntity agenteEntity = optionalPrestador.get();
+                if (!Objects.equals(agenteEntity.getNome(), updateDTO.getNome())){
+                    agenteEntity.setNome(updateDTO.getNome());
+                    update(empresaEstabelecimentoPrestador.getPrestador(), agenteEntity);
                 }
             }
 

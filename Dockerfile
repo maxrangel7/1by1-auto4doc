@@ -16,7 +16,6 @@ RUN yum update -y && \
     yum clean all && \
     rm -rf /var/cache/yum
 
-# Conferência opcional
 RUN openssl version
 
 VOLUME /tmp

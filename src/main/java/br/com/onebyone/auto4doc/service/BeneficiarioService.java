@@ -1,12 +1,11 @@
 package br.com.onebyone.auto4doc.service;
 
-import br.com.onebyone.auto4doc.db.entity.BeneficiarioEntity;
+import br.com.onebyone.auto4doc.db.entity.AgenteEntity;
 import br.com.onebyone.auto4doc.db.entity.EmpresaEstabelecimentoPrestadorEntity;
-import br.com.onebyone.auto4doc.db.entity.PrestadorEntity;
 import br.com.onebyone.auto4doc.db.entity.PrestadorPorEmpresaEstabelecimentoEntity;
-import br.com.onebyone.auto4doc.db.model.PrestadorPorEmpresaEstabelecimentoInteface;
+import br.com.onebyone.auto4doc.db.model.BeneficiarioPorEmpresaEstabelecimentoInterface;
 import br.com.onebyone.auto4doc.db.repository.*;
-import br.com.onebyone.auto4doc.model.EmpresaEstabelecimentoPrestadorDTO;
+import br.com.onebyone.auto4doc.model.EmpresaEstabelecimentoBeneficiarioDTO;
 import br.com.onebyone.auto4doc.model.UpdateEmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.util.ExcelFileCreator;
 import lombok.extern.slf4j.Slf4j;
@@ -23,27 +22,27 @@ import java.util.*;
 @Slf4j
 @Service
 public class BeneficiarioService {
-    private final BeneficiarioRepository repository;
+    private final AgenteRepository repository;
     // Relacionamento empresa/estabelecimento/beneficiario
-    private final PrestadorPorEmpresaEstabelecimentoRepository prestadorPorEmpresaEstabelecimentoRepository;
-    private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
+    private final BeneficiarioPorEmpresaEstabelecimentoRepository beneficiarioPorEmpresaEstabelecimentoRepository;
+    private final EmpresaEstabelecimentoBeneficiarioRepository empresaEstabelecimentoBeneficiarioRepository;
     private final DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
 
-    public BeneficiarioService(BeneficiarioRepository repository, PrestadorPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository, EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository) {
+    public BeneficiarioService(AgenteRepository repository, BeneficiarioPorEmpresaEstabelecimentoRepository porEmpresaEstabelecimentoRepository, EmpresaEstabelecimentoBeneficiarioRepository empresaEstabelecimentoBeneficiarioRepository) {
         this.repository = repository;
-        this.prestadorPorEmpresaEstabelecimentoRepository = porEmpresaEstabelecimentoRepository;
-        this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
+        this.beneficiarioPorEmpresaEstabelecimentoRepository = porEmpresaEstabelecimentoRepository;
+        this.empresaEstabelecimentoBeneficiarioRepository = empresaEstabelecimentoBeneficiarioRepository;
     }
 
-    public Page<BeneficiarioEntity> getAll(Pageable page) {
+    public Page<AgenteEntity> getAll(Pageable page) {
         return repository.findAll(page);
     }
 
-    public Optional<BeneficiarioEntity> findById(String codigo) {
+    public Optional<AgenteEntity> findById(String codigo) {
         return repository.findById(codigo);
     }
 
-    public BeneficiarioEntity update(String codigo, BeneficiarioEntity beneficiario){
+    public AgenteEntity update(String codigo, AgenteEntity beneficiario){
         return repository.findById(codigo)
                 .map(record -> {
                     record.setNome(beneficiario.getNome());
@@ -51,168 +50,168 @@ public class BeneficiarioService {
                 }).orElse(null);
     }
 
-    public File export(List<BeneficiarioEntity> beneficiarios) throws Exception {
+    public File export(List<AgenteEntity> beneficiarios) throws Exception {
         String filename = String.format("beneficiarios_%s.xlsx", dateFormat.format(new Date()));
         return new ExcelFileCreator().createFile(beneficiarios, filename);
     }
 
-    public BeneficiarioEntity save(BeneficiarioEntity beneficiario) {
+    public AgenteEntity save(AgenteEntity beneficiario) {
          return repository.save(beneficiario);
     }
 
     /*
     Abaixo metodos para tratar Beneficiario por Empresa e Estabelecimento
     */
-    public EmpresaEstabelecimentoPrestadorEntity addPrestadorPorEmpresaEstabelecimento(String empresa, String estabelecimento, String prestador){
-        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
+    public EmpresaEstabelecimentoPrestadorEntity addBeneficiarioPorEmpresaEstabelecimento(String empresa, String estabelecimento, String beneficiario){
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoBeneficiario =
                 new EmpresaEstabelecimentoPrestadorEntity();
 
-        empresaEstabelecimentoPrestador.setId(UUID.randomUUID().toString());
-        empresaEstabelecimentoPrestador.setEmpresa(empresa);
-        empresaEstabelecimentoPrestador.setEstabelecimento(estabelecimento);
-        empresaEstabelecimentoPrestador.setPrestador(prestador);
-        empresaEstabelecimentoPrestador.setUploadBloqueado(false);
+        empresaEstabelecimentoBeneficiario.setId(UUID.randomUUID().toString());
+        empresaEstabelecimentoBeneficiario.setEmpresa(empresa);
+        empresaEstabelecimentoBeneficiario.setEstabelecimento(estabelecimento);
+        empresaEstabelecimentoBeneficiario.setPrestador(beneficiario);
+        empresaEstabelecimentoBeneficiario.setUploadBloqueado(false);
 
-        return empresaEstabelecimentoPrestadorRepository.save(empresaEstabelecimentoPrestador);
+        return empresaEstabelecimentoBeneficiarioRepository.save(empresaEstabelecimentoBeneficiario);
     }
 
-    public PrestadorPorEmpresaEstabelecimentoEntity updatePrestadorPorEmpresaEstabelecimento(String id, UpdateEmpresaEstabelecimentoPrestadorDTO updateDTO){
+    public PrestadorPorEmpresaEstabelecimentoEntity updateBeneficiarioPorEmpresaEstabelecimento(String id, UpdateEmpresaEstabelecimentoPrestadorDTO updateDTO){
         String databaseId = Base64.getEncoder().encodeToString(id.getBytes());
-        Optional<EmpresaEstabelecimentoPrestadorEntity> optEmpresaEstabelecimentoPrestador =
-                empresaEstabelecimentoPrestadorRepository.findById(databaseId);
+        Optional<EmpresaEstabelecimentoPrestadorEntity> optEmpresaEstabelecimentoBeneficiario =
+                empresaEstabelecimentoBeneficiarioRepository.findById(databaseId);
 
-        if (optEmpresaEstabelecimentoPrestador.isPresent()){
-            EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoPrestador =
-                    optEmpresaEstabelecimentoPrestador.get();
+        if (optEmpresaEstabelecimentoBeneficiario.isPresent()){
+            EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoBeneficiario =
+                    optEmpresaEstabelecimentoBeneficiario.get();
 
             // Update nome
-            Optional<BeneficiarioEntity> optionalBeneficiario = findById(empresaEstabelecimentoPrestador.getPrestador());
+            Optional<AgenteEntity> optionalBeneficiario = findById(empresaEstabelecimentoBeneficiario.getPrestador());
             if (optionalBeneficiario.isPresent()){
-                BeneficiarioEntity beneficiarioEntity = optionalBeneficiario.get();
-                if (!Objects.equals(beneficiarioEntity.getNome(), updateDTO.getNome())){
-                    beneficiarioEntity.setNome(updateDTO.getNome());
-                    update(empresaEstabelecimentoPrestador.getPrestador(), beneficiarioEntity);
+                AgenteEntity AgenteEntity = optionalBeneficiario.get();
+                if (!Objects.equals(AgenteEntity.getNome(), updateDTO.getNome())){
+                    AgenteEntity.setNome(updateDTO.getNome());
+                    update(empresaEstabelecimentoBeneficiario.getPrestador(), AgenteEntity);
                 }
             }
 
             // Update
-            empresaEstabelecimentoPrestador.setUploadBloqueado(updateDTO.isUploadBloqueado());
-            empresaEstabelecimentoPrestadorRepository.saveAndFlush(empresaEstabelecimentoPrestador);
+            empresaEstabelecimentoBeneficiario.setUploadBloqueado(updateDTO.isUploadBloqueado());
+            empresaEstabelecimentoBeneficiarioRepository.saveAndFlush(empresaEstabelecimentoBeneficiario);
 
-            return prestadorPorEmpresaEstabelecimentoRepository.findById(databaseId).orElse(null);
+            return beneficiarioPorEmpresaEstabelecimentoRepository.findById(databaseId).orElse(null);
 
         } else {
             return null;
         }
     }
 
-    public Page<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento, String prestador, Pageable page) {
+    public Page<PrestadorPorEmpresaEstabelecimentoEntity> getBeneficiarioByEmpresaEstabelecimento(String empresa, String estabelecimento, String beneficiario, Pageable page) {
         if (estabelecimento != null) {
-            if (prestador != null){
-                return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndPrestador(empresa, estabelecimento, prestador, page);
+            if (beneficiario != null){
+                return beneficiarioPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimentoAndPrestador(empresa, estabelecimento, beneficiario, page);
             }
-            return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento, page);
+            return beneficiarioPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento, page);
         } else {
-            if (prestador != null){
-                return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndPrestador(empresa, prestador, page);
+            if (beneficiario != null){
+                return beneficiarioPorEmpresaEstabelecimentoRepository.findByEmpresaAndPrestador(empresa, beneficiario, page);
             }
         }
-        return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa, page);
+        return beneficiarioPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa, page);
     }
 
-    public List<PrestadorPorEmpresaEstabelecimentoEntity> getPrestadorByEmpresaEstabelecimento(String empresa, String estabelecimento) {
-        List<PrestadorPorEmpresaEstabelecimentoInteface> list;
+    public List<PrestadorPorEmpresaEstabelecimentoEntity> getBeneficiarioByEmpresaEstabelecimento(String empresa, String estabelecimento) {
+        List<BeneficiarioPorEmpresaEstabelecimentoInterface> list;
         if (estabelecimento != null) {
-            return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento);
+            return beneficiarioPorEmpresaEstabelecimentoRepository.findByEmpresaAndEstabelecimento(empresa, estabelecimento);
         }
-        return prestadorPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa);
+        return beneficiarioPorEmpresaEstabelecimentoRepository.findByEmpresa(empresa);
     }
 
-    public File exportByEmpresaEstabelecimento(List<PrestadorPorEmpresaEstabelecimentoEntity> prestadores) throws Exception {
-        String filename = String.format("prestadores_%s.xlsx", dateFormat.format(new Date()));
-        return new ExcelFileCreator().createFile(prestadores, filename);
+    public File exportByEmpresaEstabelecimento(List<PrestadorPorEmpresaEstabelecimentoEntity> beneficiarios) throws Exception {
+        String filename = String.format("beneficiarios_%s.xlsx", dateFormat.format(new Date()));
+        return new ExcelFileCreator().createFile(beneficiarios, filename);
     }
 
-    public List<EmpresaEstabelecimentoPrestadorDTO> findByEmpresa(String empresa) {
-        List<PrestadorPorEmpresaEstabelecimentoInteface> list = prestadorPorEmpresaEstabelecimentoRepository.listByEmpresa(empresa);
+    public List<EmpresaEstabelecimentoBeneficiarioDTO> findByEmpresa(String empresa) {
+        List<BeneficiarioPorEmpresaEstabelecimentoInterface> list = beneficiarioPorEmpresaEstabelecimentoRepository.listByEmpresa(empresa);
 
-        List<EmpresaEstabelecimentoPrestadorDTO> dtoList = new ArrayList<>();
-        for (PrestadorPorEmpresaEstabelecimentoInteface prestadorPorEmpresaInteface : list) {
-            EmpresaEstabelecimentoPrestadorDTO dto =
-                    EmpresaEstabelecimentoPrestadorDTO
+        List<EmpresaEstabelecimentoBeneficiarioDTO> dtoList = new ArrayList<>();
+        for (BeneficiarioPorEmpresaEstabelecimentoInterface beneficiarioPorEmpresaInteface : list) {
+            EmpresaEstabelecimentoBeneficiarioDTO dto =
+                    EmpresaEstabelecimentoBeneficiarioDTO
                             .builder()
-                            .empresa(prestadorPorEmpresaInteface.getEmpresa())
-                            .prestador(prestadorPorEmpresaInteface.getPrestador())
-                            .prestadorNome(prestadorPorEmpresaInteface.getPrestadorNome())
+                            .empresa(beneficiarioPorEmpresaInteface.getEmpresa())
+                            .beneficiario(beneficiarioPorEmpresaInteface.getBeneficiario())
+                            .beneficiarioNome(beneficiarioPorEmpresaInteface.getBeneficiarioNome())
                             .build();
             dtoList.add(dto);
         }
         return dtoList;
     }
 
-    public List<EmpresaEstabelecimentoPrestadorDTO> findByEmpresaAndEstabelecimento(String empresa, String estabelecimento) {
-        List<PrestadorPorEmpresaEstabelecimentoInteface> list = prestadorPorEmpresaEstabelecimentoRepository.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
+    public List<EmpresaEstabelecimentoBeneficiarioDTO> findByEmpresaAndEstabelecimento(String empresa, String estabelecimento) {
+        List<BeneficiarioPorEmpresaEstabelecimentoInterface> list = beneficiarioPorEmpresaEstabelecimentoRepository.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
 
-        List<EmpresaEstabelecimentoPrestadorDTO> dtoList = new ArrayList<>();
-        for (PrestadorPorEmpresaEstabelecimentoInteface prestadorPorEmpresaInteface : list) {
-            EmpresaEstabelecimentoPrestadorDTO dto =
-                    EmpresaEstabelecimentoPrestadorDTO
+        List<EmpresaEstabelecimentoBeneficiarioDTO> dtoList = new ArrayList<>();
+        for (BeneficiarioPorEmpresaEstabelecimentoInterface beneficiarioPorEmpresaInteface : list) {
+            EmpresaEstabelecimentoBeneficiarioDTO dto =
+                    EmpresaEstabelecimentoBeneficiarioDTO
                             .builder()
-                            .empresa(prestadorPorEmpresaInteface.getEmpresa())
-                            .estabelecimento(prestadorPorEmpresaInteface.getEstabelecimento())
-                            .prestador(prestadorPorEmpresaInteface.getPrestador())
-                            .prestadorNome(prestadorPorEmpresaInteface.getPrestadorNome())
+                            .empresa(beneficiarioPorEmpresaInteface.getEmpresa())
+                            .estabelecimento(beneficiarioPorEmpresaInteface.getEstabelecimento())
+                            .beneficiario(beneficiarioPorEmpresaInteface.getBeneficiario())
+                            .beneficiarioNome(beneficiarioPorEmpresaInteface.getBeneficiarioNome())
                             .build();
             dtoList.add(dto);
         }
         return dtoList;
     }
 
-    public List<EmpresaEstabelecimentoPrestadorDTO> listByEmpresaAndEstabelecimento(String empresa, String estabelecimento) {
-        List<PrestadorPorEmpresaEstabelecimentoInteface> list;
+    public List<EmpresaEstabelecimentoBeneficiarioDTO> listByEmpresaAndEstabelecimento(String empresa, String estabelecimento) {
+        List<BeneficiarioPorEmpresaEstabelecimentoInterface> list;
 
         if (estabelecimento != null) {
-            list =  prestadorPorEmpresaEstabelecimentoRepository.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
+            list =  beneficiarioPorEmpresaEstabelecimentoRepository.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
         } else {
-            list = prestadorPorEmpresaEstabelecimentoRepository.listByEmpresa(empresa);
+            list = beneficiarioPorEmpresaEstabelecimentoRepository.listByEmpresa(empresa);
         }
 
-        List<EmpresaEstabelecimentoPrestadorDTO> dtoList = new ArrayList<>();
-        for (PrestadorPorEmpresaEstabelecimentoInteface prestadorPorEmpresaInteface : list) {
-            EmpresaEstabelecimentoPrestadorDTO dto =
-                    EmpresaEstabelecimentoPrestadorDTO
+        List<EmpresaEstabelecimentoBeneficiarioDTO> dtoList = new ArrayList<>();
+        for (BeneficiarioPorEmpresaEstabelecimentoInterface beneficiarioPorEmpresaInteface : list) {
+            EmpresaEstabelecimentoBeneficiarioDTO dto =
+                    EmpresaEstabelecimentoBeneficiarioDTO
                             .builder()
-                            .empresa(prestadorPorEmpresaInteface.getEmpresa())
-                            .estabelecimento(prestadorPorEmpresaInteface.getEstabelecimento())
-                            .prestador(prestadorPorEmpresaInteface.getPrestador())
-                            .prestadorNome(prestadorPorEmpresaInteface.getPrestadorNome())
+                            .empresa(beneficiarioPorEmpresaInteface.getEmpresa())
+                            .estabelecimento(beneficiarioPorEmpresaInteface.getEstabelecimento())
+                            .beneficiario(beneficiarioPorEmpresaInteface.getBeneficiario())
+                            .beneficiarioNome(beneficiarioPorEmpresaInteface.getBeneficiarioNome())
                             .build();
             dtoList.add(dto);
         }
         return dtoList;
     }
 
-    public Page<EmpresaEstabelecimentoPrestadorDTO> search(EmpresaEstabelecimentoPrestadorFilter filter, Pageable pageable) {
+    public Page<EmpresaEstabelecimentoBeneficiarioDTO> search(EmpresaEstabelecimentoBeneficiarioFilter filter, Pageable pageable) {
         // Get paged data
-        Page<EmpresaEstabelecimentoPrestadorEntity> empresaEstabelecimentoPrestadorEntityPage =
-                empresaEstabelecimentoPrestadorRepository.search(filter, pageable);
+        Page<EmpresaEstabelecimentoPrestadorEntity> EmpresaEstabelecimentoPrestadorEntityPage =
+                empresaEstabelecimentoBeneficiarioRepository.search(filter, pageable);
 
         // Generate new list
-        List<EmpresaEstabelecimentoPrestadorDTO> dtoList = new ArrayList<>();
-        EmpresaEstabelecimentoPrestadorDTO prestadorDTO;
-        for (EmpresaEstabelecimentoPrestadorEntity prestadorEntity : empresaEstabelecimentoPrestadorEntityPage.getContent()) {
-            EmpresaEstabelecimentoPrestadorDTO dto =
-                    EmpresaEstabelecimentoPrestadorDTO
+        List<EmpresaEstabelecimentoBeneficiarioDTO> dtoList = new ArrayList<>();
+        EmpresaEstabelecimentoBeneficiarioDTO beneficiarioDTO;
+        for (EmpresaEstabelecimentoPrestadorEntity beneficiarioEntity : EmpresaEstabelecimentoPrestadorEntityPage.getContent()) {
+            EmpresaEstabelecimentoBeneficiarioDTO dto =
+                    EmpresaEstabelecimentoBeneficiarioDTO
                             .builder()
-                            .empresa(prestadorEntity.getEmpresa())
-                            .estabelecimento(prestadorEntity.getEstabelecimento())
-                            .prestador(prestadorEntity.getPrestador())
-                            .uploadBloqueado(prestadorEntity.isUploadBloqueado())
+                            .empresa(beneficiarioEntity.getEmpresa())
+                            .estabelecimento(beneficiarioEntity.getEstabelecimento())
+                            .beneficiario(beneficiarioEntity.getPrestador())
+                            .uploadBloqueado(beneficiarioEntity.isUploadBloqueado())
                             .build();
             dtoList.add(dto);
         }
 
         // return new PageImpl
-        return new PageImpl<>(dtoList, pageable, empresaEstabelecimentoPrestadorEntityPage.getTotalElements());
+        return new PageImpl<>(dtoList, pageable, EmpresaEstabelecimentoPrestadorEntityPage.getTotalElements());
     }
 }
