@@ -18,12 +18,17 @@ import static br.com.onebyone.auto4doc.messaging.fatura.handler.FaturaHandler.ha
 import static br.com.onebyone.auto4doc.messaging.notaCobranca.handler.NotaCobrancaHandler.handleNotaCobrancaInformation;
 import br.com.onebyone.auto4doc.service.*;
 import br.com.onebyone.auto4doc.util.Generator;
+import br.com.onebyone.auto4doc.util.BoletoBarcodeUtils;
+import br.com.onebyone.auto4doc.util.BoletoPdfBarcodeExtractor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.mail.MessagingException;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -250,6 +255,8 @@ public class TextractHandler {
             rejectUpload(upload, "Documento não reconhecido como boleto válido");
             return;
         }
+
+        aplicarCodigoBarrasDoPdf(upload, boleto);
 
         salvarBeneficiarioSeNaoExiste(beneficiario);
 
@@ -498,6 +505,57 @@ public class TextractHandler {
                 "boleto_" + beneficiario.getId() + "_" +
                         StringUtils.leftPad(numeroDocumento, 9, "0") + ".pdf"
         );
+    }
+
+    private void aplicarCodigoBarrasDoPdf(UploadEntity upload, BoletoEntity boleto) {
+        String textractCodigo = boleto.getCodigoBarras();
+        if (textractCodigo == null || textractCodigo.isBlank()) {
+            log.warn("Boleto uploadId={}: textract sem codigo de barras, validacao PDF ignorada", upload.getId());
+            return;
+        }
+
+        log.info("Boleto uploadId={}: iniciando validacao codigo barras textract={}", upload.getId(), textractCodigo);
+
+        File pdf = uploadService.getUploadPdfFile(upload);
+        try {
+            if (pdf == null || !pdf.exists()) {
+                log.warn("Boleto uploadId={}: PDF nao encontrado no S3", upload.getId());
+                return;
+            }
+
+            Optional<String> pdfCodigoOpt = BoletoPdfBarcodeExtractor.extract(pdf);
+            if (pdfCodigoOpt.isEmpty()) {
+                log.warn("Boleto uploadId={}: codigo de barras nao encontrado no PDF", upload.getId());
+                return;
+            }
+
+            String pdfCodigo = pdfCodigoOpt.get();
+            String textractNormalizado = BoletoBarcodeUtils.toBarcode44(textractCodigo);
+            String pdfNormalizado = BoletoBarcodeUtils.toBarcode44(pdfCodigo);
+
+            log.info("Boleto uploadId={}: codigo PDF extraido={} | textract normalizado={} | pdf normalizado={}",
+                    upload.getId(), pdfCodigo, textractNormalizado, pdfNormalizado);
+
+            boolean equivalente = BoletoBarcodeUtils.areEquivalent(textractCodigo, pdfCodigo);
+            if (equivalente) {
+                log.info("Boleto uploadId={}: codigos equivalentes, mantendo valor do textract", upload.getId());
+            } else {
+                String reconciliado = BoletoBarcodeUtils.reconcile(textractCodigo, pdfCodigo);
+                log.warn("Boleto uploadId={}: divergencia detectada, alterando codigo de {} para {}",
+                        upload.getId(), textractCodigo, reconciliado);
+                boleto.setCodigoBarras(reconciliado);
+            }
+        } catch (Exception e) {
+            log.warn("Boleto uploadId={}: falha ao validar codigo de barras no PDF: {}", upload.getId(), e.getMessage());
+        } finally {
+            if (pdf != null && pdf.exists()) {
+                try {
+                    Files.deleteIfExists(pdf.toPath());
+                } catch (IOException e) {
+                    log.debug("Falha ao remover PDF temporario: {}", e.getMessage());
+                }
+            }
+        }
     }
 
     private boolean processarDuplicidadeBoleto(BoletoEntity boleto,
