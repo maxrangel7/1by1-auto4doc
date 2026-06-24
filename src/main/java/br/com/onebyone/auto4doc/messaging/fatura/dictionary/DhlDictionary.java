@@ -19,6 +19,8 @@ public class DhlDictionary {
     public static final String DOCUMENTO = "documento";
     public static final String TOTAL = "total";
     public static final String TOTAL_BRL = "total brl";
+    public static final String VALOR_BRUTO = "valor bruto";
+    public static final String DESCONTO = "desconto";
     public static final String EXPRESS = "express";
     public static final String FATURA = "fatura";
 

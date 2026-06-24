@@ -51,6 +51,12 @@ public class FaturaEntity implements Serializable, SourceModel {
     @Column(name = "vlr_total")
     private double valorTotal;
 
+    @Column(name = "vlr_bruto")
+    private Double valorBruto;
+
+    @Column(name = "vlr_desconto")
+    private Double desconto;
+
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
     private UploadStatus status;
@@ -77,11 +83,11 @@ public class FaturaEntity implements Serializable, SourceModel {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         FaturaEntity that = (FaturaEntity) o;
-        return Double.compare(valorTotal, that.valorTotal) == 0 && Objects.equals(id, that.id) && Objects.equals(fornecedor, that.fornecedor) && Objects.equals(estabelecimento, that.estabelecimento) && Objects.equals(numeroFatura, that.numeroFatura) && Objects.equals(dataEmissao, that.dataEmissao) && Objects.equals(dataVencimento, that.dataVencimento) && Objects.equals(dataUpload, that.dataUpload) && status == that.status && Objects.equals(caminhoPDF, that.caminhoPDF) && Objects.equals(upload, that.upload) && Objects.equals(mensagem, that.mensagem) && Objects.equals(protocoloRecepcao, that.protocoloRecepcao);
+        return Double.compare(valorTotal, that.valorTotal) == 0 && Objects.equals(id, that.id) && Objects.equals(fornecedor, that.fornecedor) && Objects.equals(estabelecimento, that.estabelecimento) && Objects.equals(numeroFatura, that.numeroFatura) && Objects.equals(dataEmissao, that.dataEmissao) && Objects.equals(dataVencimento, that.dataVencimento) && Objects.equals(dataUpload, that.dataUpload) && Objects.equals(valorBruto, that.valorBruto) && Objects.equals(desconto, that.desconto) && status == that.status && Objects.equals(caminhoPDF, that.caminhoPDF) && Objects.equals(upload, that.upload) && Objects.equals(mensagem, that.mensagem) && Objects.equals(protocoloRecepcao, that.protocoloRecepcao);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, fornecedor, estabelecimento, numeroFatura, dataEmissao, dataVencimento, dataUpload, valorTotal, status, caminhoPDF, upload, mensagem, protocoloRecepcao);
+        return Objects.hash(id, fornecedor, estabelecimento, numeroFatura, dataEmissao, dataVencimento, dataUpload, valorTotal, valorBruto, desconto, status, caminhoPDF, upload, mensagem, protocoloRecepcao);
     }
 }
