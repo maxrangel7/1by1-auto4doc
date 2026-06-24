@@ -21,6 +21,8 @@ public class FaturaEntityToFaturaResponseDTO implements ModelTransformer<FaturaE
                 .dataEmissao(source.getDataEmissao())
                 .dataVencimento(source.getDataVencimento())
                 .valorTotal(source.getValorTotal())
+                .valorBruto(source.getValorBruto())
+                .desconto(source.getDesconto())
                 .status(source.getStatus() != null ? source.getStatus().name() : null)
                 .caminhoPDF(source.getCaminhoPDF())
                 .protocoloRecepcao(source.getProtocoloRecepcao())
