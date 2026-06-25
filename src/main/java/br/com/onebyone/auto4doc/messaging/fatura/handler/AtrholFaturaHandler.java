@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +30,8 @@ public class AtrholFaturaHandler implements FornecedorHandler {
     private static final Pattern FATURA_NUMERO_PATTERN = Pattern.compile("^\\d{1,10}$");
     private static final Pattern FATURA_NUMERO_INLINE_PATTERN = Pattern.compile("\\b\\d{2,10}\\b");
     private static final Pattern ONLY_NUMBER_LINE_PATTERN = Pattern.compile("^\\s*(\\d{2,10})\\s*$");
+    private static final Pattern INTEGER_ONLY_LINE_PATTERN = Pattern.compile("^\\s*\\d{1,10}\\s*$");
+    private static final Pattern MONETARY_LINE_PATTERN = Pattern.compile(".*\\d+[.,]\\d+.*");
     private static final Pattern INSCR_CGC_CNPJ_PATTERN = Pattern.compile("(?i)inscr\\.?\\s*c\\.?g\\.?c[^\\d]{0,30}([0-9]{2}[.,][0-9]{3}[.,][0-9]{3}/[0-9]{4}-?[0-9]{2})");
     private static final Pattern CNPJ_CPF_LABEL_PATTERN = Pattern.compile("(?i)cnpj/cpf[^\\d]{0,15}([0-9]{2}[.,][0-9]{3}[.,][0-9]{3}/[0-9]{4}-?[0-9]{2})");
 
@@ -87,6 +90,8 @@ public class AtrholFaturaHandler implements FornecedorHandler {
 
         }
 
+        extractDuplicataValores(content, fatura);
+
         if (fatura.getDataVencimento() == null && fatura.getDataEmissao() != null) {
             for (int i = 0; i < content.size(); i++) {
                 if (dateValidator.isValid(content.get(i))) {
@@ -137,6 +142,90 @@ public class AtrholFaturaHandler implements FornecedorHandler {
         }
 
         return completa;
+    }
+
+    private void extractDuplicataValores(List<String> content, FaturaEntity fatura) {
+        int duplicataIndex = -1;
+        for (int i = 0; i < content.size(); i++) {
+            if (normalizeString(content.get(i)).equals(AtrholDictionary.DUPLICATA)) {
+                duplicataIndex = i;
+                break;
+            }
+        }
+        if (duplicataIndex < 0) {
+            return;
+        }
+
+        int headerEnd = -1;
+        boolean hasValorBrutoHeader = false;
+        boolean hasDescontoHeader = false;
+        for (int i = duplicataIndex + 1; i < content.size(); i++) {
+            String normalized = normalizeString(content.get(i));
+            if (TextSimilarityComparator.findSimilarity(AtrholDictionary.VALOR_BRUTO, normalized) > THRESHOLD_COMPARISON) {
+                hasValorBrutoHeader = true;
+            }
+            if (TextSimilarityComparator.findSimilarity(AtrholDictionary.DESCONTO, normalized) > THRESHOLD_COMPARISON) {
+                hasDescontoHeader = true;
+            }
+            if (normalized.contains(AtrholDictionary.CREDITO_EM_CONTA)) {
+                headerEnd = i;
+                break;
+            }
+        }
+        if (headerEnd < 0 || !hasValorBrutoHeader || !hasDescontoHeader) {
+            return;
+        }
+
+        int lineIndex = headerEnd + 1;
+        while (lineIndex < content.size() && isIntegerOnlyLine(content.get(lineIndex))) {
+            lineIndex++;
+        }
+
+        List<Double> monetaryValues = new ArrayList<>();
+        while (lineIndex < content.size() && monetaryValues.size() < 2) {
+            String line = content.get(lineIndex).trim();
+            if (line.isBlank()) {
+                lineIndex++;
+                continue;
+            }
+            if (isDuplicataDataEnd(line)) {
+                break;
+            }
+            if (DATE_NUMERIC_PATTERN.matcher(line).matches()) {
+                break;
+            }
+            if (isIntegerOnlyLine(line)) {
+                lineIndex++;
+                continue;
+            }
+            if (isMonetaryLine(line)) {
+                monetaryValues.add(convertValueToDouble(line));
+            } else if (!monetaryValues.isEmpty()) {
+                break;
+            }
+            lineIndex++;
+        }
+
+        if (!monetaryValues.isEmpty()) {
+            fatura.setValorBruto(monetaryValues.get(0));
+        }
+        if (monetaryValues.size() >= 2) {
+            fatura.setDesconto(monetaryValues.get(1));
+        }
+    }
+
+    private boolean isIntegerOnlyLine(String line) {
+        return line != null && INTEGER_ONLY_LINE_PATTERN.matcher(line.trim()).matches();
+    }
+
+    private boolean isMonetaryLine(String line) {
+        return line != null && MONETARY_LINE_PATTERN.matcher(line).matches();
+    }
+
+    private boolean isDuplicataDataEnd(String line) {
+        String normalized = normalizeString(line);
+        return normalized.startsWith("filial:")
+                || normalized.startsWith(AtrholDictionary.CLIENTE);
     }
 
     private boolean isDataEmissaoLine(String normalizedContent) {

@@ -24,6 +24,9 @@ public class AtrholDictionary {
 
     public static final String VALOR_TOTAL = "valor total";
     public static final String VALOR_BRUTO = "valor bruto";
+    public static final String DESCONTO = "desconto";
+    public static final String VALOR_LIQUIDO = "valor liquido";
+    public static final String DUPLICATA = "duplicata";
 
     public static final String MATRIZ = "matriz";
 }

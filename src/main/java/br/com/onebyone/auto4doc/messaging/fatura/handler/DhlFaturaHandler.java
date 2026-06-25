@@ -30,6 +30,7 @@ public class DhlFaturaHandler implements FornecedorHandler {
     private static final Pattern DATE_PATTERN = Pattern.compile("\\b(\\d{2}/\\d{2}/\\d{4})\\b");
     private static final Pattern DADOS_FORNECEDOR_CNPJ_PATTERN = Pattern.compile("(?i)dados\\s+fornecedor[^\\d]{0,80}([0-9]{2}[.,][0-9]{3}[.,][0-9]{3}/[0-9]{4}-?[0-9]{2})");
     private static final Pattern CLIENTE_CNPJ_PATTERN = Pattern.compile("(?i)cnpj:?\\s*([0-9]{2}[.,][0-9]{3}[.,][0-9]{3}/[0-9]{4}-?[0-9]{2})");
+    private static final Pattern MONETARY_LINE_PATTERN = Pattern.compile(".*\\d+[.,]\\d+.*");
 
     @Override
     public boolean handle(List<String> content, FaturaEntity fatura, AgenteEntity fornecedor, EstabelecimentoEntity estabelecimento) {
@@ -92,6 +93,8 @@ public class DhlFaturaHandler implements FornecedorHandler {
         // Unifica a extração de CNPJ e Nome do cliente em uma única passagem pelo cabeçalho
         extractClienteInfo(normalizedHeader, content, fatura, estabelecimento);
 
+        extractValorBrutoEDesconto(content, fatura);
+
         boolean completa = fatura.getFornecedor() != null
                            && fatura.getNumeroFatura() != null
                            && fatura.getDataEmissao() != null
@@ -106,6 +109,53 @@ public class DhlFaturaHandler implements FornecedorHandler {
         }
 
         return completa;
+    }
+
+    private void extractValorBrutoEDesconto(List<String> content, FaturaEntity fatura) {
+        int searchLimit = resolveHeaderSummaryLimit(content);
+
+        for (int i = 0; i < searchLimit; i++) {
+            String normalized = normalizeString(content.get(i));
+
+            if (fatura.getValorBruto() == null
+                    && TextSimilarityComparator.findSimilarity(DhlDictionary.VALOR_BRUTO, normalized) > THRESHOLD_COMPARISON) {
+                Double value = extractValorNearLine(content, i);
+                if (value != null) {
+                    fatura.setValorBruto(value);
+                }
+            }
+
+            if (fatura.getDesconto() == null
+                    && TextSimilarityComparator.findSimilarity(DhlDictionary.DESCONTO, normalized) > THRESHOLD_COMPARISON) {
+                Double value = extractValorNearLine(content, i);
+                if (value != null) {
+                    fatura.setDesconto(value);
+                }
+            }
+        }
+    }
+
+    private int resolveHeaderSummaryLimit(List<String> content) {
+        for (int i = 0; i < content.size(); i++) {
+            if (normalizeString(content.get(i)).equals(DhlDictionary.DOCUMENTO)) {
+                return i;
+            }
+        }
+        return Math.min(content.size(), HEADER_SCAN_LINES);
+    }
+
+    private Double extractValorNearLine(List<String> content, int index) {
+        for (int line = index + 1; line <= Math.min(content.size() - 1, index + 4); line++) {
+            double value = extractValorFromLine(content.get(line));
+            if (value > 0 || isMonetaryLine(content.get(line))) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    private boolean isMonetaryLine(String line) {
+        return line != null && MONETARY_LINE_PATTERN.matcher(line).matches();
     }
 
     private void extractNumeroFaturaNearLine(List<String> content, int index, FaturaEntity fatura, Set<Integer> indexVisited) {
@@ -221,10 +271,13 @@ public class DhlFaturaHandler implements FornecedorHandler {
     }
 
     private double extractValorFromLine(String line) {
-        if (line == null || !line.toLowerCase(Locale.ROOT).contains("r$")) {
+        if (line == null || line.isBlank()) {
             return 0;
         }
-        return convertValueToDouble(line);
+        if (line.toLowerCase(Locale.ROOT).contains("r$") || isMonetaryLine(line)) {
+            return convertValueToDouble(line);
+        }
+        return 0;
     }
 
     private String extractFornecedorCnpj(List<String> content) {
