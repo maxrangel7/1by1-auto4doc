@@ -20,6 +20,8 @@ public class FaturaResponseDTO implements DestinationModel {
     private LocalDate dataEmissao;
     private LocalDate dataVencimento;
     private double valorTotal;
+    private Double valorBruto;
+    private Double desconto;
     private String status;
     private String caminhoPDF;
     private String protocoloRecepcao;

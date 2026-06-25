@@ -25,7 +25,10 @@ public class MensagemController {
         this.mensagemService = mensagemService;
     }
 
-    @ApiOperation(value = "Lista mensagens cadastradas")
+    @ApiOperation(
+            value = "Lista mensagens",
+            notes = "Retorna todas as mensagens cadastradas na aplicação."
+    )
     @GetMapping
     public ResponseEntity<ResponseDTO> list() {
         List<MensagemEntity> mensagens = mensagemService.findAll();

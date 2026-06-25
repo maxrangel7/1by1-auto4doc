@@ -233,7 +233,7 @@ public class UploadController {
         }
     }
 
-    @ApiOperation(value = "Retorna notas da lista em formato xls")
+    @ApiOperation(value = "Retorna notas da lista em formato Excel")
     @GetMapping("/view/excel")
     public ResponseEntity<ByteArrayResource> exportExcel(Authentication authentication, UploadFilter uploadFilter) {
         UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
@@ -313,7 +313,7 @@ public class UploadController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Suporte - Retorna lista de arquivos carregados pelo fornecedor em formato xls")
+    @ApiOperation(value = "Suporte - Retorna lista de arquivos carregados pelo fornecedor em formato Excel")
     @GetMapping("/support/excel")
     public ResponseEntity<ByteArrayResource> exportExcel(UploadFilter uploadFilter) {
         try {

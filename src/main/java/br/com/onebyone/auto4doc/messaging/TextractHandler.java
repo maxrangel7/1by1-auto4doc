@@ -4,6 +4,7 @@ import br.com.onebyone.auto4doc.db.entity.*;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.BoletoFilter;
 import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoPrestadorRepository;
+import br.com.onebyone.auto4doc.db.repository.EmpresaEstabelecimentoBeneficiarioRepository;
 import br.com.onebyone.auto4doc.db.repository.FaturaFilter;
 import br.com.onebyone.auto4doc.db.repository.FaturaRepository;
 import br.com.onebyone.auto4doc.db.repository.NotaCobrancaFilter;
@@ -52,6 +53,7 @@ public class TextractHandler {
     private final NFSeService nfSeService;
     private final UploadService uploadService;
     private final EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository;
+    private final EmpresaEstabelecimentoBeneficiarioRepository empresaEstabelecimentoBeneficiarioRepository;
     private final EmpresaService empresaService;
     private final ServicoService servicoService;
     private final MensagemService mensagemService;
@@ -80,6 +82,7 @@ public class TextractHandler {
                            NFSeService nfSeService,
                            UploadService uploadService,
                            EmpresaEstabelecimentoPrestadorRepository empresaEstabelecimentoPrestadorRepository,
+                           EmpresaEstabelecimentoBeneficiarioRepository empresaEstabelecimentoBeneficiarioRepository,
                            EmpresaService empresaService,
                            ServicoService servicoService,
                            MensagemService mensagemService,
@@ -105,6 +108,7 @@ public class TextractHandler {
         this.nfSeService = nfSeService;
         this.uploadService = uploadService;
         this.empresaEstabelecimentoPrestadorRepository = empresaEstabelecimentoPrestadorRepository;
+        this.empresaEstabelecimentoBeneficiarioRepository = empresaEstabelecimentoBeneficiarioRepository;
         this.empresaService = empresaService;
         this.servicoService = servicoService;
         this.mensagemService = mensagemService;
@@ -267,7 +271,7 @@ public class TextractHandler {
 
         if (processarDuplicidadeBoleto(boleto, upload, beneficiario, estabelecimento)) return;
 
-        salvarNovoBoleto(boleto, upload);
+        salvarNovoBoleto(boleto, upload, beneficiario, estabelecimento);
     }
 
     private void handleGuias(String content, UploadEntity upload) {
@@ -595,7 +599,9 @@ public class TextractHandler {
     }
 
     private void salvarNovoBoleto(BoletoEntity boleto,
-                                  UploadEntity upload
+                                  UploadEntity upload,
+                                  AgenteEntity beneficiario,
+                                  EstabelecimentoEntity estabelecimento
     ) {
 
         try {
@@ -603,6 +609,20 @@ public class TextractHandler {
 
             boleto.setStatus(upload.getSituacao());
             boleto.setCaminhoPDF(boleto.getCaminhoPDF().replace("upload/", ""));
+
+            // Validação de prazo
+            if (isBoletoOutOfDate(estabelecimento, beneficiario, boleto)) {
+                MensagemEntity msg = mensagemService.get("207");
+
+                boleto.setStatus(UploadStatus.REJECTED);
+                boleto.setMensagem(msg);
+                boleto.setIndBaixado("S");
+                boleto.setIndIntegrado("S");
+
+                upload.setSituacao(UploadStatus.REJECTED);
+                upload.setMensagem(msg);
+                upload.setObservacao(buildUploadBoletoMessage(boleto, null));
+            }
 
             boletoService.saveBoleto(boleto);
 
@@ -1608,6 +1628,49 @@ public class TextractHandler {
         return false;
     }
 
+    private boolean isBoletoOutOfDate(EstabelecimentoEntity estabelecimento, AgenteEntity beneficiario, BoletoEntity boleto) {
+        // Verifica se o prestador tem bloqueio
+        EmpresaEstabelecimentoPrestadorEntity empresaEstabelecimentoBeneficiario =
+                empresaEstabelecimentoBeneficiarioRepository
+                        .findByEmpresaAndEstabelecimentoAndPrestador(
+                                estabelecimento.getEmpresaId(),
+                                estabelecimento.getId(),
+                                beneficiario.getId()
+                        );
+
+        if (empresaEstabelecimentoBeneficiario == null) {
+            empresaEstabelecimentoBeneficiario = new EmpresaEstabelecimentoPrestadorEntity();
+            empresaEstabelecimentoBeneficiario.setId(UUID.randomUUID().toString());
+            empresaEstabelecimentoBeneficiario.setEmpresa(estabelecimento.getEmpresaId());
+            empresaEstabelecimentoBeneficiario.setEstabelecimento(estabelecimento.getId());
+            empresaEstabelecimentoBeneficiario.setPrestador(beneficiario.getId());
+            empresaEstabelecimentoBeneficiario.setUploadBloqueado(true);
+
+            empresaEstabelecimentoBeneficiarioRepository.save(empresaEstabelecimentoBeneficiario);
+        }
+
+        if (empresaEstabelecimentoBeneficiario.isUploadBloqueado()) {
+            String[] time = estabelecimento.getHora().split(":");
+            int hour = Integer.parseInt(time[0]);
+            int minute = Integer.parseInt(time[1]);
+            // Return the last day of the month if the day does not exist
+            int adjustedDayOfMonth = adjustDayOfMonth(LocalDateTime.now(), Integer.parseInt(estabelecimento.getDia()));
+
+            LocalDateTime limitDate = LocalDateTime.of(
+                    LocalDateTime.now().getYear(),
+                    LocalDateTime.now().getMonth(),
+                    adjustedDayOfMonth,
+                    hour,
+                    minute);
+
+            if (boleto.getDataDocumento() == null) throw new RuntimeException("Data/hora emissao nula.");
+
+            return boleto.getDataUpload().toLocalDate().toEpochDay() > limitDate.toLocalDate().toEpochDay() ||
+                    boleto.getDataDocumento().toEpochDay() < LocalDate.now().withDayOfMonth(1).toEpochDay();
+        }
+        return false;
+    }
+
     private int getLastDayOfMonth(LocalDateTime localDateTime) {
         YearMonth yearMonth = YearMonth.of(localDateTime.getYear(), localDateTime.getMonth());
 
@@ -1644,6 +1707,22 @@ public class TextractHandler {
             } else {
                 mensagem = nfSe.getObservacao();
             }
+        }
+
+        if (additionalMessage != null && !additionalMessage.isEmpty()) {
+            if (mensagem != null) {
+                mensagem = mensagem + " " + additionalMessage;
+            } else {
+                mensagem = additionalMessage;
+            }
+        }
+        return mensagem;
+    }
+
+    private String buildUploadBoletoMessage(BoletoEntity boleto, String additionalMessage) {
+        String mensagem = null;
+        if (boleto.getMensagem() != null) {
+            mensagem = boleto.getMensagem().getCodigo() + " - " + boleto.getMensagem().getDescricao();
         }
 
         if (additionalMessage != null && !additionalMessage.isEmpty()) {

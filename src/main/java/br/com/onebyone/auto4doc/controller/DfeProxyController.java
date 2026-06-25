@@ -25,7 +25,10 @@ public class DfeProxyController {
         this.dfeProxyService = dfeProxyService;
     }
 
-    @ApiOperation(value = "Consulta eventos DPS no DFE (encaminhamento)")
+    @ApiOperation(
+            value = "Consulta eventos DPS via proxy DFE",
+            notes = "Realiza o encaminhamento da consulta ao serviço DFE e retorna os eventos DPS encontrados para a chave de acesso informada."
+    )
     @GetMapping("/consultarEventosDPS")
     public ResponseEntity<String> consultarEventosDPS(
             @RequestParam(name = "chaveAcesso", defaultValue = "") String chaveAcesso,
