@@ -52,7 +52,10 @@ public class FaturaController {
         this.historicoOrigemResolver = historicoOrigemResolver;
     }
 
-    @ApiOperation(value = "Retorna faturas")
+    @ApiOperation(
+            value = "Consulta faturas",
+            notes = "Retorna as faturas encontradas conforme os filtros informados."
+    )
     @GetMapping
     public ResponseEntity<ResponseDTO> search(FaturaFilter faturaFilter) {
         List<FaturaResponseDTO> content = faturaService.search(faturaFilter);
@@ -72,7 +75,10 @@ public class FaturaController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @ApiOperation(value = "Retorna uma fatura pelo ID")
+    @ApiOperation(
+            value = "Consulta fatura por ID",
+            notes = "Retorna os dados de uma fatura a partir do identificador informado."
+    )
     @GetMapping("/{id}")
     public ResponseEntity<ResponseDTO> getFaturaById(@PathVariable Long id) {
         try {
@@ -90,7 +96,10 @@ public class FaturaController {
         }
     }
 
-    @ApiOperation(value = "Visualizar arquivo pdf da fatura")
+    @ApiOperation(
+            value = "Visualiza PDF da fatura",
+            notes = "Exibe o arquivo PDF associado à fatura informada."
+    )
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
         File file = faturaService.getPdfFile(id);
@@ -124,7 +133,10 @@ public class FaturaController {
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar o historico da fatura")
+    @ApiOperation(
+            value = "Consulta histórico da fatura",
+            notes = "Retorna o histórico de alterações e eventos registrados para a fatura informada."
+    )
     @GetMapping("/historico/{id}")
     public ResponseEntity<ResponseDTO> getHistorico(@PathVariable Long id, Pageable pageable) {
         try {
@@ -145,7 +157,10 @@ public class FaturaController {
         }
     }
 
-    @ApiOperation(value = "Atualizar fatura")
+    @ApiOperation(
+            value = "Atualiza fatura",
+            notes = "Atualiza o status e as informações da fatura informada."
+    )
     @PutMapping("/update/{id}")
     public ResponseEntity<ResponseDTO> updateFatura(@PathVariable Long id,
                                                     @RequestBody UpdateFaturaDTO dto,

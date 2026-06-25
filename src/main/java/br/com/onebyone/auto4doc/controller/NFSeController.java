@@ -53,8 +53,11 @@
             this.exportProgressStore = exportProgressStore;
             this.nfSeExportJobService = nfSeExportJobService;
         }
-    
-        @ApiOperation(value = "Retorna notas")
+
+        @ApiOperation(
+                value = "Consulta notas fiscais de serviço",
+                notes = "Realiza uma pesquisa paginada de notas fiscais de serviço eletrônicas utilizando os filtros informados."
+        )
         @GetMapping()
         public ResponseEntity<ResponseDTO> search(NFSeFilter nfseFilter, Pageable pageable) {
             Optional<Page<NFSeDTO>> nfSeEntities = Optional.ofNullable(nfseService.search(nfseFilter, pageable));
@@ -71,8 +74,11 @@
                     .build();
             return ResponseEntity.ok(response);
         }
-    
-        @ApiOperation(value = "Retorna uma nota fiscal de serviço pelo ID")
+
+        @ApiOperation(
+                value = "Consulta NFS-e por ID",
+                notes = "Retorna os dados de uma nota fiscal de serviço eletrônica a partir do identificador informado."
+        )
         @GetMapping("/{id}")
         public ResponseEntity<ResponseDTO> getNFSeById(@PathVariable Long id) {
             try {
@@ -98,9 +104,12 @@
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
             }
         }
-    
-    
-        @ApiOperation(value = "Retorna lista de notas de serviço para integração entre sistemas")
+
+
+        @ApiOperation(
+                value = "Consulta NFS-e para integração",
+                notes = "Retorna uma lista de NFS-e para integração entre sistemas nos formatos JSON ou XML."
+        )
         @GetMapping("/integration/nfses")
         public ResponseEntity<String> integration(
                 @RequestParam(name = "xmlformat", defaultValue = "false") boolean xmlFormat,
@@ -114,8 +123,11 @@
                 return ResponseEntity.ok((xmlFormat) ? nfseDTOList.asXmlString() : nfseDTOList.asJsonString());
             }
         }
-    
-        @ApiOperation(value = "Retornar xml da nota")
+
+        @ApiOperation(
+                value = "Visualiza XML da NFS-e",
+                notes = "Retorna o conteúdo XML de uma nota fiscal de serviço eletrônica."
+        )
         @GetMapping("/xml/{id}")
         public ResponseEntity<ByteArrayResource> viewXml(@PathVariable Long id) {
             NFSeDTO nfSeDTO = nfseService.getNFSeDTO(id);
@@ -133,8 +145,11 @@
             }
             return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
         }
-    
-        @ApiOperation(value = "Retornar arquivos pdfs da lista de notas")
+
+        @ApiOperation(
+                value = "Baixa PDFs das NFS-e",
+                notes = "Gera um arquivo compactado contendo os PDFs das NFS-e encontradas pelos filtros informados."
+        )
         @GetMapping("/pdfs")
         public ResponseEntity<ByteArrayResource> downloads(NFSeFilter nfSeFilter) {
             File file = nfseService.downloadNFSe(nfSeFilter);
@@ -159,8 +174,11 @@
             }
             return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
         }
-    
-        @ApiOperation(value = "Retornar arquivos xmls da lista de notas")
+
+        @ApiOperation(
+                value = "Baixa XMLs das NFS-e",
+                notes = "Gera um arquivo compactado contendo os XMLs das NFS-e encontradas pelos filtros informados."
+        )
         @GetMapping("/xmls")
         public ResponseEntity<ByteArrayResource> downloadXmls(NFSeFilter nfSeFilter) {
             File file = nfseService.downloadNFSeXmls(nfSeFilter);
@@ -185,9 +203,12 @@
             }
             return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
         }
-    
-    
-        @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
+
+
+        @ApiOperation(
+                value = "Visualiza PDF da NFS-e",
+                notes = "Exibe o arquivo PDF associado à NFS-e informada."
+        )
         @GetMapping("/view/{id}")
         public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
             File file = nfseService.getPdfFile(id);
@@ -222,8 +243,11 @@
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
-    
-        @ApiOperation(value = "Visualizar arquivo pdf do historico da nota")
+
+        @ApiOperation(
+                value = "Visualiza PDF do histórico da NFS-e",
+                notes = "Exibe o arquivo PDF associado ao histórico da NFS-e informada."
+        )
         @GetMapping("/historico/view/{id}")
         public ResponseEntity<Object> viewHistoricoPdfFile(@PathVariable Long id) {
             File file = nfseService.getHistoricoPdfFile(id);
@@ -258,8 +282,11 @@
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
-    
-        @ApiOperation(value = "Inicia exportação Excel assíncrona e retorna jobId para acompanhamento via WebSocket")
+
+        @ApiOperation(
+                value = "Inicia exportação assíncrona de NFS-e para Excel",
+                notes = "Inicia uma exportação em segundo plano e retorna o identificador do processamento para acompanhamento."
+        )
         @PostMapping("/excel/export")
         public ResponseEntity<ExportJobResponseDTO> startExportExcel(@RequestBody NFSeFilter nfSeFilter) {
             String jobId = UUID.randomUUID().toString();
@@ -267,8 +294,11 @@
             nfSeExportJobService.runExport(jobId, nfSeFilter);
             return ResponseEntity.ok(ExportJobResponseDTO.builder().jobId(jobId).build());
         }
-    
-        @ApiOperation(value = "Faz download do arquivo Excel gerado pela exportação assíncrona")
+
+        @ApiOperation(
+                value = "Baixa arquivo Excel gerado pela exportação assíncrona",
+                notes = "Realiza o download do arquivo Excel após a conclusão da exportação."
+        )
         @GetMapping("/excel/download/{jobId}")
         public ResponseEntity<ByteArrayResource> downloadExportExcel(@PathVariable String jobId) {
             return exportProgressStore.get(jobId)
@@ -299,8 +329,11 @@
                     })
                     .orElse(ResponseEntity.notFound().build());
         }
-    
-        @ApiOperation(value = "Retorna notas da lista em formato xls")
+
+        @ApiOperation(
+                value = "Exporta NFS-e para Excel",
+                notes = "Gera e realiza o download de um arquivo Excel contendo as NFS-e encontradas pelos filtros informados."
+        )
         @GetMapping("/excel")
         public ResponseEntity<ByteArrayResource> exportExcel(NFSeFilter nfSeFilter) {
             try {
@@ -329,8 +362,11 @@
                 return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
-    
-        @ApiOperation(value = "Retorna notas da lista em formato xls")
+
+        @ApiOperation(
+                value = "Exporta NFS-e para CSV",
+                notes = "Gera e realiza o download de um arquivo CSV contendo as NFS-e encontradas pelos filtros informados."
+        )
         @GetMapping("/csv")
         public ResponseEntity<ByteArrayResource> exportCSV(NFSeFilter nfSeFilter) {
             try {
@@ -359,8 +395,11 @@
                 return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
-    
-        @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
+
+        @ApiOperation(
+                value = "Consulta resumo de NFS-e",
+                notes = "Retorna um resumo consolidado da quantidade de NFS-e por período, empresa e estabelecimento."
+        )
         @GetMapping("/sumario")
         public ResponseEntity<ResponseDTO> apuracao(
                 EmpresaFilter empresaFilter,
@@ -373,8 +412,11 @@
                     .build();
             return ResponseEntity.ok(response);
         }
-    
-        @ApiOperation(value = "Retorna quantidade de notas recepcionadas por periodo/empresa/estabelecimento")
+
+        @ApiOperation(
+                value = "Exporta resumo de NFS-e para Excel",
+                notes = "Gera um arquivo Excel contendo o resumo consolidado das NFS-e."
+        )
         @GetMapping("/sumario/excel")
         public ResponseEntity<ByteArrayResource> exportApuracaoExcel(EmpresaFilter empresaFilter) {
             try {
@@ -403,8 +445,11 @@
                 return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
-    
-        @ApiOperation(value = "Atualizar nota fiscal de serviço")
+
+        @ApiOperation(
+                value = "Atualiza NFS-e",
+                notes = "Atualiza as informações e o status da NFS-e informada."
+        )
         @PutMapping("/update/{id}")
         public ResponseEntity<ResponseDTO> updateNFSe(@PathVariable Long id, @RequestBody UpdateNFSeDTO dto) {
             try {
@@ -424,8 +469,11 @@
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
             }
         }
-    
-        @ApiOperation(value = "Atualizar notas por planilha")
+
+        @ApiOperation(
+                value = "Atualiza status de NFS-e por planilha",
+                notes = "Processa uma planilha e realiza a atualização em lote dos status das NFS-e."
+        )
         @PostMapping("/status")
         public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload, Authentication authentication) {
             String userEmail = authentication.getName();
@@ -444,8 +492,11 @@
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
             }
         }
-    
-        @ApiOperation(value = "Retorna lista de notas baixadas para alterar o indicador ind_baixado")
+
+        @ApiOperation(
+                value = "Confirma download de NFS-e integradas",
+                notes = "Confirma o download das NFS-e retornadas pela integração e atualiza o indicador de processamento."
+        )
         @PutMapping("/integration/nfses/confirmDownload")
         public ResponseEntity<ConfirmDataResponse> confirmDownload(@RequestBody ConfirmDataRequest confirmDataRequest) {
             ConfirmDataResponse confirmDataResponse = new ConfirmDataResponse();
@@ -464,8 +515,11 @@
                 return ResponseEntity.ok(confirmDataResponse);
             }
         }
-    
-        @ApiOperation(value = "Retornar o historico da nota")
+
+        @ApiOperation(
+                value = "Consulta histórico da NFS-e",
+                notes = "Retorna o histórico de alterações e eventos registrados para a NFS-e informada."
+        )
         @GetMapping("/historico/{id}")
         public ResponseEntity<ResponseDTO> getHistorico(@PathVariable Long id, Pageable pageable) {
             try {

@@ -40,6 +40,10 @@ public class BeneficiarioController {
         this.beneficiarioService = beneficiarioService;
     }
 
+    @ApiOperation(
+            value = "Lista todos os beneficiarios",
+            notes = "Retorna uma lista paginada com todos os beneficiarios cadastrados."
+    )
     @GetMapping("/all")
     public ResponseEntity<ResponseDTO> getAll(Pageable page) {
         ResponseDTO response = ResponseDTO.builder()
@@ -49,6 +53,10 @@ public class BeneficiarioController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Consulta beneficiario por código (cpf/cnpj)",
+            notes = "Retorna os dados de um beneficiario a partir do código informado."
+    )
     @GetMapping("/{codigo}")
     public ResponseEntity<ResponseDTO> getByCodigo(@PathVariable String codigo) {
         Optional<AgenteEntity> result = beneficiarioService.findById(codigo);
@@ -68,6 +76,10 @@ public class BeneficiarioController {
         }
     }
 
+    @ApiOperation(
+            value = "Lista beneficiarios por empresa",
+            notes = "Retorna todos os beneficiarios vinculados à empresa informada."
+    )
     @GetMapping("/empresa/{empresa}")
     public ResponseEntity<ResponseDTO> findByEmpresa(
             @PathVariable  String empresa) {
@@ -88,6 +100,10 @@ public class BeneficiarioController {
         }
     }
 
+    @ApiOperation(
+            value = "Lista beneficiarios por estabelecimento",
+            notes = "Retorna todos os beneficiarios vinculados ao estabelecimento informado."
+    )
     @GetMapping("/empresa/{empresa}/estabelecimento/{estabelecimento}")
     public ResponseEntity<ResponseDTO> findByEmpresaAndEstabelecimento(
             @PathVariable  String empresa,
@@ -109,6 +125,10 @@ public class BeneficiarioController {
         }
     }
 
+    @ApiOperation(
+            value = "Consulta beneficiarios com paginação",
+            notes = "Retorna uma lista paginada de beneficiarios utilizando os filtros informados."
+    )
     @GetMapping
     public ResponseEntity<ResponseDTO> getBeneficiarioByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
@@ -132,6 +152,10 @@ public class BeneficiarioController {
         }
     }
 
+    @ApiOperation(
+            value = "Consulta beneficiarios sem paginação",
+            notes = "Retorna todos os beneficiarios da empresa e estabelecimento informados sem aplicar paginação."
+    )
     @GetMapping("/nopaging")
     public ResponseEntity<ResponseDTO> getBeneficiarioByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
@@ -156,7 +180,10 @@ public class BeneficiarioController {
         }
     }
 
-
+    @ApiOperation(
+            value = "Atualiza beneficiario",
+            notes = "Atualiza as informações do beneficiario identificado pelo código informado."
+    )
     @PutMapping("/{codigo}")
     public ResponseEntity<ResponseDTO> updateBeneficiarioByEmpresaEstabelecimento(
             @PathVariable("codigo") String codigo,
@@ -179,7 +206,10 @@ public class BeneficiarioController {
         }
     }
 
-    @ApiOperation(value = "Retornar lista de beneficiarios em formato xlsx")
+    @ApiOperation(
+            value = "Exporta lista de beneficiarios para Excel",
+            notes = "Gera um arquivo Excel contendo os beneficiarios encontrados pelos filtros informados."
+    )
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportBeneficiarioByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
@@ -219,7 +249,10 @@ public class BeneficiarioController {
         }
     }
 
-    @ApiOperation(value = "Retorna os fornecedores conforme filtro")
+    @ApiOperation(
+            value = "Pesquisa beneficiarios",
+            notes = "Realiza uma pesquisa paginada de beneficiarios utilizando filtros avançados."
+    )
     @GetMapping("/search")
     public ResponseEntity<ResponseDTO> search(EmpresaEstabelecimentoBeneficiarioFilter filter, Pageable pageable) {
         Optional<Page<EmpresaEstabelecimentoBeneficiarioDTO>> beneficiarioPorEmpresaEstabelecimentoEntityPage =

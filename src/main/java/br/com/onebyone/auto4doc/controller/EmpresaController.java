@@ -8,6 +8,7 @@ import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.service.EmpresaService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -32,6 +33,10 @@ public class EmpresaController {
         this.usuarioService = usuarioService;
     }
 
+    @ApiOperation(
+            value = "Lista empresas",
+            notes = "Retorna uma lista paginada com todas as empresas cadastradas."
+    )
     @GetMapping("/empresas")
     public ResponseEntity<ResponseDTO> getAll(Pageable page) {
         ResponseDTO response = ResponseDTO.builder()
@@ -41,6 +46,10 @@ public class EmpresaController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Consulta empresa por código",
+            notes = "Retorna os dados de uma empresa a partir do código informado."
+    )
     @GetMapping("/empresas/{codigo}")
     public ResponseEntity<ResponseDTO> getByCodigo(@PathVariable String codigo) {
         EmpresaEntity result = empresaService.getById(codigo);
@@ -51,6 +60,10 @@ public class EmpresaController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Lista usuários da empresa",
+            notes = "Retorna todos os usuários vinculados à empresa informada."
+    )
     @GetMapping("/empresas/{codigo}/usuarios")
     public ResponseEntity<ResponseDTO> getUsuarios(@PathVariable String codigo) {
         EmpresaEntity empresaEntity = empresaService.getById(codigo);
@@ -70,6 +83,10 @@ public class EmpresaController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Lista empresas do usuário logado",
+            notes = "Retorna uma lista paginada das empresas associadas ao usuário autenticado."
+    )
     @GetMapping("/empresas/usuarios")
     public ResponseEntity<ResponseDTO> getEmpresasUsuarioLogado(Authentication authentication, Pageable page) {
         UsuarioEntity usuario = usuarioService.findByEmail(authentication.getName());
@@ -84,6 +101,10 @@ public class EmpresaController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Lista empresas por usuário",
+            notes = "Retorna uma lista paginada das empresas associadas ao usuário informado."
+    )
     @GetMapping("/empresas/usuarios/{usuario}")
     public ResponseEntity<ResponseDTO> getEmpresasUsuario(@PathVariable String usuario, Pageable page) {
         Page<EmpresaPorUsuarioEntity> result = empresaService.getEmpresasPorUsuario(Integer.valueOf(usuario), page);

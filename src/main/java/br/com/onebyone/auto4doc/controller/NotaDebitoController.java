@@ -54,7 +54,11 @@ public class NotaDebitoController {
         this.notaDebitoExportJobService = notaDebitoExportJobService;
     }
 
-    @ApiOperation(value = "Retorna notas de debito")
+
+    @ApiOperation(
+            value = "Consulta notas de débito",
+            notes = "Realiza uma pesquisa paginada de notas de débito utilizando os filtros informados."
+    )
     @GetMapping()
     public ResponseEntity<ResponseDTO> search(NotaDebitoFilter notaDebitoFilter, Pageable pageable) {
         Optional<Page<NotaDebitoDTO>> notaDebitoEntities = Optional.ofNullable(notaDebitoService.search(notaDebitoFilter, pageable));
@@ -72,7 +76,10 @@ public class NotaDebitoController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retorna uma nota de debito pelo ID")
+    @ApiOperation(
+            value = "Consulta nota de débito por ID",
+            notes = "Retorna os dados de uma nota de débito a partir do identificador informado."
+    )
     @GetMapping("/{id}")
     public ResponseEntity<ResponseDTO> getNotaDebitoById(@PathVariable Long id) {
         try {
@@ -100,7 +107,10 @@ public class NotaDebitoController {
     }
 
 
-    @ApiOperation(value = "Retorna lista de notas de debito para integração entre sistemas")
+    @ApiOperation(
+            value = "Consulta nota de débito para integração",
+            notes = "Retorna uma lista de notas de débito para integração entre sistemas nos formatos JSON ou XML."
+    )
     @GetMapping("/integration/notaDebito")
     public ResponseEntity<String> integration(
             @RequestParam(name = "xmlformat", defaultValue = "false") boolean xmlFormat,
@@ -115,7 +125,10 @@ public class NotaDebitoController {
         }
     }
 
-    @ApiOperation(value = "Retornar xml da nota de debito")
+    @ApiOperation(
+            value = "Visualiza XML da nota de débito",
+            notes = "Retorna o conteúdo XML de uma nota de débito."
+    )
     @GetMapping("/xml/{id}")
     public ResponseEntity<ByteArrayResource> viewXml(@PathVariable Long id) {
         NotaDebitoDTO notaDebitoDTO = notaDebitoService.getNotaDebitoDTO(id);
@@ -134,7 +147,10 @@ public class NotaDebitoController {
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar arquivos pdfs da lista de notas de debito")
+    @ApiOperation(
+            value = "Baixa PDFs das notas de débito",
+            notes = "Gera um arquivo compactado contendo os PDFs das notas de débito encontradas pelos filtros informados."
+    )
     @GetMapping("/pdfs")
     public ResponseEntity<ByteArrayResource> downloads(NotaDebitoFilter notaDebitoFilter) {
         File file = notaDebitoService.downloadNotaDebito(notaDebitoFilter);
@@ -160,7 +176,10 @@ public class NotaDebitoController {
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar arquivos xmls da lista de nota de debito")
+    @ApiOperation(
+            value = "Baixa XMLs das notas de débito",
+            notes = "Gera um arquivo compactado contendo os XMLs das notas de débito encontradas pelos filtros informados."
+    )
     @GetMapping("/xmls")
     public ResponseEntity<ByteArrayResource> downloadXmls(NotaDebitoFilter notaDebitoFilter) {
         File file = notaDebitoService.downloadNotaDebitoXmls(notaDebitoFilter);
@@ -187,7 +206,10 @@ public class NotaDebitoController {
     }
 
 
-    @ApiOperation(value = "Visualizar arquivo pdf da lista de notas de debito")
+    @ApiOperation(
+            value = "Visualiza PDF da nota de débito",
+            notes = "Exibe o arquivo PDF associado à nota de débito informada."
+    )
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
         File file = notaDebitoService.getPdfFile(id);
@@ -223,7 +245,10 @@ public class NotaDebitoController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-    @ApiOperation(value = "Visualizar arquivo pdf do historico da nota de debito")
+    @ApiOperation(
+            value = "Visualiza PDF do histórico da nota de débito",
+            notes = "Exibe o arquivo PDF associado ao histórico da nota de débito informada."
+    )
     @GetMapping("/historico/view/{id}")
     public ResponseEntity<Object> viewHistoricoPdfFile(@PathVariable Long id) {
         File file = notaDebitoService.getHistoricoPdfFile(id);
@@ -259,7 +284,10 @@ public class NotaDebitoController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-    @ApiOperation(value = "Inicia exportação Excel assíncrona e retorna jobId para acompanhamento via WebSocket")
+    @ApiOperation(
+            value = "Inicia exportação assíncrona de nota de débito para Excel",
+            notes = "Inicia uma exportação em segundo plano e retorna o identificador do processamento para acompanhamento."
+    )
     @PostMapping("/excel/export")
     public ResponseEntity<ExportJobResponseDTO> startExportExcel(@RequestBody NotaDebitoFilter notaDebitoFilter) {
         String jobId = UUID.randomUUID().toString();
@@ -268,7 +296,10 @@ public class NotaDebitoController {
         return ResponseEntity.ok(ExportJobResponseDTO.builder().jobId(jobId).build());
     }
 
-    @ApiOperation(value = "Faz download do arquivo Excel gerado pela exportação assíncrona")
+    @ApiOperation(
+            value = "Baixa arquivo Excel gerado pela exportação assíncrona",
+            notes = "Realiza o download do arquivo Excel após a conclusão da exportação."
+    )
     @GetMapping("/excel/download/{jobId}")
     public ResponseEntity<ByteArrayResource> downloadExportExcel(@PathVariable String jobId) {
         return exportProgressStore.get(jobId)
@@ -300,7 +331,10 @@ public class NotaDebitoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @ApiOperation(value = "Retorna notas de debito da lista em formato xls")
+    @ApiOperation(
+            value = "Exporta nota de débito para Excel",
+            notes = "Gera e realiza o download de um arquivo Excel contendo as notas de débito encontradas pelos filtros informados."
+    )
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportExcel(NotaDebitoFilter notaDebitoFilter) {
         try {
@@ -330,7 +364,10 @@ public class NotaDebitoController {
         }
     }
 
-    @ApiOperation(value = "Retorna notas de debito da lista em formato xls")
+    @ApiOperation(
+            value = "Exporta nota de débito para CSV",
+            notes = "Gera e realiza o download de um arquivo CSV contendo as notas de débito encontradas pelos filtros informados."
+    )
     @GetMapping("/csv")
     public ResponseEntity<ByteArrayResource> exportCSV(NotaDebitoFilter notaDebitoFilter) {
         try {
@@ -360,7 +397,10 @@ public class NotaDebitoController {
         }
     }
 
-    @ApiOperation(value = "Retorna quantidade de notas de debito recepcionadas por periodo/empresa/estabelecimento")
+    @ApiOperation(
+            value = "Consulta resumo de nota de débito",
+            notes = "Retorna um resumo consolidado da quantidade de nota de débito por período, empresa e estabelecimento."
+    )
     @GetMapping("/sumario")
     public ResponseEntity<ResponseDTO> apuracao(
             EmpresaFilter empresaFilter,
@@ -374,7 +414,10 @@ public class NotaDebitoController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retorna quantidade de notas de debito recepcionadas por periodo/empresa/estabelecimento")
+    @ApiOperation(
+            value = "Exporta resumo de nota de débito para Excel",
+            notes = "Gera um arquivo Excel contendo o resumo consolidado das notas de débito."
+    )
     @GetMapping("/sumario/excel")
     public ResponseEntity<ByteArrayResource> exportApuracaoExcel(EmpresaFilter empresaFilter) {
         try {
@@ -404,7 +447,10 @@ public class NotaDebitoController {
         }
     }
 
-    @ApiOperation(value = "Atualizar nota de debito")
+    @ApiOperation(
+            value = "Atualiza nota de débito",
+            notes = "Atualiza as informações e o status da nota de débito informada."
+    )
     @PutMapping("/update/{id}")
     public ResponseEntity<ResponseDTO> updateNotaDebito(@PathVariable Long id, @RequestBody UpdateNotaDebitoDTO dto) {
         try {
@@ -425,7 +471,10 @@ public class NotaDebitoController {
         }
     }
 
-    @ApiOperation(value = "Atualizar notas de debito por planilha")
+    @ApiOperation(
+            value = "Atualiza status de nota de débito por planilha",
+            notes = "Processa uma planilha e realiza a atualização em lote dos status das notas de débito."
+    )
     @PostMapping("/status")
     public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload, Authentication authentication) {
         String userEmail = authentication.getName();
@@ -445,7 +494,10 @@ public class NotaDebitoController {
         }
     }
 
-    @ApiOperation(value = "Retorna lista de notas de debito baixadas para alterar o indicador ind_baixado")
+    @ApiOperation(
+            value = "Confirma download de nota de débito integradas",
+            notes = "Confirma o download das notas de débito retornadas pela integração e atualiza o indicador de processamento."
+    )
     @PutMapping("/integration/notaDebito/confirmDownload")
     public ResponseEntity<ConfirmDataResponse> confirmDownload(@RequestBody ConfirmDataRequest confirmDataRequest) {
         ConfirmDataResponse confirmDataResponse = new ConfirmDataResponse();
@@ -465,7 +517,10 @@ public class NotaDebitoController {
         }
     }
 
-    @ApiOperation(value = "Retornar o historico da nota de debito")
+    @ApiOperation(
+            value = "Consulta histórico da nota de débito",
+            notes = "Retorna o histórico de alterações e eventos registrados para a nota de débito informada."
+    )
     @GetMapping("/historico/{id}")
     public ResponseEntity<ResponseDTO> getHistorico(@PathVariable Long id, Pageable pageable) {
         try {

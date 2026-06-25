@@ -34,7 +34,10 @@ public class DocumentationController {
         this.awsS3Config = awsS3Config;
     }
 
-    @ApiOperation(value = "Visualizar arquivo pdf da lista de notas")
+    @ApiOperation(
+            value = "Visualiza manual em PDF",
+            notes = "Retorna um arquivo PDF de manual armazenado no repositório de documentos da aplicação."
+    )
     @GetMapping("/{filename}")
     public ResponseEntity<Object> returnManual(@PathVariable String filename) {
         File file = documentService.downloadPdfFile(awsS3Config.getBaseBucketName() + "/manuais", filename);

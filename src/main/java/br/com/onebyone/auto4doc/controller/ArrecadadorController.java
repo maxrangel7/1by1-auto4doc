@@ -10,6 +10,7 @@ import br.com.onebyone.auto4doc.model.UpdateEmpresaEstabelecimentoPrestadorDTO;
 import br.com.onebyone.auto4doc.service.ArrecadadorService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +19,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import springfox.documentation.annotations.ApiIgnore;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -40,8 +45,35 @@ public class ArrecadadorController {
         this.arrecadadorService = arrecadadorService;
     }
 
+    @ApiOperation(
+            value = "Lista todos os arrecadadores",
+            notes = "Retorna uma lista paginada com todos os arrecadadores cadastrados."
+    )
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "page",
+                    value = "Número da página",
+                    dataType = "integer",
+                    paramType = "query",
+                    example = "0"
+            ),
+            @ApiImplicitParam(
+                    name = "size",
+                    value = "Quantidade de registros por página",
+                    dataType = "integer",
+                    paramType = "query",
+                    example = "10"
+            ),
+            @ApiImplicitParam(
+                    name = "sort",
+                    value = "Campo e direção da ordenação. Exemplo: nome,asc",
+                    dataType = "string",
+                    paramType = "query"
+            )
+    })
     @GetMapping("/all")
-    public ResponseEntity<ResponseDTO> getAll(Pageable page) {
+    public ResponseEntity<ResponseDTO> getAll(
+            @ApiIgnore Pageable page) {
         ResponseDTO response = ResponseDTO.builder()
                 .level(ResponseLevel.INFO)
                 .content(arrecadadorService.getAll(page))
@@ -49,8 +81,20 @@ public class ArrecadadorController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Consulta arrecadador por código (cpf/cnpj)",
+            notes = "Retorna os dados de um arrecadador a partir do código informado."
+    )
     @GetMapping("/{codigo}")
-    public ResponseEntity<ResponseDTO> getByCodigo(@PathVariable String codigo) {
+    public ResponseEntity<ResponseDTO> getByCodigo(
+
+            @ApiParam(
+                    value = "Código identificador do arrecadador",
+                    example = "12345678",
+                    required = true
+            )
+            @PathVariable
+            String codigo) {
         Optional<AgenteEntity> result = arrecadadorService.findById(codigo);
         ResponseDTO response;
         if (result.isEmpty()) {
@@ -68,9 +112,20 @@ public class ArrecadadorController {
         }
     }
 
+    @ApiOperation(
+            value = "Lista arrecadadores por empresa",
+            notes = "Retorna todos os arrecadadores vinculados à empresa informada."
+    )
     @GetMapping("/empresa/{empresa}")
     public ResponseEntity<ResponseDTO> findByEmpresa(
-            @PathVariable  String empresa) {
+
+            @ApiParam(
+                    value = "Código da empresa",
+                    example = "12345678",
+                    required = true
+            )
+            @PathVariable
+            String empresa) {
         ResponseDTO response;
         try {
             List<EmpresaEstabelecimentoPrestadorDTO> arrecadadores = arrecadadorService.findByEmpresa(empresa);
@@ -88,10 +143,28 @@ public class ArrecadadorController {
         }
     }
 
+    @ApiOperation(
+            value = "Lista arrecadadores por estabelecimento",
+            notes = "Retorna todos os arrecadadores vinculados ao estabelecimento informado."
+    )
     @GetMapping("/empresa/{empresa}/estabelecimento/{estabelecimento}")
     public ResponseEntity<ResponseDTO> findByEmpresaAndEstabelecimento(
-            @PathVariable  String empresa,
-            @PathVariable  String estabelecimento) {
+
+            @ApiParam(
+                    value = "Código da empresa",
+                    example = "12345678",
+                    required = true
+            )
+            @PathVariable
+            String empresa,
+
+            @ApiParam(
+                    value = "CNPJ do estabelecimento",
+                    example = "12345678000199",
+                    required = true
+            )
+            @PathVariable
+            String estabelecimento) {
         ResponseDTO response;
         try {
             List<EmpresaEstabelecimentoPrestadorDTO> arrecadadores = arrecadadorService.findByEmpresaAndEstabelecimento(empresa, estabelecimento);
@@ -109,12 +182,58 @@ public class ArrecadadorController {
         }
     }
 
+    @ApiOperation(
+            value = "Consulta arrecadadores com paginação",
+            notes = "Retorna uma lista paginada de arrecadadores utilizando os filtros informados."
+    )
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "page",
+                    value = "Número da página",
+                    dataType = "integer",
+                    paramType = "query",
+                    example = "0"
+            ),
+            @ApiImplicitParam(
+                    name = "size",
+                    value = "Quantidade de registros por página",
+                    dataType = "integer",
+                    paramType = "query",
+                    example = "10"
+            ),
+            @ApiImplicitParam(
+                    name = "sort",
+                    value = "Campo e direção da ordenação. Exemplo: nome,asc",
+                    dataType = "string",
+                    paramType = "query"
+            )
+    })
     @GetMapping
     public ResponseEntity<ResponseDTO> getArrecadadorByEmpresaEstabelecimento(
-            @RequestParam("empresa") String empresa,
-            @RequestParam(value = "estabelecimento", required = false) String estabelecimento,
-            @RequestParam(value = "arrecadador", required = false) String arrecadador,
-            Pageable page) {
+
+            @ApiParam(
+                    value = "Código da empresa",
+                    example = "12345678",
+                    required = true
+            )
+            @RequestParam("empresa")
+            String empresa,
+
+            @ApiParam(
+                    value = "CNPJ do estabelecimento",
+                    example = "12345678000199"
+            )
+            @RequestParam(value = "estabelecimento", required = false)
+            String estabelecimento,
+
+            @ApiParam(
+                    value = "Código do arrecadador",
+                    example = "150"
+            )
+            @RequestParam(value = "arrecadador", required = false)
+            String arrecadador,
+
+            @ApiIgnore Pageable page) {
         ResponseDTO response;
         try {
             Page<PrestadorPorEmpresaEstabelecimentoEntity> arrecadadores = arrecadadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, arrecadador, page);
@@ -132,10 +251,27 @@ public class ArrecadadorController {
         }
     }
 
+    @ApiOperation(
+            value = "Consulta arrecadadores sem paginação",
+            notes = "Retorna todos os arrecadadores da empresa e estabelecimento informados sem aplicar paginação."
+    )
     @GetMapping("/nopaging")
     public ResponseEntity<ResponseDTO> getArrecadadorByEmpresaEstabelecimento(
-            @RequestParam("empresa") String empresa,
-            @RequestParam(value = "estabelecimento", required = false) String estabelecimento) {
+
+            @ApiParam(
+                    value = "Código da empresa",
+                    example = "12345678",
+                    required = true
+            )
+            @RequestParam("empresa")
+            String empresa,
+
+            @ApiParam(
+                    value = "CNPJ do estabelecimento",
+                    example = "12345678000199"
+            )
+            @RequestParam(value = "estabelecimento", required = false)
+            String estabelecimento) {
         ResponseDTO response;
         try {
             List<EmpresaEstabelecimentoPrestadorDTO> arrecadadores = arrecadadorService.listByEmpresaAndEstabelecimento(empresa, estabelecimento);
@@ -153,11 +289,23 @@ public class ArrecadadorController {
         }
     }
 
-
+    @ApiOperation(
+            value = "Atualiza arrecadador",
+            notes = "Atualiza as informações do arrecadador identificado pelo código informado."
+    )
     @PutMapping("/{codigo}")
     public ResponseEntity<ResponseDTO> updateArrecadadorByEmpresaEstabelecimento(
-            @PathVariable("codigo") String codigo,
-            @RequestBody UpdateEmpresaEstabelecimentoPrestadorDTO update) {
+
+            @ApiParam(
+                    value = "Código identificador do arrecadador",
+                    example = "150",
+                    required = true
+            )
+            @PathVariable("codigo")
+            String codigo,
+
+            @RequestBody
+            UpdateEmpresaEstabelecimentoPrestadorDTO update) {
         PrestadorPorEmpresaEstabelecimentoEntity updated = arrecadadorService.updatePrestadorPorEmpresaEstabelecimento(codigo, update);
         ResponseDTO response;
         if (updated != null) {
@@ -176,12 +324,34 @@ public class ArrecadadorController {
         }
     }
 
-    @ApiOperation(value = "Retornar lista de arrecadadores em formato xlsx")
+    @ApiOperation(
+            value = "Exporta lista de arrecadadores para Excel",
+            notes = "Gera um arquivo Excel contendo os arrecadadores encontrados pelos filtros informados."
+    )
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportArrecadadorByEmpresaEstabelecimento(
-            @RequestParam("empresa") String empresa,
-            @RequestParam(value = "estabelecimento", required = false) String estabelecimento,
-            @RequestParam(value = "arrecadador", required = false) String arrecadador) {
+
+            @ApiParam(
+                    value = "Código da empresa",
+                    example = "12345678",
+                    required = true
+            )
+            @RequestParam("empresa")
+            String empresa,
+
+            @ApiParam(
+                    value = "CNPJ do estabelecimento",
+                    example = "12345678000199"
+            )
+            @RequestParam(value = "estabelecimento", required = false)
+            String estabelecimento,
+
+            @ApiParam(
+                    value = "Código do arrecadador",
+                    example = "150"
+            )
+            @RequestParam(value = "arrecadador", required = false)
+            String arrecadador) {
         List<PrestadorPorEmpresaEstabelecimentoEntity> arrecadadorList =
                 arrecadadorService.getPrestadorByEmpresaEstabelecimento(empresa, estabelecimento, arrecadador, Pageable.unpaged())
                         .getContent();
@@ -216,9 +386,36 @@ public class ArrecadadorController {
         }
     }
 
-    @ApiOperation(value = "Retorna os arrecadadores conforme filtro")
+    @ApiOperation(
+            value = "Pesquisa arrecadadores",
+            notes = "Realiza uma pesquisa paginada de arrecadadores utilizando filtros avançados."
+    )
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "page",
+                    value = "Número da página",
+                    dataType = "integer",
+                    paramType = "query",
+                    example = "0"
+            ),
+            @ApiImplicitParam(
+                    name = "size",
+                    value = "Quantidade de registros por página",
+                    dataType = "integer",
+                    paramType = "query",
+                    example = "10"
+            ),
+            @ApiImplicitParam(
+                    name = "sort",
+                    value = "Campo e direção da ordenação. Exemplo: nome,asc",
+                    dataType = "string",
+                    paramType = "query"
+            )
+    })
     @GetMapping("/search")
-    public ResponseEntity<ResponseDTO> search(EmpresaEstabelecimentoPrestadorFilter filter, Pageable pageable) {
+    public ResponseEntity<ResponseDTO> search(
+            EmpresaEstabelecimentoPrestadorFilter filter,
+            @ApiIgnore Pageable pageable) {
         Optional<Page<EmpresaEstabelecimentoPrestadorDTO>> arrecadadorPorEmpresaEstabelecimentoEntityPage =
                 Optional.ofNullable(arrecadadorService.search(filter, pageable));
         if(arrecadadorPorEmpresaEstabelecimentoEntityPage.isEmpty()) {

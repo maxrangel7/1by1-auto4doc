@@ -10,6 +10,7 @@ import br.com.onebyone.auto4doc.db.repository.KeystoreFilter;
 import br.com.onebyone.auto4doc.service.KeystoreService;
 import br.com.onebyone.auto4doc.service.UsuarioService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -41,6 +42,10 @@ public class KeystoreController {
         this.usuarioService = usuarioService;
     }
 
+    @ApiOperation(
+            value = "Lista keystores",
+            notes = "Retorna todos os registros de keystores cadastrados."
+    )
     @GetMapping
     public ResponseEntity<ResponseDTO> findAll() {
         List<KeystoreEntity> entities = keystoreService.findAll();
@@ -51,6 +56,10 @@ public class KeystoreController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Consulta keystore por empresa",
+            notes = "Retorna o keystore associado à empresa informada."
+    )
     @GetMapping("/{empresaId}")
     public ResponseEntity<ResponseDTO> findById(@PathVariable String empresaId) {
         Optional<KeystoreEntity> entity = keystoreService.findByEmpresa(empresaId);
@@ -61,6 +70,10 @@ public class KeystoreController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Lista certificados do keystore",
+            notes = "Retorna os certificados encontrados no keystore da empresa informada, permitindo filtros por alias e status de expiração."
+    )
     @GetMapping("/{empresaId}/info")
     public ResponseEntity<?> extractCertificates(@PathVariable String empresaId, @RequestParam(required = false) String alias,
                                                  @RequestParam(required = false) String expired,
@@ -84,6 +97,10 @@ public class KeystoreController {
         }
     }
 
+    @ApiOperation(
+            value = "Consulta certificado por alias",
+            notes = "Retorna os detalhes de um certificado específico identificado pelo alias informado."
+    )
     @GetMapping("/{empresaId}/certInfo/{alias}")
     public ResponseEntity<?> getCertificateByAlias(
             @PathVariable String empresaId,
@@ -101,12 +118,20 @@ public class KeystoreController {
         }
     }
 
+    @ApiOperation(
+            value = "Cadastra keystore",
+            notes = "Cria um novo registro de keystore para uma empresa."
+    )
     @PostMapping
     public ResponseEntity<KeystoreEntity> create(@RequestBody KeystoreEntity entity) {
         KeystoreEntity savedEntity = keystoreService.save(entity);
         return ResponseEntity.ok(savedEntity);
     }
 
+    @ApiOperation(
+            value = "Atualiza keystore",
+            notes = "Atualiza os dados do keystore associado à empresa informada."
+    )
     @PutMapping("/update")
     public ResponseEntity<KeystoreEntity> update(@PathVariable String empresaId, @RequestBody KeystoreEntity entity) {
         if (!keystoreService.existsById(empresaId)) {
@@ -117,6 +142,10 @@ public class KeystoreController {
         return ResponseEntity.ok(updatedEntity);
     }
 
+    @ApiOperation(
+            value = "Remove keystore",
+            notes = "Remove o keystore informado do cadastro."
+    )
     @DeleteMapping("/delete")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         if (!keystoreService.existsById(id)) {
@@ -126,6 +155,10 @@ public class KeystoreController {
         return ResponseEntity.noContent().build();
     }
 
+    @ApiOperation(
+            value = "Realiza upload de arquivo JKS",
+            notes = "Envia um arquivo JKS para armazenamento e gerenciamento de certificados digitais da empresa do usuário autenticado."
+    )
     @PostMapping("/upload-jks")
     public ResponseEntity<?> uploadJks(
             Authentication authentication,

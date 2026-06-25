@@ -88,7 +88,7 @@ public class FaturaHandler {
                                        AgenteEntity fornecedor,
                                        EstabelecimentoEntity estabelecimento,
                                        boolean completa) {
-        log.warn("Fatura OCR [{}] fornecedorDetectado={} | agente[id={}, nome={}] | estabelecimento[id={}, nome={}] | fatura[fornecedor={}, numero={}, emissao={}, vencimento={}, cliente={}, valor={}]",
+        log.warn("Fatura OCR [{}] fornecedorDetectado={} | agente[id={}, nome={}] | estabelecimento[id={}, nome={}] | fatura[fornecedor={}, numero={}, emissao={}, vencimento={}, cliente={}, valor={}, valorBruto={}, desconto={}]",
                 completa ? "completa" : "incompleta/desconhecida",
                 fornecedorDetectado,
                 fornecedor.getId(),
@@ -100,6 +100,8 @@ public class FaturaHandler {
                 fatura.getDataEmissao(),
                 fatura.getDataVencimento(),
                 fatura.getEstabelecimento(),
-                fatura.getValorTotal());
+                fatura.getValorTotal(),
+                fatura.getValorBruto(),
+                fatura.getDesconto());
     }
 }

@@ -48,7 +48,10 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    @ApiOperation(value = "Cadastrar novo usuario no sistema")
+    @ApiOperation(
+            value = "Cadastra usuário",
+            notes = "Cria um novo usuário interno no sistema."
+    )
     @PostMapping()
     public ResponseEntity<ResponseDTO> criarUsuario(@RequestBody UsuarioDTO usuario) {
         try {
@@ -69,7 +72,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Cadastrar novo usuario no sistema")
+    @ApiOperation(
+            value = "Cadastra usuário externo",
+            notes = "Cria um novo usuário externo e realiza os vínculos necessários para acesso ao sistema."
+    )
     @PostMapping("/externo")
     public ResponseEntity<ResponseDTO> criarUsuarioExterno(@RequestBody UsuarioExternoDTO usuario) {
         try {
@@ -101,7 +107,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Alterar usuario no sistema")
+    @ApiOperation(
+            value = "Atualiza usuário",
+            notes = "Atualiza os dados cadastrais do usuário informado."
+    )
     @PutMapping("/{id}")
     public ResponseEntity<ResponseDTO> alterarUsuario(@PathVariable Integer id, @RequestBody UsuarioDTO usuario) {
         try {
@@ -124,7 +133,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Alterar usuario no sistema")
+    @ApiOperation(
+            value = "Atualiza usuário externo",
+            notes = "Atualiza os dados de um usuário externo."
+    )
     @PutMapping("/externo/{id}")
     public ResponseEntity<ResponseDTO> alterarUsuarioExterno(@PathVariable Integer id, @RequestBody UsuarioExternoDTO usuarioExterno) {
         try {
@@ -148,7 +160,10 @@ public class UsuarioController {
     }
 
 
-    @ApiOperation(value = "Buscar pelo id do usuario")
+    @ApiOperation(
+            value = "Consulta usuário por ID",
+            notes = "Retorna os dados do usuário correspondente ao identificador informado."
+    )
     @GetMapping("/{id}")
     public ResponseEntity<ResponseDTO> getById(@PathVariable Integer id) {
         UsuarioEntity result = usuarioService.findById(id);
@@ -169,7 +184,10 @@ public class UsuarioController {
     }
 
 
-    @ApiOperation(value = "Listar usuarios do sistemas")
+    @ApiOperation(
+            value = "Lista usuários",
+            notes = "Retorna uma lista paginada de usuários, permitindo filtro por nome ou outros critérios."
+    )
     @GetMapping()
     public ResponseEntity<ResponseDTO> listaUsuarios(@RequestParam(value = "filter", required = false) String filter, Pageable pageable) {
         try {
@@ -191,7 +209,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Listar usuarios da empresa")
+    @ApiOperation(
+            value = "Lista usuários da empresa",
+            notes = "Retorna os usuários vinculados à empresa informada."
+    )
     @GetMapping("/empresas/{codigo}")
     public ResponseEntity<ResponseDTO> listaUsuariosEmpresa(@PathVariable String codigo, Pageable pageable) {
         try {
@@ -213,7 +234,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Apagar usuario do sistema")
+    @ApiOperation(
+            value = "Remove usuário",
+            notes = "Remove um usuário do sistema utilizando o e-mail informado."
+    )
     @DeleteMapping()
     //    @RolesAllowed("ADMIN")
     public ResponseEntity<ResponseDTO> apagaUsuario(@RequestParam(value = "email") String email) {
@@ -236,7 +260,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Retornar lista de usuários em formato xlsx")
+    @ApiOperation(
+            value = "Exporta usuários para Excel",
+            notes = "Gera um arquivo Excel contendo os usuários cadastrados, podendo filtrar por empresa."
+    )
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> export(@RequestParam(value = "empresa", required = false) String empresa) {
         try {
@@ -263,7 +290,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Obter usuário logado no sistema")
+    @ApiOperation(
+            value = "Consulta usuário logado",
+            notes = "Retorna os dados do usuário autenticado."
+    )
     @GetMapping("/me")
     public ResponseEntity<ResponseDTO> getUsuarioLogado(Authentication authentication) {
         try {
@@ -294,7 +324,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Enviar foto do usuário logado (máx. 10MB, JPEG/PNG/GIF/WebP)")
+    @ApiOperation(
+            value = "Atualiza foto do usuário",
+            notes = "Realiza o upload da foto do usuário autenticado. Formatos suportados: JPEG, PNG, GIF e WebP."
+    )
     @PostMapping(value = "/me/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseDTO> uploadFoto(Authentication authentication, @RequestParam("file") MultipartFile file) {
         try {
@@ -320,7 +353,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Obter foto do usuário logado")
+    @ApiOperation(
+            value = "Consulta foto do usuário",
+            notes = "Retorna a foto de perfil do usuário autenticado."
+    )
     @GetMapping(value = "/me/foto", produces = { MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE, "image/webp" })
     public ResponseEntity<byte[]> getFoto(Authentication authentication) {
         try {
@@ -348,7 +384,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Redefinir senha do usuário")
+    @ApiOperation(
+            value = "Solicita redefinição de senha",
+            notes = "Envia as instruções para redefinição de senha ao e-mail informado."
+    )
     @PostMapping("/esqueceu-senha")
     public ResponseEntity<ResponseDTO> resetPassword(@RequestBody UsuarioAlteraSenhaDTO usuario) {
         try {
@@ -377,7 +416,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Alterar senha do usuário")
+    @ApiOperation(
+            value = "Altera senha",
+            notes = "Altera a senha do usuário autenticado mediante validação da senha atual."
+    )
     @PutMapping("/altera-senha")
     public ResponseEntity<ResponseDTO> changePassword(Authentication authentication, @RequestBody UsuarioAlteraSenhaDTO alteraSenha) {
         try {
@@ -413,7 +455,10 @@ public class UsuarioController {
         }
     }
 
-    @ApiOperation(value = "Pesquisa de usuarios")
+    @ApiOperation(
+            value = "Pesquisa usuários",
+            notes = "Realiza uma pesquisa paginada de usuários utilizando os filtros informados."
+    )
     @GetMapping("/search")
     public ResponseEntity<ResponseDTO> search(UsuarioPorEmpresaFilter usuarioPorEmpresaFilter, Pageable pageable) {
         try {

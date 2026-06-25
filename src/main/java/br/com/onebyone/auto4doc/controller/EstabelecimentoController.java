@@ -38,6 +38,10 @@ public class EstabelecimentoController {
         this.service = service;
     }
 
+    @ApiOperation(
+            value = "Lista estabelecimentos",
+            notes = "Retorna uma lista paginada com todos os estabelecimentos cadastrados."
+    )
     @GetMapping("/estabelecimentos")
     public ResponseEntity<ResponseDTO> getAll(Pageable page) {
         ResponseDTO response = ResponseDTO.builder()
@@ -47,6 +51,10 @@ public class EstabelecimentoController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Consulta estabelecimento por código",
+            notes = "Retorna os dados de um estabelecimento a partir do código informado."
+    )
     @GetMapping("/estabelecimentos/{codigo}")
     public ResponseEntity<ResponseDTO> getByCodigo(@PathVariable String codigo) {
         ResponseDTO response;
@@ -66,6 +74,10 @@ public class EstabelecimentoController {
         }
     }
 
+    @ApiOperation(
+            value = "Atualiza estabelecimento",
+            notes = "Atualiza as informações do estabelecimento identificado pelo código informado."
+    )
     @PutMapping("/estabelecimentos/{codigo}")
     public ResponseEntity<ResponseDTO> update(@PathVariable("codigo") String codigo,
                                               @RequestBody EstabelecimentoDTO estabelecimento,
@@ -90,6 +102,10 @@ public class EstabelecimentoController {
         }
     }
 
+    @ApiOperation(
+            value = "Lista estabelecimentos da empresa",
+            notes = "Retorna uma lista paginada dos estabelecimentos vinculados à empresa informada."
+    )
     @GetMapping("/empresas/{codigo}/estabelecimentos")
     public ResponseEntity<ResponseDTO> getEstabelecimentos(@PathVariable String codigo, Pageable page) {
         Page<EstabelecimentoEntity> result = service.getEstabelecimentos(codigo, page);
@@ -100,6 +116,10 @@ public class EstabelecimentoController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Lista estabelecimentos do usuário logado",
+            notes = "Retorna uma lista paginada dos estabelecimentos da empresa associados ao usuário autenticado."
+    )
     @GetMapping("/empresas/{codigo}/estabelecimentos/usuarios")
     public ResponseEntity<ResponseDTO> getEstabelecimentosUsuarioLogado(@PathVariable String codigo, Authentication authentication, Pageable page) {
         UsuarioEntity usuarioLogado = (UsuarioEntity) authentication.getPrincipal();
@@ -111,6 +131,10 @@ public class EstabelecimentoController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Lista estabelecimentos por usuário",
+            notes = "Retorna uma lista paginada dos estabelecimentos da empresa associados ao usuário informado."
+    )
     @GetMapping("/empresas/{codigo}/estabelecimentos/usuarios/{usuario}")
     public ResponseEntity<ResponseDTO> getEstabelecimentosPorUsuario(@PathVariable String codigo, @PathVariable String usuario, Pageable page) {
         Page<EstabelecimentoPorUsuarioEntity> result = service.getEstabelecimentosPorUsuario(Integer.valueOf(usuario), codigo, page);
@@ -121,7 +145,10 @@ public class EstabelecimentoController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retornar lista de estabelecimentos em formato xlsx")
+    @ApiOperation(
+            value = "Exporta lista de estabelecimentos para Excel",
+            notes = "Gera e realiza o download de um arquivo Excel contendo os estabelecimentos cadastrados ou os estabelecimentos da empresa informada."
+    )
     @GetMapping("/estabelecimentos/excel")
     public ResponseEntity<ByteArrayResource> export(@RequestParam(value = "empresa", required = false) String empresa) {
         try {
