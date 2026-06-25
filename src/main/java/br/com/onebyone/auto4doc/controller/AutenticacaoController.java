@@ -6,6 +6,7 @@ import br.com.onebyone.auto4doc.db.entity.UsuarioEntity;
 import br.com.onebyone.auto4doc.db.model.*;
 import br.com.onebyone.auto4doc.exception.TokenRefreshException;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,7 @@ import javax.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Api(value = "API REST Auto4Doc")
+@Api(value = "API REST Rec4Doc")
 @Slf4j
 @RestController
 @CrossOrigin(origins = "*")
@@ -37,6 +38,10 @@ public class AutenticacaoController {
         this.jwtUtils = jwtUtils;
     }
 
+    @ApiOperation(
+            value = "Autentica usuário",
+            notes = "Realiza a autenticação do usuário e retorna o token JWT e o refresh token para acesso à API."
+    )
     @PostMapping("/token")
     public ResponseEntity<ResponseDTO> autenticar(@RequestBody Login form) {
         UsernamePasswordAuthenticationToken dadosLogin = form.converter();
@@ -73,6 +78,10 @@ public class AutenticacaoController {
         }
     }
 
+    @ApiOperation(
+            value = "Renova token de acesso",
+            notes = "Gera um novo token JWT utilizando um refresh token válido previamente emitido."
+    )
     @PostMapping("/refreshToken")
     public ResponseEntity<ResponseDTO> refreshtoken(@Valid @RequestBody TokenRefreshRequest request) {
         String requestRefreshToken = request.getRefreshToken();

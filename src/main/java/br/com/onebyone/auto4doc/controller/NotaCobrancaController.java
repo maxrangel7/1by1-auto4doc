@@ -52,7 +52,10 @@ public class NotaCobrancaController {
         this.historicoOrigemResolver = historicoOrigemResolver;
     }
 
-    @ApiOperation(value = "Retorna notas de cobranca")
+    @ApiOperation(
+            value = "Consulta notas de cobrança",
+            notes = "Realiza a consulta de notas de cobrança utilizando os filtros informados."
+    )
     @GetMapping
     public ResponseEntity<ResponseDTO> search(NotaCobrancaFilter filter) {
         List<NotaCobrancaResponseDTO> content = notaCobrancaService.search(filter);
@@ -72,7 +75,10 @@ public class NotaCobrancaController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @ApiOperation(value = "Retorna uma nota de cobranca pelo ID")
+    @ApiOperation(
+            value = "Consulta nota de cobrança por ID",
+            notes = "Retorna os dados de uma nota de cobrança a partir do identificador informado."
+    )
     @GetMapping("/{id}")
     public ResponseEntity<ResponseDTO> getById(@PathVariable Long id) {
         try {
@@ -90,7 +96,10 @@ public class NotaCobrancaController {
         }
     }
 
-    @ApiOperation(value = "Visualizar arquivo pdf da nota de cobranca")
+    @ApiOperation(
+            value = "Visualiza PDF da nota de cobrança",
+            notes = "Exibe o arquivo PDF associado à nota de cobrança informada."
+    )
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
         File file = notaCobrancaService.getPdfFile(id);
@@ -124,7 +133,10 @@ public class NotaCobrancaController {
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar o historico da nota de cobranca")
+    @ApiOperation(
+            value = "Consulta histórico da nota de cobrança",
+            notes = "Retorna o histórico de alterações e eventos registrados para a nota de cobrança informada."
+    )
     @GetMapping("/historico/{id}")
     public ResponseEntity<ResponseDTO> getHistorico(@PathVariable Long id, Pageable pageable) {
         try {
@@ -145,7 +157,10 @@ public class NotaCobrancaController {
         }
     }
 
-    @ApiOperation(value = "Atualizar nota de cobranca")
+    @ApiOperation(
+            value = "Atualiza nota de cobrança",
+            notes = "Atualiza o status e demais informações da nota de cobrança informada."
+    )
     @PutMapping("/update/{id}")
     public ResponseEntity<ResponseDTO> update(@PathVariable Long id,
                                                 @RequestBody UpdateNotaCobrancaDTO dto,

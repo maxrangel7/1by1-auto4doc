@@ -54,7 +54,10 @@ public class GuiasController {
         this.guiasExportJobService = guiasExportJobService;
     }
 
-    @ApiOperation(value = "Retorna guias")
+    @ApiOperation(
+            value = "Consulta guias",
+            notes = "Realiza uma pesquisa paginada de guias utilizando os filtros informados."
+    )
     @GetMapping()
     public ResponseEntity<ResponseDTO> search(GuiasFilter guiasFilter, Pageable pageable) {
         Optional<Page<GuiasDTO>> guiasEntities = Optional.ofNullable(guiasService.search(guiasFilter, pageable));
@@ -72,7 +75,10 @@ public class GuiasController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retorna uma guia pelo ID")
+    @ApiOperation(
+            value = "Consulta guias",
+            notes = "Realiza uma pesquisa paginada de guias utilizando os filtros informados."
+    )
     @GetMapping("/{id}")
     public ResponseEntity<ResponseDTO> getGuiasById(@PathVariable Long id) {
         try {
@@ -100,7 +106,10 @@ public class GuiasController {
     }
 
 
-    @ApiOperation(value = "Retorna lista de guias para integração entre sistemas")
+    @ApiOperation(
+            value = "Consulta guias para integração",
+            notes = "Retorna uma lista de guias para integração entre sistemas nos formatos JSON ou XML."
+    )
     @GetMapping("/integration/guias")
     public ResponseEntity<String> integration(
             @RequestParam(name = "xmlformat", defaultValue = "false") boolean xmlFormat,
@@ -115,7 +124,10 @@ public class GuiasController {
         }
     }
 
-    @ApiOperation(value = "Retornar xml da guia")
+    @ApiOperation(
+            value = "Visualiza XML da guia",
+            notes = "Retorna o conteúdo XML de uma guia específica."
+    )
     @GetMapping("/xml/{id}")
     public ResponseEntity<ByteArrayResource> viewXml(@PathVariable Long id) {
         GuiasDTO guiasDTO = guiasService.getGuiasDTO(id);
@@ -134,7 +146,10 @@ public class GuiasController {
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar arquivos pdfs da lista de guias")
+    @ApiOperation(
+            value = "Baixa PDFs das guias",
+            notes = "Gera um arquivo compactado contendo os PDFs das guias encontradas pelos filtros informados."
+    )
     @GetMapping("/pdfs")
     public ResponseEntity<ByteArrayResource> downloads(GuiasFilter guiasFilter) {
         File file = guiasService.downloadGuias(guiasFilter);
@@ -160,7 +175,10 @@ public class GuiasController {
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar arquivos xmls da lista de guias")
+    @ApiOperation(
+            value = "Baixa XMLs das guias",
+            notes = "Gera um arquivo compactado contendo os XMLs das guias encontradas pelos filtros informados."
+    )
     @GetMapping("/xmls")
     public ResponseEntity<ByteArrayResource> downloadXmls(GuiasFilter guiasFilter) {
         File file = guiasService.downloadGuiasXmls(guiasFilter);
@@ -187,7 +205,10 @@ public class GuiasController {
     }
 
 
-    @ApiOperation(value = "Visualizar arquivo pdf da lista de guias")
+    @ApiOperation(
+            value = "Visualiza PDF da guia",
+            notes = "Exibe o arquivo PDF associado à guia informada."
+    )
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
         File file = guiasService.getPdfFile(id);
@@ -223,7 +244,10 @@ public class GuiasController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-    @ApiOperation(value = "Visualizar arquivo pdf do historico da guia")
+    @ApiOperation(
+            value = "Visualiza PDF do histórico da guia",
+            notes = "Exibe o arquivo PDF associado ao histórico da guia informada."
+    )
     @GetMapping("/historico/view/{id}")
     public ResponseEntity<Object> viewHistoricoPdfFile(@PathVariable Long id) {
         File file = guiasService.getHistoricoPdfFile(id);
@@ -259,7 +283,10 @@ public class GuiasController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-    @ApiOperation(value = "Inicia exportação Excel assíncrona e retorna jobId para acompanhamento via WebSocket")
+    @ApiOperation(
+            value = "Inicia exportação assíncrona de guias para Excel",
+            notes = "Inicia uma exportação em segundo plano e retorna o identificador do processamento para acompanhamento."
+    )
     @PostMapping("/excel/export")
     public ResponseEntity<ExportJobResponseDTO> startExportExcel(@RequestBody GuiasFilter guiasFilter) {
         String jobId = UUID.randomUUID().toString();
@@ -268,7 +295,10 @@ public class GuiasController {
         return ResponseEntity.ok(ExportJobResponseDTO.builder().jobId(jobId).build());
     }
 
-    @ApiOperation(value = "Faz download do arquivo Excel gerado pela exportação assíncrona")
+    @ApiOperation(
+            value = "Baixa arquivo Excel gerado pela exportação assíncrona",
+            notes = "Realiza o download do arquivo Excel após a conclusão da exportação."
+    )
     @GetMapping("/excel/download/{jobId}")
     public ResponseEntity<ByteArrayResource> downloadExportExcel(@PathVariable String jobId) {
         return exportProgressStore.get(jobId)
@@ -300,7 +330,10 @@ public class GuiasController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @ApiOperation(value = "Retorna guias da lista em formato xls")
+    @ApiOperation(
+            value = "Exporta guias para Excel",
+            notes = "Gera e realiza o download de um arquivo Excel contendo as guias encontradas pelos filtros informados."
+    )
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportExcel(GuiasFilter guiasFilter) {
         try {
@@ -330,7 +363,10 @@ public class GuiasController {
         }
     }
 
-    @ApiOperation(value = "Retorna guias da lista em formato xls")
+    @ApiOperation(
+            value = "Exporta guias para CSV",
+            notes = "Gera e realiza o download de um arquivo CSV contendo as guias encontradas pelos filtros informados."
+    )
     @GetMapping("/csv")
     public ResponseEntity<ByteArrayResource> exportCSV(GuiasFilter guiasFilter) {
         try {
@@ -360,7 +396,10 @@ public class GuiasController {
         }
     }
 
-    @ApiOperation(value = "Retorna quantidade de guias recepcionadas por periodo/empresa/estabelecimento")
+    @ApiOperation(
+            value = "Consulta resumo de guias",
+            notes = "Retorna um resumo consolidado da quantidade de guias por período, empresa e estabelecimento."
+    )
     @GetMapping("/sumario")
     public ResponseEntity<ResponseDTO> apuracao(
             EmpresaFilter empresaFilter,
@@ -374,7 +413,10 @@ public class GuiasController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retorna quantidade de guias recepcionadas por periodo/empresa/estabelecimento")
+    @ApiOperation(
+            value = "Exporta resumo de guias para Excel",
+            notes = "Gera um arquivo Excel contendo o resumo consolidado das guias."
+    )
     @GetMapping("/sumario/excel")
     public ResponseEntity<ByteArrayResource> exportApuracaoExcel(EmpresaFilter empresaFilter) {
         try {
@@ -404,7 +446,10 @@ public class GuiasController {
         }
     }
 
-    @ApiOperation(value = "Atualizar guia")
+    @ApiOperation(
+            value = "Atualiza guia",
+            notes = "Atualiza as informações e o status da guia informada."
+    )
     @PutMapping("/update/{id}")
     public ResponseEntity<ResponseDTO> updateGuias(@PathVariable Long id, @RequestBody UpdateGuiasDTO dto) {
         try {
@@ -425,7 +470,10 @@ public class GuiasController {
         }
     }
 
-    @ApiOperation(value = "Atualizar guias por planilha")
+    @ApiOperation(
+            value = "Atualiza status de guias por planilha",
+            notes = "Processa uma planilha e realiza a atualização em lote dos status das guias."
+    )
     @PostMapping("/status")
     public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload, Authentication authentication) {
         String userEmail = authentication.getName();
@@ -445,7 +493,10 @@ public class GuiasController {
         }
     }
 
-    @ApiOperation(value = "Retorna lista de guias baixadas para alterar o indicador ind_baixado")
+    @ApiOperation(
+            value = "Confirma download de guias integradas",
+            notes = "Confirma o download das guias retornadas pela integração e atualiza o indicador de processamento."
+    )
     @PutMapping("/integration/guias/confirmDownload")
     public ResponseEntity<ConfirmDataResponse> confirmDownload(@RequestBody ConfirmDataRequest confirmDataRequest) {
         ConfirmDataResponse confirmDataResponse = new ConfirmDataResponse();
@@ -465,7 +516,10 @@ public class GuiasController {
         }
     }
 
-    @ApiOperation(value = "Retornar o historico da guia")
+    @ApiOperation(
+            value = "Consulta histórico da guia",
+            notes = "Retorna o histórico de alterações e eventos registrados para a guia informada."
+    )
     @GetMapping("/historico/{id}")
     public ResponseEntity<ResponseDTO> getHistorico(@PathVariable Long id, Pageable pageable) {
         try {

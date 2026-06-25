@@ -40,6 +40,10 @@ public class PrestadorController {
         this.prestadorService = prestadorService;
     }
 
+    @ApiOperation(
+            value = "Lista todos os prestadores",
+            notes = "Retorna uma lista paginada com todos os prestadores cadastrados."
+    )
     @GetMapping("/all")
     public ResponseEntity<ResponseDTO> getAll(Pageable page) {
         ResponseDTO response = ResponseDTO.builder()
@@ -49,6 +53,10 @@ public class PrestadorController {
         return ResponseEntity.ok(response);
     }
 
+    @ApiOperation(
+            value = "Consulta prestador por código (cpf/cnpj)",
+            notes = "Retorna os dados de um prestador a partir do código informado."
+    )
     @GetMapping("/{codigo}")
     public ResponseEntity<ResponseDTO> getByCodigo(@PathVariable String codigo) {
         Optional<AgenteEntity> result = prestadorService.findById(codigo);
@@ -68,6 +76,10 @@ public class PrestadorController {
         }
     }
 
+    @ApiOperation(
+            value = "Lista prestadores por empresa",
+            notes = "Retorna todos os prestadores vinculados à empresa informada."
+    )
     @GetMapping("/empresa/{empresa}")
     public ResponseEntity<ResponseDTO> findByEmpresa(
             @PathVariable  String empresa) {
@@ -88,6 +100,10 @@ public class PrestadorController {
         }
     }
 
+    @ApiOperation(
+            value = "Lista prestadores por estabelecimento",
+            notes = "Retorna todos os prestadores vinculados ao estabelecimento informado."
+    )
     @GetMapping("/empresa/{empresa}/estabelecimento/{estabelecimento}")
     public ResponseEntity<ResponseDTO> findByEmpresaAndEstabelecimento(
             @PathVariable  String empresa,
@@ -109,6 +125,10 @@ public class PrestadorController {
         }
     }
 
+    @ApiOperation(
+            value = "Consulta prestadores com paginação",
+            notes = "Retorna uma lista paginada de prestadores utilizando os filtros informados."
+    )
     @GetMapping
     public ResponseEntity<ResponseDTO> getPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
@@ -132,6 +152,10 @@ public class PrestadorController {
         }
     }
 
+    @ApiOperation(
+            value = "Consulta prestadores sem paginação",
+            notes = "Retorna todos os prestadores da empresa e estabelecimento informados sem aplicar paginação."
+    )
     @GetMapping("/nopaging")
     public ResponseEntity<ResponseDTO> getPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
@@ -154,7 +178,10 @@ public class PrestadorController {
         }
     }
 
-
+    @ApiOperation(
+            value = "Atualiza prestador",
+            notes = "Atualiza as informações do prestador identificado pelo código informado."
+    )
     @PutMapping("/{codigo}")
     public ResponseEntity<ResponseDTO> updatePrestadorByEmpresaEstabelecimento(
             @PathVariable("codigo") String codigo,
@@ -177,7 +204,10 @@ public class PrestadorController {
         }
     }
 
-    @ApiOperation(value = "Retornar lista de prestadores em formato xlsx")
+    @ApiOperation(
+            value = "Exporta lista de prestadores para Excel",
+            notes = "Gera um arquivo Excel contendo os prestadores encontrados pelos filtros informados."
+    )
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportPrestadorByEmpresaEstabelecimento(
             @RequestParam("empresa") String empresa,
@@ -217,7 +247,10 @@ public class PrestadorController {
         }
     }
 
-    @ApiOperation(value = "Retorna os fornecedores conforme filtro")
+    @ApiOperation(
+            value = "Pesquisa prestadores",
+            notes = "Realiza uma pesquisa paginada de prestadores utilizando filtros avançados."
+    )
     @GetMapping("/search")
     public ResponseEntity<ResponseDTO> search(EmpresaEstabelecimentoPrestadorFilter filter, Pageable pageable) {
         Optional<Page<EmpresaEstabelecimentoPrestadorDTO>> prestadorPorEmpresaEstabelecimentoEntityPage =

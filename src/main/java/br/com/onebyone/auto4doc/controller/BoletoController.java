@@ -54,7 +54,10 @@ public class BoletoController {
         this.boletoExportJobService = boletoExportJobService;
     }
 
-    @ApiOperation(value = "Retorna boletos")
+    @ApiOperation(
+            value = "Consulta boletos",
+            notes = "Realiza uma pesquisa paginada de boletos utilizando os filtros informados."
+    )
     @GetMapping()
     public ResponseEntity<ResponseDTO> search(BoletoFilter boletoFilter, Pageable pageable) {
         Optional<Page<BoletoDTO>> boletoEntities = Optional.ofNullable(boletoService.search(boletoFilter, pageable));
@@ -72,7 +75,10 @@ public class BoletoController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retorna um boleto pelo ID")
+    @ApiOperation(
+            value = "Consulta boleto por ID",
+            notes = "Retorna os dados de um boleto a partir do identificador informado."
+    )
     @GetMapping("/{id}")
     public ResponseEntity<ResponseDTO> getBoletoById(@PathVariable Long id) {
         try {
@@ -100,7 +106,10 @@ public class BoletoController {
     }
 
 
-    @ApiOperation(value = "Retorna lista de boletos para integração entre sistemas")
+    @ApiOperation(
+            value = "Consulta boletos para integração",
+            notes = "Retorna uma lista de boletos para integração entre sistemas nos formatos JSON ou XML."
+    )
     @GetMapping("/integration/boletos")
     public ResponseEntity<String> integration(
             @RequestParam(name = "xmlformat", defaultValue = "false") boolean xmlFormat,
@@ -115,7 +124,10 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retornar xml do boleto")
+    @ApiOperation(
+            value = "Visualiza XML do boleto",
+            notes = "Retorna o conteúdo XML de um boleto específico."
+    )
     @GetMapping("/xml/{id}")
     public ResponseEntity<ByteArrayResource> viewXml(@PathVariable Long id) {
         BoletoDTO boletoDTO = boletoService.getBoletoDTO(id);
@@ -134,7 +146,10 @@ public class BoletoController {
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar arquivos pdfs da lista de boletos")
+    @ApiOperation(
+            value = "Baixa PDFs dos boletos",
+            notes = "Gera um arquivo compactado contendo os PDFs dos boletos encontrados pelos filtros informados."
+    )
     @GetMapping("/pdfs")
     public ResponseEntity<ByteArrayResource> downloads(BoletoFilter boletoFilter) {
         File file = boletoService.downloadBoleto(boletoFilter);
@@ -160,7 +175,10 @@ public class BoletoController {
         return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
-    @ApiOperation(value = "Retornar arquivos xmls da lista de boletos")
+    @ApiOperation(
+            value = "Baixa XMLs dos boletos",
+            notes = "Gera um arquivo compactado contendo os XMLs dos boletos encontrados pelos filtros informados."
+    )
     @GetMapping("/xmls")
     public ResponseEntity<ByteArrayResource> downloadXmls(BoletoFilter boletoFilter) {
         File file = boletoService.downloadBoletoXmls(boletoFilter);
@@ -187,7 +205,10 @@ public class BoletoController {
     }
 
 
-    @ApiOperation(value = "Visualizar arquivo pdf da lista de boletos")
+    @ApiOperation(
+            value = "Visualiza PDF do boleto",
+            notes = "Exibe o arquivo PDF de um boleto específico."
+    )
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
         File file = boletoService.getPdfFile(id);
@@ -223,7 +244,10 @@ public class BoletoController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-    @ApiOperation(value = "Visualizar arquivo pdf do historico do boleto")
+    @ApiOperation(
+            value = "Visualiza PDF do histórico do boleto",
+            notes = "Exibe o arquivo PDF associado ao histórico do boleto informado."
+    )
     @GetMapping("/historico/view/{id}")
     public ResponseEntity<Object> viewHistoricoPdfFile(@PathVariable Long id) {
         File file = boletoService.getHistoricoPdfFile(id);
@@ -259,7 +283,10 @@ public class BoletoController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-    @ApiOperation(value = "Inicia exportação Excel assíncrona e retorna jobId para acompanhamento via WebSocket")
+    @ApiOperation(
+            value = "Inicia exportação assíncrona de boletos para Excel",
+            notes = "Inicia uma exportação em segundo plano e retorna o identificador do processamento para acompanhamento."
+    )
     @PostMapping("/excel/export")
     public ResponseEntity<ExportJobResponseDTO> startExportExcel(@RequestBody BoletoFilter boletoFilter) {
         String jobId = UUID.randomUUID().toString();
@@ -268,7 +295,10 @@ public class BoletoController {
         return ResponseEntity.ok(ExportJobResponseDTO.builder().jobId(jobId).build());
     }
 
-    @ApiOperation(value = "Faz download do arquivo Excel gerado pela exportação assíncrona")
+    @ApiOperation(
+            value = "Baixa arquivo Excel gerado pela exportação assíncrona",
+            notes = "Realiza o download do arquivo Excel após a conclusão da exportação."
+    )
     @GetMapping("/excel/download/{jobId}")
     public ResponseEntity<ByteArrayResource> downloadExportExcel(@PathVariable String jobId) {
         return exportProgressStore.get(jobId)
@@ -300,7 +330,10 @@ public class BoletoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @ApiOperation(value = "Retorna boletos da lista em formato xls")
+    @ApiOperation(
+            value = "Exporta boletos para Excel",
+            notes = "Gera e realiza o download de um arquivo Excel contendo os boletos encontrados pelos filtros informados."
+    )
     @GetMapping("/excel")
     public ResponseEntity<ByteArrayResource> exportExcel(BoletoFilter boletoFilter) {
         try {
@@ -330,7 +363,10 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retorna boletos da lista em formato xls")
+    @ApiOperation(
+            value = "Exporta boletos para CSV",
+            notes = "Gera e realiza o download de um arquivo CSV contendo os boletos encontrados pelos filtros informados."
+    )
     @GetMapping("/csv")
     public ResponseEntity<ByteArrayResource> exportCSV(BoletoFilter boletoFilter) {
         try {
@@ -360,7 +396,10 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retorna quantidade de boletos recepcionadas por periodo/empresa/estabelecimento")
+    @ApiOperation(
+            value = "Consulta resumo de boletos",
+            notes = "Retorna um resumo consolidado da quantidade de boletos por período, empresa e estabelecimento."
+    )
     @GetMapping("/sumario")
     public ResponseEntity<ResponseDTO> apuracao(
             EmpresaFilter empresaFilter,
@@ -374,7 +413,10 @@ public class BoletoController {
         return ResponseEntity.ok(response);
     }
 
-    @ApiOperation(value = "Retorna quantidade de boletos recepcionados por periodo/empresa/estabelecimento")
+    @ApiOperation(
+            value = "Exporta resumo de boletos para Excel",
+            notes = "Gera um arquivo Excel contendo o resumo consolidado dos boletos."
+    )
     @GetMapping("/sumario/excel")
     public ResponseEntity<ByteArrayResource> exportApuracaoExcel(EmpresaFilter empresaFilter) {
         try {
@@ -404,7 +446,10 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Atualizar boleto")
+    @ApiOperation(
+            value = "Atualiza boleto",
+            notes = "Atualiza as informações de um boleto específico."
+    )
     @PutMapping("/update/{id}")
     public ResponseEntity<ResponseDTO> updateBoleto(@PathVariable Long id, @RequestBody UpdateBoletoDTO dto) {
         try {
@@ -425,7 +470,10 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Atualizar boletos por planilha")
+    @ApiOperation(
+            value = "Atualiza status de boletos por planilha",
+            notes = "Processa uma planilha e realiza a atualização em lote dos status dos boletos."
+    )
     @PostMapping("/status")
     public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload, Authentication authentication) {
         String userEmail = authentication.getName();
@@ -445,7 +493,10 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retorna lista de boletos baixados para alterar o indicador ind_baixado")
+    @ApiOperation(
+            value = "Confirma download de boletos integrados",
+            notes = "Confirma o download dos boletos retornados pela integração e atualiza o indicador de processamento."
+    )
     @PutMapping("/integration/boletos/confirmDownload")
     public ResponseEntity<ConfirmDataResponse> confirmDownload(@RequestBody ConfirmDataRequest confirmDataRequest) {
         ConfirmDataResponse confirmDataResponse = new ConfirmDataResponse();
@@ -465,7 +516,10 @@ public class BoletoController {
         }
     }
 
-    @ApiOperation(value = "Retornar o historico do boleto")
+    @ApiOperation(
+            value = "Consulta histórico do boleto",
+            notes = "Retorna o histórico de alterações e eventos de um boleto específico."
+    )
     @GetMapping("/historico/{id}")
     public ResponseEntity<ResponseDTO> getHistorico(@PathVariable Long id, Pageable pageable) {
         try {
