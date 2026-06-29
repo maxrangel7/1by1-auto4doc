@@ -9,7 +9,9 @@ import br.com.onebyone.auto4doc.db.model.UpdateFaturaDTO;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.FaturaFilter;
 import br.com.onebyone.auto4doc.db.repository.FaturaRepository;
+import br.com.onebyone.auto4doc.model.FaturaDTO;
 import br.com.onebyone.auto4doc.model.FaturaResponseDTO;
+import br.com.onebyone.auto4doc.model.transformation.FaturaEntityToFaturaDTO;
 import br.com.onebyone.auto4doc.model.transformation.FaturaEntityToFaturaResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.NestedExceptionUtils;
@@ -115,6 +117,15 @@ public class FaturaService {
     public FaturaResponseDTO findById(Long id) {
         FaturaEntity entity = faturaRepository.findById(id).orElseThrow(IllegalArgumentException::new);
         return faturaResponseTransformer.transform(entity);
+    }
+
+    public FaturaDTO getFaturaDTO(Long id) {
+        FaturaDTO result = null;
+        Optional<FaturaEntity> faturaEntityOptional = faturaRepository.findById(id);
+        if (faturaEntityOptional.isPresent()) {
+            result = new FaturaEntityToFaturaDTO().transform(faturaEntityOptional.get());
+        }
+        return result;
     }
 
     public Page<FaturaHistoricoEntity> getHistorico(Long faturaId, Pageable pageable) {

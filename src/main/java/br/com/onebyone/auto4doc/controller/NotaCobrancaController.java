@@ -5,6 +5,7 @@ import br.com.onebyone.auto4doc.db.model.ResponseDTO;
 import br.com.onebyone.auto4doc.db.model.ResponseLevel;
 import br.com.onebyone.auto4doc.db.model.UpdateNotaCobrancaDTO;
 import br.com.onebyone.auto4doc.db.repository.NotaCobrancaFilter;
+import br.com.onebyone.auto4doc.model.NotaCobrancaDTO;
 import br.com.onebyone.auto4doc.model.NotaCobrancaResponseDTO;
 import br.com.onebyone.auto4doc.model.OrigemHistorico;
 import br.com.onebyone.auto4doc.service.HistoricoOrigemResolver;
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -94,6 +96,28 @@ public class NotaCobrancaController {
                     .build();
             return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
         }
+    }
+
+    @ApiOperation(
+            value = "Visualiza XML da nota de cobranca",
+            notes = "Retorna o conteudo XML de uma nota de cobranca especifica."
+    )
+    @GetMapping("/xml/{id}")
+    public ResponseEntity<ByteArrayResource> viewXml(@PathVariable Long id) {
+        NotaCobrancaDTO notaCobrancaDTO = notaCobrancaService.getNotaCobrancaDTO(id);
+        if (notaCobrancaDTO != null) {
+            String filename = "notaCobranca-" + notaCobrancaDTO.getFornecedor() + "-" + notaCobrancaDTO.getNumeroNota() + ".xml";
+
+            ByteArrayResource resource = new ByteArrayResource(notaCobrancaDTO.asXmlString().getBytes(StandardCharsets.UTF_8));
+
+            HttpHeaders httpHeaders = new HttpHeaders();
+            httpHeaders.add("Content-Type", "application/xml; charset=utf-8");
+            httpHeaders.add(HttpHeaders.CONTENT_DISPOSITION, String.format("inline;filename=\"%s\"", filename));
+            httpHeaders.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+            return new ResponseEntity<>(resource, httpHeaders, HttpStatus.OK);
+        }
+        return new ResponseEntity<>(null, new HttpHeaders(), HttpStatus.NOT_FOUND);
     }
 
     @ApiOperation(
