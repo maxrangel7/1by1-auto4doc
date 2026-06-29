@@ -11,8 +11,10 @@ import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.db.repository.NotaCobrancaFilter;
 import br.com.onebyone.auto4doc.db.repository.NotaCobrancaItemRepository;
 import br.com.onebyone.auto4doc.db.repository.NotaCobrancaRepository;
+import br.com.onebyone.auto4doc.model.NotaCobrancaDTO;
 import br.com.onebyone.auto4doc.model.NotaCobrancaResponseDTO;
 import br.com.onebyone.auto4doc.model.OrigemHistorico;
+import br.com.onebyone.auto4doc.model.transformation.NotaCobrancaEntityToNotaCobrancaDTO;
 import br.com.onebyone.auto4doc.model.transformation.NotaCobrancaEntityToNotaCobrancaResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -130,6 +132,15 @@ public class NotaCobrancaService {
         NotaCobrancaEntity entity = notaCobrancaRepository.findById(id).orElseThrow(IllegalArgumentException::new);
         List<NotaCobrancaItemEntity> itens = notaCobrancaItemRepository.findByNotaIdOrderByNumeroItemAsc(id);
         return responseTransformer.transform(entity, itens);
+    }
+
+    public NotaCobrancaDTO getNotaCobrancaDTO(Long id) {
+        Optional<NotaCobrancaEntity> optional = notaCobrancaRepository.findById(id);
+        if (optional.isEmpty()) {
+            return null;
+        }
+        List<NotaCobrancaItemEntity> itens = notaCobrancaItemRepository.findByNotaIdOrderByNumeroItemAsc(id);
+        return new NotaCobrancaEntityToNotaCobrancaDTO().transform(optional.get(), itens);
     }
 
     public Page<NotaCobrancaHistoricoEntity> getHistorico(Long notaId, Pageable pageable) {
