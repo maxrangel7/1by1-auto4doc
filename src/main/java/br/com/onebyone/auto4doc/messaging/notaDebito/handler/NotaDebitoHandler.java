@@ -19,6 +19,7 @@ import java.util.stream.IntStream;
 import java.util.LinkedHashMap;
 
 import static java.util.stream.Collectors.toMap;
+
 @Component
 public class NotaDebitoHandler {
 
@@ -26,9 +27,9 @@ public class NotaDebitoHandler {
     private static final String BREAK_LINE = "\n";
 
     public static Boolean handleNotaDebitoInformation(String content,
-                                                NotaDebitoEntity notaDebito,
-                                                AgenteEntity fornecedor,
-                                                EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
+                                                      NotaDebitoEntity notaDebito,
+                                                      AgenteEntity fornecedor,
+                                                      EstabelecimentoEntity estabelecimento) throws TextractHandlerException {
         if (StringUtils.isBlank(content)) {
             return false;
         }
