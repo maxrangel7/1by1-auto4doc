@@ -4,6 +4,7 @@ public class GuiaRecolhimentoParanaDictionary {
     public static final String NUMERO_GUIA = "numero sefa";
     public static final String CONTRIBUINTE_NOME = "contribuinte";
     public static final String DATA_VALIDADE = "validade da guia";
+    public static final String DATA_EMISSAO = "emitido via";
     public static final String ARRECADADOR = "ag. arrecadador";
     public static final String CONTRIBUINTE_CNPJ = "inscricao cnpj";
     public static final String VALOR_DOCUMENTO = "valor total (r$)";

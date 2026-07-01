@@ -13,6 +13,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static br.com.onebyone.auto4doc.messaging.model.ConvertValues.convertValueToDouble;
 import static br.com.onebyone.auto4doc.messaging.model.ConvertValues.normalizeString;
@@ -60,6 +62,18 @@ public class GuiaRecolhimentoParanaHandler implements EntityHandler{
                         break;
                     }
                 }
+                continue;
+            }
+
+            if (normalizedContent.startsWith(GuiaRecolhimentoParanaDictionary.DATA_EMISSAO) && labelVisited.add(GuiaRecolhimentoParanaDictionary.DATA_EMISSAO)) {
+
+                Pattern pattern = Pattern.compile("\\d{2}/\\d{2}/\\d{4}");
+                Matcher matcher = pattern.matcher(content.get(i));
+
+                if (matcher.find()) {
+                    guia.setDataDocumento(LocalDate.parse(matcher.group(), dateFormat));
+                }
+
                 continue;
             }
 

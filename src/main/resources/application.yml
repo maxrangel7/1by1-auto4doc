@@ -16,6 +16,9 @@ cloud:
       use-default-aws-region-chain: true
     stack:
       auto: false
+    sqs:
+      listener:
+        visibility-timeout: 300
 server:
   servlet:
     context-path: /auto4doc/api
