@@ -147,7 +147,7 @@ public class TextractHandler {
             return "NOTA_COBRANCA";
         }
 
-        if (normalized.contains("NOTA DE DEBITO")) {
+        if (normalizeString(content).contains("nota de debito")) {
             return "NOTA DE DEBITO";
         }
 
