@@ -25,7 +25,7 @@ public class City2304285Handler implements CityHandler{
     @Override
     public boolean handle(List<String> content, NFSeEntity nfse, AgenteEntity prestador, EstabelecimentoEntity estabelecimento) {
         setCity(nfse);
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yy HH:mm");
+        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
         Set<Integer> indexVisited = new HashSet<>();
         Set<String> labelVisited = new HashSet<>();
@@ -38,30 +38,66 @@ public class City2304285Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.NOTA_FISCAL_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.NOTA_FISCAL_SERVICOS)) {
+            if (normalizedContent.startsWith(City2304285Dictionary.NOTA_FISCAL_SERVICOS) && labelVisited.add(City2304285Dictionary.NOTA_FISCAL_SERVICOS)) {
                 isInvoice = true;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.NUMERO_NOTA)) {
-                nfse.setNumeroNota(content.get(i + 2));
-                nfse.setCancelada("N");
-                indexVisited.add(i + 2);
+            if (normalizedContent.startsWith(City2304285Dictionary.CODIGO_VERIFICACAO) && labelVisited.add(City2304285Dictionary.CODIGO_VERIFICACAO)) {
+                nfse.setCodigoVerificacao(normalizedContent.split(":")[1].trim());
                 continue;
             }
 
+            if (normalizedContent.startsWith(City2304285Dictionary.DATA_HORA_EMISSAO) && labelVisited.add(City2304285Dictionary.DATA_HORA_EMISSAO)) {
+                try {
+                    if (normalizedContent.split("emitido em").length > 1) {
+                        String dataEmissao = normalizedContent.split("emitido em")[1].trim();
+                        nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
+                    } else {
+                        nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
+                        indexVisited.add(i + 1);
+                    }
+                } catch (Exception e) {
+                    log.error(e.getMessage());
+                }
+            }
+
             if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.NUMERO_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.NUMERO_RPS)) {
-                if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.LOCAL_PRESTACAO, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) continue;
-                nfse.setRpsNumero(content.get(i + 1));
+                if (content.get(i + 6).contains("Pequeno") || content.get(i + 6).contains("Tipo")) continue;
+                nfse.setRpsNumero(content.get(i + 6));
+                indexVisited.add(i + 6);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.SERIE_RPS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.SERIE_RPS)) {
+                if (content.get(i + 6).contains("Simples") || content.get(i + 6).contains("Tipo")) continue;
+                nfse.setRpsSerie(content.get(i + 6));
+                indexVisited.add(i + 6);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.NUMERO_NOTA, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.NUMERO_NOTA)) {
+                nfse.setNumeroNota(content.get(i + 1));
+                nfse.setCancelada("N");
                 indexVisited.add(i + 1);
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.ISS_RETIDO)) {
+                if (content.get(i + 5).contains("Não")) {
+                    nfse.setIssRetido("N");
+                } else {
+                    nfse.setIssRetido("S");
+                }
+                indexVisited.add(i + 5);
                 continue;
             }
 
             if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.PRESTADOR_SERVICOS)) {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
-                while (TextSimilarityComparator.findSimilarity(City2304285Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
-                    if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String prestadorNome = content.get(line + 1);
+                while (!(normalizeString(content.get(line)).startsWith(City2304285Dictionary.TOMADOR_SERVICOS))) {
+                    if (normalizedContent.startsWith(City2304285Dictionary.RAZAO_SOCIAL)) {
+                        String prestadorNome = content.get(line).split(":")[1].trim();
                         prestador.setNome(prestadorNome);
                     }
 
@@ -88,13 +124,13 @@ public class City2304285Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.TOMADOR_SERVICOS)) {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
-                while (TextSimilarityComparator.findSimilarity(City2304285Dictionary.DESCRICAO_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
-                    if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.RAZAO_SOCIAL, ConvertValues.normalizeString(content.get(line))) > THRESHOLD_COMPARISON) {
-                        String estabelecimentoNome = content.get(line + 1);
+                while (!(normalizeString(content.get(line)).startsWith(City2304285Dictionary.CODIGO_SERVICO))) {
+                    if (normalizedContent.startsWith(City2304285Dictionary.RAZAO_SOCIAL)) {
+                        String estabelecimentoNome = content.get(line).split(":")[1].trim();
                         estabelecimento.setNome(estabelecimentoNome);
                     }
 
-                    // Usa regexpara identificar o CNPJ
+                    // Usa regex para identificar o CNPJ
                     if (!cnpjExtracted) {
                         String cnpj = getCnpj(content.get(line));
                         if (cnpj != null){
@@ -116,10 +152,18 @@ public class City2304285Handler implements CityHandler{
                 continue;
             }
 
+            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.CODIGO_SERVICO)) {
+                String codigo = getCodigoServico(content.get(i + 1));
+                nfse.setServico(codigo);
+                nfse.setServicoLC116(codigo);
+                indexVisited.add(i + 1);
+                continue;
+            }
+
             if ((TextSimilarityComparator.findSimilarity(City2304285Dictionary.DESCRICAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.DESCRICAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(normalizeString(content.get(line)).startsWith(City2304285Dictionary.CODIGO_SERVICO))) {
+                while (!(normalizeString(content.get(line)).startsWith(City2304285Dictionary.DESCRICAO_SERVICOS_LIMITE))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
@@ -135,102 +179,37 @@ public class City2304285Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.CODIGO_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.CODIGO_SERVICO)) {
-                String[] codigo = content.get(i + 1).split("/");
-                nfse.setServico(getCodigoServico(codigo[0].split("/", 1)[0]));
-                nfse.setServicoLC116(getCodigoServico(codigo[0].split("/", 1)[0]));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.PIS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.PIS)) {
-                nfse.setValorPis(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.COFINS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.COFINS)) {
-                nfse.setValorCofins(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.INSS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.INSS)) {
-                nfse.setValorInss(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.CSLL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.CSLL)) {
-                nfse.setValorCsll(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.IR, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.IR)) {
-                nfse.setValorIrrf(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.VALOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.VALOR_SERVICO)) {
+            if (normalizedContent.startsWith(City2304285Dictionary.ISS) && labelVisited.add(City2304285Dictionary.ISS)) {
+                if (content.get(i + 1).contains("R$")) {
+                    nfse.setValorServico(convertValueToDouble(content.get(i + 2)));
+                    nfse.setValorDeducao(convertValueToDouble(content.get(i + 3)));
+                    nfse.setAliqIss(convertValueToDouble(content.get(i + 6), 2));
+                    nfse.setValorIss(convertValueToDouble(content.get(i + 7)));
+                    continue;
+                }
                 nfse.setValorServico(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
+                nfse.setValorDeducao(convertValueToDouble(content.get(i + 2)));
+                nfse.setAliqIss(convertValueToDouble(content.get(i + 5), 2));
+                nfse.setValorIss(convertValueToDouble(content.get(i + 6)));
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.VALOR_TOTAL_DEDUCOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.VALOR_TOTAL_DEDUCOES)) {
-                nfse.setValorDeducao(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.CODIGO_VERIFICACAO)) {
-                nfse.setCodigoVerificacao(content.get(i + 5));
-                indexVisited.add(i + 5);
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City2304285Dictionary.ALIQUOTA_ISS)) {
-                nfse.setAliqIss(convertValueToDouble(content.get(i + 1), 4));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.ISS_RETIDO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.ISS_RETIDO)) {
-                if (content.get(i + 1).contains("(X) Não")) {
-                    nfse.setIssRetido("N");
-                } else {
-                    nfse.setIssRetido("S");
+            if (normalizedContent.startsWith(City2304285Dictionary.PIS) && labelVisited.add(City2304285Dictionary.PIS)) {
+                if (content.get(i + 1).contains("R$")) {
+                    nfse.setValorInss(convertValueToDouble(content.get(i + 2)));
+                    nfse.setValorIrrf(convertValueToDouble(content.get(i + 3)));
+                    nfse.setValorCsll(convertValueToDouble(content.get(i + 4)));
+                    nfse.setValorCofins(convertValueToDouble(content.get(i + 5)));
+                    nfse.setValorPis(convertValueToDouble(content.get(i + 6)));
+                    nfse.setValorNota(convertValueToDouble(content.get(i + 9)));
+                    continue;
                 }
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.VALOR_LIQUIDO_TOTAL, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.VALOR_LIQUIDO_TOTAL)) {
-                nfse.setValorNota(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (TextSimilarityComparator.findSimilarity(City2304285Dictionary.ISS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City2304285Dictionary.ISS)) {
-                nfse.setValorIss(convertValueToDouble(content.get(i + 1)));
-                indexVisited.add(i + 1);
-                continue;
-            }
-
-            if (normalizedContent.startsWith(City2304285Dictionary.DATA_HORA_EMISSAO) && labelVisited.add(City2304285Dictionary.DATA_HORA_EMISSAO)) {
-                try {
-                    if (normalizedContent.split(":").length > 1) {
-                        String dataEmissao = normalizedContent.split(":", 2)[1].trim();
-                        nfse.setDhEmissao(LocalDateTime.parse(dataEmissao, dateFormat));
-                    } else {
-                        nfse.setDhEmissao(LocalDateTime.parse(content.get(i + 1), dateFormat));
-                        indexVisited.add(i + 1);
-                    }
-                } catch (Exception e) {
-                    log.error(e.getMessage());
-                }
+                nfse.setValorInss(convertValueToDouble(content.get(i + 1)));
+                nfse.setValorIrrf(convertValueToDouble(content.get(i + 2)));
+                nfse.setValorCsll(convertValueToDouble(content.get(i + 3)));
+                nfse.setValorCofins(convertValueToDouble(content.get(i + 4)));
+                nfse.setValorPis(convertValueToDouble(content.get(i + 5)));
+                nfse.setValorNota(convertValueToDouble(content.get(i + 8)));
             }
         }
 
