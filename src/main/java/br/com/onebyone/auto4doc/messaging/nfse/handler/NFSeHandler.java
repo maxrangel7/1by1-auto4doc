@@ -55,8 +55,7 @@ public class NFSeHandler {
                 .stream()
                 .filter(key -> {
                     String toFilter = ConvertValues.normalizeString(contentLines.get(key));
-                    return toFilter.startsWith("danfe")
-                            || toFilter.startsWith("dacte");
+                    return toFilter.startsWith("dacte");
                 })
                 .collect(toMap(
                         Function.identity(),
@@ -91,8 +90,12 @@ public class NFSeHandler {
 
 
         for (Map.Entry<Integer, String> set : potentialContent.entrySet()) {
-            if (set.getValue().startsWith("danfse v")) {
+            if (set.getValue().startsWith("danfse v1")) {
                 return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
+            }
+
+            if (set.getValue().startsWith("danfse v2")) {
+                return AvailableCities.getCity("danfse 2.0").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
             }
         }
 
