@@ -329,19 +329,18 @@ public class TextractHandler {
         }
 
         if (!processed) {
-            log.warn("Fatura rejeitada uploadId={}: extração incompleta ou fornecedor desconhecido (ver log Fatura OCR acima)",
-                    upload.getId());
             rejectUpload(upload, "Documento não reconhecido como fatura válida");
             return;
         }
 
         salvarFornecedorSeNaoExiste(fornecedor);
+
         preencherUploadComFatura(upload, fatura, fornecedor, estabelecimento);
 
         estabelecimento = validarEstabelecimento(upload, estabelecimento);
         if (estabelecimento == null) return;
 
-        if (processarDuplicidadeFatura(fatura, upload, fornecedor)) return;
+        if (processarDuplicidadeFatura(fatura, upload, fornecedor, estabelecimento)) return;
 
         salvarNovaFatura(fatura, upload, fornecedor, estabelecimento);
     }
@@ -959,15 +958,22 @@ public class TextractHandler {
         arrecadadorService.save(agente);
     }
 
-    private boolean salvarFornecedorSeNaoExiste(AgenteEntity fornecedor) {
-        if (fornecedor.getId() == null) return false;
+    private void salvarFornecedorSeNaoExiste(AgenteEntity fornecedor) {
+        if (fornecedor.getId() == null) return;
 
         Optional<AgenteEntity> existente = prestadorService.findById(fornecedor.getId());
-        boolean criado = existente.isEmpty();
-        AgenteEntity agente = existente.orElse(fornecedor);
+        AgenteEntity agente;
+
+        if (existente.isPresent()) {
+            agente = existente.get();
+        } else {
+            log.info("Fornecedor não existe, salvando...");
+            agente = fornecedor;
+        }
+
         agente.setIndPrestador("S");
+
         prestadorService.save(agente);
-        return criado;
     }
 
     private void preencherUploadComGuia(UploadEntity upload,
@@ -1052,13 +1058,19 @@ public class TextractHandler {
         upload.setObservacao(null);
 
         fatura.setMensagem(null);
-        fatura.setCaminhoPDF(UploadService.buildFaturaCaminhoPdf(fornecedor.getId(), fatura.getNumeroFatura()));
+        String numeroFatura = fatura.getNumeroFatura().replaceAll("/", "_");
+        fatura.setCaminhoPDF(
+                "fatura_" + fornecedor.getId() + "_" +
+                        StringUtils.leftPad(numeroFatura, 9, "0") + ".pdf"
+        );
     }
 
     private boolean processarDuplicidadeFatura(FaturaEntity fatura,
                                                UploadEntity upload,
-                                               AgenteEntity fornecedor) {
+                                               AgenteEntity fornecedor,
+                                               EstabelecimentoEntity estabelecimento) {
         FaturaFilter filter = new FaturaFilter();
+        filter.setEstabelecimento(estabelecimento.getId());
         filter.setFornecedor(fornecedor.getId());
         filter.setNumeroFatura(fatura.getNumeroFatura());
         filter.setBuscaExata(true);
@@ -1067,7 +1079,7 @@ public class TextractHandler {
         if (existentes.isEmpty()) return false;
 
         FaturaEntity saved = existentes.get(0);
-        MensagemEntity msg = mensagemService.get(CODIGO_FATURA_DUPLICADA);
+        MensagemEntity msg = mensagemService.get("211");
 
         String descricao = msg.getCodigo() + " - " +
                 msg.getDescricao().replace(
@@ -1084,13 +1096,16 @@ public class TextractHandler {
         return true;
     }
 
+
     private void salvarNovaFatura(FaturaEntity fatura,
                                   UploadEntity upload,
                                   AgenteEntity fornecedor,
                                   EstabelecimentoEntity estabelecimento) {
         try {
             uploadService.copyFaturaToFaturaBucket(fatura);
-            faturaService.sincronizarMensagemComUpload(fatura, upload);
+
+            fatura.setStatus(upload.getSituacao());
+            fatura.setCaminhoPDF(fatura.getCaminhoPDF().replace("upload/", ""));
 
             // Validação de prazo
             if (isDocumentOutOfDate(
@@ -1117,7 +1132,6 @@ public class TextractHandler {
             faturaService.saveFatura(fatura);
 
             String origem = upload.getUsuario().getNome();
-            Integer origemUsuarioId = upload.getUsuario().getId();
             if (upload.getUsuario().isExterno()) {
                 origem = "Fornecedor: " + origem;
             }
@@ -1126,8 +1140,7 @@ public class TextractHandler {
                     fatura.getId(),
                     "Carga no Portal",
                     origem,
-                    LocalDateTime.now(),
-                    origemUsuarioId
+                    LocalDateTime.now()
             );
         } catch (Exception e) {
             log.error("Erro ao salvar fatura", e);

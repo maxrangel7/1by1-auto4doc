@@ -1,5 +1,6 @@
 package br.com.onebyone.auto4doc.service;
 
+import br.com.onebyone.auto4doc.db.entity.BoletoHistoricoEntity;
 import br.com.onebyone.auto4doc.db.entity.FaturaHistoricoEntity;
 import br.com.onebyone.auto4doc.db.repository.FaturaHistoricoRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -32,21 +33,17 @@ public class FaturaHistoricoService {
         return faturaHistoricoRepository.findByFaturaId(faturaId);
     }
 
-    public void save(FaturaHistoricoEntity faturaHistoricoEntity) {
-        faturaHistoricoRepository.save(faturaHistoricoEntity);
+    public void save(FaturaHistoricoEntity faturaHistorico) {
+        this.faturaHistoricoRepository.save(faturaHistorico);
     }
 
     public void save(Long faturaId, String historico, String origem, LocalDateTime dhHistorico) {
-        save(faturaId, historico, origem, dhHistorico, null);
-    }
-
-    public void save(Long faturaId, String historico, String origem, LocalDateTime dhHistorico, Integer fornecedorOrigemId) {
         FaturaHistoricoEntity faturaHistoricoEntity = new FaturaHistoricoEntity();
         faturaHistoricoEntity.setFaturaId(faturaId);
         faturaHistoricoEntity.setHistorico(historico);
         faturaHistoricoEntity.setFornecedorOrigem(origem);
-        faturaHistoricoEntity.setFornecedorOrigemId(fornecedorOrigemId);
         faturaHistoricoEntity.setDhHistorico(dhHistorico);
-        save(faturaHistoricoEntity);
+
+        this.save(faturaHistoricoEntity);
     }
 }
