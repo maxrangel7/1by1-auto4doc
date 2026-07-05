@@ -1,21 +1,50 @@
 package br.com.onebyone.auto4doc.db.repository;
 
 import br.com.onebyone.auto4doc.db.entity.FaturaEntity;
+import br.com.onebyone.auto4doc.db.entity.FaturaEntity_;
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.query.QueryUtils;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
+import javax.persistence.criteria.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 public class FaturaRepositoryQueryImpl implements FaturaRepositoryQuery {
     @PersistenceContext
     private EntityManager manager;
+
+    private static final int MAX_DAYS_INTERVAL = 30;
+
+    @Override
+    public Page<FaturaEntity> search(FaturaFilter faturaFilter, Pageable pageable) {
+        CriteriaBuilder builder = manager.getCriteriaBuilder();
+        CriteriaQuery<FaturaEntity> criteria = builder.createQuery(FaturaEntity.class);
+        Root<FaturaEntity> root = criteria.from(FaturaEntity.class);
+
+        Predicate[] predicates = createConstraints(faturaFilter, builder, root);
+        criteria.where(predicates);
+        Sort sort = pageable.getSort();
+        if (sort.isSorted()) {
+            criteria.orderBy(QueryUtils.toOrders(pageable.getSort(), root, builder));
+        }
+
+        TypedQuery<FaturaEntity> query = manager.createQuery(criteria);
+
+        addPageableConstraints(query, pageable);
+
+        return new PageImpl<>(query.getResultList(), pageable, totalRecords(faturaFilter));
+    }
 
     @Override
     public List<FaturaEntity> search(FaturaFilter faturaFilter) {
@@ -27,79 +56,183 @@ public class FaturaRepositoryQueryImpl implements FaturaRepositoryQuery {
         criteria.where(predicates);
 
         TypedQuery<FaturaEntity> query = manager.createQuery(criteria);
+
         return query.getResultList();
+    }
+
+    private void addPageableConstraints(TypedQuery<FaturaEntity> query, Pageable pageable) {
+        int currentPage = pageable.getPageNumber();
+        int recordsPerPage = pageable.getPageSize();
+        int firstRecordPage = currentPage * recordsPerPage;
+
+        query.setFirstResult(firstRecordPage);
+        query.setMaxResults(recordsPerPage);
+    }
+
+    private Long totalRecords(FaturaFilter faturaFilter) {
+        CriteriaBuilder builder = manager.getCriteriaBuilder();
+        CriteriaQuery<Long> criteria = builder.createQuery(Long.class);
+        Root<FaturaEntity> root = criteria.from(FaturaEntity.class);
+
+        Predicate[] predicates = createConstraints(faturaFilter, builder, root);
+        criteria.where(predicates);
+
+        criteria.select(builder.count(root));
+        return manager.createQuery(criteria).getSingleResult();
     }
 
     private Predicate[] createConstraints(FaturaFilter faturaFilter, CriteriaBuilder builder, Root<FaturaEntity> root) {
         List<Predicate> predicates = new ArrayList<>();
 
         if (faturaFilter.getId() != null) {
-            predicates.add(builder.equal(root.get("id"), faturaFilter.getId()));
+            predicates.add(builder.equal(root.get(FaturaEntity_.ID), faturaFilter.getId()));
         } else {
-            if (faturaFilter.getFornecedor() != null) {
-                predicates.add(builder.equal(root.get("fornecedor"), faturaFilter.getFornecedor()));
-            }
+            applyEmissionPeriod(faturaFilter, builder, root, predicates);
+            applyReceptionPeriod(faturaFilter, builder, root, predicates);
+            applyExpirationPeriod(faturaFilter, builder, root, predicates);
 
-            if (faturaFilter.getNumeroFatura() != null) {
+            if (faturaFilter.getNumeroFatura() != null && faturaFilter.getEstabelecimento() != null) {
                 if (faturaFilter.isBuscaExata()) {
-                    predicates.add(builder.equal(root.get("numeroFatura"), faturaFilter.getNumeroFatura()));
+                    predicates.add(builder.equal(
+                            root.get(FaturaEntity_.NUMERO_FATURA),
+                            faturaFilter.getNumeroFatura()
+                    ));
                 } else {
-                    predicates.add(builder.like(root.get("numeroFatura"), "%" + faturaFilter.getNumeroFatura() + "%"));
+                    predicates.add(builder.like(
+                            root.get(FaturaEntity_.NUMERO_FATURA),
+                            "%" + faturaFilter.getNumeroFatura()
+                    ));
                 }
             }
 
             if (faturaFilter.getEstabelecimento() != null) {
-                predicates.add(builder.equal(root.get("estabelecimento"), faturaFilter.getEstabelecimento()));
+                predicates.add(builder.equal(root.get(FaturaEntity_.ESTABELECIMENTO), faturaFilter.getEstabelecimento()));
+            }  else if (faturaFilter.getEstabelecimentos() != null && !faturaFilter.getEstabelecimentos().isEmpty()) {
+                Expression<String> exp = root.get(FaturaEntity_.ESTABELECIMENTO);
+                predicates.add(exp.in(faturaFilter.getEstabelecimentos()));
             }
 
-            if (faturaFilter.getSituacao() != null && !faturaFilter.getSituacao().isBlank()) {
-                UploadStatus uploadStatus = UploadStatus.valueOf(faturaFilter.getSituacao());
-                predicates.add(builder.equal(root.get("status"), uploadStatus));
+            if (faturaFilter.getFornecedor() != null) {
+                predicates.add(builder.equal(root.get(FaturaEntity_.FORNECEDOR), faturaFilter.getFornecedor()));
             }
 
-            if (faturaFilter.getDataEmissaoInicio() != null) {
-                predicates.add(builder.greaterThanOrEqualTo(
-                        root.get("dataEmissao"),
-                        faturaFilter.getDataEmissaoInicio().toLocalDate()
-                ));
-            }
-
-            if (faturaFilter.getDataEmissaoFim() != null) {
-                predicates.add(builder.lessThanOrEqualTo(
-                        root.get("dataEmissao"),
-                        faturaFilter.getDataEmissaoFim().toLocalDate()
-                ));
-            }
-
-            if (faturaFilter.getDataEnvioInicio() != null) {
-                predicates.add(builder.greaterThanOrEqualTo(
-                        root.get("dataUpload"),
-                        faturaFilter.getDataEnvioInicio()
-                ));
-            }
-
-            if (faturaFilter.getDataEnvioFim() != null) {
-                predicates.add(builder.lessThanOrEqualTo(
-                        root.get("dataUpload"),
-                        faturaFilter.getDataEnvioFim()
-                ));
-            }
-
-            if (faturaFilter.getDhPrevisaoPagamentoInicio() != null) {
-                predicates.add(builder.greaterThanOrEqualTo(
-                        root.get("dataVencimento"),
-                        faturaFilter.getDhPrevisaoPagamentoInicio().toLocalDate()
-                ));
-            }
-
-            if (faturaFilter.getDhPrevisaoPagamentoFim() != null) {
-                predicates.add(builder.lessThanOrEqualTo(
-                        root.get("dataVencimento"),
-                        faturaFilter.getDhPrevisaoPagamentoFim().toLocalDate()
-                ));
+            if (faturaFilter.getStatus() != null) {
+                UploadStatus uploadStatus = UploadStatus.valueOf(faturaFilter.getStatus());
+                predicates.add(builder.equal(root.get(FaturaEntity_.STATUS), uploadStatus));
             }
         }
 
         return predicates.toArray(Predicate[]::new);
+    }
+
+    private LocalDate normalizePeriodEmissao(LocalDate from, LocalDate to, boolean returnMoreRecent) {
+        LocalDate oldest = from.isAfter(to) ? to : from;
+        LocalDate latest = from.isAfter(to) ? from : to;
+
+        return returnMoreRecent ? latest : oldest;
+    }
+
+    private LocalDateTime normalizePeriodUpload(LocalDateTime from, LocalDateTime to, boolean returnMoreRecent) {
+        LocalDateTime oldest = from.isAfter(to) ? to : from;
+        LocalDateTime latest = from.isAfter(to) ? from : to;
+
+        return returnMoreRecent ? latest : oldest;
+    }
+
+    private void applyPeriodEmissao(LocalDate from,
+                                    LocalDate to,
+                                    Path<LocalDate> field,
+                                    String label,
+                                    CriteriaBuilder builder,
+                                    List<Predicate> predicates) {
+
+        if (from == null && to == null) {
+            return;
+        }
+
+        final LocalDate start;
+        final LocalDate end;
+
+        if (from != null && to != null) {
+            start = normalizePeriodEmissao(from, to, false);
+            end = normalizePeriodEmissao(from, to, true);
+        } else if (from != null) {
+            start = from;
+            end = from.plusDays(MAX_DAYS_INTERVAL);
+        } else {
+            start = to.minusDays(MAX_DAYS_INTERVAL);
+            end = to;
+        }
+
+        log.info("Fatura search - período {}: de {} até {}", label, start, end);
+
+        predicates.add(builder.greaterThanOrEqualTo(field, start));
+        predicates.add(builder.lessThanOrEqualTo(field, end));
+    }
+
+    private void applyPeriodUpload(LocalDateTime from,
+                                   LocalDateTime to,
+                                   Path<LocalDateTime> field,
+                                   String label,
+                                   CriteriaBuilder builder,
+                                   List<Predicate> predicates) {
+
+        if (from == null && to == null) {
+            return;
+        }
+
+        final LocalDateTime start;
+        final LocalDateTime end;
+
+        if (from != null && to != null) {
+            start = normalizePeriodUpload(from, to, false);
+            end = normalizePeriodUpload(from, to, true);
+        } else if (from != null) {
+            start = from;
+            end = from.plusDays(MAX_DAYS_INTERVAL);
+        } else {
+            start = to.minusDays(MAX_DAYS_INTERVAL);
+            end = to;
+        }
+
+        log.info("Fatura search - período {}: de {} até {}", label, start, end);
+
+        predicates.add(builder.greaterThanOrEqualTo(field, start));
+        predicates.add(builder.lessThanOrEqualTo(field, end));
+    }
+
+    private void applyEmissionPeriod(FaturaFilter faturaFilter, CriteriaBuilder builder, Root<FaturaEntity> root, List<Predicate> predicates) {
+        LocalDate from = faturaFilter.getDhEmiDe();
+        LocalDate to = faturaFilter.getDhEmiAte();
+
+        if (from == null && to == null && faturaFilter.getDhRecDe() == null && faturaFilter.getDhRecAte() == null) {
+            to = LocalDate.now();
+            from = to.minusDays(MAX_DAYS_INTERVAL);
+        }
+
+        applyPeriodEmissao(from, to, root.get(FaturaEntity_.DATA_EMISSAO), "emissão", builder, predicates);
+    }
+
+    private void applyExpirationPeriod(FaturaFilter faturaFilter, CriteriaBuilder builder, Root<FaturaEntity> root, List<Predicate> predicates) {
+        LocalDate from = faturaFilter.getDhVenDe();
+        LocalDate to = faturaFilter.getDhVenAte();
+
+        if (from == null && to == null && faturaFilter.getDhRecDe() == null && faturaFilter.getDhRecAte() == null) {
+            to = LocalDate.now();
+            from = to.minusDays(MAX_DAYS_INTERVAL);
+        }
+
+        applyPeriodEmissao(from, to, root.get(FaturaEntity_.DATA_VENCIMENTO), "vencimento", builder, predicates);
+    }
+
+    private void applyReceptionPeriod(FaturaFilter faturaFilter, CriteriaBuilder builder, Root<FaturaEntity> root, List<Predicate> predicates) {
+        applyPeriodUpload(
+                faturaFilter.getDhRecDe(),
+                faturaFilter.getDhRecAte(),
+                root.get(FaturaEntity_.DATA_UPLOAD),
+                "upload",
+                builder,
+                predicates
+        );
     }
 }

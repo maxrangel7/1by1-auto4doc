@@ -10,7 +10,7 @@ import java.util.List;
 
 @Repository
 public interface FaturaHistoricoRepository extends JpaRepository<FaturaHistoricoEntity, Long> {
-    Page<FaturaHistoricoEntity> findByFaturaId(Long faturaId, Pageable pageable);
+    Page<FaturaHistoricoEntity> findByFaturaId(Long faturaId, Pageable page);
 
     List<FaturaHistoricoEntity> findByFaturaId(Long faturaId);
 }

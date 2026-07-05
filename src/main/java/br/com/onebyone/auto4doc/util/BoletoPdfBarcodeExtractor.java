@@ -20,6 +20,11 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -59,6 +64,23 @@ public final class BoletoPdfBarcodeExtractor {
         }
 
         String pdfName = pdfFile.getName();
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+
+        try {
+            Future<Optional<String>> future = executor.submit(() -> doExtract(pdfFile, pdfName));
+            return future.get(60, TimeUnit.SECONDS); // timeout global de 60s
+        } catch (TimeoutException e) {
+            log.warn("Timeout global ao extrair codigo de barras do PDF {}, abortando", pdfName);
+            return Optional.empty();
+        } catch (Exception e) {
+            log.warn("Falha ao extrair codigo de barras do PDF {}: {}", pdfName, e.getMessage());
+            return Optional.empty();
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    private static Optional<String> doExtract(File pdfFile, String pdfName) {
         try (PDDocument document = PDDocument.load(pdfFile)) {
             PDFRenderer renderer = new PDFRenderer(document);
             MultiFormatReader reader = createItfReader();
@@ -67,21 +89,13 @@ public final class BoletoPdfBarcodeExtractor {
 
             for (int page = 0; page < pageCount; page++) {
                 Optional<String> fromPage = tryPageStrategies(document, renderer, reader, pdfName, page);
-                if (fromPage.isPresent()) {
-                    return fromPage;
-                }
+                if (fromPage.isPresent()) return fromPage;
             }
 
             Optional<String> fromText = tryTextLayer(document, pdfName);
-            if (fromText.isPresent()) {
-                return fromText;
-            }
+            if (fromText.isPresent()) return fromText;
 
-            log.info("Leitura optica falhou no PDF {} apos {} pagina(s), DPIs crop {} full {}, crops {}-{}%, "
-                            + "variantes e binarizers; texto tambem sem resultado",
-                    pdfName, pageCount, formatDpis(RENDER_DPIS_CROP), formatDpis(RENDER_DPIS_FULL),
-                    (int) (CROP_START_RATIOS[0] * 100),
-                    (int) (CROP_START_RATIOS[CROP_START_RATIOS.length - 1] * 100));
+            log.info("Leitura optica falhou no PDF {}", pdfName);
         } catch (Exception e) {
             log.warn("Falha ao extrair codigo de barras do PDF {}: {}", pdfName, e.getMessage());
         }
@@ -89,34 +103,27 @@ public final class BoletoPdfBarcodeExtractor {
     }
 
     private static Optional<String> tryPageStrategies(PDDocument document, PDFRenderer renderer,
-                                                      MultiFormatReader reader, String pdfName, int page) {
+                                                      MultiFormatReader reader,
+                                                      String pdfName, int page) {
         for (float dpi : RENDER_DPIS_CROP) {
             BufferedImage fullPage = renderPage(renderer, pdfName, page, dpi);
-            if (fullPage == null) {
-                continue;
-            }
+            if (fullPage == null) continue;
 
             for (double cropRatio : CROP_START_RATIOS) {
                 BufferedImage cropped = cropBarcodeRegion(fullPage, cropRatio);
                 Optional<String> fromCrop = tryZxingWithVariants(reader, cropped, pdfName, page,
                         "zxing-optical-crop", dpi, cropRatio, ImageVariant.CROP_VARIANTS);
-                if (fromCrop.isPresent()) {
-                    return fromCrop;
-                }
+                if (fromCrop.isPresent()) return fromCrop;
             }
         }
 
         for (float dpi : RENDER_DPIS_FULL) {
             BufferedImage fullPage = renderPage(renderer, pdfName, page, dpi);
-            if (fullPage == null) {
-                continue;
-            }
+            if (fullPage == null) continue;
 
             Optional<String> fromFull = tryZxingWithVariants(reader, fullPage, pdfName, page,
                     "zxing-optical-full", dpi, -1, ImageVariant.FULL_PAGE_VARIANTS);
-            if (fromFull.isPresent()) {
-                return fromFull;
-            }
+            if (fromFull.isPresent()) return fromFull;
         }
 
         try {
@@ -135,6 +142,47 @@ public final class BoletoPdfBarcodeExtractor {
             log.debug("Falha ao renderizar PDF {} pagina={} dpi={}: {}", pdfName, page, dpi, e.getMessage());
             return null;
         }
+    }
+
+    private static Optional<String> tryTextLayer(PDDocument document, String pdfName) throws IOException {
+        PDFTextStripper stripper = new PDFTextStripper();
+        String text = stripper.getText(document);
+        if (text == null || text.isBlank()) return Optional.empty();
+
+        Matcher linhaMatcher = LINHA_DIGITAVEL.matcher(text);
+        while (linhaMatcher.find()) {
+            Optional<String> barcode = toValidBarcode(linhaMatcher.group());
+            if (barcode.isPresent()) {
+                log.info("Codigo de barras encontrado no PDF {} estrategia=text-fallback linha-digitavel "
+                                + "normalizado={} (leitura optica nao obteve resultado)",
+                        pdfName, barcode.get());
+                return barcode;
+            }
+        }
+
+        Matcher digits47 = DIGITS_47.matcher(text);
+        while (digits47.find()) {
+            Optional<String> barcode = toValidBarcode(digits47.group());
+            if (barcode.isPresent()) {
+                log.info("Codigo de barras encontrado no PDF {} estrategia=text-fallback 47-digitos "
+                                + "normalizado={} (leitura optica nao obteve resultado)",
+                        pdfName, barcode.get());
+                return barcode;
+            }
+        }
+
+        Matcher digits44 = DIGITS_44.matcher(text);
+        while (digits44.find()) {
+            Optional<String> barcode = toValidBarcode(digits44.group());
+            if (barcode.isPresent()) {
+                log.info("Codigo de barras encontrado no PDF {} estrategia=text-fallback 44-digitos "
+                                + "normalizado={} (leitura optica nao obteve resultado)",
+                        pdfName, barcode.get());
+                return barcode;
+            }
+        }
+
+        return Optional.empty();
     }
 
     private static BufferedImage cropBarcodeRegion(BufferedImage page, double cropStartRatio) {
@@ -170,49 +218,6 @@ public final class BoletoPdfBarcodeExtractor {
                 return barcode;
             }
         }
-        return Optional.empty();
-    }
-
-    private static Optional<String> tryTextLayer(PDDocument document, String pdfName) throws IOException {
-        PDFTextStripper stripper = new PDFTextStripper();
-        String text = stripper.getText(document);
-        if (text == null || text.isBlank()) {
-            return Optional.empty();
-        }
-
-        Matcher linhaMatcher = LINHA_DIGITAVEL.matcher(text);
-        while (linhaMatcher.find()) {
-            Optional<String> barcode = toValidBarcode(linhaMatcher.group());
-            if (barcode.isPresent()) {
-                log.info("Codigo de barras encontrado no PDF {} estrategia=text-fallback linha-digitavel "
-                                + "normalizado={} (leitura optica nao obteve resultado)",
-                        pdfName, barcode.get());
-                return barcode;
-            }
-        }
-
-        Matcher digits47 = DIGITS_47.matcher(text);
-        while (digits47.find()) {
-            Optional<String> barcode = toValidBarcode(digits47.group());
-            if (barcode.isPresent()) {
-                log.info("Codigo de barras encontrado no PDF {} estrategia=text-fallback 47-digitos "
-                                + "normalizado={} (leitura optica nao obteve resultado)",
-                        pdfName, barcode.get());
-                return barcode;
-            }
-        }
-
-        Matcher digits44 = DIGITS_44.matcher(text);
-        while (digits44.find()) {
-            Optional<String> barcode = toValidBarcode(digits44.group());
-            if (barcode.isPresent()) {
-                log.info("Codigo de barras encontrado no PDF {} estrategia=text-fallback 44-digitos "
-                                + "normalizado={} (leitura optica nao obteve resultado)",
-                        pdfName, barcode.get());
-                return barcode;
-            }
-        }
-
         return Optional.empty();
     }
 

@@ -7,9 +7,9 @@ import java.util.Arrays;
 
 @Getter
 public enum AvailableSuppliers {
-    CEVA("Ceva", new CevaHandler());
-//    DHL("DHL", new DHLHandler()),
-//    VOICERCOM("Voicercom", new VoicercomHandler());
+    CEVA("Ceva", new CevaHandler()),
+    DHL("DHL", new DHLHandler()),
+    VOICERCOM("Voicercom", new VoicercomHandler());
 
     private final String supplier;
     private final SupplierHandler supplierHandler;

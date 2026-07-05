@@ -29,9 +29,6 @@ public class FaturaHistoricoEntity implements Serializable, SourceModel {
     @Column(name = "fornecedor_origem")
     private String fornecedorOrigem;
 
-    @Column(name = "fornecedor_origem_id")
-    private Integer fornecedorOrigemId;
-
     @Column(name = "dh_historico")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime dhHistorico;
@@ -41,11 +38,11 @@ public class FaturaHistoricoEntity implements Serializable, SourceModel {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         FaturaHistoricoEntity that = (FaturaHistoricoEntity) o;
-        return Objects.equals(id, that.id) && Objects.equals(faturaId, that.faturaId) && Objects.equals(historico, that.historico) && Objects.equals(fornecedorOrigem, that.fornecedorOrigem) && Objects.equals(fornecedorOrigemId, that.fornecedorOrigemId) && Objects.equals(dhHistorico, that.dhHistorico);
+        return Objects.equals(id, that.id) && Objects.equals(faturaId, that.faturaId) && Objects.equals(historico, that.historico) && Objects.equals(fornecedorOrigem, that.fornecedorOrigem) && Objects.equals(dhHistorico, that.dhHistorico);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, faturaId, historico, fornecedorOrigem, fornecedorOrigemId, dhHistorico);
+        return Objects.hash(id, faturaId, historico, fornecedorOrigem, dhHistorico);
     }
 }

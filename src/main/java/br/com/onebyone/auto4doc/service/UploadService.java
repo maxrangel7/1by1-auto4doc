@@ -218,14 +218,14 @@ public class UploadService {
     }
 
     public void copyFaturaToFaturaBucket(FaturaEntity faturaEntity) {
-        String uploadBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
-        String uploadFilename = faturaEntity.getUpload().getId() + ".pdf";
+        String fornecedorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String fornecedorFilename = faturaEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
 
-        String faturaBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.FATURA_BUCKET;
-        String faturaFilename = resolveFaturaPdfFilename(faturaEntity.getCaminhoPDF());
+        String clienteBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.FATURA_BUCKET + "/" + AwsS3Config.CLIENTE_BUCKET + "/" + faturaEntity.getEstabelecimento();
+        String clienteFilename = faturaEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
-        documentService.copyFileToBucket(uploadBucket, uploadFilename, faturaBucket, faturaFilename);
-        log.info("Fatura {} copiada para {}/{}", faturaEntity.getNumeroFatura(), faturaBucket, faturaFilename);
+        documentService.copyFileToBucket(fornecedorBucket, fornecedorFilename, clienteBucket, clienteFilename);
+        log.info(String.format("Documento %s copiado para o bucket do cliente", faturaEntity.getNumeroFatura()));
     }
 
     public static String buildFaturaCaminhoPdf(String fornecedorId, String numeroFatura) {

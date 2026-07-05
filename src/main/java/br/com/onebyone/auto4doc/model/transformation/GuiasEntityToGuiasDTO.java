@@ -35,12 +35,12 @@ public class GuiasEntityToGuiasDTO implements ModelTransformer<GuiasEntity, Guia
                 .contribuinte(ContribuinteDTO
                         .builder()
                         .cpf_cnpj(source.getEstabelecimento())
-                        .nome(source.getUpload().getCliente().getNome())
+//                        .nome(source.getUpload().getCliente().getNome())
                         .build())
                 .arrecadador(ArrecadadorDTO
                         .builder()
                         .codigo(source.getArrecadador())
-                        .nome(source.getUpload().getAgente().getNome())
+//                        .nome(source.getUpload().getAgente().getNome())
                         .build())
                 .numeroGuia(source.getNumeroGuia())
                 .cadastro(source.getCadastro())
