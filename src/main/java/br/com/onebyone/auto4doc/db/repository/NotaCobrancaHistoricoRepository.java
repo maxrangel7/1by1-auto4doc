@@ -10,7 +10,7 @@ import java.util.List;
 
 @Repository
 public interface NotaCobrancaHistoricoRepository extends JpaRepository<NotaCobrancaHistoricoEntity, Long> {
-    Page<NotaCobrancaHistoricoEntity> findByNotaId(Long notaId, Pageable pageable);
+    Page<NotaCobrancaHistoricoEntity> findByNotaId(Long notaId, Pageable page);
 
     List<NotaCobrancaHistoricoEntity> findByNotaId(Long notaId);
 }

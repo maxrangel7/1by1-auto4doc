@@ -33,20 +33,15 @@ public class NotaCobrancaHistoricoService {
     }
 
     public void save(NotaCobrancaHistoricoEntity entity) {
-        notaCobrancaHistoricoRepository.save(entity);
+        this.notaCobrancaHistoricoRepository.save(entity);
     }
 
     public void save(Long notaId, String historico, String origem, LocalDateTime dhHistorico) {
-        save(notaId, historico, origem, dhHistorico, null);
-    }
-
-    public void save(Long notaId, String historico, String origem, LocalDateTime dhHistorico, Integer fornecedorOrigemId) {
         NotaCobrancaHistoricoEntity entity = new NotaCobrancaHistoricoEntity();
         entity.setNotaId(notaId);
         entity.setHistorico(historico);
         entity.setFornecedorOrigem(origem);
-        entity.setFornecedorOrigemId(fornecedorOrigemId);
         entity.setDhHistorico(dhHistorico);
-        save(entity);
+        this.save(entity);
     }
 }

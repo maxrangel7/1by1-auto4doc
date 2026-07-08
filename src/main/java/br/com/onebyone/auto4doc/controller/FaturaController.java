@@ -77,7 +77,7 @@ public class FaturaController {
 
     @ApiOperation(
             value = "Consulta fatura por ID",
-            notes = "Retorna os dados de um fatura a partir do identificador informado."
+            notes = "Retorna os dados de uma fatura a partir do identificador informado."
     )
     @GetMapping("/{id}")
     public ResponseEntity<ResponseDTO> getFaturaById(@PathVariable Long id) {
@@ -125,8 +125,8 @@ public class FaturaController {
     }
 
     @ApiOperation(
-            value = "Visualiza XML do fatura",
-            notes = "Retorna o conteúdo XML de um fatura específico."
+            value = "Visualiza XML da fatura",
+            notes = "Retorna o conteúdo XML de uma fatura específico."
     )
     @GetMapping("/xml/{id}")
     public ResponseEntity<ByteArrayResource> viewXml(@PathVariable Long id) {
@@ -147,8 +147,8 @@ public class FaturaController {
     }
 
     @ApiOperation(
-            value = "Baixa PDFs dos faturas",
-            notes = "Gera um arquivo compactado contendo os PDFs dos faturas encontrados pelos filtros informados."
+            value = "Baixa PDFs das faturas",
+            notes = "Gera um arquivo compactado contendo os PDFs das faturas encontrados pelos filtros informados."
     )
     @GetMapping("/pdfs")
     public ResponseEntity<ByteArrayResource> downloads(FaturaFilter faturaFilter) {
@@ -176,8 +176,8 @@ public class FaturaController {
     }
 
     @ApiOperation(
-            value = "Baixa XMLs dos faturas",
-            notes = "Gera um arquivo compactado contendo os XMLs dos faturas encontrados pelos filtros informados."
+            value = "Baixa XMLs das faturas",
+            notes = "Gera um arquivo compactado contendo os XMLs das faturas encontrados pelos filtros informados."
     )
     @GetMapping("/xmls")
     public ResponseEntity<ByteArrayResource> downloadXmls(FaturaFilter faturaFilter) {
@@ -206,8 +206,8 @@ public class FaturaController {
 
 
     @ApiOperation(
-            value = "Visualiza PDF do fatura",
-            notes = "Exibe o arquivo PDF de um fatura específico."
+            value = "Visualiza PDF da fatura",
+            notes = "Exibe o arquivo PDF de uma fatura específico."
     )
     @GetMapping("/view/{id}")
     public ResponseEntity<Object> viewPdf(@PathVariable Long id) {
@@ -245,8 +245,8 @@ public class FaturaController {
     }
 
     @ApiOperation(
-            value = "Visualiza PDF do histórico do fatura",
-            notes = "Exibe o arquivo PDF associado ao histórico do fatura informado."
+            value = "Visualiza PDF do histórico da fatura",
+            notes = "Exibe o arquivo PDF associado ao histórico da fatura informado."
     )
     @GetMapping("/historico/view/{id}")
     public ResponseEntity<Object> viewHistoricoPdfFile(@PathVariable Long id) {
@@ -415,7 +415,7 @@ public class FaturaController {
 
     @ApiOperation(
             value = "Exporta resumo de faturas para Excel",
-            notes = "Gera um arquivo Excel contendo o resumo consolidado dos faturas."
+            notes = "Gera um arquivo Excel contendo o resumo consolidado das faturas."
     )
     @GetMapping("/sumario/excel")
     public ResponseEntity<ByteArrayResource> exportApuracaoExcel(EmpresaFilter empresaFilter) {
@@ -448,7 +448,7 @@ public class FaturaController {
 
     @ApiOperation(
             value = "Atualiza fatura",
-            notes = "Atualiza as informações de um fatura específico."
+            notes = "Atualiza as informações de uma fatura específico."
     )
     @PutMapping("/update/{id}")
     public ResponseEntity<ResponseDTO> updateFatura(@PathVariable Long id, @RequestBody UpdateFaturaDTO dto) {
@@ -472,7 +472,7 @@ public class FaturaController {
 
     @ApiOperation(
             value = "Atualiza status de faturas por planilha",
-            notes = "Processa uma planilha e realiza a atualização em lote dos status dos faturas."
+            notes = "Processa uma planilha e realiza a atualização em lote dos status das faturas."
     )
     @PostMapping("/status")
     public ResponseEntity<ResponseDTO> upload(@RequestParam("file") MultipartFile fileToUpload, Authentication authentication) {
@@ -481,13 +481,13 @@ public class FaturaController {
         if(result) {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.INFO)
-                    .message("Alteração de status do fatura realizada com sucesso!")
+                    .message("Alteração de status da fatura realizada com sucesso!")
                     .build();
             return ResponseEntity.ok(response);
         } else {
             ResponseDTO response = ResponseDTO.builder()
                     .level(ResponseLevel.ERROR)
-                    .message("Erro na Alteração de status do fatura.")
+                    .message("Erro na Alteração de status da fatura.")
                     .build();
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
@@ -495,7 +495,7 @@ public class FaturaController {
 
     @ApiOperation(
             value = "Confirma download de faturas integrados",
-            notes = "Confirma o download dos faturas retornados pela integração e atualiza o indicador de processamento."
+            notes = "Confirma o download das faturas retornados pela integração e atualiza o indicador de processamento."
     )
     @PutMapping("/integration/faturas/confirmDownload")
     public ResponseEntity<ConfirmDataResponse> confirmDownload(@RequestBody ConfirmDataRequest confirmDataRequest) {
@@ -517,8 +517,8 @@ public class FaturaController {
     }
 
     @ApiOperation(
-            value = "Consulta histórico do fatura",
-            notes = "Retorna o histórico de alterações e eventos de um fatura específico."
+            value = "Consulta histórico da fatura",
+            notes = "Retorna o histórico de alterações e eventos de uma fatura específico."
     )
     @GetMapping("/historico/{id}")
     public ResponseEntity<ResponseDTO> getHistorico(@PathVariable Long id, Pageable pageable) {

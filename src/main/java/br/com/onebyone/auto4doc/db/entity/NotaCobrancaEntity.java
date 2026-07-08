@@ -2,6 +2,8 @@ package br.com.onebyone.auto4doc.db.entity;
 
 import br.com.onebyone.auto4doc.db.model.UploadStatus;
 import br.com.onebyone.auto4doc.model.transformation.SourceModel;
+import br.com.onebyone.auto4doc.util.SheetColumnName;
+import br.com.onebyone.auto4doc.util.SheetName;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -20,38 +22,48 @@ import java.util.Objects;
 @Setter
 @RequiredArgsConstructor
 @Entity
+@SheetName(name = "Nota de Cobrança")
 @Table(name = "nota_cobranca_tab")
 public class NotaCobrancaEntity implements Serializable, SourceModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+    @SheetColumnName(name = "ID")
     private Long id;
 
     @Column(name = "fornecedor")
+    @SheetColumnName(name = "Fornecedor")
     private String fornecedor;
 
     @Column(name = "cliente")
+    @SheetColumnName(name = "Cliente")
     private String estabelecimento;
 
     @Column(name = "numero_nota")
+    @SheetColumnName(name = "Número da Nota")
     private String numeroNota;
 
     @Column(name = "data_emissao")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @SheetColumnName(name = "Data de Emissão", datePattern = "yyyy-MM-dd")
     private LocalDate dataEmissao;
 
     @Column(name = "data_vencimento")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @SheetColumnName(name = "Data do Vencimento", datePattern = "yyyy-MM-dd")
     private LocalDate dataVencimento;
 
     @Column(name = "data_upload")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @SheetColumnName(name = "Data do Upload", datePattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime dataUpload;
 
     @Column(name = "vlr_total")
+    @SheetColumnName(name = "Valor Total")
     private double valorTotal;
 
     @Column(name = "status")
+    @SheetColumnName(name = "Status")
     @Enumerated(EnumType.STRING)
     private UploadStatus status;
 
@@ -64,10 +76,17 @@ public class NotaCobrancaEntity implements Serializable, SourceModel {
     @JsonIgnore
     private UploadEntity upload;
 
+    @SheetColumnName(name = "Codigo mensagem")
     @OneToOne
     @JoinColumn(name = "codigo_mensagem", referencedColumnName = "codigo")
     @NotFound(action = NotFoundAction.IGNORE)
     private MensagemEntity mensagem;
+
+    @Column(name = "ind_baixado", insertable = false)
+    private String indBaixado;
+
+    @Column(name = "ind_integrado", insertable = false)
+    private String indIntegrado;
 
     @Column(name = "protocolo_recepcao")
     private String protocoloRecepcao;
@@ -104,6 +123,8 @@ public class NotaCobrancaEntity implements Serializable, SourceModel {
                 && Objects.equals(upload, that.upload)
                 && Objects.equals(mensagem, that.mensagem)
                 && Objects.equals(protocoloRecepcao, that.protocoloRecepcao)
+                && Objects.equals(indBaixado, that.indBaixado)
+                && Objects.equals(indIntegrado, that.indIntegrado)
                 && Objects.equals(pedidoCliente, that.pedidoCliente)
                 && Objects.equals(periodoInicial, that.periodoInicial)
                 && Objects.equals(periodoFinal, that.periodoFinal)
@@ -113,7 +134,7 @@ public class NotaCobrancaEntity implements Serializable, SourceModel {
     @Override
     public int hashCode() {
         return Objects.hash(id, fornecedor, estabelecimento, numeroNota, dataEmissao, dataVencimento,
-                dataUpload, valorTotal, status, caminhoPDF, upload, mensagem, protocoloRecepcao,
+                dataUpload, valorTotal, status, caminhoPDF, upload, mensagem, protocoloRecepcao, indBaixado, indIntegrado,
                 pedidoCliente, periodoInicial, periodoFinal, numeroContrato);
     }
 }

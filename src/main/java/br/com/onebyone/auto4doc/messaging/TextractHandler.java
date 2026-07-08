@@ -1222,7 +1222,6 @@ public class TextractHandler {
                                         EstabelecimentoEntity estabelecimento) {
         try {
             uploadService.copyNotaCobrancaToBucket(nota);
-            notaCobrancaService.sincronizarMensagemComUpload(nota, upload);
 
             // Validação de prazo
             if (isDocumentOutOfDate(
@@ -1263,8 +1262,7 @@ public class TextractHandler {
                     nota.getId(),
                     "Carga no Portal",
                     origem,
-                    LocalDateTime.now(),
-                    origemUsuarioId
+                    LocalDateTime.now()
             );
         } catch (Exception e) {
             log.error("Erro ao salvar nota de cobranca", e);

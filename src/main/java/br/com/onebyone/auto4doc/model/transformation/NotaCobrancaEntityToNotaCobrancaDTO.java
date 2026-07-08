@@ -2,9 +2,7 @@ package br.com.onebyone.auto4doc.model.transformation;
 
 import br.com.onebyone.auto4doc.db.entity.NotaCobrancaEntity;
 import br.com.onebyone.auto4doc.db.entity.NotaCobrancaItemEntity;
-import br.com.onebyone.auto4doc.model.MensagemDTO;
-import br.com.onebyone.auto4doc.model.NotaCobrancaDTO;
-import br.com.onebyone.auto4doc.model.NotaCobrancaItemXmlDTO;
+import br.com.onebyone.auto4doc.model.*;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -52,8 +50,16 @@ public class NotaCobrancaEntityToNotaCobrancaDTO implements ModelTransformer<Not
         return NotaCobrancaDTO
                 .builder()
                 .id(source.getId())
-                .fornecedor(source.getFornecedor())
-                .cliente(source.getEstabelecimento())
+                .fornecedor(FornecedorDTO
+                        .builder()
+                        .cpf_cnpj(source.getFornecedor())
+                        .nome(source.getUpload().getAgente().getNome())
+                        .build())
+                .cliente(ClienteDTO
+                        .builder()
+                        .cpf_cnpj(source.getEstabelecimento())
+                        .nome(source.getUpload().getCliente().getNome())
+                        .build())
                 .numeroNota(source.getNumeroNota())
                 .dataEmissao(formatDate(source.getDataEmissao(), FORMAT_DATE_DEFAULT))
                 .dataVencimento(formatDate(source.getDataVencimento(), FORMAT_DATE_DEFAULT))
