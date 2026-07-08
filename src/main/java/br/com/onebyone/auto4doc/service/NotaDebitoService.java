@@ -326,7 +326,7 @@ public class NotaDebitoService {
 
             String xmlString;
             for (NotaDebitoEntity nota : notaDebito) {
-                String xmlFilename= nota.getEstabelecimento() + "/nota_debito-" + nota.getFornecedor() + "-" + nota.getNumero().replace("/", "-") + ".xml";
+                String xmlFilename= nota.getEstabelecimento() + "/nota_debito-" + nota.getFornecedor() + "-" + nota.getNumeroNota().replace("/", "-") + ".xml";
                 saida.putNextEntry(new ZipEntry(xmlFilename));
 
                 xmlString = new NotaDebitoEntityToNotaDebitoDTO().transform(nota).asXmlString();

@@ -40,7 +40,7 @@ public class CevaHandler implements SupplierHandler{
             }
 
             if (normalizedContent.equals(CevaDictionary.NUMERO) && labelVisited.add(CevaDictionary.NUMERO)) {
-                notaDebito.setNumero(content.get(i + 2).replaceAll("[A-Za-z]",""));
+                notaDebito.setNumeroNota(content.get(i + 2).replaceAll("[A-Za-z]",""));
                 indexVisited.add(i + 2);
                 continue;
             }
@@ -92,6 +92,6 @@ public class CevaHandler implements SupplierHandler{
             }
         }
 
-        return notaDebito.getNumero() != null;
+        return notaDebito.getNumeroNota() != null;
     }
 }

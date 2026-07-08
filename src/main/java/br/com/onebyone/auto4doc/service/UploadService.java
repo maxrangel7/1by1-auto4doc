@@ -214,7 +214,7 @@ public class UploadService {
         String clienteFilename = notaDebitoEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
         documentService.copyFileToBucket(fornecedorBucket, fornecedorFilename, clienteBucket, clienteFilename);
-        log.info(String.format("Documento %s copiado para o bucket do cliente", notaDebitoEntity.getNumero()));
+        log.info(String.format("Documento %s copiado para o bucket do cliente", notaDebitoEntity.getNumeroNota()));
     }
 
     public void copyFaturaToFaturaBucket(FaturaEntity faturaEntity) {

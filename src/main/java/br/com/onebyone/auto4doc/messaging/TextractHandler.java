@@ -1375,7 +1375,7 @@ public class TextractHandler {
 
         upload.setAgente(fornecedor);
         upload.setCliente(estabelecimento);
-        upload.setNumeroNota(notaDebito.getNumero());
+        upload.setNumeroNota(notaDebito.getNumeroNota());
         if (notaDebito.getDhEmissao() != null) {
             upload.setDataEmissao(notaDebito.getDhEmissao().atStartOfDay());
         }
@@ -1384,7 +1384,7 @@ public class TextractHandler {
         upload.setObservacao(null);
 
         // Nome do PDF
-        String numeroDocumento = notaDebito.getNumero().replaceAll("/", "_");
+        String numeroDocumento = notaDebito.getNumeroNota().replaceAll("/", "_");
 
         notaDebito.setCaminhoPDF(
                 "notaDebito_" + fornecedor.getId() + "_" +
@@ -1400,7 +1400,7 @@ public class TextractHandler {
         NotaDebitoFilter filter = new NotaDebitoFilter();
         filter.setEstabelecimento(estabelecimento.getId());
         filter.setFornecedor(fornecedor.getId());
-        filter.setNumeroNota(notaDebito.getNumero());
+        filter.setNumeroNota(notaDebito.getNumeroNota());
         filter.setBuscaExata(true);
 
         List<NotaDebitoEntity> existentes = notaDebitoService.search(filter);

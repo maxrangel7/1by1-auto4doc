@@ -37,7 +37,7 @@ public class DHLHandler implements SupplierHandler{
             }
 
             if (normalizedContent.startsWith(DHLDictionary.NUMERO) && labelVisited.add(DHLDictionary.NUMERO)) {
-                notaDebito.setNumero(normalizedContent.split(" ")[1]);
+                notaDebito.setNumeroNota(normalizedContent.split(" ")[1]);
                 continue;
             }
 
@@ -93,6 +93,6 @@ public class DHLHandler implements SupplierHandler{
             }
         }
 
-        return notaDebito.getNumero() != null;
+        return notaDebito.getNumeroNota() != null;
     }
 }

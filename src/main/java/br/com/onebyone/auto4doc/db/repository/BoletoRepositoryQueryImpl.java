@@ -91,7 +91,7 @@ public class BoletoRepositoryQueryImpl implements BoletoRepositoryQuery {
             applyReceptionPeriod(boletoFilter, builder, root, predicates);
             applyExpirationPeriod(boletoFilter, builder, root, predicates);
 
-            if (boletoFilter.getNumeroDocumento() != null && boletoFilter.getEstabelecimento() != null) {
+            if (boletoFilter.getNumeroDocumento() != null) {
                 if (boletoFilter.isBuscaExata()) {
                     predicates.add(builder.equal(
                             root.get(BoletoEntity_.NUMERO_DOCUMENTO),
@@ -125,6 +125,24 @@ public class BoletoRepositoryQueryImpl implements BoletoRepositoryQuery {
         return predicates.toArray(Predicate[]::new);
     }
 
+    private boolean hasAnyFilter(BoletoFilter filter) {
+        return filter.getNumeroDocumento() != null
+                || filter.getBeneficiario() != null
+                || filter.getEstabelecimento() != null
+                || (filter.getEstabelecimentos() != null && !filter.getEstabelecimentos().isEmpty())
+                || filter.getStatus() != null
+                || filter.getDhEmiDe() != null
+                || filter.getDhEmiAte() != null
+                || filter.getDhVenDe() != null
+                || filter.getDhVenAte() != null
+                || filter.getDhRecDe() != null
+                || filter.getDhRecAte() != null;
+    }
+
+    private boolean shouldApplyDefaultPeriod(BoletoFilter filter) {
+        return !hasAnyFilter(filter);
+    }
+
     private LocalDate normalizePeriodEmissao(LocalDate from, LocalDate to, boolean returnMoreRecent) {
         LocalDate oldest = from.isAfter(to) ? to : from;
         LocalDate latest = from.isAfter(to) ? from : to;
@@ -150,24 +168,23 @@ public class BoletoRepositoryQueryImpl implements BoletoRepositoryQuery {
             return;
         }
 
-        final LocalDate start;
-        final LocalDate end;
-
         if (from != null && to != null) {
-            start = normalizePeriodEmissao(from, to, false);
-            end = normalizePeriodEmissao(from, to, true);
+            LocalDate start = normalizePeriodEmissao(from, to, false);
+            LocalDate end = normalizePeriodEmissao(from, to, true);
+
+            log.info("Boleto search - período {}: de {} até {}", label, start, end);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, start));
+            predicates.add(builder.lessThanOrEqualTo(field, end));
         } else if (from != null) {
-            start = from;
-            end = from.plusDays(MAX_DAYS_INTERVAL);
+            log.info("Boleto search - período {}: a partir de {}", label, from);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, from));
         } else {
-            start = to.minusDays(MAX_DAYS_INTERVAL);
-            end = to;
+            log.info("Boleto search - período {}: até {}", label, to);
+
+            predicates.add(builder.lessThanOrEqualTo(field, to));
         }
-
-        log.info("Boleto search - período {}: de {} até {}", label, start, end);
-
-        predicates.add(builder.greaterThanOrEqualTo(field, start));
-        predicates.add(builder.lessThanOrEqualTo(field, end));
     }
 
     private void applyPeriodUpload(LocalDateTime from,
@@ -181,31 +198,30 @@ public class BoletoRepositoryQueryImpl implements BoletoRepositoryQuery {
             return;
         }
 
-        final LocalDateTime start;
-        final LocalDateTime end;
-
         if (from != null && to != null) {
-            start = normalizePeriodUpload(from, to, false);
-            end = normalizePeriodUpload(from, to, true);
+            LocalDateTime start = normalizePeriodUpload(from, to, false);
+            LocalDateTime end = normalizePeriodUpload(from, to, true);
+
+            log.info("Boleto search - período {}: de {} até {}", label, start, end);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, start));
+            predicates.add(builder.lessThanOrEqualTo(field, end));
         } else if (from != null) {
-            start = from;
-            end = from.plusDays(MAX_DAYS_INTERVAL);
+            log.info("Boleto search - período {}: a partir de {}", label, from);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, from));
         } else {
-            start = to.minusDays(MAX_DAYS_INTERVAL);
-            end = to;
+            log.info("Boleto search - período {}: até {}", label, from);
+
+            predicates.add(builder.lessThanOrEqualTo(field, from));
         }
-
-        log.info("Boleto search - período {}: de {} até {}", label, start, end);
-
-        predicates.add(builder.greaterThanOrEqualTo(field, start));
-        predicates.add(builder.lessThanOrEqualTo(field, end));
     }
 
     private void applyEmissionPeriod(BoletoFilter boletoFilter, CriteriaBuilder builder, Root<BoletoEntity> root, List<Predicate> predicates) {
         LocalDate from = boletoFilter.getDhEmiDe();
         LocalDate to = boletoFilter.getDhEmiAte();
 
-        if (from == null && to == null && boletoFilter.getDhRecDe() == null && boletoFilter.getDhRecAte() == null) {
+        if (shouldApplyDefaultPeriod(boletoFilter)) {
             to = LocalDate.now();
             from = to.minusDays(MAX_DAYS_INTERVAL);
         }
@@ -216,11 +232,6 @@ public class BoletoRepositoryQueryImpl implements BoletoRepositoryQuery {
     private void applyExpirationPeriod(BoletoFilter boletoFilter, CriteriaBuilder builder, Root<BoletoEntity> root, List<Predicate> predicates) {
         LocalDate from = boletoFilter.getDhVenDe();
         LocalDate to = boletoFilter.getDhVenAte();
-
-        if (from == null && to == null && boletoFilter.getDhRecDe() == null && boletoFilter.getDhRecAte() == null) {
-            to = LocalDate.now();
-            from = to.minusDays(MAX_DAYS_INTERVAL);
-        }
 
         applyPeriodEmissao(from, to, root.get(BoletoEntity_.DATA_VENCIMENTO), "vencimento", builder, predicates);
     }

@@ -28,18 +28,33 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
             mensagemDTO = null;
         }
 
+        System.out.println("Upload: " + source.getUpload());
+
+        if (source.getUpload() != null) {
+            System.out.println("Cliente: " + source.getUpload().getCliente());
+            System.out.println("Agente: " + source.getUpload().getAgente());
+
+            if (source.getUpload().getCliente() != null) {
+                System.out.println("Nome cliente: " + source.getUpload().getCliente().getNome());
+            }
+
+            if (source.getUpload().getAgente() != null) {
+                System.out.println("Nome agente: " + source.getUpload().getAgente().getNome());
+            }
+        }
+
         return NFSeDTO
                 .builder()
                 .id(source.getId())
                 .tomador(TomadorDTO
                         .builder()
                         .cpf_cnpj(source.getEstabelecimento())
-//                        .nome(source.getUpload().getCliente().getNome())
+                        .nome(source.getUpload().getCliente().getNome())
                         .build())
                 .prestador(PrestadorDTO
                         .builder()
                         .cpf_cnpj(source.getPrestador())
-//                        .nome(source.getUpload().getAgente().getNome())
+                        .nome(source.getUpload().getAgente().getNome())
                         .build())
                 .numeroNota(source.getNumeroNota())
                 .serie(source.getSerie())
