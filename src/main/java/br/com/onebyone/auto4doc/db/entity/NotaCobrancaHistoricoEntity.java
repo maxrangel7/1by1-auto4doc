@@ -29,9 +29,6 @@ public class NotaCobrancaHistoricoEntity implements Serializable, SourceModel {
     @Column(name = "fornecedor_origem")
     private String fornecedorOrigem;
 
-    @Column(name = "fornecedor_origem_id")
-    private Integer fornecedorOrigemId;
-
     @Column(name = "dh_historico")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime dhHistorico;
@@ -45,12 +42,11 @@ public class NotaCobrancaHistoricoEntity implements Serializable, SourceModel {
                 && Objects.equals(notaId, that.notaId)
                 && Objects.equals(historico, that.historico)
                 && Objects.equals(fornecedorOrigem, that.fornecedorOrigem)
-                && Objects.equals(fornecedorOrigemId, that.fornecedorOrigemId)
                 && Objects.equals(dhHistorico, that.dhHistorico);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, notaId, historico, fornecedorOrigem, fornecedorOrigemId, dhHistorico);
+        return Objects.hash(id, notaId, historico, fornecedorOrigem, dhHistorico);
     }
 }

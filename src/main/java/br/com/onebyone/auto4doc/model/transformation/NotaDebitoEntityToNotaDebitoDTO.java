@@ -35,14 +35,14 @@ public class NotaDebitoEntityToNotaDebitoDTO implements ModelTransformer<NotaDeb
                 .estabelecimento(TomadorDTO
                         .builder()
                         .cpf_cnpj(source.getEstabelecimento())
-//                        .nome(source.getUpload().getCliente().getNome())
+                        .nome(source.getUpload().getCliente().getNome())
                         .build())
                 .fornecedor(FornecedorDTO
                         .builder()
                         .cpf_cnpj(source.getFornecedor())
-//                        .nome(source.getUpload().getAgente().getNome())
+                        .nome(source.getUpload().getAgente().getNome())
                         .build())
-                .numero(source.getNumero())
+                .numero(source.getNumeroNota())
                 .dhEmissao(formatDate(source.getDhEmissao(),FORMAT_DATE_DEFAULT))
                 .dataVencimento(formatDate(source.getDataVencimento(),FORMAT_DATE_DEFAULT))
                 .valorND(source.getValorND())

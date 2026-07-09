@@ -2,6 +2,7 @@ package br.com.onebyone.auto4doc.model.transformation;
 
 import br.com.onebyone.auto4doc.db.entity.NotaCobrancaEntity;
 import br.com.onebyone.auto4doc.db.entity.NotaCobrancaItemEntity;
+import br.com.onebyone.auto4doc.model.MensagemDTO;
 import br.com.onebyone.auto4doc.model.NotaCobrancaItemDTO;
 import br.com.onebyone.auto4doc.model.NotaCobrancaResponseDTO;
 
@@ -22,6 +23,16 @@ public class NotaCobrancaEntityToNotaCobrancaResponseDTO implements ModelTransfo
         if (source == null) {
             throw new NullPointerException(ERR_MSG_SRC_REQUIRED);
         }
+
+        MensagemDTO mensagemDTO = null;
+        if (source.getMensagem() != null) {
+            mensagemDTO = MensagemDTO
+                    .builder()
+                    .codigo(source.getMensagem().getCodigo())
+                    .descricao(source.getMensagem().getDescricao())
+                    .build();
+        }
+
         List<NotaCobrancaItemDTO> itensDto = itens == null ? Collections.emptyList() : itens.stream()
                 .map(item -> NotaCobrancaItemDTO.builder()
                         .id(item.getId())
@@ -35,22 +46,23 @@ public class NotaCobrancaEntityToNotaCobrancaResponseDTO implements ModelTransfo
 
         return NotaCobrancaResponseDTO.builder()
                 .id(source.getId())
-                .uploadId(source.getUpload() != null ? source.getUpload().getId() : null)
                 .fornecedor(source.getFornecedor())
-                .cliente(source.getEstabelecimento())
+                .estabelecimento(source.getEstabelecimento())
                 .numeroNota(source.getNumeroNota())
                 .dataEmissao(source.getDataEmissao())
                 .dataVencimento(source.getDataVencimento())
                 .valorTotal(source.getValorTotal())
                 .status(source.getStatus() != null ? source.getStatus().name() : null)
-                .caminhoPDF(source.getCaminhoPDF())
                 .protocoloRecepcao(source.getProtocoloRecepcao())
-                .codigoMensagem(source.getMensagem() != null ? source.getMensagem().getCodigo() : null)
-                .descricaoMensagem(source.getMensagem() != null ? source.getMensagem().getDescricao() : null)
+                .mensagemCodigo(source.getMensagem() != null ? source.getMensagem().getCodigo() : null)
+                .mensagemDescricao(source.getMensagem() != null ? source.getMensagem().getDescricao() : null)
                 .pedidoCliente(source.getPedidoCliente())
                 .periodoInicial(source.getPeriodoInicial())
                 .periodoFinal(source.getPeriodoFinal())
                 .numeroContrato(source.getNumeroContrato())
+                .indBaixado(source.getIndBaixado())
+                .indIntegrado(source.getIndIntegrado())
+                .modificar("N")
                 .itens(itensDto)
                 .build();
     }

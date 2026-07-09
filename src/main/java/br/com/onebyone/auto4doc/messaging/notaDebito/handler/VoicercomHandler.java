@@ -44,7 +44,7 @@ public class VoicercomHandler implements SupplierHandler{
             }
 
             if (normalizedContent.startsWith(VoicercomDictionary.NUMERO) && labelVisited.add(VoicercomDictionary.NUMERO)) {
-                notaDebito.setNumero(normalizedContent.split(" ")[1]);
+                notaDebito.setNumeroNota(normalizedContent.split(" ")[1]);
                 continue;
             }
 
@@ -76,6 +76,6 @@ public class VoicercomHandler implements SupplierHandler{
             }
         }
 
-        return notaDebito.getNumero() != null;
+        return notaDebito.getNumeroNota() != null;
     }
 }

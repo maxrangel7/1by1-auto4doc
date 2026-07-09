@@ -14,6 +14,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import javax.persistence.criteria.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -113,8 +114,7 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
             applyEmissionPeriod(nfSeFilter, builder, root, predicates);
             applyReceptionPeriod(nfSeFilter, builder, root, predicates);
 
-            if (nfSeFilter.getNumeroNota() != null && nfSeFilter.getEstabelecimento() != null) {
-                //predicates.add(builder.equal(root.get(NFSeEntity_.NUMERO_NOTA), nfSeFilter.getNumeroNota()));
+            if (nfSeFilter.getNumeroNota() != null) {
                 if (nfSeFilter.isBuscaExata()) {
                     predicates.add(builder.equal(
                             root.get(NFSeEntity_.NUMERO_NOTA),
@@ -172,6 +172,22 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
         return predicates.toArray(Predicate[]::new);
     }
 
+    private boolean hasAnyFilter(NFSeFilter filter) {
+        return filter.getNumeroNota() != null
+                || filter.getPrestador() != null
+                || filter.getEstabelecimento() != null
+                || (filter.getEstabelecimentos() != null && !filter.getEstabelecimentos().isEmpty())
+                || filter.getStatus() != null
+                || filter.getDhEmiDe() != null
+                || filter.getDhEmiAte() != null
+                || filter.getDhRecDe() != null
+                || filter.getDhRecAte() != null;
+    }
+
+    private boolean shouldApplyDefaultPeriod(NFSeFilter filter) {
+        return !hasAnyFilter(filter);
+    }
+
     private LocalDateTime normalizePeriod(LocalDateTime from, LocalDateTime to, boolean returnMoreRecent) {
         LocalDateTime oldest = from.isAfter(to) ? to : from;
         LocalDateTime latest = from.isAfter(to) ? from : to;
@@ -190,31 +206,30 @@ public class NFSeRepositoryQueryImpl implements NFSeRepositoryQuery {
             return;
         }
 
-        final LocalDateTime start;
-        final LocalDateTime end;
-
         if (from != null && to != null) {
-            start = normalizePeriod(from, to, false);
-            end = normalizePeriod(from, to, true);
+            LocalDateTime start = normalizePeriod(from, to, false);
+            LocalDateTime end = normalizePeriod(from, to, true);
+
+            log.info("NFSe search - período {}: de {} até {}", label, start, end);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, start));
+            predicates.add(builder.lessThanOrEqualTo(field, end));
         } else if (from != null) {
-            start = from;
-            end = from.plusDays(MAX_DAYS_INTERVAL);
+            log.info("NFSe search - período {}: a partir de {}", label, from);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, from));
         } else {
-            start = to.minusDays(MAX_DAYS_INTERVAL);
-            end = to;
+            log.info("NFSe search - período {}: até {}", label, to);
+
+            predicates.add(builder.lessThanOrEqualTo(field, to));
         }
-
-        log.info("NFSe search - período {}: de {} até {}", label, start, end);
-
-        predicates.add(builder.greaterThanOrEqualTo(field, start));
-        predicates.add(builder.lessThanOrEqualTo(field, end));
     }
 
     private void applyEmissionPeriod(NFSeFilter nfSeFilter, CriteriaBuilder builder, Root<NFSeEntity> root, List<Predicate> predicates) {
         LocalDateTime from = nfSeFilter.getDhEmiDe();
         LocalDateTime to = nfSeFilter.getDhEmiAte();
 
-        if (from == null && to == null && nfSeFilter.getDhRecDe() == null && nfSeFilter.getDhRecAte() == null) {
+        if (shouldApplyDefaultPeriod(nfSeFilter)) {
             to = LocalDateTime.now();
             from = to.minusDays(MAX_DAYS_INTERVAL);
         }

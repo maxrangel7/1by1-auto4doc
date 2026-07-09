@@ -30,12 +30,15 @@ public class NotaCobrancaDTO implements DestinationModel {
     @JacksonXmlProperty(localName = "id")
     private Long id;
 
+    @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "fornecedor")
-    private String fornecedor;
+    @JsonProperty("fornecedor")
+    private FornecedorDTO fornecedor;
 
+    @JacksonXmlElementWrapper(useWrapping = false)
     @JacksonXmlProperty(localName = "cliente")
-    @JsonProperty("cliente")
-    private String cliente;
+    @JsonProperty("estabelecimento")
+    private ClienteDTO cliente;
 
     @JacksonXmlProperty(localName = "numero_nota")
     private String numeroNota;
@@ -83,6 +86,11 @@ public class NotaCobrancaDTO implements DestinationModel {
     @JacksonXmlProperty(localName = "item")
     private List<NotaCobrancaItemXmlDTO> itens;
 
+    /**
+     * Uses Jackson to convert this instance in a XML String
+     *
+     * @return XML String representing this instance
+     */
     @SneakyThrows
     public String asXmlString() {
         ObjectMapper objectMapper = new XmlMapper();

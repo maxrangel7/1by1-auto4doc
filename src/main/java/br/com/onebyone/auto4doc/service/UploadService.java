@@ -214,7 +214,7 @@ public class UploadService {
         String clienteFilename = notaDebitoEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
         documentService.copyFileToBucket(fornecedorBucket, fornecedorFilename, clienteBucket, clienteFilename);
-        log.info(String.format("Documento %s copiado para o bucket do cliente", notaDebitoEntity.getNumero()));
+        log.info(String.format("Documento %s copiado para o bucket do cliente", notaDebitoEntity.getNumeroNota()));
     }
 
     public void copyFaturaToFaturaBucket(FaturaEntity faturaEntity) {
@@ -249,14 +249,14 @@ public class UploadService {
     }
 
     public void copyNotaCobrancaToBucket(NotaCobrancaEntity notaCobrancaEntity) {
-        String uploadBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
-        String uploadFilename = notaCobrancaEntity.getUpload().getId() + ".pdf";
+        String fornecedorBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.UPLOAD_BUCKET;
+        String fornecedorFilename = notaCobrancaEntity.getUpload().getId().toString().replace(AwsS3Config.UPLOAD_BUCKET + "/", "") + ".pdf";
 
-        String notaBucket = awsS3Config.getBaseBucketName().replace("//", "") + "/" + AwsS3Config.NOTA_COBRANCA_BUCKET;
-        String notaFilename = resolveNotaCobrancaPdfFilename(notaCobrancaEntity.getCaminhoPDF());
+        String clienteBucket = awsS3Config.getBaseBucketName() + "/" + AwsS3Config.NOTA_COBRANCA_BUCKET + "/" + AwsS3Config.CLIENTE_BUCKET + "/" + notaCobrancaEntity.getEstabelecimento();
+        String clienteFilename = notaCobrancaEntity.getCaminhoPDF().replace(AwsS3Config.UPLOAD_BUCKET + "/", "");
 
-        documentService.copyFileToBucket(uploadBucket, uploadFilename, notaBucket, notaFilename);
-        log.info("Nota de cobranca {} copiada para {}/{}", notaCobrancaEntity.getNumeroNota(), notaBucket, notaFilename);
+        documentService.copyFileToBucket(fornecedorBucket, fornecedorFilename, clienteBucket, clienteFilename);
+        log.info(String.format("Documento %s copiado para o bucket do cliente", notaCobrancaEntity.getNumeroNota()));
     }
 
     public static String buildNotaCobrancaCaminhoPdf(String fornecedorId, String numeroNota) {

@@ -32,7 +32,7 @@ public class NotaDebitoEntity_ {
     public static final String ID = "id";
     public static final String FORNECEDOR = "fornecedor";
     public static final String ESTABELECIMENTO = "estabelecimento";
-    public static final String NUMERO_NOTA = "numero";
+    public static final String NUMERO_NOTA = "numeroNota";
     public static final String DATA_EMISSAO = "dhEmissao";
     public static final String DATA_VENCIMENTO = "dataVencimento";
     public static final String DATA_UPLOAD = "dataUpload";

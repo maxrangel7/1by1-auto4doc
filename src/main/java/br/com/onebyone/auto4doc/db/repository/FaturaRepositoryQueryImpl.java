@@ -91,7 +91,7 @@ public class FaturaRepositoryQueryImpl implements FaturaRepositoryQuery {
             applyReceptionPeriod(faturaFilter, builder, root, predicates);
             applyExpirationPeriod(faturaFilter, builder, root, predicates);
 
-            if (faturaFilter.getNumeroFatura() != null && faturaFilter.getEstabelecimento() != null) {
+            if (faturaFilter.getNumeroFatura() != null) {
                 if (faturaFilter.isBuscaExata()) {
                     predicates.add(builder.equal(
                             root.get(FaturaEntity_.NUMERO_FATURA),
@@ -125,6 +125,24 @@ public class FaturaRepositoryQueryImpl implements FaturaRepositoryQuery {
         return predicates.toArray(Predicate[]::new);
     }
 
+    private boolean hasAnyFilter(FaturaFilter filter) {
+        return filter.getNumeroFatura() != null
+                || filter.getFornecedor() != null
+                || filter.getEstabelecimento() != null
+                || (filter.getEstabelecimentos() != null && !filter.getEstabelecimentos().isEmpty())
+                || filter.getStatus() != null
+                || filter.getDhEmiDe() != null
+                || filter.getDhEmiAte() != null
+                || filter.getDhVenDe() != null
+                || filter.getDhVenAte() != null
+                || filter.getDhRecDe() != null
+                || filter.getDhRecAte() != null;
+    }
+
+    private boolean shouldApplyDefaultPeriod(FaturaFilter filter) {
+        return !hasAnyFilter(filter);
+    }
+
     private LocalDate normalizePeriodEmissao(LocalDate from, LocalDate to, boolean returnMoreRecent) {
         LocalDate oldest = from.isAfter(to) ? to : from;
         LocalDate latest = from.isAfter(to) ? from : to;
@@ -150,24 +168,23 @@ public class FaturaRepositoryQueryImpl implements FaturaRepositoryQuery {
             return;
         }
 
-        final LocalDate start;
-        final LocalDate end;
-
         if (from != null && to != null) {
-            start = normalizePeriodEmissao(from, to, false);
-            end = normalizePeriodEmissao(from, to, true);
+            LocalDate start = normalizePeriodEmissao(from, to, false);
+            LocalDate end = normalizePeriodEmissao(from, to, true);
+
+            log.info("Fatura search - período {}: de {} até {}", label, start, end);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, start));
+            predicates.add(builder.lessThanOrEqualTo(field, end));
         } else if (from != null) {
-            start = from;
-            end = from.plusDays(MAX_DAYS_INTERVAL);
+            log.info("Fatura search - período {}: a partir de {}", label, from);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, from));
         } else {
-            start = to.minusDays(MAX_DAYS_INTERVAL);
-            end = to;
+            log.info("Fatura search - período {}: até {}", label, to);
+
+            predicates.add(builder.lessThanOrEqualTo(field, to));
         }
-
-        log.info("Fatura search - período {}: de {} até {}", label, start, end);
-
-        predicates.add(builder.greaterThanOrEqualTo(field, start));
-        predicates.add(builder.lessThanOrEqualTo(field, end));
     }
 
     private void applyPeriodUpload(LocalDateTime from,
@@ -181,31 +198,30 @@ public class FaturaRepositoryQueryImpl implements FaturaRepositoryQuery {
             return;
         }
 
-        final LocalDateTime start;
-        final LocalDateTime end;
-
         if (from != null && to != null) {
-            start = normalizePeriodUpload(from, to, false);
-            end = normalizePeriodUpload(from, to, true);
+            LocalDateTime start = normalizePeriodUpload(from, to, false);
+            LocalDateTime end = normalizePeriodUpload(from, to, true);
+
+            log.info("Fatura search - período {}: de {} até {}", label, start, end);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, start));
+            predicates.add(builder.lessThanOrEqualTo(field, end));
         } else if (from != null) {
-            start = from;
-            end = from.plusDays(MAX_DAYS_INTERVAL);
+            log.info("Fatura search - período {}: a partir de {}", label, from);
+
+            predicates.add(builder.greaterThanOrEqualTo(field, from));
         } else {
-            start = to.minusDays(MAX_DAYS_INTERVAL);
-            end = to;
+            log.info("Fatura search - período {}: até {}", label, from);
+
+            predicates.add(builder.lessThanOrEqualTo(field, from));
         }
-
-        log.info("Fatura search - período {}: de {} até {}", label, start, end);
-
-        predicates.add(builder.greaterThanOrEqualTo(field, start));
-        predicates.add(builder.lessThanOrEqualTo(field, end));
     }
 
     private void applyEmissionPeriod(FaturaFilter faturaFilter, CriteriaBuilder builder, Root<FaturaEntity> root, List<Predicate> predicates) {
         LocalDate from = faturaFilter.getDhEmiDe();
         LocalDate to = faturaFilter.getDhEmiAte();
 
-        if (from == null && to == null && faturaFilter.getDhRecDe() == null && faturaFilter.getDhRecAte() == null) {
+        if (shouldApplyDefaultPeriod(faturaFilter)) {
             to = LocalDate.now();
             from = to.minusDays(MAX_DAYS_INTERVAL);
         }
@@ -216,11 +232,6 @@ public class FaturaRepositoryQueryImpl implements FaturaRepositoryQuery {
     private void applyExpirationPeriod(FaturaFilter faturaFilter, CriteriaBuilder builder, Root<FaturaEntity> root, List<Predicate> predicates) {
         LocalDate from = faturaFilter.getDhVenDe();
         LocalDate to = faturaFilter.getDhVenAte();
-
-        if (from == null && to == null && faturaFilter.getDhRecDe() == null && faturaFilter.getDhRecAte() == null) {
-            to = LocalDate.now();
-            from = to.minusDays(MAX_DAYS_INTERVAL);
-        }
 
         applyPeriodEmissao(from, to, root.get(FaturaEntity_.DATA_VENCIMENTO), "vencimento", builder, predicates);
     }

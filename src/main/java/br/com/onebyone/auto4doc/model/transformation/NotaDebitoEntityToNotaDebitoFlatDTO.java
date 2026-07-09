@@ -27,7 +27,7 @@ public class NotaDebitoEntityToNotaDebitoFlatDTO implements ModelTransformer<Not
                 .id(source.getId())
                 .estabelecimento(source.getEstabelecimento())
                 .fornecedor(source.getFornecedor())
-                .numero(source.getNumero())
+                .numero(source.getNumeroNota())
                 .dataEmissao(source.getDhEmissao())
                 .dataVencimento(source.getDataVencimento())
                 .valorND(source.getValorND())

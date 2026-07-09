@@ -37,12 +37,12 @@ public class FaturaEntityToFaturaDTO implements ModelTransformer<FaturaEntity, F
                 .fornecedor(FornecedorDTO
                         .builder()
                         .cpf_cnpj(source.getFornecedor())
-//                        .nome(source.getUpload().getAgente().getNome())
+                        .nome(source.getUpload().getAgente().getNome())
                         .build())
                 .cliente(ClienteDTO
                         .builder()
                         .cpf_cnpj(source.getEstabelecimento())
-//                        .nome(source.getUpload().getCliente().getNome())
+                        .nome(source.getUpload().getCliente().getNome())
                         .build())
                 .numeroFatura(source.getNumeroFatura())
                 .dataEmissao(formatDate(source.getDataEmissao(), FORMAT_DATE_DEFAULT))

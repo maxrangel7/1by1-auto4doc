@@ -43,7 +43,7 @@ public class NotaDebitoEntity implements Serializable, SourceModel {
 
     @Column(name = "numero")
     @SheetColumnName(name = "Número da Nota")
-    private String numero;
+    private String numeroNota;
 
     @Column(name = "dh_emissao")
     @SheetColumnName(name = "Data de Emissão")
@@ -105,11 +105,11 @@ public class NotaDebitoEntity implements Serializable, SourceModel {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         NotaDebitoEntity that = (NotaDebitoEntity) o;
-        return Double.compare(that.valorND, valorND) == 0 && Objects.equals(id, that.id) && Objects.equals(estabelecimento, that.estabelecimento) && Objects.equals(fornecedor, that.fornecedor) && Objects.equals(numero, that.numero) && Objects.equals(dhEmissao, that.dhEmissao) && Objects.equals(dataUpload, that.dataUpload) && Objects.equals(dataVencimento, that.dataVencimento) && Objects.equals(indRequisitante, that.indRequisitante) && Objects.equals(indAprovador, that.indAprovador) && Objects.equals(items, that.items) && Objects.equals(caminhoPDF, that.caminhoPDF) && status == that.status && Objects.equals(mensagem, that.mensagem) && Objects.equals(upload, that.upload) && Objects.equals(indBaixado, that.indBaixado) && Objects.equals(indIntegrado, that.indIntegrado) && Objects.equals(protocoloRecepcao, that.protocoloRecepcao);
+        return Double.compare(that.valorND, valorND) == 0 && Objects.equals(id, that.id) && Objects.equals(estabelecimento, that.estabelecimento) && Objects.equals(fornecedor, that.fornecedor) && Objects.equals(numeroNota, that.numeroNota) && Objects.equals(dhEmissao, that.dhEmissao) && Objects.equals(dataUpload, that.dataUpload) && Objects.equals(dataVencimento, that.dataVencimento) && Objects.equals(indRequisitante, that.indRequisitante) && Objects.equals(indAprovador, that.indAprovador) && Objects.equals(items, that.items) && Objects.equals(caminhoPDF, that.caminhoPDF) && status == that.status && Objects.equals(mensagem, that.mensagem) && Objects.equals(upload, that.upload) && Objects.equals(indBaixado, that.indBaixado) && Objects.equals(indIntegrado, that.indIntegrado) && Objects.equals(protocoloRecepcao, that.protocoloRecepcao);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, estabelecimento, fornecedor, numero, dhEmissao, dataUpload, dataVencimento, valorND, indRequisitante, indAprovador, items, caminhoPDF, status, mensagem, upload, indBaixado, indIntegrado, protocoloRecepcao);
+        return Objects.hash(id, estabelecimento, fornecedor, numeroNota, dhEmissao, dataUpload, dataVencimento, valorND, indRequisitante, indAprovador, items, caminhoPDF, status, mensagem, upload, indBaixado, indIntegrado, protocoloRecepcao);
     }
 }

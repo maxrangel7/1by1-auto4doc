@@ -18,9 +18,17 @@ public class GuiasFilter {
     private String arrecadador;
     private String status;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDate dataVencimento;
+    private LocalDate dhEmiDe;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime dataUpload;
+    private LocalDate dhEmiAte;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    private LocalDate dhVenDe;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    private LocalDate dhVenAte;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    private LocalDateTime dhRecDe;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    private LocalDateTime dhRecAte;
     private String indBaixado;
     private String indIntegrado;
     private Boolean buscaExata;
