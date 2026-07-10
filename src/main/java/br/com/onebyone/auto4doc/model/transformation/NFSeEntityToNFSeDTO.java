@@ -28,34 +28,39 @@ public class NFSeEntityToNFSeDTO implements ModelTransformer<NFSeEntity, NFSeDTO
             mensagemDTO = null;
         }
 
-        System.out.println("Upload: " + source.getUpload());
+        TomadorDTO tomadorDTO;
+        if (source.getUpload() != null && source.getUpload().getCliente() != null) {
+            tomadorDTO = TomadorDTO
+                    .builder()
+                    .cpf_cnpj(source.getEstabelecimento())
+                    .nome(source.getUpload().getCliente().getNome())
+                    .build();
+        } else {
+            tomadorDTO = TomadorDTO
+                    .builder()
+                    .cpf_cnpj(source.getEstabelecimento())
+                    .build();
+        }
 
-        if (source.getUpload() != null) {
-            System.out.println("Cliente: " + source.getUpload().getCliente());
-            System.out.println("Agente: " + source.getUpload().getAgente());
-
-            if (source.getUpload().getCliente() != null) {
-                System.out.println("Nome cliente: " + source.getUpload().getCliente().getNome());
-            }
-
-            if (source.getUpload().getAgente() != null) {
-                System.out.println("Nome agente: " + source.getUpload().getAgente().getNome());
-            }
+        PrestadorDTO prestadorDTO;
+        if (source.getUpload() != null && source.getUpload().getAgente() != null) {
+            prestadorDTO = PrestadorDTO
+                    .builder()
+                    .cpf_cnpj(source.getPrestador())
+                    .nome(source.getUpload().getAgente().getNome())
+                    .build();
+        } else {
+            prestadorDTO = PrestadorDTO
+                    .builder()
+                    .cpf_cnpj(source.getPrestador())
+                    .build();
         }
 
         return NFSeDTO
                 .builder()
                 .id(source.getId())
-                .tomador(TomadorDTO
-                        .builder()
-                        .cpf_cnpj(source.getEstabelecimento())
-                        .nome(source.getUpload().getCliente().getNome())
-                        .build())
-                .prestador(PrestadorDTO
-                        .builder()
-                        .cpf_cnpj(source.getPrestador())
-                        .nome(source.getUpload().getAgente().getNome())
-                        .build())
+                .tomador(tomadorDTO)
+                .prestador(prestadorDTO)
                 .numeroNota(source.getNumeroNota())
                 .serie(source.getSerie())
                 .dhEmissao(formatDateTime(source.getDhEmissao(),FORMAT_DATE_TIME_DEFAULT))
