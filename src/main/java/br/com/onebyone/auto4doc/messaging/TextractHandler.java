@@ -747,7 +747,29 @@ public class TextractHandler {
 
         List<NFSeEntity> existentes = nfSeService.search(filter);
 
-        if (existentes.isEmpty()) return false;
+        if (existentes.isEmpty()) {
+
+            // Se for Carta de Correção / Registro de Ocorrência,
+            // rejeita o upload, pois não existe uma nota para atualizar.
+            if ("S".equals(nfse.getIndPossuiCce())) {
+
+                MensagemEntity msg = mensagemService.get("212"); // código da mensagem
+
+                upload.setSituacao(UploadStatus.REJECTED);
+                upload.setMensagem(msg);
+                upload.setObservacao("Carta de Correção recebida antes da NFS-e correspondente.");
+                upload.setIndEditar("N");
+                upload.setIndExcluir("S");
+                upload.setEditable(false);
+
+                uploadService.saveUploadData(upload);
+
+                return true;
+            }
+
+            // Nota normal: continua o processamento normalmente
+            return false;
+        }
 
         NFSeEntity saved = existentes.get(0);
 
