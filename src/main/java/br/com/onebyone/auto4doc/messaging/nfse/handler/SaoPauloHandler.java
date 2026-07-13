@@ -161,7 +161,7 @@ public class SaoPauloHandler implements CityHandler {
 
                 if ((TextSimilarityComparator.findSimilarity(SaoPauloDictionary.REGISTRO_OCORRENCIA_DESCRICAO, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(SaoPauloDictionary.REGISTRO_OCORRENCIA_DESCRICAO)) {
                     indexVisited.add(i);
-                    String[] descricaoLimiteList = {"https://nfe.prefeitura.sp.gov.br", "1 of 1"};
+                    String[] descricaoLimiteList = {"https://nfe.prefeitura.sp.gov.br", "1 of 1", "1/1"};
 
                     int line = i + 1;
                     boolean running = true;
