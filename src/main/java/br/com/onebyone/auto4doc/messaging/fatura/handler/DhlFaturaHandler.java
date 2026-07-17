@@ -95,6 +95,14 @@ public class DhlFaturaHandler implements FornecedorHandler {
 
         extractValorBrutoEDesconto(content, fatura);
 
+        if (fatura.getValorBruto() == null) {
+            fatura.setValorBruto(0d);
+        }
+
+        if (fatura.getDesconto() == null) {
+            fatura.setDesconto(0d);
+        }
+
         boolean completa = fatura.getFornecedor() != null
                            && fatura.getNumeroFatura() != null
                            && fatura.getDataEmissao() != null

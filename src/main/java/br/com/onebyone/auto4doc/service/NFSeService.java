@@ -95,9 +95,11 @@ public class NFSeService {
         for (NFSeEntity nfSeEntity : nfSeEntityPage.getContent()) {
             nfSeDTO = new NFSeEntityToNFSeDTO().transform(nfSeEntity);
 
-            // Set tomador
-            EstabelecimentoEntity estabelecimento =
-                    estabelecimentoService.findById(nfSeEntity.getEstabelecimento()).orElse(null);
+            EstabelecimentoEntity estabelecimento = null;
+
+            if (nfSeEntity.getEstabelecimento() != null) {
+                estabelecimento = estabelecimentoService.findById(nfSeEntity.getEstabelecimento()).orElse(null);
+            }
             TomadorDTO tomadorDTO = TomadorDTO
                     .builder()
                     .cpf_cnpj(nfSeEntity.getEstabelecimento())
@@ -106,13 +108,15 @@ public class NFSeService {
             nfSeDTO.setTomador(tomadorDTO);
 
             // Set prestador
-            AgenteEntity agenteEntity = prestadorService.findById(nfSeEntity.getPrestador()).orElse(null);
-            PrestadorDTO prestadorDTO =
-                    PrestadorDTO
-                            .builder()
-                            .cpf_cnpj(nfSeEntity.getPrestador())
-                            .nome(agenteEntity != null ? agenteEntity.getNome() : null)
-                            .build();
+            AgenteEntity agenteEntity = null;
+
+            if (nfSeEntity.getPrestador() != null) {
+                agenteEntity = prestadorService.findById(nfSeEntity.getPrestador()).orElse(null);
+            }
+            PrestadorDTO prestadorDTO = PrestadorDTO.builder()
+                    .cpf_cnpj(nfSeEntity.getPrestador())
+                    .nome(agenteEntity != null ? agenteEntity.getNome() : null)
+                    .build();
             nfSeDTO.setPrestador(prestadorDTO);
 
             nfseDTOList.add(nfSeDTO);

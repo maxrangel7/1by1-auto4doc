@@ -63,10 +63,10 @@ public class NotaCobrancaResponseDTO implements DestinationModel {
     @SheetColumnName(name = "Pedido Cliente")
     private String pedidoCliente;
 
-    @SheetColumnName(name = "Periodo Inicial")
+    @SheetColumnName(name = "Periodo Inicial", datePattern = "yyyy-MM-dd")
     private LocalDate periodoInicial;
 
-    @SheetColumnName(name = "Periodo Final")
+    @SheetColumnName(name = "Periodo Final", datePattern = "yyyy-MM-dd")
     private LocalDate periodoFinal;
 
     @SheetColumnName(name = "Numero Contrato")
