@@ -76,6 +76,7 @@ public class NFSeHandler {
                             || toFilter.startsWith("municipio da")
                             || toFilter.startsWith("municipio de")
                             || toFilter.startsWith("municipio do")
+                            || toFilter.startsWith("municipio:")
                             || toFilter.startsWith("danfse")
                             || toFilter.startsWith("danfps-e")
                             || toFilter.startsWith("governo")
@@ -94,9 +95,9 @@ public class NFSeHandler {
                 return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
             }
 
-            if (set.getValue().startsWith("danfse v2")) {
-                return AvailableCities.getCity("danfse 2.0").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
-            }
+//            if (set.getValue().startsWith("danfse v2")) {
+//                return AvailableCities.getCity("danfse 2.0").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
+//            }
         }
 
         for (Integer key : potentialContent.keySet()) {
@@ -206,8 +207,11 @@ public class NFSeHandler {
                 " de (.*?) sp",
                 " de (.*?) mt",
                 " de (.*?) go",
+                ": (.*?) /",
+                ": (.*?)/",
                 "(.*?) / mt",
                 "(.*?) /",
+                "(.*?)/",
                 " de (.*?)",
                 " do (.*?)",
         };
