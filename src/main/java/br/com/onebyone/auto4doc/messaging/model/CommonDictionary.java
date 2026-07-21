@@ -27,6 +27,7 @@ public class CommonDictionary {
             "prefeitura do",
             "prefeitura de",
             "municipio de",
+            "municipio:",
             "municipio ",
             "pm de",
             "turistica de",
