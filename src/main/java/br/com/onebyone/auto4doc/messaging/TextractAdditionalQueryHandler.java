@@ -26,6 +26,10 @@ public class TextractAdditionalQueryHandler {
             ObjectMapper objectMapper = new ObjectMapper();
             JsonNode jsonNode = objectMapper.readTree(content);
 
+            if (jsonNode.has("deducao")) {
+                nfSeEntity.setValorDeducao(convertValueToDouble(jsonNode.get("deducao").asText()));
+            }
+
             if (jsonNode.has("irrf")) {
                 nfSeEntity.setValorIrrf(convertValueToDouble(jsonNode.get("irrf").asText()));
             }
