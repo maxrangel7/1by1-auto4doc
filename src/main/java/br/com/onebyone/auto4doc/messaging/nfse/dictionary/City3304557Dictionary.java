@@ -2,7 +2,7 @@ package br.com.onebyone.auto4doc.messaging.nfse.dictionary;
 
 public class City3304557Dictionary {
     public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servicos eletronica nfs-e";
-    public static final String NUMERO_NOTA = "numero da nota";
+    public static final String NUMERO_NOTA = "n dsprest";
     public static final String DATA_HORA_EMISSAO = "data e hora de emissao";
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao";
     public static final String PRESTADOR_SERVICOS = "prestador de servicos";
@@ -15,7 +15,7 @@ public class City3304557Dictionary {
     public static final String INSS = "retencao de inss";
     public static final String IR = "retencao de irpj";
     public static final String PIS = "retencao de pis";
-    public static final String VALOR_TOTAL = "valor da nota";
+    public static final String VALOR_TOTAL = "vl. documento fiscal";
     public static final String CODIGO_SERVICO = "servico prestado";
     public static final String VALOR_TOTAL_DEDUCOES = "deducoes (r$)";
     public static final String ALIQUOTA_ISS = "aliquota (%)";
