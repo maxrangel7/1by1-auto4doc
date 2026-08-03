@@ -11,6 +11,7 @@ public class CommonDictionary {
             "documento auxiliar da nfs-e",
             "nota fiscal de servicos eletronica nfs-e");
     public static final List<String> TOWN_HALL_LABEL = List.of(
+            "danfse v2.0",
             "danfse",
             "danfps-e",
             "danfpse",
