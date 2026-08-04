@@ -91,13 +91,9 @@ public class NFSeHandler {
 
 
         for (Map.Entry<Integer, String> set : potentialContent.entrySet()) {
-            if (set.getValue().startsWith("danfse v1")) {
-                return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
+            if (set.getValue().startsWith("ambiente gerador: 1") || set.getValue().startsWith("ambiente gerador: 2")) {
+                return AvailableCities.getCity("danfse 2.0").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
             }
-
-//            if (set.getValue().startsWith("danfse v2")) {
-//                return AvailableCities.getCity("danfse 2.0").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
-//            }
         }
 
         for (Integer key : potentialContent.keySet()) {
