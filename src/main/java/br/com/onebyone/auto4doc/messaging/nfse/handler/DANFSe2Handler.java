@@ -49,7 +49,7 @@ public class DANFSe2Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(DANFSe2Dictionary.MUNICIPIO) && labelVisited.add(DANFSe2Dictionary.MUNICIPIO)) {
-                String municipioNome = extractCity(normalizedContent);
+                String municipioNome = extractCity(normalizedContent.split(":")[1].trim());
                 AvailableCities availableCities = AvailableCities.getCity(municipioNome);
                 if (availableCities != null) {
                     nfse.setMunicipio(

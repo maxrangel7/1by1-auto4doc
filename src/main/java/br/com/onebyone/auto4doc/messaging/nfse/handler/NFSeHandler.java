@@ -80,7 +80,8 @@ public class NFSeHandler {
                             || toFilter.startsWith("danfse")
                             || toFilter.startsWith("danfps-e")
                             || toFilter.startsWith("governo")
-                            || toFilter.contains("prefeitura");
+                            || toFilter.contains("prefeitura")
+                            || toFilter.contains("ambiente gerador:");
                 })
                 .collect(toMap(
                         Function.identity(),                           // Mantém a chave original
@@ -93,6 +94,10 @@ public class NFSeHandler {
         for (Map.Entry<Integer, String> set : potentialContent.entrySet()) {
             if (set.getValue().startsWith("ambiente gerador: 1") || set.getValue().startsWith("ambiente gerador: 2")) {
                 return AvailableCities.getCity("danfse 2.0").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
+            }
+
+            if (set.getValue().startsWith("danfse v1")) {
+                return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
             }
         }
 
