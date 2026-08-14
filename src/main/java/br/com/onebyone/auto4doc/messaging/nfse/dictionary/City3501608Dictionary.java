@@ -18,11 +18,6 @@ public class City3501608Dictionary {
     public static final String ALIQUOTA_ISSQN = "aliquota aplicada";
     public static final String RETENCAO_ISS = "retencao do issqn";
     public static final String VALOR_ISS = "issqn apurado";
-    public static final String VALOR_IRRF = "irpf";
-    public static final String VALOR_INSS = "contribuicao previdenciaria";
-    public static final String VALOR_CSLL = "contribuicoes sociais";
-    public static final String VALOR_PIS = "pis";
-    public static final String VALOR_COFINS = "cofins";
     public static final String VALOR_IBS = "valor total apurado ibs";
     public static final String VALOR_CBS = "valor total apurado cbs";
     public static final String VALOR_TOTAL_NOTA = "valor total da nfs-e";
