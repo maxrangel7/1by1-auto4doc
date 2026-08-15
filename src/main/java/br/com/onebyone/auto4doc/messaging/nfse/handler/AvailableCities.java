@@ -13,6 +13,7 @@ public enum AvailableCities {
     AMPACET("AMPACET", "9000001", "AR", new CityAmpacetHandler()),
     ANALANDIA("Analândia", "3502002", "SP", new City3502002Handler()),
     ANAPOLIS("Anápolis", "5201108", "GO", new City5201108Handler()),
+    APARECIDA_DE_GOIANIA("Aparecida de Goiânia", "5201405", "GO", new City5201405Handler()),
     ARACAJU("Aracaju", "2800308", "SE", new City2800308Handler()),
     ARACATUBA("Araçatuba", "3502804", "SP", new City3502804Handler()),
     ARAGUAINA("Araguaína", "1702109", "TO", new City1702109Handler()),
