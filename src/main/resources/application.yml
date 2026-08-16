@@ -35,8 +35,8 @@ spring:
   mail:
     default-encoding: UTF-8
     host: email-smtp.us-east-1.amazonaws.com
-    username: AKIA52JQJBPFAK66IOD7
-    password: BH8Sya4X/6eRNcKEyVBYLx7Pn7B2eBsVp3jO3GmGRTHr
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
     port: 587
     properties:
       mail:
@@ -52,7 +52,7 @@ spring:
       max-request-size: 5MB
 jwt:
   expiration : 1800000
-  secret : A*qfd4431yT:|$Z&oCYl:rI4C.>xXgcYN)3qoYLG,fF,Ke3zh}CgkKBn::BUeet
+  secret : ${JWT_SECRET:local-dev-secret-change-me-not-for-production-use-only}
   refresh:
     expiration: 86400000
 
