@@ -5,8 +5,8 @@ spring:
   datasource:
     driverClassName: com.mysql.cj.jdbc.Driver
     url: 'jdbc:mysql://auto4doc-dev.cluster-cvbnfnsznjbf.us-east-1.rds.amazonaws.com:3306/auto4doc?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true'
-    username: admin
-    password: kPMoirIqhgRxjjDZO0K1
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
   jpa:
     hibernate.ddl-auto: none
     generate-ddl: false
