@@ -96,9 +96,9 @@ public class NFSeHandler {
                 return AvailableCities.getCity("danfse 2.0").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
             }
 
-            if (set.getValue().startsWith("danfse v1")) {
-                return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
-            }
+//            if (set.getValue().startsWith("danfse v1")) {
+//                return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
+//            }
 
             if (set.getValue().startsWith("prefeitura de aparecida de goiania")) {
                 return AvailableCities.getCity("aparecida de goiania").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
