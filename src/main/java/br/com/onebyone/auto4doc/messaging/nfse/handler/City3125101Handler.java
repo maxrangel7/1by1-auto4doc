@@ -146,7 +146,7 @@ public class City3125101Handler implements CityHandler{
             if ((TextSimilarityComparator.findSimilarity(City3125101Dictionary.DESCRICAO_SERVICOS, normalizedContent)) > THRESHOLD_COMPARISON && labelVisited.add(City3125101Dictionary.DESCRICAO_SERVICOS)) {
                 StringBuilder discriminacao = new StringBuilder();
                 int line = i + 1;
-                while (!(normalizeString(content.get(line)).contains(City3125101Dictionary.RETENCOES_FEDERAIS))) {
+                while (!(normalizeString(content.get(line)).startsWith(City3125101Dictionary.RETENCOES_FEDERAIS))) {
                     // Get ordem compra
                     OrdemCompra ordemCompra = getOrdemCompra(content.get(line));
                     if (ordemCompra != null){
