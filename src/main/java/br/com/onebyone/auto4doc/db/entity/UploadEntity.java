@@ -92,6 +92,9 @@ public class UploadEntity implements Serializable, SourceModel {
     @Column(name = "ind_excluir", insertable = false)
     private String indExcluir;
 
+    @Transient
+    private String tipoDoc;
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

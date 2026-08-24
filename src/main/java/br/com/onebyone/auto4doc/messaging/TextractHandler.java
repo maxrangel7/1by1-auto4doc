@@ -498,6 +498,7 @@ public class TextractHandler {
         upload.setSituacao(UploadStatus.RECEIVED);
         upload.setMensagem(null);
         upload.setObservacao(null);
+        upload.setTipoDoc("Boleto");
 
         // Nome do PDF
         String numeroDocumento = boleto.getNumeroDocumento().replaceAll("/", "_");
@@ -722,6 +723,7 @@ public class TextractHandler {
         upload.setSituacao(UploadStatus.RECEIVED);
         upload.setMensagem(null);
         upload.setObservacao(null);
+        upload.setTipoDoc("NFSe");
 
         // Nome do PDF
         String numeroNota = nfse.getNumeroNota().replaceAll("/", "_");
@@ -1012,6 +1014,7 @@ public class TextractHandler {
         upload.setSituacao(UploadStatus.RECEIVED);
         upload.setMensagem(null);
         upload.setObservacao(null);
+        upload.setTipoDoc("Guia");
 
         // Nome do PDF
         String numeroDocumento = guia.getNumeroGuia().replaceAll("/", "_");
@@ -1078,6 +1081,7 @@ public class TextractHandler {
         upload.setSituacao(UploadStatus.RECEIVED);
         upload.setMensagem(null);
         upload.setObservacao(null);
+        upload.setTipoDoc("Fatura");
 
         fatura.setMensagem(null);
         String numeroFatura = fatura.getNumeroFatura().replaceAll("/", "_");
@@ -1203,6 +1207,7 @@ public class TextractHandler {
         upload.setSituacao(UploadStatus.RECEIVED);
         upload.setMensagem(null);
         upload.setObservacao(null);
+        upload.setTipoDoc("Nota de Cobrança");
 
         nota.setMensagem(null);
         nota.setCaminhoPDF(UploadService.buildNotaCobrancaCaminhoPdf(fornecedor.getId(), nota.getNumeroNota()));
@@ -1438,6 +1443,7 @@ public class TextractHandler {
         upload.setSituacao(UploadStatus.RECEIVED);
         upload.setMensagem(null);
         upload.setObservacao(null);
+        upload.setTipoDoc("Nota de Débito");
 
         // Nome do PDF
         String numeroDocumento = notaDebito.getNumeroNota().replaceAll("/", "_");

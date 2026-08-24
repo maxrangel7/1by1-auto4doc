@@ -14,7 +14,7 @@ public class City3125101Dictionary {
     public static final String CPF_CNPJ_TOMADOR = "cpf/cnpj";
     public static final String CODIGO_SERVICO = "servico prestado";
     public static final String DESCRICAO_SERVICOS = "descricao dos servicos";
-    public static final String RETENCOES_FEDERAIS = "retencoes federais";
+    public static final String RETENCOES_FEDERAIS = "tributos federais";
     public static final String PIS = "pis (r$)";
     public static final String COFINS = "cofins (r$)";
     public static final String INSS = "inss (r$)";
