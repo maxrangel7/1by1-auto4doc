@@ -32,9 +32,9 @@ public class SwaggerConfig {
 
     private ApiInfo metaInfo() {
         return new ApiInfo(
-                "Auto4Doc API REST",
-                "API REST de Auto4Doc.",
-                "1.0",
+                "Rec4Doc API REST",
+                "API REST de Rec4Doc.",
+                "2.0",
                 "Terms of Service",
                 new Contact("One by One", "http://1by1.com.br/",
                         "contato@1by1.com.br"),
