@@ -13,7 +13,7 @@ public class UploadFilter {
     private String agente;
     private String cliente;
     private String situacao;
-    private String mensagem;
+    private String tipoDoc;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime dataEmissaoInicio;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)

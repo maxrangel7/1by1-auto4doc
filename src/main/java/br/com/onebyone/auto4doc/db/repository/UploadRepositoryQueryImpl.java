@@ -162,6 +162,10 @@ public class UploadRepositoryQueryImpl implements UploadRepositoryQuery {
                 predicates.add(builder.equal(root.get(UploadEntity_.SITUACAO), UploadStatus.valueOf(uploadFilter.getSituacao())));
             }
 
+            if (uploadFilter.getTipoDoc() != null) {
+                predicates.add(builder.equal(root.get(UploadEntity_.SITUACAO), UploadStatus.valueOf(uploadFilter.getSituacao())));
+            }
+
             if (uploadFilter.getDataEmissaoInicio() != null) {
                 predicates.add(builder.greaterThanOrEqualTo(root.get(UploadEntity_.DATA_EMISSAO), uploadFilter.getDataEmissaoInicio()));
             }

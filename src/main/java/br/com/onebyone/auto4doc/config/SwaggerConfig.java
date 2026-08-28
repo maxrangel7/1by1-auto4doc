@@ -32,11 +32,11 @@ public class SwaggerConfig {
 
     private ApiInfo metaInfo() {
         return new ApiInfo(
-                "Rec4Doc API REST",
-                "API REST de Rec4Doc.",
+                "Rec4Doc API",
+                "REST API for the Rec4Doc platform, providing secure endpoints for document management, processing, authentication and integration with external systems.",
                 "2.0",
                 "Terms of Service",
-                new Contact("One by One", "http://1by1.com.br/",
+                new Contact("One by One Serviços em TI Ltda.", "http://1by1.com.br/",
                         "contato@1by1.com.br"),
                 "Apache License Version 2.0",
                 "https://www.apache.org/licesen.html", new ArrayList<>()
@@ -44,7 +44,7 @@ public class SwaggerConfig {
     }
 
     private ApiKey apiKey() {
-        return new ApiKey("JWT", "Authorization", "header");
+        return new ApiKey("BearerAuth", "Authorization", "header");
     }
 
     private SecurityContext securityContext() {
