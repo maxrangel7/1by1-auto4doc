@@ -72,6 +72,7 @@ public class UploadService {
         List<Object[]> tipos = uploadRepository.findTiposDocumentos(ids);
 
         Map<String, String> tiposPorUpload = tipos.stream()
+                .filter(row -> row[1] != null)
                 .collect(Collectors.toMap(
                         row -> String.valueOf(row[0]),
                         row -> (String) row[1]
