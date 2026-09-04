@@ -93,6 +93,7 @@ public class GuiaRecolhimentoParanaHandler implements EntityHandler{
 
             if (TextSimilarityComparator.findSimilarity(GuiaRecolhimentoParanaDictionary.VALOR_DOCUMENTO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(GuiaRecolhimentoParanaDictionary.VALOR_DOCUMENTO)) {
                 guia.setValorDocumento(convertValueToDouble(content.get(i + 4), 2));
+                guia.setValorCobrado(convertValueToDouble(content.get(i + 4), 2));
                 indexVisited.add(i + 4);
                 continue;
             }

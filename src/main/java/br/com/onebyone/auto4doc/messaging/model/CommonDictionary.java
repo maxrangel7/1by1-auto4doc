@@ -59,6 +59,9 @@ public class CommonDictionary {
             "issqn e taxas",
             "iptu",
             "icms",
+            "fgts",
+            "gnre",
+            "documento de arrecadacao",
             "arrecadacao");
     public static final List<String> NOTA_DEBITO_LABEL = List.of(
             "voicercom",

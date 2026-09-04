@@ -7,8 +7,12 @@ import java.util.Arrays;
 
 @Getter
 public enum AvailableEntities {
+    DARE_SP("Estado de São Paulo", "Documento de Arrecadação", new DareSaoPauloHandler()),
+    DARF("Receita Federal", "Documento de Arrecadação", new DarfHandler()),
     DIVIDA_CAMPO_LARGO("Campo Largo", "Divida Ativa", new DividaAtivaCampoLargoHandler()),
+    GNRE("Secretária de Estado da Fazenda", "GNRE", new GNREHandler()),
     GUIA_PARANA("Estado do Paraná", "Guia de Recolhimento", new GuiaRecolhimentoParanaHandler()),
+    ISS_PIRACICABA("Piracicaba", "Arrecadação", new IssPiracicabaHandler()),
     ISSQN_CAMPO_LARGO("Campo Largo", "ISSQN e Taxas", new IssqnTaxasCampoLargoHandler());
 
     private final String orgao;

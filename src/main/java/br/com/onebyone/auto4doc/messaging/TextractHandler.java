@@ -135,6 +135,19 @@ public class TextractHandler {
 
         String normalized = content.toUpperCase();
 
+        // GUIAS
+        if (normalized.contains("GUIA DE RECOLHIMENTO") ||
+                normalized.contains("DIVIDA ATIVA") ||
+                normalized.contains("ISSQN E TAXAS") ||
+                normalized.contains("DOCUMENTO DE ARRECADAÇÃO") ||
+                normalized.contains("DARF") ||
+                normalized.contains("GNRE") ||
+                normalized.contains("CONTRIBUINTE") ||
+                normalized.contains("ARRECADADOR")) {
+
+            return "GUIAS";
+        }
+
         // NFSE
         if (normalized.contains("NOTA FISCAL") ||
                 normalized.contains("NFS-E") ||
@@ -149,19 +162,6 @@ public class TextractHandler {
 
         if (normalizeString(content).contains("nota de debito")) {
             return "NOTA DE DEBITO";
-        }
-
-        // GUIAS
-        if (normalized.contains("GUIA DE RECOLHIMENTO") ||
-                normalized.contains("DIVIDA ATIVA") ||
-                normalized.contains("ISSQN E TAXAS") ||
-                normalized.contains("DOCUMENTO DE ARRECADAÇÃO") ||
-                normalized.contains("DARF") ||
-                normalized.contains("GNRE") ||
-                normalized.contains("CONTRIBUINTE") ||
-                normalized.contains("ARRECADADOR")) {
-
-            return "GUIAS";
         }
 
         // FATURAS
