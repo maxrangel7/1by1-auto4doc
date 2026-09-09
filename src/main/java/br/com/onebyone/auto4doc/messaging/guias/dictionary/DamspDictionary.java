@@ -3,6 +3,7 @@ package br.com.onebyone.auto4doc.messaging.guias.dictionary;
 public class DamspDictionary {
     public static final String NUMERO_GUIA = "numero do documento";
     public static final String NUMERO_GUIA2 = "documento no.";
+    public static final String CADASTRO = "ccm";
     public static final String CONTRIBUINTE_NOME = "nome/razao social";
     public static final String DATA_VALIDADE = "data de vencimento";
     public static final String DATA_VALIDADE2 = "vencimento";

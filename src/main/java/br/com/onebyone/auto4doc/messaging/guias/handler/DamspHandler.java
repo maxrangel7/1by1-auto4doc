@@ -130,12 +130,6 @@ public class DamspHandler implements EntityHandler{
             }
 
             if (normalizedContent.contains(DamspDictionary.VALOR_MULTA2) && labelVisited.add(DamspDictionary.VALOR_MULTA2)) {
-                String linha1 = content.get(i + 2);
-                String linha2 = content.get(i + 3);
-                String linha3 = content.get(i + 4);
-                String linha4 = content.get(i + 5);
-                String codigo = linha1 + " " + linha2 + " " + linha3 + " " + linha4;
-                guia.setCodigoNumerico(codigo.replaceAll("[^0-9]", ""));
                 if (StringUtils.hasLength(String.valueOf(guia.getValorMulta()))) continue;
                 guia.setValorMulta(convertValueToDouble(content.get(i + 2)));
                 indexVisited.add(i + 2);
@@ -163,6 +157,12 @@ public class DamspHandler implements EntityHandler{
             if (normalizedContent.equals(DamspDictionary.CONTRIBUINTE_NOME) && labelVisited.add(DamspDictionary.CONTRIBUINTE_NOME)) {
                 estabelecimento.setNome(content.get(i + 2));
                 indexVisited.add(i + 2);
+                continue;
+            }
+
+            if (normalizedContent.equals(DamspDictionary.CADASTRO) && labelVisited.add(DamspDictionary.CADASTRO)) {
+                guia.setCadastro(content.get(i + 4));
+                indexVisited.add(i + 4);
                 continue;
             }
 

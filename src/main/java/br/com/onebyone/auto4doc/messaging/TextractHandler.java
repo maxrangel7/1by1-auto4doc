@@ -139,6 +139,7 @@ public class TextractHandler {
         if (normalized.contains("GUIA DE RECOLHIMENTO") ||
                 normalized.contains("DIVIDA ATIVA") ||
                 normalized.contains("ISSQN E TAXAS") ||
+                normalized.contains("DOCUMENTO DE RECOLHIMENTO") ||
                 normalized.contains("DOCUMENTO DE ARRECADAÇÃO") ||
                 normalized.contains("DARF") ||
                 normalized.contains("GNRE") ||
