@@ -61,6 +61,7 @@ public class CommonDictionary {
             "icms",
             "fgts",
             "gnre",
+            "documento de recolhimento",
             "documento de arrecadacao",
             "arrecadacao");
     public static final List<String> NOTA_DEBITO_LABEL = List.of(

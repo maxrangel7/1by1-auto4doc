@@ -139,6 +139,7 @@ public class TextractHandler {
         if (normalized.contains("GUIA DE RECOLHIMENTO") ||
                 normalized.contains("DIVIDA ATIVA") ||
                 normalized.contains("ISSQN E TAXAS") ||
+                normalized.contains("DOCUMENTO DE RECOLHIMENTO") ||
                 normalized.contains("DOCUMENTO DE ARRECADAÇÃO") ||
                 normalized.contains("DARF") ||
                 normalized.contains("GNRE") ||
@@ -487,9 +488,9 @@ public class TextractHandler {
     }
 
     private void preencherUploadComBoleto(UploadEntity upload,
-                                        BoletoEntity boleto,
-                                        AgenteEntity beneficiario,
-                                        EstabelecimentoEntity estabelecimento) {
+                                          BoletoEntity boleto,
+                                          AgenteEntity beneficiario,
+                                          EstabelecimentoEntity estabelecimento) {
 
         upload.setAgente(beneficiario);
         upload.setCliente(estabelecimento);
@@ -555,9 +556,9 @@ public class TextractHandler {
     }
 
     private boolean processarDuplicidadeBoleto(BoletoEntity boleto,
-                                              UploadEntity upload,
-                                              AgenteEntity beneficiario,
-                                              EstabelecimentoEntity estabelecimento) {
+                                               UploadEntity upload,
+                                               AgenteEntity beneficiario,
+                                               EstabelecimentoEntity estabelecimento) {
 
         BoletoFilter filter = new BoletoFilter();
         filter.setEstabelecimento(estabelecimento.getId());
@@ -1001,9 +1002,9 @@ public class TextractHandler {
     }
 
     private void preencherUploadComGuia(UploadEntity upload,
-                                          GuiasEntity guia,
-                                          AgenteEntity arrecadador,
-                                          EstabelecimentoEntity estabelecimento) {
+                                        GuiasEntity guia,
+                                        AgenteEntity arrecadador,
+                                        EstabelecimentoEntity estabelecimento) {
 
         upload.setAgente(arrecadador);
         upload.setCliente(estabelecimento);
@@ -1026,9 +1027,9 @@ public class TextractHandler {
     }
 
     private boolean processarDuplicidadeGuia(GuiasEntity guia,
-                                               UploadEntity upload,
-                                               AgenteEntity arrecadador,
-                                               EstabelecimentoEntity estabelecimento) {
+                                             UploadEntity upload,
+                                             AgenteEntity arrecadador,
+                                             EstabelecimentoEntity estabelecimento) {
 
         GuiasFilter filter = new GuiasFilter();
         filter.setEstabelecimento(estabelecimento.getId());
@@ -1197,9 +1198,9 @@ public class TextractHandler {
     }
 
     private void preencherUploadComNotaCobranca(UploadEntity upload,
-                                                 NotaCobrancaEntity nota,
-                                                 AgenteEntity fornecedor,
-                                                 EstabelecimentoEntity estabelecimento) {
+                                                NotaCobrancaEntity nota,
+                                                AgenteEntity fornecedor,
+                                                EstabelecimentoEntity estabelecimento) {
         upload.setAgente(fornecedor);
         upload.setCliente(estabelecimento);
         upload.setNumeroNota(nota.getNumeroNota());
@@ -1394,9 +1395,9 @@ public class TextractHandler {
     }
 
     private void preencherUploadComNotaDebito(UploadEntity upload,
-                                        NotaDebitoEntity notaDebito,
-                                        AgenteEntity fornecedor,
-                                        EstabelecimentoEntity estabelecimento) {
+                                              NotaDebitoEntity notaDebito,
+                                              AgenteEntity fornecedor,
+                                              EstabelecimentoEntity estabelecimento) {
 
         upload.setAgente(fornecedor);
         upload.setCliente(estabelecimento);
@@ -1419,9 +1420,9 @@ public class TextractHandler {
     }
 
     private boolean processarDuplicidadeNotaDebito(NotaDebitoEntity notaDebito,
-                                             UploadEntity upload,
-                                             AgenteEntity fornecedor,
-                                             EstabelecimentoEntity estabelecimento) {
+                                                   UploadEntity upload,
+                                                   AgenteEntity fornecedor,
+                                                   EstabelecimentoEntity estabelecimento) {
 
         NotaDebitoFilter filter = new NotaDebitoFilter();
         filter.setEstabelecimento(estabelecimento.getId());
