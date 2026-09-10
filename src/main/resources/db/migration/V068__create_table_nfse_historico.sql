@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `auto4doc`.`nfse_historico_tab`
+-- table `rec4doc`.`nfse_historico_tab`
 -- -----------------------------------------------------
-CREATE TABLE `auto4doc`.`nfse_historico_tab` (
+CREATE TABLE `rec4doc`.`nfse_historico_tab` (
   `id` INT NOT NULL,
   `nfse_id` INT NULL,
   `historico` VARCHAR(120) NULL,
@@ -10,7 +10,7 @@ CREATE TABLE `auto4doc`.`nfse_historico_tab` (
   PRIMARY KEY (`id`),
   constraint `nfse_fk`
     foreign key (`nfse_id`)
-    references `auto4doc`.`nfse_tab` (`id`)
+    references `rec4doc`.`nfse_tab` (`id`)
     on delete no action
     on update no action)
 engine = innodb;

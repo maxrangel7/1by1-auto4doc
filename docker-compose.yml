@@ -1,6 +1,6 @@
 services:
   localstack:
-    container_name: "${LOCALSTACK_DOCKER_NAME-localstack_auto4doc}"
+    container_name: "${LOCALSTACK_DOCKER_NAME-localstack_rec4doc}"
     image: localstack/localstack:3.8
 
     ports:
@@ -18,15 +18,15 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock"
 
     networks:
-      - auto4doc
+      - rec4doc
 
   localstack_setup:
     image: amazon/aws-cli
 
     volumes:
       - type: bind
-        source: ./auto4doc_localstack_20220505.yml
-        target: /auto4doc_localstack_20220505.yml
+        source: ./rec4doc_localstack_20220505.yml
+        target: /rec4doc_localstack_20220505.yml
 
     environment:
       - AWS_DEFAULT_REGION=us-east-1
@@ -47,26 +47,26 @@ services:
 
         echo "Criando stack CloudFormation..."
 
-        aws --endpoint-url=http://localstack:4566 cloudformation deploy --template-file /auto4doc_localstack_20220505.yml --stack-name auto4doc
+        aws --endpoint-url=http://localstack:4566 cloudformation deploy --template-file /rec4doc_localstack_20220505.yml --stack-name rec4doc
 
-        echo "Criando fila auto4doc_textract_result..."
-        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name auto4doc_textract_result
+        echo "Criando fila rec4doc_textract_result..."
+        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name rec4doc_textract_result
 
-        echo "Criando fila auto4doc_textract_query_in..."
-        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name auto4doc_textract_query_in
+        echo "Criando fila rec4doc_textract_query_in..."
+        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name rec4doc_textract_query_in
 
-        echo "Criando fila auto4doc_textract_query_out..."
-        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name auto4doc_textract_query_out
+        echo "Criando fila rec4doc_textract_query_out..."
+        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name rec4doc_textract_query_out
 
         echo "Setup concluído!"
 
         tail -f /dev/null
 
     networks:
-      - auto4doc
+      - rec4doc
 
     depends_on:
       - localstack
 
 networks:
-  auto4doc:
+  rec4doc:

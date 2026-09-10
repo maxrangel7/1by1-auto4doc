@@ -4,7 +4,7 @@ server:
 spring:
   datasource:
     driverClassName: com.mysql.cj.jdbc.Driver
-    url: 'jdbc:mysql://auto4doc-dev.cluster-cvbnfnsznjbf.us-east-1.rds.amazonaws.com:3306/auto4doc?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true'
+    url: 'jdbc:mysql://rec4doc-dev.cluster-cvbnfnsznjbf.us-east-1.rds.amazonaws.com:3306/rec4doc?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true'
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
   jpa:
@@ -16,7 +16,7 @@ cloud:
   aws:
     s3:
       endpoint: https://s3.us-east-1.amazonaws.com
-      bucketname: //auto4doc-qa
+      bucketname: //rec4doc-qa
     sqs:
       endpoint: https://sqs.us-east-1.amazonaws.com
 

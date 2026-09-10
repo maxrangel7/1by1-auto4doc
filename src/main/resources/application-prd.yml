@@ -1,17 +1,17 @@
 ---
-auto4doc:
+rec4doc:
   queue:
     consulta:
-      entrada: auto4doc_prod_textract_query_in
-      saida: auto4doc_prod_textract_query_out
-    entrada: auto4doc_prod_textract_result
+      entrada: rec4doc_prod_textract_query_in
+      saida: rec4doc_prod_textract_query_out
+    entrada: rec4doc_prod_textract_result
 
 server:
   port: 8080
 spring:
   datasource:
     driverClassName: com.mysql.cj.jdbc.Driver
-    url: 'jdbc:mysql://my-aurora-mysql-cluster.cluster-c3se0ia8atqw.us-east-1.rds.amazonaws.com:3306/auto4doc?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true'
+    url: 'jdbc:mysql://my-aurora-mysql-cluster.cluster-c3se0ia8atqw.us-east-1.rds.amazonaws.com:3306/rec4doc?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true'
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
   jpa:
@@ -23,7 +23,7 @@ cloud:
   aws:
     s3:
       endpoint: https://s3.us-east-1.amazonaws.com
-      bucketname: //auto4doc-prod
+      bucketname: //rec4doc-prod
     sqs:
       endpoint: https://sqs.us-east-1.amazonaws.com
 
