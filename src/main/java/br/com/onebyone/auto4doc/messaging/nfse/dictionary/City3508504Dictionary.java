@@ -10,6 +10,7 @@ public class City3508504Dictionary {
     public static final String PRESTADOR_SERVICOS_2 = "documento emitido por me optante do simples nacional";
     public static final String RAZAO_SOCIAL = "razao social";
     public static final String TOMADOR_SERVICOS = "tomador";
+    public static final String TOMADOR_SERVICOS_2 = "tomador/adquirente da operacao";
     public static final String VALOR_IBS = "aliq. ibs";
     public static final String VALOR_CBS = "aliq. cbs";
     public static final String DISCRIMINACAO_SERVICOS = "discriminacao do servico";
