@@ -32,10 +32,6 @@ public class City3508504Handler implements CityHandler{
 
         boolean isInvoice = false;
 
-        int linhaDeducoes = 5;
-        int linhaAliquotaIss  = 5;
-        int linhaValorIss  = 5;
-        int linhaIssRetido  = 5;
 
         for (int i = 0; i < content.size(); i++) {
             String normalizedContent = normalizeString(content.get(i));
@@ -166,6 +162,46 @@ public class City3508504Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3508504Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3508504Dictionary.TOMADOR_SERVICOS)) {
+                int line = i + 1;
+                boolean cnpjExtracted = false;
+                while (TextSimilarityComparator.findSimilarity(City3508504Dictionary.VALOR_CBS, normalizedContent) < THRESHOLD_COMPARISON) {
+                    String lineContent = normalizeString(content.get(line));
+
+                    // Usa regexpara identificar o CNPJ
+                    if (!cnpjExtracted) {
+                        String cnpj = getCnpj(content.get(line));
+                        if (cnpj != null){
+                            cnpj = cnpj.replaceAll("[^0-9]", "");
+                            estabelecimento.setId(cnpj);
+                            nfse.setEstabelecimento(cnpj);
+
+                            cnpjExtracted = true;
+                        }
+                    }
+
+                    if (lineContent.startsWith(City3508504Dictionary.RAZAO_SOCIAL)) {
+                        String[] strings = content.get(line).split(":");
+                        String razaoSocial;
+                        if (strings.length > 1) {
+                            razaoSocial = strings[1];
+                        } else {
+                            razaoSocial = content.get(line).split("Social")[1];
+                        }
+                        estabelecimento.setNome(razaoSocial.stripLeading());
+                        indexVisited.add(line);
+                    }
+
+                    indexVisited.add(line);
+
+                    if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
+                        break;
+                    }
+                    line++;
+                }
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(City3508504Dictionary.TOMADOR_SERVICOS_2, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3508504Dictionary.TOMADOR_SERVICOS_2)) {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
                 while (TextSimilarityComparator.findSimilarity(City3508504Dictionary.VALOR_CBS, normalizedContent) < THRESHOLD_COMPARISON) {
