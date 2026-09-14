@@ -77,6 +77,7 @@ public class NFSeHandler {
                             || toFilter.startsWith("municipio de")
                             || toFilter.startsWith("municipio do")
                             || toFilter.startsWith("municipio:")
+                            || toFilter.startsWith("danfese")
                             || toFilter.startsWith("danfse")
                             || toFilter.startsWith("danfps-e")
                             || toFilter.startsWith("governo")
@@ -96,6 +97,10 @@ public class NFSeHandler {
                 return AvailableCities.getCity("danfse 2.0").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
             }
 
+            if (set.getValue().startsWith("danfese v2.0")) {
+                return AvailableCities.getCity("danfese").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
+            }
+
 //            if (set.getValue().startsWith("danfse v1")) {
 //                return AvailableCities.getCity("danfse").getCityHandler().handle(Arrays.asList(linesAsArray), nfse, prestador, estabelecimento);
 //            }
@@ -109,7 +114,6 @@ public class NFSeHandler {
             // First - All character except alphabetic and white-space
             // Second - Remove white-space from the beginning
             String line = potentialContent.get(key);
-            ///line = line.replaceAll("[^\\p{Alpha} ]", "").replaceAll("^\\s+", "");
             for (String label : CommonDictionary.TOWN_HALL_LABEL) {
                 // if (line.contains(label)) {
                 if (line.startsWith(label)) {

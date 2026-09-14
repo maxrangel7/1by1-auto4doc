@@ -61,6 +61,7 @@ public enum AvailableCities {
     CUIABA("Cuiabá", "5103403", "MT", new City5103403Handler()),
     CURITIBA("Curitiba", "4106902", "PR", new City4106902Handler()),
     DANFPSE("danfpse", "4205407", "SC", new City4205407Handler()),
+    DANFESE("DANFESe", "6100000", "61", new DANFESeHandler()),
     DANFSE("DANFSe", "6100001", "61", new DANFSeHandler()),
     DANFSE2("DANFSe 2.0", "6100002", "61", new DANFSe2Handler()),
     DESCALVADO("Descalvado", "3513702", "SP", new City3513702Handler()),
