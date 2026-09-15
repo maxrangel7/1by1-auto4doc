@@ -13,7 +13,7 @@ public class City2800308Dictionary {
     public static final String RAZAO_SOCIAL_TOMADOR = "nome/razao social";
     public static final String CODIGO_SERVICO = "servico prestado";
     public static final String DESCRICAO_SERVICOS = "descricao dos servicos";
-    public static final String DESCRICAO_SERVICOS_LIMITE = "retencoes federais";
+    public static final String DESCRICAO_SERVICOS_LIMITE = "tributos federais";
     public static final String PIS = "pis (r$)";
     public static final String COFINS = "cofins (r$)";
     public static final String INSS = "inss (r$)";
