@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `auto4doc`.`nfse_tab`
+-- table `rec4doc`.`nfse_tab`
 -- -----------------------------------------------------
-create table if not exists `auto4doc`.`nfse_tab` (
+create table if not exists `rec4doc`.`nfse_tab` (
   `id` int not null auto_increment,
   `tomador` varchar(14) null,
   `prestador` varchar(14) null,
@@ -31,27 +31,27 @@ create table if not exists `auto4doc`.`nfse_tab` (
   primary key (`id`),
   constraint `nfse_est_fk`
     foreign key (`tomador`)
-    references `auto4doc`.`estabelecimento_tab` (`cpf_cnpj`)
+    references `rec4doc`.`estabelecimento_tab` (`cpf_cnpj`)
     on delete no action
     on update no action,
   constraint `nfse_pres_fk`
     foreign key (`prestador`)
-    references `auto4doc`.`prestador_tab` (`cpf_cnpj`)
+    references `rec4doc`.`prestador_tab` (`cpf_cnpj`)
     on delete no action
     on update no action,
   constraint `nfse_servico_fk`
     foreign key (`codigo_servico`)
-    references `auto4doc`.`servico_tab` (`codigo`)
+    references `rec4doc`.`servico_tab` (`codigo`)
     on delete no action
     on update no action)
 engine = innodb;
 
-create index `nfse_est_fk_idx` on `auto4doc`.`nfse_tab` (`tomador` asc) invisible;
+create index `nfse_est_fk_idx` on `rec4doc`.`nfse_tab` (`tomador` asc) invisible;
 
-create index `nfse_dh_emissao_idx` on `auto4doc`.`nfse_tab` (`tomador` asc, `dh_emissao` asc) invisible;
+create index `nfse_dh_emissao_idx` on `rec4doc`.`nfse_tab` (`tomador` asc, `dh_emissao` asc) invisible;
 
-create unique index `nfse_chave_funcional_uk` on `auto4doc`.`nfse_tab` (`prestador` asc, `numero` asc, `serie` asc, `dh_emissao` asc) visible;
+create unique index `nfse_chave_funcional_uk` on `rec4doc`.`nfse_tab` (`prestador` asc, `numero` asc, `serie` asc, `dh_emissao` asc) visible;
 
-create index `nfse_servico_fk_idx` on `auto4doc`.`nfse_tab` (`codigo_servico` asc) visible;
+create index `nfse_servico_fk_idx` on `rec4doc`.`nfse_tab` (`codigo_servico` asc) visible;
 
-create index `nfse_dh_recepcao` on `auto4doc`.`nfse_tab` (`tomador` asc, `dh_recepcao` asc) invisible;
+create index `nfse_dh_recepcao` on `rec4doc`.`nfse_tab` (`tomador` asc, `dh_recepcao` asc) invisible;

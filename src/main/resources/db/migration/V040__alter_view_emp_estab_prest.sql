@@ -1,12 +1,12 @@
 -- -----------------------------------------------------
--- View `auto4doc`.`emp_estab_prest_view`
+-- View `rec4doc`.`emp_estab_prest_view`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `auto4doc`.`emp_estab_prest_view`;
-USE `auto4doc`;
+DROP TABLE IF EXISTS `rec4doc`.`emp_estab_prest_view`;
+USE `rec4doc`;
 CREATE  OR REPLACE VIEW `emp_estab_prest_view` AS
 SELECT a.id AS id, a.prest_id AS prestador, b.nome as nome, a.upload_bloqueado AS uploadbloqueado, a.emp_id AS empresa, a.estab_id AS estabelecimento
     FROM
-        auto4doc.emp_estab_prest_tab AS a,
-        auto4doc.prestador_tab AS b
+        rec4doc.emp_estab_prest_tab AS a,
+        rec4doc.prestador_tab AS b
     WHERE
         a.prest_id = b.cpf_cnpj

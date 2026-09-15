@@ -1,13 +1,13 @@
 -- -----------------------------------------------------
--- placeholder table for view `auto4doc`.`usuario_estab_view`
+-- placeholder table for view `rec4doc`.`usuario_estab_view`
 -- -----------------------------------------------------
-create table if not exists `auto4doc`.`usuario_estab_view` (`emp_id` int, `emp_nome` int, `est_id` int, `est_nome` int);
+create table if not exists `rec4doc`.`usuario_estab_view` (`emp_id` int, `emp_nome` int, `est_id` int, `est_nome` int);
 
 -- -----------------------------------------------------
--- view `auto4doc`.`usuario_estab_view`
+-- view `rec4doc`.`usuario_estab_view`
 -- -----------------------------------------------------
-drop table if exists `auto4doc`.`usuario_estab_view`;
-use `auto4doc`;
+drop table if exists `rec4doc`.`usuario_estab_view`;
+use `rec4doc`;
 create  or replace view `usuario_estab_view` as
     select
         a.usu_id as usu_id, a.emp_id as emp_id, b.nome as emp_nome, a.est_id as est_id, c.nome as est_nome

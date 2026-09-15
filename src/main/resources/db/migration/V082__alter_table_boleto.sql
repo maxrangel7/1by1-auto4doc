@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `auto4doc`.`boleto_tab`
+-- table `rec4doc`.`boleto_tab`
 -- -----------------------------------------------------
-ALTER TABLE `auto4doc`.`boleto_tab`
+ALTER TABLE `rec4doc`.`boleto_tab`
 CHANGE COLUMN `codigo_barras` `codigo_barras` VARCHAR(48) NULL DEFAULT NULL,
 CHANGE COLUMN `numero` `nosso_numero` VARCHAR(20) NULL DEFAULT NULL,
 ADD COLUMN `numero_documento` VARCHAR(20) NULL AFTER `nosso_numero`,

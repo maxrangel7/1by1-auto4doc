@@ -1,10 +1,10 @@
 -- -----------------------------------------------------
--- Table `auto4doc`.`nota_debito_tab`
+-- Table `rec4doc`.`nota_debito_tab`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `auto4doc`.`nota_debito_item_tab`;
-DROP TABLE IF EXISTS `auto4doc`.`nota_debito_tab`;
+DROP TABLE IF EXISTS `rec4doc`.`nota_debito_item_tab`;
+DROP TABLE IF EXISTS `rec4doc`.`nota_debito_tab`;
 
-CREATE TABLE `auto4doc`.`nota_debito_tab` (
+CREATE TABLE `rec4doc`.`nota_debito_tab` (
   `id` VARCHAR(36) NOT NULL,
   `estabelecimento` VARCHAR(14) NOT NULL,
   `fornecedor` VARCHAR(14) NOT NULL,
@@ -18,12 +18,12 @@ CREATE TABLE `auto4doc`.`nota_debito_tab` (
   CONSTRAINT nd_chave_funcional_uk UNIQUE (`estabelecimento`, `fornecedor`, `numero`),
   CONSTRAINT `nd_est_fk`
     FOREIGN KEY (`estabelecimento`)
-    REFERENCES `auto4doc`.`estabelecimento_tab` (`cpf_cnpj`)
+    REFERENCES `rec4doc`.`estabelecimento_tab` (`cpf_cnpj`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
-CREATE TABLE `auto4doc`.`nota_debito_item_tab` (
+CREATE TABLE `rec4doc`.`nota_debito_item_tab` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `nd_id` VARCHAR(36) NOT NULL,
   `item` INT NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE `auto4doc`.`nota_debito_item_tab` (
   CONSTRAINT nd_item_uk UNIQUE (`nd_id`, `item`),
   CONSTRAINT `nd_item_nd_fk`
     FOREIGN KEY (`nd_id`)
-    REFERENCES `auto4doc`.`nota_debito_tab` (`id`)
+    REFERENCES `rec4doc`.`nota_debito_tab` (`id`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
 ENGINE = InnoDB;

@@ -15,4 +15,4 @@ CREATE TABLE `rec4doc`.`nfse_historico_tab` (
     on update no action)
 engine = innodb;
 
-create index `nfse_fk_idx` on `auto4doc`.`nfse_historico_tab` (`nfse_id` asc) invisible;
+create index `nfse_fk_idx` on `rec4doc`.`nfse_historico_tab` (`nfse_id` asc) invisible;

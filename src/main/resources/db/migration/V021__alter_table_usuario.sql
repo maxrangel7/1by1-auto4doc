@@ -1,4 +1,4 @@
-ALTER TABLE `auto4doc`.`usuario_tab`
+ALTER TABLE `rec4doc`.`usuario_tab`
 ADD COLUMN `externo` TINYINT NULL DEFAULT 0 AFTER `modificado_em`,
 ADD COLUMN `empresa_usuario_externo` VARCHAR(120) NULL AFTER `externo`,
 ADD COLUMN `termo_uso_aceito` TINYINT NULL DEFAULT 0 AFTER `empresa_usuario_externo`,

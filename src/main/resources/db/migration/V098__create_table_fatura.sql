@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `auto4doc`.`fatura_tab`
+-- table `rec4doc`.`fatura_tab`
 -- -----------------------------------------------------
-create table if not exists `auto4doc`.`fatura_tab` (
+create table if not exists `rec4doc`.`fatura_tab` (
   `id` int not null auto_increment,
   `fornecedor` varchar(14) null,
   `cliente` varchar(14) null,
@@ -18,16 +18,16 @@ create table if not exists `auto4doc`.`fatura_tab` (
   primary key (`id`),
   constraint `fatura_cliente_fk`
     foreign key (`cliente`)
-    references `auto4doc`.`estabelecimento_tab` (`cpf_cnpj`)
+    references `rec4doc`.`estabelecimento_tab` (`cpf_cnpj`)
     on delete no action
     on update no action,
   constraint `fatura_fornecedor_fk`
     foreign key (`fornecedor`)
-    references `auto4doc`.`agente_tab` (`codigo`)
+    references `rec4doc`.`agente_tab` (`codigo`)
     on delete no action
     on update no action
 ) engine = innodb;
 
-create index `fatura_cliente_fk_idx` on `auto4doc`.`fatura_tab` (`cliente` asc) invisible;
+create index `fatura_cliente_fk_idx` on `rec4doc`.`fatura_tab` (`cliente` asc) invisible;
 
-create unique index `fatura_chave_funcional_uk` on `auto4doc`.`fatura_tab` (`fornecedor` asc, `numero_fatura` asc) visible;
+create unique index `fatura_chave_funcional_uk` on `rec4doc`.`fatura_tab` (`fornecedor` asc, `numero_fatura` asc) visible;

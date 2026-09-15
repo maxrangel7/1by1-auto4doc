@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `auto4doc`.`upload_tab`
+-- table `rec4doc`.`upload_tab`
 -- -----------------------------------------------------
-create table if not exists `auto4doc`.`upload_tab` (
+create table if not exists `rec4doc`.`upload_tab` (
   `id` varchar(36) not null,
   `nome_arquivo` varchar(255) null,
   `data_envio` datetime null,
@@ -16,7 +16,7 @@ create table if not exists `auto4doc`.`upload_tab` (
   primary key (`id`),
   CONSTRAINT `upload_usuario_fk`
       FOREIGN KEY (`usuario_id`)
-      REFERENCES `auto4doc`.`usuario_tab` (`id`)
+      REFERENCES `rec4doc`.`usuario_tab` (`id`)
       ON DELETE NO ACTION
       ON UPDATE NO ACTION
   )

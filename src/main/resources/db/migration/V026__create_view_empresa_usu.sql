@@ -1,8 +1,8 @@
 -- -----------------------------------------------------
--- View `AUTO4DOC`.`empresa_usu_view`
+-- View `rec4doc`.`empresa_usu_view`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `auto4doc`.`empresa_usu_view`;
-USE `auto4doc`;
+DROP TABLE IF EXISTS `rec4doc`.`empresa_usu_view`;
+USE `rec4doc`;
 CREATE  OR REPLACE VIEW `empresa_usu_view` AS
     SELECT DISTINCT
         usu_emp.usu_id, usu_emp.emp_id, usu.*
