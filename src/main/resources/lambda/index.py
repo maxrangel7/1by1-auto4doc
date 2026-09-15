@@ -161,7 +161,7 @@ def lambda_handler(event, context):
 
 
         sqsResponse = sqs.send_message(
-            QueueUrl="https://sqs.us-east-1.amazonaws.com/949825899466/auto4doc_textract_result",
+            QueueUrl="https://sqs.us-east-1.amazonaws.com/949825899466/rec4doc_textract_result",
             MessageBody=json.dumps({'content': result}),
             MessageAttributes={
                 'processId': {

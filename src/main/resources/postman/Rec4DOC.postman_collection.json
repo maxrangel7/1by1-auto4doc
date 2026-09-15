@@ -102,14 +102,14 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8082/auto4doc/api/empresas/usuario/3",
+					"raw": "http://localhost:8082/rec4doc/api/empresas/usuario/3",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "8082",
 					"path": [
-						"auto4doc",
+						"rec4doc",
 						"api",
 						"empresas",
 						"usuario",
