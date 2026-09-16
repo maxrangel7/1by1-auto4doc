@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `rec4doc`.`fatura_historico_tab`
+-- table `auto4doc`.`fatura_historico_tab`
 -- -----------------------------------------------------
-create table if not exists `rec4doc`.`fatura_historico_tab` (
+create table if not exists `auto4doc`.`fatura_historico_tab` (
   `id` int not null auto_increment,
   `fatura_id` int null,
   `historico` varchar(120) null,
@@ -10,9 +10,9 @@ create table if not exists `rec4doc`.`fatura_historico_tab` (
   primary key (`id`),
   constraint `fatura_fk`
     foreign key (`fatura_id`)
-    references `rec4doc`.`fatura_tab` (`id`)
+    references `auto4doc`.`fatura_tab` (`id`)
     on delete no action
     on update no action
 ) engine = innodb;
 
-create index `fatura_fk_idx` on `rec4doc`.`fatura_historico_tab` (`fatura_id` asc) invisible;
+create index `fatura_fk_idx` on `auto4doc`.`fatura_historico_tab` (`fatura_id` asc) invisible;

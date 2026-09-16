@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `rec4doc`.`guias_tab`
+-- table `auto4doc`.`guias_tab`
 -- -----------------------------------------------------
-create table if not exists `rec4doc`.`guias_tab` (
+create table if not exists `auto4doc`.`guias_tab` (
   `id` int not null auto_increment,
   `arrecadador` varchar(14) null,
   `contribuinte` varchar(14) null,
@@ -25,18 +25,18 @@ create table if not exists `rec4doc`.`guias_tab` (
   primary key (`id`),
   constraint `guia_contribuinte_fk`
     foreign key (`contribuinte`)
-    references `rec4doc`.`estabelecimento_tab` (`cpf_cnpj`)
+    references `auto4doc`.`estabelecimento_tab` (`cpf_cnpj`)
     on delete no action
     on update no action,
   constraint `guia_arrecadador_fk`
     foreign key (`arrecadador`)
-    references `rec4doc`.`agente_tab` (`codigo`)
+    references `auto4doc`.`agente_tab` (`codigo`)
     on delete no action
     on update no action)
 engine = innodb;
 
-create index `guia_contribuinte_fk_idx` on `rec4doc`.`guias_tab` (`contribuinte` asc) invisible;
+create index `guia_contribuinte_fk_idx` on `auto4doc`.`guias_tab` (`contribuinte` asc) invisible;
 
-create unique index `guia_chave_funcional_uk` on `rec4doc`.`guias_tab` (`arrecadador` asc, `numero_guia` asc, `codigo_numerico` asc) visible;
+create unique index `guia_chave_funcional_uk` on `auto4doc`.`guias_tab` (`arrecadador` asc, `numero_guia` asc, `codigo_numerico` asc) visible;
 
-create index `guia_data_vencimento` on `rec4doc`.`guias_tab` (`contribuinte` asc, `data_vencimento` asc) invisible;
+create index `guia_data_vencimento` on `auto4doc`.`guias_tab` (`contribuinte` asc, `data_vencimento` asc) invisible;

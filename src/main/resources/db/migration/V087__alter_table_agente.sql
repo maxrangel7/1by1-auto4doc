@@ -1,5 +1,5 @@
 -- -----------------------------------------------------
--- table `rec4doc`.`prestador_tab`
+-- table `auto4doc`.`prestador_tab`
 -- -----------------------------------------------------
 ALTER TABLE upload_tab
 DROP FOREIGN KEY upload_beneficiario_fk;

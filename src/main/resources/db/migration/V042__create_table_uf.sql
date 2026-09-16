@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- Table `rec4doc`.`uf_tab`
+-- Table `auto4doc`.`uf_tab`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `rec4doc`.`uf_tab` (
+CREATE TABLE IF NOT EXISTS `auto4doc`.`uf_tab` (
   `codigo_ibge` VARCHAR(2) NOT NULL,
   `nome` VARCHAR(25) NULL,
   `sigla` VARCHAR(2) NULL,

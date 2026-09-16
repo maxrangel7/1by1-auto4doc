@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `rec4doc`.`usuario_tab`
+-- table `auto4doc`.`usuario_tab`
 -- -----------------------------------------------------
-create table if not exists `rec4doc`.`usuario_tab` (
+create table if not exists `auto4doc`.`usuario_tab` (
   `id` int not null auto_increment,
   `email` varchar(45) null,
   `nome` varchar(60) null,
@@ -16,4 +16,4 @@ create table if not exists `rec4doc`.`usuario_tab` (
   primary key (`id`))
 engine = innodb;
 
-create unique index `usuario_email_uk` on `rec4doc`.`usuario_tab` (`email` asc) invisible;
+create unique index `usuario_email_uk` on `auto4doc`.`usuario_tab` (`email` asc) invisible;

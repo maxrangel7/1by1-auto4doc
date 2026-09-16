@@ -1,2 +1,2 @@
-ALTER TABLE `rec4doc`.`upload_tab`
+ALTER TABLE `auto4doc`.`upload_tab`
 CHANGE COLUMN `observacao` `observacao` VARCHAR(500) NULL DEFAULT NULL ;

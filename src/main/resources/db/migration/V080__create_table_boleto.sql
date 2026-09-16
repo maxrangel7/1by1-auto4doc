@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `rec4doc`.`boleto_tab`
+-- table `auto4doc`.`boleto_tab`
 -- -----------------------------------------------------
-create table if not exists `rec4doc`.`boleto_tab` (
+create table if not exists `auto4doc`.`boleto_tab` (
   `id` int not null auto_increment,
   `beneficiario` varchar(14) null,
   `pagador` varchar(14) null,
@@ -26,20 +26,20 @@ create table if not exists `rec4doc`.`boleto_tab` (
   primary key (`id`),
   constraint `boleto_pag_fk`
     foreign key (`pagador`)
-    references `rec4doc`.`estabelecimento_tab` (`cpf_cnpj`)
+    references `auto4doc`.`estabelecimento_tab` (`cpf_cnpj`)
     on delete no action
     on update no action,
   constraint `boleto_bene_fk`
     foreign key (`beneficiario`)
-    references `rec4doc`.`beneficiario_tab` (`cpf_cnpj`)
+    references `auto4doc`.`beneficiario_tab` (`cpf_cnpj`)
     on delete no action
     on update no action)
 engine = innodb;
 
-create index `boleto_pag_fk_idx` on `rec4doc`.`boleto_tab` (`pagador` asc) invisible;
+create index `boleto_pag_fk_idx` on `auto4doc`.`boleto_tab` (`pagador` asc) invisible;
 
-create index `boleto_data_documento_idx` on `rec4doc`.`boleto_tab` (`pagador` asc, `data_documento` asc) invisible;
+create index `boleto_data_documento_idx` on `auto4doc`.`boleto_tab` (`pagador` asc, `data_documento` asc) invisible;
 
-create unique index `boleto_chave_funcional_uk` on `rec4doc`.`boleto_tab` (`beneficiario` asc, `numero` asc, `codigo_barras` asc, `data_documento` asc) visible;
+create unique index `boleto_chave_funcional_uk` on `auto4doc`.`boleto_tab` (`beneficiario` asc, `numero` asc, `codigo_barras` asc, `data_documento` asc) visible;
 
-create index `boleto_data_vencimento` on `rec4doc`.`boleto_tab` (`pagador` asc, `data_vencimento` asc) invisible;
+create index `boleto_data_vencimento` on `auto4doc`.`boleto_tab` (`pagador` asc, `data_vencimento` asc) invisible;

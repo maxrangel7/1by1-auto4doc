@@ -1,8 +1,8 @@
 -- -----------------------------------------------------
--- View `rec4doc`.`usuario_empresa_view`
+-- View `auto4doc`.`usuario_empresa_view`
 -- -----------------------------------------------------
-DROP TABLE IF EXISTS `rec4doc`.`usuario_empresa_view`;
-USE `rec4doc`;
+DROP TABLE IF EXISTS `auto4doc`.`usuario_empresa_view`;
+USE `auto4doc`;
 CREATE OR REPLACE VIEW `usuario_empresa_view` AS
 SELECT
         row_number() OVER ()  AS `rownum`,

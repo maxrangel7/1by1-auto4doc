@@ -1,8 +1,8 @@
 -- -----------------------------------------------------
--- view `rec4doc`.`usuario_emp_view`
+-- view `auto4doc`.`usuario_emp_view`
 -- -----------------------------------------------------
-drop table if exists `rec4doc`.`usuario_emp_view`;
-use `rec4doc`;
+drop table if exists `auto4doc`.`usuario_emp_view`;
+use `auto4doc`;
 create  or replace view `usuario_emp_view` as
 select row_number() over () as id,  emp_usu.*
     from

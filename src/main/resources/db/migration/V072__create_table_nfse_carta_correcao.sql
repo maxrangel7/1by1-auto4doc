@@ -1,7 +1,7 @@
 -- -----------------------------------------------------
--- table `rec4doc`.`nfse_carta_correcao_tab`
+-- table `auto4doc`.`nfse_carta_correcao_tab`
 -- -----------------------------------------------------
-CREATE TABLE `rec4doc`.`nfse_carta_correcao_tab` (
+CREATE TABLE `auto4doc`.`nfse_carta_correcao_tab` (
   `nfse_id` INT NOT NULL,
   `sequencia` INT NOT NULL,
   `dh_correcao` DATE NOT NULL,
