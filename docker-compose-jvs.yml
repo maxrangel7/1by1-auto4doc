@@ -3,7 +3,7 @@ version: '2.1'
 
 services:
   localstack:
-    container_name: "${LOCALSTACK_DOCKER_NAME-localstack_auto4doc}"
+    container_name: "${LOCALSTACK_DOCKER_NAME-localstack_rec4doc}"
     # versao da imagem localstack homologada 0.12.14
     image: localstack/localstack:0.12.14
     network_mode: bridge

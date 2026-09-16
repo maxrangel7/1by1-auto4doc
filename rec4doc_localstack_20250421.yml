@@ -1,0 +1,61 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Template para o Bucket do Rec4DOC
+
+Parameters:
+  ReadCapacityUnits:
+    Description : Provisioned read throughput
+    Type : Number
+    Default : 5
+    MinValue: 5
+    MaxValue: 10000
+    ConstraintDescription : Must be between 5 and 10000
+
+  WriteCapacityUnits:
+    Description : Provisioned write throughput
+    Type : Number
+    Default : 5
+    MinValue: 5
+    MaxValue: 10000
+    ConstraintDescription : Must be between 5 and 10000
+
+Resources:
+  #S3 Bucket to store the pdf files
+  FilesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: rec4doc-files-bucket
+
+  #Queue
+  rec4docTextractResultSQS:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: rec4doc_textract_result
+
+  Rec4docTextractQueryInSQS:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: rec4doc_textract_query_in
+
+  rec4docTextractQueryOutSQS:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: rec4doc_textract_query_out
+
+Outputs:
+  rec4docTextractResultUrl:
+    Description: Queue URL result Textract
+    Value: !Ref rec4doc_textract_resultSQS
+
+  rec4docTextractQueryInUrl:
+    Description: Queue URL request Textract query
+    Value: !Ref rec4doc_textract_query_inSQS
+
+  rec4docTextractQueryQutUrl:
+    Description: Queue URL result Textract query
+    Value: !Ref rec4doc_textract_query_outSQS
+
+  TemplateVersion:
+    Description: The version of the template used by Create Cluster Wizard
+    Value: '2.0.0'
+

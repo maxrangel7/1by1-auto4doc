@@ -1,10 +1,10 @@
 ---
-auto4doc:
+rec4doc:
   queue:
     consulta:
-      entrada: auto4doc_textract_query_in
-      saida: auto4doc_textract_query_out
-    entrada: auto4doc_textract_result
+      entrada: rec4doc_textract_query_in
+      saida: rec4doc_textract_query_out
+    entrada: rec4doc_textract_result
   mail:
     from: noreply_rec4doc@1by1.com.br
 
@@ -21,14 +21,14 @@ cloud:
         visibility-timeout: 300
 server:
   servlet:
-    context-path: /auto4doc/api
+    context-path: /rec4doc/api
 spring:
   jpa:
     open-in-view: false
   profiles:
     active: dev
   application:
-    name: auto4doc
+    name: rec4doc
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher

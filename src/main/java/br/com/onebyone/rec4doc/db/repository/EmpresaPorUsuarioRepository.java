@@ -1,0 +1,12 @@
+package br.com.onebyone.rec4doc.db.repository;
+
+import br.com.onebyone.rec4doc.db.entity.EmpresaPorUsuarioEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface EmpresaPorUsuarioRepository extends JpaRepository<EmpresaPorUsuarioEntity, Integer> {
+    Page<EmpresaPorUsuarioEntity> findByUserId(Integer userId, Pageable page);
+}
