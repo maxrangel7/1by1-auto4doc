@@ -15,9 +15,7 @@ RUN yum update -y && \
     localedef --delete-from-archive IBM1399 || true && \
     yum clean all && \
     rm -rf /var/cache/yum
-
-RUN openssl version
-
+    
 VOLUME /tmp
 
 COPY build/libs/*.jar app.jar
