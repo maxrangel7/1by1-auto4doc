@@ -143,7 +143,6 @@ public class TextractHandler {
                 normalized.contains("DOCUMENTO DE ARRECADAÇÃO") ||
                 normalized.contains("DARF") ||
                 normalized.contains("GNRE") ||
-                normalized.contains("CONTRIBUINTE") ||
                 normalized.contains("ARRECADADOR")) {
 
             return "GUIAS";
