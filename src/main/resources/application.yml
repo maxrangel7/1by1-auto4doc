@@ -26,7 +26,7 @@ spring:
   jpa:
     open-in-view: false
   profiles:
-    active: qa
+    active: dev
   application:
     name: rec4doc
   mvc:
