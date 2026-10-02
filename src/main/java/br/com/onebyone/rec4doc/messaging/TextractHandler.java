@@ -198,6 +198,36 @@ public class TextractHandler {
         String documentType = detectDocumentType(content);
         log.info("Upload {}: tipo de documento detectado={}", uploadEntity.getId(), documentType);
 
+        if ("NFSE".equals(documentType)) {
+            uploadEntity.setTipoDoc("NFSe");
+            uploadService.saveUploadData(uploadEntity);
+        }
+
+        if ("BOLETO".equals(documentType)) {
+            uploadEntity.setTipoDoc("Boleto");
+            uploadService.saveUploadData(uploadEntity);
+        }
+
+        if ("GUIAS".equals(documentType)) {
+            uploadEntity.setTipoDoc("Guia");
+            uploadService.saveUploadData(uploadEntity);
+        }
+
+        if ("FATURA".equals(documentType)) {
+            uploadEntity.setTipoDoc("Fatura");
+            uploadService.saveUploadData(uploadEntity);
+        }
+
+        if ("NOTA_COBRANCA".equals(documentType)) {
+            uploadEntity.setTipoDoc("Nota de Cobrança");
+            uploadService.saveUploadData(uploadEntity);
+        }
+
+        if ("NOTA DE DEBITO".equals(documentType)) {
+            uploadEntity.setTipoDoc("Nota de Débito");
+            uploadService.saveUploadData(uploadEntity);
+        }
+
         try {
             switch (documentType) {
                 case "BOLETO":

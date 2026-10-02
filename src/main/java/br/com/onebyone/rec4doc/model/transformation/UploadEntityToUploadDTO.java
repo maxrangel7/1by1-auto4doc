@@ -42,6 +42,7 @@ public class UploadEntityToUploadDTO implements ModelTransformer<UploadEntity, U
                 .ordemServico(source.getOrdemServico())
                 .indEditar(source.getIndEditar())
                 .indExcluir(source.getIndExcluir())
+                .tipoDoc(source.getTipoDoc())
                 .build();
     }
 }

@@ -29,3 +29,6 @@ cloud:
 
 dfe:
   base-url: ${DFE_BASE_URL:}
+
+swagger:
+  host: rec4doc-api.1by1.com.br

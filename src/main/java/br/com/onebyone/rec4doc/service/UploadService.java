@@ -57,31 +57,7 @@ public class UploadService {
     }
 
     public Page<UploadEntity> search(UploadFilter uploadFilter, Pageable pageable) {
-        Page<UploadEntity> uploads = uploadRepository.search(uploadFilter, pageable);
-
-        if (uploads.isEmpty()) {
-            return uploads;
-        }
-
-        List<String> ids = uploads.getContent()
-                .stream()
-                .map(upload -> upload.getId().toString())
-                .collect(Collectors.toList());
-
-        List<Object[]> tipos = uploadRepository.findTiposDocumentos(ids);
-
-        Map<String, String> tiposPorUpload = tipos.stream()
-                .filter(row -> row[1] != null)
-                .collect(Collectors.toMap(
-                        row -> String.valueOf(row[0]),
-                        row -> (String) row[1]
-                ));
-
-        for (UploadEntity upload : uploads.getContent()) {
-            upload.setTipoDoc(tiposPorUpload.get(upload.getId().toString()));
-        }
-
-        return uploads;
+        return uploadRepository.search(uploadFilter, pageable);
     }
 
     public List<UploadEntity> search(UploadFilter uploadFilter) {
