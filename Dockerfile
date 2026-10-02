@@ -1,22 +1,9 @@
 FROM amazoncorretto:11
 
-RUN yum update -y && \
-    yum install -y \
-        openssl \
-        tzdata \
-        glibc-common && \
-    yum remove -y \
-        vim-minimal \
-        vim-data \
-        python2 \
-        python3 \
-        python-libs || true && \
-    localedef --delete-from-archive IBM1390 || true && \
-    localedef --delete-from-archive IBM1399 || true && \
-    yum clean all && \
-    rm -rf /var/cache/yum
-    
 VOLUME /tmp
+
+RUN dnf update rpm pcre2 pcre2-syntax curl-minimal libcurl-minimal libxml2 --releasever 2023.12.20260928 -y && \
+    dnf clean all
 
 COPY build/libs/*.jar app.jar
 
