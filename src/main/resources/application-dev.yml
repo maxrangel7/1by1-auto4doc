@@ -27,3 +27,6 @@ cloud:
 
 dfe:
   base-url: ${DFE_BASE_URL:}
+
+swagger:
+  host: localhost:8082
