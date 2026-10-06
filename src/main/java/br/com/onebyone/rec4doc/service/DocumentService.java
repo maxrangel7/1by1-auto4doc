@@ -58,6 +58,27 @@ public class DocumentService {
         }
     }
 
+    /**
+     * Baixa o conteúdo de um arquivo no S3 a partir de uma URI no formato s3://bucket/key.
+     * Retorna null se a URI for inválida.
+     */
+    public String getXmlFromS3Uri(String s3Uri) throws IOException {
+        if (s3Uri == null || !s3Uri.startsWith("s3://")) {
+            return null;
+        }
+        String withoutScheme = s3Uri.substring("s3://".length());
+        int firstSlash = withoutScheme.indexOf('/');
+        if (firstSlash < 0) {
+            return null;
+        }
+        String bucketName = withoutScheme.substring(0, firstSlash);
+        String key = withoutScheme.substring(firstSlash + 1);
+        S3Object s3Object = amazonS3.getObject(bucketName, key);
+        try (S3ObjectInputStream inputStream = s3Object.getObjectContent()) {
+            return new String(IOUtils.toByteArray(inputStream), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
     public void copyFileToBucket(String sourceBucketName, String sourceFilename, String destinationBucketName, String destinationFilename) {
         log.info(String.format("Copiando %s/%s para %s/%s", sourceBucketName, sourceFilename, destinationBucketName, destinationFilename));
         CopyObjectResult result = amazonS3.copyObject(sourceBucketName, sourceFilename, destinationBucketName, destinationFilename);
