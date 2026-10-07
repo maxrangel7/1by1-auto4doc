@@ -245,10 +245,35 @@ public class NFSeService {
         return null;
     }
 
+    /**
+     * Para notas importadas pelo DFE (status RECEIVED_ADN) retorna o XML ORIGINAL armazenado no S3
+     * (documento fiscal autêntico, com a tributação como emitida). Para os demais, ou em caso de
+     * ausência/falha, retorna null para que o chamador use a geração a partir dos campos (comportamento atual).
+     */
+    private String getOriginalXmlIfAdn(NFSeEntity nfse) {
+        if (nfse == null || nfse.getStatus() != UploadStatus.RECEIVED_ADN) {
+            return null;
+        }
+        try {
+            String caminhoXml = this.nfSeRepository.findCaminhoXmlById(nfse.getId()).orElse(null);
+            if (caminhoXml == null || caminhoXml.trim().isEmpty()) {
+                return null;
+            }
+            return documentService.getXmlFromS3Uri(caminhoXml.trim());
+        } catch (Exception e) {
+            log.warn("Falha ao obter XML original do S3 para NFSe id={}: {}", nfse.getId(), e.getMessage());
+            return null;
+        }
+    }
+
     public String getXML(Long id) {
         String result = null;
         Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);
         if (nfSeEntityOptional.isPresent()) {
+            String original = getOriginalXmlIfAdn(nfSeEntityOptional.get());
+            if (original != null) {
+                return original;
+            }
             NFSeDTO nfSeDTO = new NFSeEntityToNFSeDTO().transform(nfSeEntityOptional.get());
             result = nfSeDTO.asXmlString();
         }
@@ -259,13 +284,16 @@ public class NFSeService {
         File result = null;
         Optional<NFSeEntity> nfSeEntityOptional = this.nfSeRepository.findById(id);
         if (nfSeEntityOptional.isPresent()) {
-            NFSeDTO nfSeDTO = new NFSeEntityToNFSeDTO().transform(nfSeEntityOptional.get());
+            String original = getOriginalXmlIfAdn(nfSeEntityOptional.get());
+            String xmlString = (original != null)
+                    ? original
+                    : new NFSeEntityToNFSeDTO().transform(nfSeEntityOptional.get()).asXmlString();
 
             //File tempFile = null;
             try {
                 result = File.createTempFile("tmp", null);
                 FileOutputStream fos = new FileOutputStream(result);
-                fos.write(nfSeDTO.asXmlString().getBytes(StandardCharsets.UTF_8));
+                fos.write(xmlString.getBytes(StandardCharsets.UTF_8));
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -335,7 +363,8 @@ public class NFSeService {
                 String xmlFilename= nfse.getEstabelecimento() + "/nfse-" + nfse.getPrestador() + "-" + nfse.getNumeroNota().replace("/", "-") + ".xml";
                 saida.putNextEntry(new ZipEntry(xmlFilename));
 
-                xmlString = new NFSeEntityToNFSeDTO().transform(nfse).asXmlString();
+                String originalAdn = getOriginalXmlIfAdn(nfse);
+                xmlString = (originalAdn != null) ? originalAdn : new NFSeEntityToNFSeDTO().transform(nfse).asXmlString();
                 byte[] data = xmlString.getBytes();
                 saida.write(data, 0, data.length);
                 saida.closeEntry();
