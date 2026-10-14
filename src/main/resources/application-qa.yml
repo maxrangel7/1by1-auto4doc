@@ -16,9 +16,12 @@ cloud:
   aws:
     s3:
       endpoint: https://s3.us-east-1.amazonaws.com
-      bucketname: //auto4doc-qa
+      bucketname: //rec4doc-qa
     sqs:
       endpoint: https://sqs.us-east-1.amazonaws.com
 
 dfe:
   base-url: ${DFE_BASE_URL:}
+
+swagger:
+  host: rec4doc-api-qas.1by1.com.br

@@ -1,4 +1,4 @@
-ALTER TABLE `auto4doc`.`emp_estab_prest_tab` 
+ALTER TABLE `auto4doc`.`emp_estab_prest_tab`
 ADD COLUMN `id` VARCHAR(50) NOT NULL FIRST,
 DROP PRIMARY KEY,
 ADD PRIMARY KEY (`id`),
