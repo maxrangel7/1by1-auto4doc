@@ -12,6 +12,7 @@ import br.com.onebyone.rec4doc.db.repository.NotaCobrancaRepository;
 import br.com.onebyone.rec4doc.db.repository.GuiasFilter;
 import br.com.onebyone.rec4doc.db.repository.NotaDebitoFilter;
 import br.com.onebyone.rec4doc.db.repository.NFSeFilter;
+import br.com.onebyone.rec4doc.messaging.fatura.EstabelecimentoCadastroResult;
 import br.com.onebyone.rec4doc.messaging.guias.handler.GuiasHandler;
 import br.com.onebyone.rec4doc.messaging.notaDebito.handler.NotaDebitoHandler;
 
