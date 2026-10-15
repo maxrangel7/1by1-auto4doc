@@ -1,5 +1,5 @@
 -- -----------------------------------------------------
--- View `auto4doc`.`usuario_empresa_view`
+-- View `AUTO4DOC`.`usuario_empresa_view`
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS `auto4doc`.`usuario_empresa_view`;
 USE `auto4doc`;
