@@ -418,21 +418,20 @@ public class TextractHandler {
         AgenteEntity prestador = new AgenteEntity();
         EstabelecimentoEntity estabelecimento = new EstabelecimentoEntity();
         NFSeEntity nfse = criarNFSeBase(upload);
+        boolean processed;
 
         try {
-            if (!handleInvoiceInformation(content, nfse, prestador, estabelecimento)) {
-                MensagemEntity msg = mensagemService.get("001");
-                upload.setSituacao(UploadStatus.REJECTED);
-                upload.setMensagem(msg);
-                upload.setObservacao(msg.getCodigo() + " - " + msg.getDescricao());
-                upload.setIndExcluir("S");
-
-                uploadService.saveUploadData(upload);
-                return;
-            }
+            processed = handleInvoiceInformation(content, nfse, prestador, estabelecimento);
         } catch (TextractHandlerException e) {
-            log.error("Erro ao extrair dados da NFSe", e);
+            log.error("Erro ao processar NFSe", e);
             rejectUpload(upload, "Erro ao processar NFSe");
+            return;
+        }
+
+        if (!processed) {
+            log.warn("NFSe rejeitada uploadId={}: extracao incompleta ou fornecedor desconhecido",
+                    upload.getId());
+            rejectUpload(upload, "Documento nao reconhecido como NFSe valida");
             return;
         }
 

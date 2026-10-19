@@ -54,6 +54,7 @@ public interface CityHandler {
             "pedido de compra: (.*?) linha",
             "pedido de compra: (.*?)",
             "pedido de compras: (.*?),",
+            "po: (.*?)",
             "oc:\\s*([a-z0-9]+)",
             "nossa ordem\\s*([a-z0-9]+)"
     };
