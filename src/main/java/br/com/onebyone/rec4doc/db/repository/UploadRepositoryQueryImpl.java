@@ -93,7 +93,7 @@ public class UploadRepositoryQueryImpl implements UploadRepositoryQuery {
                 builder.not(root.get(UploadEntity_.SITUACAO).in(UploadStatus.RECEIVED, UploadStatus.ACCEPTED)),
                 builder.or(
                         builder.notEqual(root.get(UploadEntity_.SITUACAO), UploadStatus.REJECTED),
-                        root.get("mensagem").get("codigo").in("001", "002", "003", "004", "005")
+                        root.get("mensagem").get("codigo").in("001", "002", "003", "004", "005", "006")
                 )
         );
 
