@@ -195,26 +195,26 @@ public class City3518800Handler implements CityHandler {
             if (normalizedContent.startsWith(City3518800Dictionary.CODIGO_SERVICO_NACIONAL) && labelVisited.add(City3518800Dictionary.CODIGO_SERVICO_NACIONAL)) {
                 if (content.get(i + 7).matches(".*[a-zA-Z].*")) {
                     if (content.get(i + 6).contains("/")) {
-                        nfse.setServico(content.get(i + 6).split("/")[0]);
-                        nfse.setServicoLC116(content.get(i + 7).split("/")[0]);
+                        nfse.setServico(content.get(i + 6).split("/")[0].trim());
+                        nfse.setServicoLC116(content.get(i + 7).split("/")[0].trim());
                     } else if (content.get(i + 6).contains(" ")) {
-                        nfse.setServico(content.get(i + 6).split(" ")[0]);
-                        nfse.setServicoLC116(content.get(i + 6).split(" ")[0]);
+                        nfse.setServico(content.get(i + 6).split(" ")[0].trim());
+                        nfse.setServicoLC116(content.get(i + 6).split(" ")[0].trim());
                     } else {
-                        nfse.setServico(content.get(i + 6));
-                        nfse.setServicoLC116(content.get(i + 6));
+                        nfse.setServico(content.get(i + 6).trim());
+                        nfse.setServicoLC116(content.get(i + 6).trim());
                     }
                     indexVisited.add(i + 7);
                 } else {
                     if (content.get(i + 7).contains("/")) {
-                        nfse.setServico(content.get(i + 7).split("/")[0]);
-                        nfse.setServicoLC116(content.get(i + 7).split("/")[0]);
+                        nfse.setServico(content.get(i + 7).split("/")[0].trim());
+                        nfse.setServicoLC116(content.get(i + 7).split("/")[0].trim());
                     } else if (content.get(i + 7).contains(" ")) {
-                        nfse.setServico(content.get(i + 7).split(" ")[0]);
-                        nfse.setServicoLC116(content.get(i + 7).split(" ")[0]);
+                        nfse.setServico(content.get(i + 7).split(" ")[0].trim());
+                        nfse.setServicoLC116(content.get(i + 7).split(" ")[0].trim());
                     } else {
-                        nfse.setServico(content.get(i + 7));
-                        nfse.setServicoLC116(content.get(i + 7));
+                        nfse.setServico(content.get(i + 7).trim());
+                        nfse.setServicoLC116(content.get(i + 7).trim());
                     }
                     indexVisited.add(i + 7);
                 }
