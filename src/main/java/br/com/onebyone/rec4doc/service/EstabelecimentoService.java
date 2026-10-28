@@ -77,6 +77,9 @@ public class EstabelecimentoService {
                 .map(record -> {
                     record.setDia(estabelecimentoDTO.getDia());
                     record.setHora(estabelecimentoDTO.getHora());
+                    if (estabelecimentoDTO.getUf() != null && !estabelecimentoDTO.getUf().isBlank()) {
+                        record.setUf(estabelecimentoDTO.getUf().trim().toUpperCase());
+                    }
 
                     return estabelecimentoRepository.save(record);
                 }).orElse(null);

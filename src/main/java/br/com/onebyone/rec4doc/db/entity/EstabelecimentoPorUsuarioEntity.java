@@ -45,6 +45,9 @@ public class EstabelecimentoPorUsuarioEntity implements Serializable {
     @Column(name = "EST_HORA",insertable = false, updatable = false)
     private String hora;
 
+    @Column(name = "EST_UF",insertable = false, updatable = false)
+    private String uf;
+
     @JsonIgnore
     @Column(name = "USU_ID", insertable = false, updatable = false)
     private Integer userId;
