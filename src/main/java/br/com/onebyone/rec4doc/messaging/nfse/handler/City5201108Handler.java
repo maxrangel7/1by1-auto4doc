@@ -306,9 +306,9 @@ public class City5201108Handler implements CityHandler {
     public void setCity(NFSeEntity nfse) {
         nfse.setMunicipio(
                 new MunicipioEntity(
-                        AvailableCities.DISTRITO_FEDERAL.getCityCode(),
-                        AvailableCities.DISTRITO_FEDERAL.getName(),
-                        AvailableCities.DISTRITO_FEDERAL.getUf(),
+                        AvailableCities.ANAPOLIS.getCityCode(),
+                        AvailableCities.ANAPOLIS.getName(),
+                        AvailableCities.ANAPOLIS.getUf(),
                         null));
     }
 }

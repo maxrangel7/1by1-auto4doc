@@ -7,7 +7,7 @@ public class City3518800Dictionary {
     public static final String DATA_HORA_EMISSAO = "data e hora da emissao da nfs-e";
     public static final String DPS = "numero da dps";
     public static final String DPS_SERIE = "serie da dps";
-    public static final String CODIGO_VERIFICACAO = "codigo de verificacao";
+    public static final String CODIGO_VERIFICACAO = "codigo verificacao";
     public static final String PRESTADOR_SERVICO = "emitente da nfs-e";
     public static final String TOMADOR_SERVICO = "tomador";
     public static final String INTERMEDIARIO_SERVICO = "intermediario servico";
@@ -15,7 +15,7 @@ public class City3518800Dictionary {
     public static final String RAZAO_SOCIAL = "nome / nome empresarial";
     public static final String CODIGO_SERVICO_NACIONAL = "codigo de tributacao nacional";
     public static final String DISCRIMINACAO_SERVICOS = "descricao do servico";
-    public static final String DISCRIMINACAO_SERVICOS_LIMITE = "tipo tributacao";
+    public static final String DISCRIMINACAO_SERVICOS_LIMITE = "tipo de tributacao";
     public static final String VALOR_TOTAL_DEDUCOES = "total deducoes/reducoes";
     public static final String ALIQUOTA_ISSQN = "aliquota aplicada";
     public static final String RETENCAO_ISS = "retencao do issqn";

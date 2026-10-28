@@ -5,7 +5,7 @@ public class City3509007Dictionary {
     public static final String NUMERO_NOTA = "numero da nota/serie";
     public static final String DATA_HORA_EMISSAO = "data e hora emissao";
     public static final String CODIGO_VERIFICACAO = "codigo verificacao";
-    public static final String PRESTADOR_SERVICOS = "pagina 1/ 1";
+    public static final String PRESTADOR_SERVICOS = "documento emitido por";
     public static final String TOMADOR_SERVICOS = "tomador";
     public static final String CPF_CNPJ = "cnpj";
     public static final String RAZAO_SOCIAL = "razao social";
@@ -20,6 +20,7 @@ public class City3509007Dictionary {
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
     public static final String CANCELADA = "indefinido";
     public static final String PEDIDO = "pedido:";
-    public static final String IBS = "aliq. ibs";
-    public static final String CBS = "aliq. cbs";
+    public static final String IBS = "ibs uf";
+    public static final String IBS_2 = "ibs mun";
+    public static final String CBS = "cbs";
 }

@@ -77,11 +77,12 @@ public class NFSeHandler {
                             || toFilter.startsWith("municipio de")
                             || toFilter.startsWith("municipio do")
                             || toFilter.startsWith("municipio:")
+                            || toFilter.startsWith("governo")
+                            || toFilter.contains("prefeitura")
+                            || toFilter.contains("giss.com.br")
                             || toFilter.startsWith("danfese")
                             || toFilter.startsWith("danfse")
                             || toFilter.startsWith("danfps-e")
-                            || toFilter.startsWith("governo")
-                            || toFilter.contains("prefeitura")
                             || toFilter.contains("ambiente gerador:");
                 })
                 .collect(toMap(
@@ -90,6 +91,32 @@ public class NFSeHandler {
                         (e1, e2) -> e1,                               // Em caso de colisão de chave (não é comum aqui)
                         LinkedHashMap::new                            // Usa LinkedHashMap para preservar a ordem
                 ));
+
+        boolean isGiss = contentLines.values()
+                .stream()
+                .map(ConvertValues::normalizeString)
+                .anyMatch(line ->
+                        line.contains("giss.com.br")
+                );
+
+        if (isGiss) {
+            boolean isGuarulhos = contentLines.values()
+                    .stream()
+                    .map(ConvertValues::normalizeString)
+                    .anyMatch(line ->
+                            line.contains("guarulhos.")
+                    );
+            if (isGuarulhos) {
+                return AvailableCities.getCity("guarulhos")
+                        .getCityHandler()
+                        .handle(
+                                Arrays.asList(linesAsArray),
+                                nfse,
+                                prestador,
+                                estabelecimento
+                        );
+            }
+        }
 
 
         for (Map.Entry<Integer, String> set : potentialContent.entrySet()) {
@@ -218,9 +245,11 @@ public class NFSeHandler {
                 " de (.*?) mt",
                 " de (.*?) go",
                 " de (.*?)",
+                ":(.*?) df",
                 ": (.*?)/",
-                ": (.*?) rs",
+                ": (.*?) df",
                 ": (.*?) mt",
+                ": (.*?) rs",
                 "(.*?) / mt",
                 "(.*?) /",
                 "(.*?)/",
