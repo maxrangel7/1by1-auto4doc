@@ -36,6 +36,10 @@ public class EstabelecimentoEntity implements Serializable {
     @SheetColumnName(name = "ID da Empresa")
     private String empresaId;
 
+    @Column(name = "uf")
+    @SheetColumnName(name = "UF")
+    private String uf;
+
     @Column(name = "dia")
     @SheetColumnName(name = "Dia")
     private String dia;
