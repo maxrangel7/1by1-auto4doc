@@ -2,11 +2,12 @@ FROM amazoncorretto:11
 
 VOLUME /tmp
 
-RUN dnf update rpm pcre2 pcre2-syntax curl-minimal libcurl-minimal libxml2 --releasever 2023.12.20260928 -y && \
-    dnf clean all
+RUN dnf upgrade --releasever=2023.12.20261026 -y && \
+    dnf clean all && \
+    rm -rf /var/cache/dnf
 
 COPY build/libs/*.jar app.jar
 
-ENTRYPOINT ["java","-jar","/app.jar"]
-
 ENV TZ=America/Sao_Paulo
+
+ENTRYPOINT ["java","-jar","/app.jar"]
