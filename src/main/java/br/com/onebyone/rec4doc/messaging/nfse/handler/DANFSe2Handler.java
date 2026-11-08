@@ -4,6 +4,7 @@ import br.com.onebyone.rec4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.rec4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.rec4doc.db.entity.NFSeEntity;
 import br.com.onebyone.rec4doc.db.entity.AgenteEntity;
+import br.com.onebyone.rec4doc.messaging.nfse.dictionary.City3518800Dictionary;
 import br.com.onebyone.rec4doc.messaging.nfse.dictionary.DANFSe2Dictionary;
 import br.com.onebyone.rec4doc.messaging.model.OrdemCompra;
 import br.com.onebyone.rec4doc.util.DateValidatorUsingDateTimeFormatter;
@@ -61,6 +62,7 @@ public class DANFSe2Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(DANFSe2Dictionary.CHAVE_DE_ACESSO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSe2Dictionary.CHAVE_DE_ACESSO)) {
+                if (TextSimilarityComparator.findSimilarity(DANFSe2Dictionary.NUMERO_NOTA, normalizeString(content.get(i + 1))) > THRESHOLD_COMPARISON) continue;
                 int index = i + 1;
                 while (index < content.size()) {
                     if (content.get(index).matches("\\S*")) {
@@ -126,6 +128,17 @@ public class DANFSe2Handler implements CityHandler {
                 continue;
             }
 
+            if (!StringUtils.hasLength(nfse.getCodigoVerificacao()) && TextSimilarityComparator.findSimilarity(DANFSe2Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSe2Dictionary.CODIGO_VERIFICACAO)) {
+                if (content.get(i + 4).contains(" ")) {
+                    nfse.setCodigoVerificacao(content.get(i + 5));
+                    indexVisited.add(i + 5);
+                    continue;
+                }
+                nfse.setCodigoVerificacao(content.get(i + 4));
+                indexVisited.add(i + 4);
+                continue;
+            }
+
             if (TextSimilarityComparator.findSimilarity(DANFSe2Dictionary.PRESTADOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSe2Dictionary.PRESTADOR_SERVICO)) {
                 int numberOfLines = i + 19;
                 for (int line = i + 1; line <= numberOfLines; line++) {
@@ -157,7 +170,6 @@ public class DANFSe2Handler implements CityHandler {
                         cnpj = cnpj.replaceAll("[^0-9]", "");
                         estabelecimento.setId(cnpj);
                         nfse.setEstabelecimento(cnpj);
-                        break;
                     }
                     if (TextSimilarityComparator.findSimilarity(DANFSe2Dictionary.RAZAO_SOCIAL, normalizedString) > THRESHOLD_COMPARISON) {
                         estabelecimento.setNome(content.get(line + 3));
@@ -200,11 +212,13 @@ public class DANFSe2Handler implements CityHandler {
                 if (content.get(i + 3).contains("/")) {
                     nfse.setServico(content.get(i + 3).split("/")[0].trim());
                     nfse.setServicoLC116(content.get(i + 3).split("/")[0].trim());
+                } else if (content.get(i + 7).contains("/")) {
+                    nfse.setServico(content.get(i + 7).split("/")[0].trim());
+                    nfse.setServicoLC116(content.get(i + 7).split("/")[0].trim());
                 } else {
                     nfse.setServico(content.get(i + 3).split(" ")[0].trim());
                     nfse.setServicoLC116(content.get(i + 3).split(" ")[0].trim());
                 }
-                indexVisited.add(i + 4);
                 continue;
             }
 
@@ -280,8 +294,13 @@ public class DANFSe2Handler implements CityHandler {
             }
 
             if (normalizedContent.startsWith(DANFSe2Dictionary.VALOR_SERVICO) && labelVisited.add(DANFSe2Dictionary.VALOR_SERVICO)) {
-                nfse.setValorServico(convertValueToDouble(content.get(i + 3)));
-                indexVisited.add(i + 3);
+                if (content.get(i + 3).contains("VALOR")) {
+                    nfse.setValorServico(convertValueToDouble(content.get(i + 4)));
+                    indexVisited.add(i + 4);
+                } else {
+                    nfse.setValorServico(convertValueToDouble(content.get(i + 3)));
+                    indexVisited.add(i + 3);
+                }
                 continue;
             }
 
