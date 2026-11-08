@@ -8,6 +8,7 @@ public class DANFSe2Dictionary {
     public static final String DATA_HORA_EMISSAO = "data e hora da emissao da nfs-e";
     public static final String DPS = "numero da dps";
     public static final String DPS_SERIE = "serie da dps";
+    public static final String CODIGO_VERIFICACAO = "codigo verificacao";
     public static final String PRESTADOR_SERVICO = "prestador/fornecedor";
     public static final String TOMADOR_SERVICO = "tomador/adquirente";
     public static final String INTERMEDIARIO_SERVICO = "intermediario";
