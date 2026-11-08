@@ -1,7 +1,7 @@
 package br.com.onebyone.rec4doc.messaging.nfse.dictionary;
 
 public class City3548500Dictionary {
-    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servico eletronica - nfs-e";
+    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servico eletronica nfs-e";
     public static final String NUMERO_NOTA = "nfs-e";
     public static final String DATA_HORA_EMISSAO = "emissao da nfs-e";
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao";
@@ -9,7 +9,7 @@ public class City3548500Dictionary {
     public static final String RPS_SERIE = "serie rps";
     public static final String SUBSTITUIDA = "nfs-e substituida";
     public static final String PRESTADOR_SERVICOS = "prestador de servico";
-    public static final String RAZAO_SOCIAL = "nome/razao social";
+    public static final String RAZAO_SOCIAL = "nome/razao";
     public static final String CPF_CNPJ = "cpf/cnpj";
     public static final String TOMADOR_SERVICOS = "tomador de servico";
     public static final String DESCRICAO_SERVICOS = "discriminacao do servico";

@@ -89,7 +89,7 @@ public class City3548500Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3548500Dictionary.PRESTADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548500Dictionary.PRESTADOR_SERVICOS)) {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
-                while (TextSimilarityComparator.findSimilarity(City3548500Dictionary.TOMADOR_SERVICOS, normalizedContent) < THRESHOLD_COMPARISON) {
+                while (!(normalizeString(content.get(line)).contains(City3548500Dictionary.TOMADOR_SERVICOS))) {
                     String lineContent = normalizeString(content.get(line));
                     if (!cnpjExtracted) {
                         String cnpj = getCnpj(content.get(line));
@@ -108,8 +108,13 @@ public class City3548500Handler implements CityHandler{
                             prestador.setNome(s[1].stripLeading());
                             indexVisited.add(line);
                         } else {
-                            prestador.setNome(content.get(line + 1));
-                            indexVisited.add(line + 1);
+                            if (content.get(line + 1).contains("Social")) {
+                                prestador.setNome(content.get(line + 2));
+                                indexVisited.add(line + 2);
+                            } else {
+                                prestador.setNome(content.get(line + 1));
+                                indexVisited.add(line + 1);
+                            }
                         }
                     }
 
@@ -125,7 +130,7 @@ public class City3548500Handler implements CityHandler{
             if (TextSimilarityComparator.findSimilarity(City3548500Dictionary.TOMADOR_SERVICOS, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3548500Dictionary.TOMADOR_SERVICOS)) {
                 int line = i + 1;
                 boolean cnpjExtracted = false;
-                while (TextSimilarityComparator.findSimilarity(City3548500Dictionary.CODIGO_SERVICO, normalizedContent) < THRESHOLD_COMPARISON) {
+                while (!(normalizeString(content.get(line)).contains(City3548500Dictionary.CODIGO_SERVICO))) {
                     String lineContent = normalizeString(content.get(line));
                     // Usa regexpara identificar o CNPJ
                     if (!cnpjExtracted) {
@@ -145,8 +150,13 @@ public class City3548500Handler implements CityHandler{
                             estabelecimento.setNome(s[1].stripLeading());
                             indexVisited.add(line);
                         } else {
-                            estabelecimento.setNome(content.get(line + 1));
-                            indexVisited.add(line + 1);
+                            if (content.get(line + 1).contains("Social")) {
+                                estabelecimento.setNome(content.get(line + 2));
+                                indexVisited.add(line + 2);
+                            } else {
+                                estabelecimento.setNome(content.get(line + 1));
+                                indexVisited.add(line + 1);
+                            }
                         }
                     }
 

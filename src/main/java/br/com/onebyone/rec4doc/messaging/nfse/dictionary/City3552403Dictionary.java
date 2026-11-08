@@ -11,6 +11,7 @@ public class City3552403Dictionary {
     public static final String PRESTADOR_SERVICO = "prestador/fornecedor";
     public static final String TOMADOR_SERVICO = "tomador/adquirente";
     public static final String INTERMEDIARIO_SERVICO = "intermediario";
+    public static final String RAZAO_SOCIAL_PRESTADOR = "razao social";
     public static final String RAZAO_SOCIAL = "nome/nome empresarial";
     public static final String CODIGO_SERVICO_NACIONAL = "codigo de tributacao";
     public static final String DISCRIMINACAO_SERVICOS = "descricao do servico";

@@ -113,7 +113,7 @@ public class City3552403Handler implements CityHandler{
                         prestador.setId(cnpj);
                         nfse.setPrestador(cnpj);
                     }
-                    if (TextSimilarityComparator.findSimilarity(City3552403Dictionary.RAZAO_SOCIAL, normalizedString) > THRESHOLD_COMPARISON) {
+                    if (TextSimilarityComparator.findSimilarity(City3552403Dictionary.RAZAO_SOCIAL_PRESTADOR, normalizedString) > THRESHOLD_COMPARISON) {
                         prestador.setNome(content.get(line + 3));
                     }
                     indexVisited.add(line);
