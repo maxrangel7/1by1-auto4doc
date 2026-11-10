@@ -84,9 +84,13 @@ public interface CityHandler {
     default String getCnpj(String text) {
         String result = null;
 
-        Pattern p = Pattern.compile("([0-9]{2}[.,][0-9]{3}[.,][0-9]{3}/[0-9]{4}-?[0-9]{2}|[0-9]{14}|[0-9]{2}[.,][0-9]{3}[.,][0-9]{3}/[0-9]{4} ?[0-9]{2})");
+        Pattern p = Pattern.compile(
+                "((?<![0-9])(?:[0-9]{14}|[0-9]{2}[.,][0-9]{3}[.,][0-9]{3}/[0-9]{4}-?[0-9]{2}|[0-9]{2}[.,][0-9]{3}[.,][0-9]{3}/[0-9]{4} ?[0-9]{2})(?![0-9]))"
+        );
+
         Matcher m = p.matcher(text);
-        if(m.find()) {
+
+        if (m.find()) {
             result = m.group(1).replaceAll("[^0-9]", "");
         }
 
