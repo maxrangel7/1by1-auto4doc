@@ -26,4 +26,5 @@ public class DANFSe2Dictionary {
     public static final String VALOR_SERVICO = "valor da operacao";
     public static final String VALOR_LIQUIDO_NOTA = "valor liquido da nfs-e";
     public static final String CANCELADA = "foi cancelada em";
+    public static final String CHAVE_DE_ACESSO_2 = "chave nfs-e";
 }

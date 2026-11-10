@@ -320,6 +320,16 @@ public class DANFSe2Handler implements CityHandler {
                 nfse.setValorNota(convertValueToDouble(content.get(i + 4)));
                 indexVisited.add(i + 4);
             }
+
+            if (!StringUtils.hasLength(nfse.getCodigoVerificacao()) && normalizedContent.contains(DANFSe2Dictionary.CHAVE_DE_ACESSO_2) && labelVisited.add(DANFSe2Dictionary.CHAVE_DE_ACESSO_2)) {
+                if (content.get(i + 1).contains("/")) {
+                    nfse.setCodigoVerificacao(content.get(i + 1).split("/")[1].trim());
+                    indexVisited.add(i + 1);
+                    continue;
+                }
+                nfse.setCodigoVerificacao(content.get(i + 1).split(" ")[1].trim());
+                indexVisited.add(i + 1);
+            }
         }
         return isInvoice;
     }
