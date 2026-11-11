@@ -325,10 +325,16 @@ public class DANFSe2Handler implements CityHandler {
                 if (content.get(i + 1).contains("/")) {
                     nfse.setCodigoVerificacao(content.get(i + 1).split("/")[1].trim());
                     indexVisited.add(i + 1);
-                    continue;
+                } else if (content.get(i + 2).contains("/")) {
+                    nfse.setCodigoVerificacao(content.get(i + 2).split("/")[1].trim());
+                    indexVisited.add(i + 2);
+                } else if (content.get(i + 1).contains(" ")) {
+                    nfse.setCodigoVerificacao(content.get(i + 1).split(" ")[1].trim());
+                    indexVisited.add(i + 1);
+                } else {
+                    nfse.setCodigoVerificacao(content.get(i + 2).trim());
+                    indexVisited.add(i + 2);
                 }
-                nfse.setCodigoVerificacao(content.get(i + 1).split(" ")[1].trim());
-                indexVisited.add(i + 1);
             }
         }
         return isInvoice;
