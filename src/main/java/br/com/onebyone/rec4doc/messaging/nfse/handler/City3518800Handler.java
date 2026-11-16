@@ -196,7 +196,7 @@ public class City3518800Handler implements CityHandler {
                 if (content.get(i + 7).matches(".*[a-zA-Z].*")) {
                     if (content.get(i + 6).contains("/")) {
                         nfse.setServico(content.get(i + 6).split("/")[0].trim());
-                        nfse.setServicoLC116(content.get(i + 7).split("/")[0].trim());
+                        nfse.setServicoLC116(content.get(i + 6).split("/")[0].trim());
                     } else if (content.get(i + 6).contains(" ")) {
                         nfse.setServico(content.get(i + 6).split(" ")[0].trim());
                         nfse.setServicoLC116(content.get(i + 6).split(" ")[0].trim());
