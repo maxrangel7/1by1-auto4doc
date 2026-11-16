@@ -261,10 +261,29 @@ public class SaoPauloHandler implements CityHandler {
                 }
 
                 if (normalizedContent.startsWith(SaoPauloDictionary.VALOR_TOTAL_SERVICO)) {
-                    String regexString = normalizedContent.contains("=") ? "=" : ":";
-                    double valor = convertValueToDouble(normalizedContent.split(regexString)[1]);
-                    nfse.setValorServico(valor);
-                    nfse.setValorNota(valor);
+                    if (normalizedContent.contains("=")) {
+                        String[] regexString = normalizedContent.split("=");
+                        if (regexString.length > 2) {
+                            double valor = convertValueToDouble(regexString[2]);
+                            nfse.setValorServico(valor);
+                            nfse.setValorNota(valor);
+                        } else {
+                            double valor = convertValueToDouble(regexString[1]);
+                            nfse.setValorServico(valor);
+                            nfse.setValorNota(valor);
+                        }
+                    } else if (normalizedContent.contains(":")){
+                        String[] regexString = normalizedContent.split(":");
+                        if (regexString.length > 2) {
+                            double valor = convertValueToDouble(regexString[2]);
+                            nfse.setValorServico(valor);
+                            nfse.setValorNota(valor);
+                        } else {
+                            double valor = convertValueToDouble(regexString[1]);
+                            nfse.setValorServico(valor);
+                            nfse.setValorNota(valor);
+                        }
+                    }
                     continue;
                 }
 
