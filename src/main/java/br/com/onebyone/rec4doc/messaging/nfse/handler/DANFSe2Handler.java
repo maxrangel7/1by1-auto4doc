@@ -211,19 +211,19 @@ public class DANFSe2Handler implements CityHandler {
             if (normalizedContent.startsWith(DANFSe2Dictionary.CODIGO_SERVICO_NACIONAL) && labelVisited.add(DANFSe2Dictionary.CODIGO_SERVICO_NACIONAL)) {
                 if (content.get(i + 3).matches(".*\\d+.*")) {
                     if (content.get(i + 3).contains("/")) {
-                        nfse.setServico(content.get(i + 3).split("/")[0].trim());
-                        nfse.setServicoLC116(content.get(i + 3).split("/")[0].trim());
+                        nfse.setServico(getCodigoServico(content.get(i + 3).split("/")[0].trim()));
+                        nfse.setServicoLC116(getCodigoServico(content.get(i + 3).split("/")[0].trim()));
                     } else {
-                        nfse.setServico(content.get(i + 3).split(" ")[0].trim());
-                        nfse.setServicoLC116(content.get(i + 3).split(" ")[0].trim());
+                        nfse.setServico(getCodigoServico(content.get(i + 3).split(" ")[0].trim()));
+                        nfse.setServicoLC116(getCodigoServico(content.get(i + 3).split(" ")[0].trim()));
                     }
                 } else if (content.get(i + 7).matches(".*\\d+.*")) {
                     if (content.get(i + 7).contains("/")) {
-                        nfse.setServico(content.get(i + 7).split("/")[0].trim());
-                        nfse.setServicoLC116(content.get(i + 7).split("/")[0].trim());
+                        nfse.setServico(getCodigoServico(content.get(i + 7).split("/")[0].trim()));
+                        nfse.setServicoLC116(getCodigoServico(content.get(i + 7).split("/")[0].trim()));
                     } else {
-                        nfse.setServico(content.get(i + 7).split(" ")[0].trim());
-                        nfse.setServicoLC116(content.get(i + 7).split(" ")[0].trim());
+                        nfse.setServico(getCodigoServico(content.get(i + 7).split(" ")[0].trim()));
+                        nfse.setServicoLC116(getCodigoServico(content.get(i + 7).split(" ")[0].trim()));
                     }
                 }
                 continue;
