@@ -295,6 +295,11 @@ public class City3549904Handler implements CityHandler{
             }
 
             if (normalizedContent.startsWith(City3549904Dictionary.VALOR_SERVICO) && labelVisited.add(City3549904Dictionary.VALOR_SERVICO)) {
+                if (content.get(i + 4).contains("Total")) {
+                    nfse.setValorServico(convertValueToDouble(content.get(i + 3)));
+                    indexVisited.add(i + 3);
+                    continue;
+                }
                 nfse.setValorServico(convertValueToDouble(content.get(i + 4)));
                 indexVisited.add(i + 4);
                 continue;
