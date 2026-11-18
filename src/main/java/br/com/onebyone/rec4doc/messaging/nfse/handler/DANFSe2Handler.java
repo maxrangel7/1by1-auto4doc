@@ -356,22 +356,14 @@ public class DANFSe2Handler implements CityHandler {
         // Remove caracteres especiais iniciais
         String cleaned = text.replaceAll("[-+.^:,]", "").trim();
 
-        // Detecta se termina com espaço + UF
-        if (cleaned.matches(".*\\s[A-Za-z]{2}$")) {
-            return cleaned.substring(0, cleaned.length() - 3).stripTrailing();
+        // Remove UF no final, quando existir
+        if (text.matches(".*(?:\\s+|[-/]\\s*|\\s*[-/]\\s*)[A-Za-z]{2}$")) {
+            cleaned = cleaned.replaceFirst("\\s*[A-Za-z]{2}$", "").stripTrailing();
         }
 
-        // Detecta se termina com "-" + UF
-        if (cleaned.matches(".*[A-Za-z]{2}$") && text.contains("-")) {
-            return cleaned.substring(0, cleaned.length() - 2).stripTrailing();
-        }
+        // Remove separadores residuais no final
+        cleaned = cleaned.replaceAll("[-/\\s]+$", "").trim();
 
-        // Detecta se termina com "/" + UF
-        if (cleaned.matches(".*[A-Za-z]{2}$") && text.contains("/")) {
-            return cleaned.substring(0, cleaned.length() - 3).stripTrailing();
-        }
-
-        // Caso não tenha UF — retorna somente a cidade limpa
         return cleaned;
     }
 }
