@@ -50,6 +50,8 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 5MB
+  crypto:
+    secret-key: ${SPRING_CRYPTO_SECRET_KEY:}
 jwt:
   expiration : 1800000
   secret : ${JWT_SECRET:local-dev-secret-change-me-not-for-production-use-only}

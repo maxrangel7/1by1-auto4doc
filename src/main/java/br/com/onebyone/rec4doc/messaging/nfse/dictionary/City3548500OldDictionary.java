@@ -1,27 +1,29 @@
 package br.com.onebyone.rec4doc.messaging.nfse.dictionary;
 
 public class City3548500OldDictionary {
-    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal eletronica de servico nfs-e";
+    public static final String NOTA_FISCAL_SERVICOS = "nota fiscal de servico eletronica nfs-e";
     public static final String NUMERO_NOTA = "nfs-e";
-    public static final String DATA_HORA_EMISSAO = "data e hora da emissao";
+    public static final String DATA_HORA_EMISSAO = "emissao da nfs-e";
     public static final String CODIGO_VERIFICACAO = "codigo de verificacao";
-    public static final String NUMERO_RPS = "numero do rps";
-    public static final String SUBSTITUIDA = "no. da nfs-e substituida";
+    public static final String RPS = "nfs-e substituida";
     public static final String PRESTADOR_SERVICOS = "prestador de servico";
-    public static final String RAZAO_SOCIAL = "razao social/nome";
-    public static final String CPF_CNPJ = "cnpj/cpf";
+    public static final String RAZAO_SOCIAL = "nome/razao";
+    public static final String CPF_CNPJ = "cpf/cnpj";
     public static final String TOMADOR_SERVICOS = "tomador de servico";
     public static final String DESCRICAO_SERVICOS = "discriminacao do servico";
-    public static final String CODIGO_SERVICO = "codigo do servico / atividade";
-    public static final String PIS = "pis (r$)";
-    public static final String COFINS = "cofins (r$)";
-    public static final String IRRF = "ir (r$)";
-    public static final String INSS = "inss (r$)";
-    public static final String CSLL = "csll (r$)";
-    public static final String VALOR_SERVICO = "valor do servico r$";
-    public static final String VALOR_TOTAL_DEDUCOES = "(-) deducoes permitidas em lei";
-    public static final String ALIQUOTA_ISS = "(x) aliquota (%)";
-    public static final String ISS_RETIDO = "(-) issqn retido";
-    public static final String VALOR_LIQUIDO_NOTA = "(=) valor liquido";
-    public static final String VALOR_ISS = "(=) valor do issqn";
+    public static final String DESCRICAO_SERVICOS_LIMITE = "tributos federais (r$)";
+    public static final String CODIGO_SERVICO = "atividade economica";
+    public static final String PIS = "pis";
+    public static final String COFINS = "cofins";
+    public static final String IRRF = "ir";
+    public static final String INSS = "inss";
+    public static final String CSLL = "csll";
+    public static final String VALOR_SERVICO = "valor do servico";
+    public static final String VALOR_TOTAL_DEDUCOES = "deducoes previstas em lei";
+    public static final String ALIQUOTA_ISS = "aliquota";
+    public static final String ISS_RETIDO = "issqn a reter";
+    public static final String VALOR_IBS = "ibs";
+    public static final String VALOR_CBS = "cbs";
+    public static final String VALOR_LIQUIDO_NOTA = "valor liquido";
+    public static final String VALOR_ISS = "issqn";
 }

@@ -35,13 +35,15 @@ public class KeystoreService {
     private AwsS3Config awsS3Service;
     private KeystoreStorageService keystoreStorageService;
     private EmailSenderService emailSenderService;
+    private PasswordCryptoUtils passwordCryptoUtils;
 
     @Autowired
-    public KeystoreService(KeystoreRepository keystoreRepository, AwsS3Config awsS3Service, KeystoreStorageService keystoreStorageService, EmailSenderService emailSenderService) {
+    public KeystoreService(KeystoreRepository keystoreRepository, AwsS3Config awsS3Service, KeystoreStorageService keystoreStorageService, EmailSenderService emailSenderService, PasswordCryptoUtils passwordCryptoUtils) {
         this.keystoreRepository = keystoreRepository;
         this.awsS3Service = awsS3Service;
         this.keystoreStorageService = keystoreStorageService;
         this.emailSenderService = emailSenderService;
+        this.passwordCryptoUtils = passwordCryptoUtils;
     }
 
     public List<KeystoreEntity> findAll() {
@@ -91,7 +93,7 @@ public class KeystoreService {
     ) throws Exception {
 
         // Encripta a senha antes de salvar
-        String encryptedPassword = PasswordCryptoUtils.encryptPassword(password);
+        String encryptedPassword = passwordCryptoUtils.encryptPassword(password);
 
         // Faz upload para o S3
         keystoreStorageService.uploadJksFile(jksContent, bucketName, fileName);
@@ -244,7 +246,7 @@ public class KeystoreService {
 
         String fileName = entity.getNomeArquivo();
         String encryptedPassword = entity.getSenha();
-        String decryptedPassword = PasswordCryptoUtils.decryptPassword(encryptedPassword);
+        String decryptedPassword = passwordCryptoUtils.decryptPassword(encryptedPassword);
         String bucketName = awsS3Service.getBaseBucketName() + "/" + AwsS3Config.CERTIFICADOS_BUCKET + "/" + AwsS3Config.KEYSTORE_BUCKET + "/" + empresaId;
 
         // 2. Baixar o arquivo JKS do S3
@@ -303,7 +305,7 @@ public class KeystoreService {
         // 3. Carrega o JKS
         KeyStore keyStore = KeyStore.getInstance("JKS");
         String encryptedPassword = entity.getSenha();
-        String decryptedPassword = PasswordCryptoUtils.decryptPassword(encryptedPassword);
+        String decryptedPassword = passwordCryptoUtils.decryptPassword(encryptedPassword);
         try (ByteArrayInputStream bais = new ByteArrayInputStream(jksContent)) {
             keyStore.load(bais, decryptedPassword.toCharArray()); // assumindo que você armazenou o password encriptado/decifrado
         }
@@ -348,7 +350,7 @@ public class KeystoreService {
                     jksContent = IOUtils.toByteArray(s3is);
                 }
 
-                String decryptedPassword = PasswordCryptoUtils.decryptPassword(cert.getSenha());
+                String decryptedPassword = passwordCryptoUtils.decryptPassword(cert.getSenha());
                 List<Map<String, String>> allCerts = extractCertificates(jksContent, decryptedPassword);
 
                 for (Map<String, String> info : allCerts) {
