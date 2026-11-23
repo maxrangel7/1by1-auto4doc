@@ -80,6 +80,7 @@ public class NFSeHandler {
                             || toFilter.startsWith("governo")
                             || toFilter.contains("prefeitura")
                             || toFilter.contains("giss.com.br")
+                            || toFilter.contains("ginfes.com.br")
                             || toFilter.startsWith("danfese")
                             || toFilter.startsWith("danfse")
                             || toFilter.startsWith("danfps-e")
@@ -99,6 +100,13 @@ public class NFSeHandler {
                         line.contains("giss.com.br")
                 );
 
+        boolean isGinfes = contentLines.values()
+                .stream()
+                .map(ConvertValues::normalizeString)
+                .anyMatch(line ->
+                        line.contains("ginfes.com.br")
+                );
+
         if (isGiss) {
             boolean isGuarulhos = contentLines.values()
                     .stream()
@@ -108,6 +116,25 @@ public class NFSeHandler {
                     );
             if (isGuarulhos) {
                 return AvailableCities.getCity("guarulhos")
+                        .getCityHandler()
+                        .handle(
+                                Arrays.asList(linesAsArray),
+                                nfse,
+                                prestador,
+                                estabelecimento
+                        );
+            }
+        }
+
+        if (isGinfes) {
+            boolean isSantos = contentLines.values()
+                    .stream()
+                    .map(ConvertValues::normalizeString)
+                    .anyMatch(line ->
+                            line.contains("santos.")
+                    );
+            if (isSantos) {
+                return AvailableCities.getCity("santos")
                         .getCityHandler()
                         .handle(
                                 Arrays.asList(linesAsArray),
