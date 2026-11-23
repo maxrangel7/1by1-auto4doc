@@ -108,6 +108,7 @@ public enum AvailableCities {
     LIMEIRA("Limeira", "3526902", "SP", new City3526902Handler()),
     LONDRINA("Londrina", "4113700", "41", new City4113700Handler()),
     LORENA("Lorena", "3527207", "35", new City3527207Handler()),
+    MACAE("Macaé", "3302403", "RJ", null),
     MACEIO("Maceió", "2704302", "AL", new City2704302Handler()),
     MAIRIPORA("Mairiporã", "3528502", "SP", new City3528502Handler()),
     MANAUS("Manaus", "1302603", "13", new City1302603Handler()),
