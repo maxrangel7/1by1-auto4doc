@@ -67,7 +67,7 @@ public class City3508504Handler implements CityHandler{
             }
 
             if (TextSimilarityComparator.findSimilarity(City3508504Dictionary.CODIGO_VERIFICACAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City3508504Dictionary.CODIGO_VERIFICACAO)) {
-                int numberOfLines = i + 3;
+                int numberOfLines = i + 4;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     if (content.get(line).matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) {
                         nfse.setCodigoVerificacao(content.get(line));
@@ -279,14 +279,16 @@ public class City3508504Handler implements CityHandler{
 
             if (normalizedContent.startsWith(City3508504Dictionary.VALOR_TOTAL_NOTA)) {
                 if (normalizedContent.contains("=")) {
-                    String[] strings = normalizedContent.split("=");
-                    double valor = convertValueToDouble(strings[1]);
+                    String string = normalizedContent.replaceAll("=", "");
+                    String[] strings = string.split("valor total da nota");
+                    double valor = convertValueToDouble(strings[1].trim());
                     nfse.setValorServico(valor);
                     nfse.setValorNota(valor);
                     continue;
                 } else {
-                    String[] strings = normalizedContent.split(":");
-                    double valor = convertValueToDouble(strings[1]);
+                    String string = normalizedContent.replaceAll(":", "");
+                    String[] strings = string.split("valor total da nota");
+                    double valor = convertValueToDouble(strings[1].trim());
                     nfse.setValorServico(valor);
                     nfse.setValorNota(valor);
                     continue;
@@ -331,18 +333,6 @@ public class City3508504Handler implements CityHandler{
                 nfse.setValorCsll(convertValueToDouble(content.get(i + 3)));
                 nfse.setValorIrrf(convertValueToDouble(content.get(i + 4)));
                 continue;
-            }
-
-            if (normalizedContent.startsWith(City3508504Dictionary.VALOR_LIQUIDO)) {
-                if (normalizedContent.contains("=")) {
-                    String[] strings = normalizedContent.split("=");
-                    double valor = convertValueToDouble(strings[1]);
-                    nfse.setValorNota(valor);
-                } else {
-                    String[] strings = normalizedContent.split(":");
-                    double valor = convertValueToDouble(strings[1]);
-                    nfse.setValorNota(valor);
-                }
             }
         }
 
