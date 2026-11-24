@@ -13,7 +13,7 @@ public class City1702109Dictionary {
     public static final String RAZAO_SOCIAL_TOMADOR = "nome/razao social";
     public static final String CODIGO_SERVICO = "servico prestado";
     public static final String DESCRICAO_SERVICOS = "descricao dos servicos";
-    public static final String DESCRICAO_SERVICOS_LIMITE = "retencoes federais";
+    public static final String DESCRICAO_SERVICOS_LIMITE = "tributos federais";
     public static final String PIS = "pis (r$)";
     public static final String COFINS = "cofins (r$)";
     public static final String INSS = "inss (r$)";
@@ -26,6 +26,6 @@ public class City1702109Dictionary {
     public static final String ISS_RETIDO = "iss retido (r$)";
     public static final String VALOR_IBS = "ibs (r$)";
     public static final String VALOR_CBS = "cbs (r$)";
-    public static final String VALOR_LIQUIDO_NOTA = "valor liquido (r$)";
+    public static final String VALOR_LIQUIDO_NOTA = "valor total (r$)";
     public static final String OUTRAS_INFORMACOES = "outras informacoes";
 }

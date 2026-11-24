@@ -4,6 +4,7 @@ import br.com.onebyone.rec4doc.db.entity.EstabelecimentoEntity;
 import br.com.onebyone.rec4doc.db.entity.MunicipioEntity;
 import br.com.onebyone.rec4doc.db.entity.NFSeEntity;
 import br.com.onebyone.rec4doc.db.entity.AgenteEntity;
+import br.com.onebyone.rec4doc.messaging.nfse.dictionary.City1702109Dictionary;
 import br.com.onebyone.rec4doc.messaging.nfse.dictionary.City4108304Dictionary;
 import br.com.onebyone.rec4doc.messaging.model.ConvertValues;
 import br.com.onebyone.rec4doc.messaging.model.OrdemCompra;
@@ -207,10 +208,14 @@ public class City4108304Handler implements CityHandler{
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(City4108304Dictionary.OUTRAS_INFORMACOES, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(City4108304Dictionary.OUTRAS_INFORMACOES)) {
-                nfse.setValorIbs(convertValueToDouble(content.get(i - 4)));
-                nfse.setValorCbs(convertValueToDouble(content.get(i - 3)));
-                nfse.setValorNota(convertValueToDouble(content.get(i - 2)));
+            if (normalizedContent.contains(City4108304Dictionary.VALOR_LIQUIDO_NOTA) && labelVisited.add(City4108304Dictionary.VALOR_LIQUIDO_NOTA)) {
+                nfse.setValorIbs(convertValueToDouble(content.get(i + 4)));
+                nfse.setValorCbs(convertValueToDouble(content.get(i + 5)));
+                if (content.get(i + 6).split(" ").length > 1) {
+                    nfse.setValorNota(convertValueToDouble(content.get(i + 6).split(" ")[1]));
+                } else {
+                    nfse.setValorNota(convertValueToDouble(content.get(i + 6)));
+                }
             }
         }
 
