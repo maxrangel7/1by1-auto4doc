@@ -89,8 +89,8 @@ public class DANFSe2Handler implements CityHandler {
                 continue;
             }
 
-            if (TextSimilarityComparator.findSimilarity(DANFSe2Dictionary.DATA_HORA_EMISSAO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSe2Dictionary.DATA_HORA_EMISSAO)) {
-                int numberOfLines = i + 3;
+            if (normalizedContent.startsWith(DANFSe2Dictionary.DATA_HORA_EMISSAO) && labelVisited.add(DANFSe2Dictionary.DATA_HORA_EMISSAO)) {
+                int numberOfLines = i + 4;
                 DateValidatorUsingDateTimeFormatter dateValidator = new DateValidatorUsingDateTimeFormatter(dateFormat);
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     if (dateValidator.isValid(content.get(line))) {
@@ -161,6 +161,30 @@ public class DANFSe2Handler implements CityHandler {
             }
 
             if (TextSimilarityComparator.findSimilarity(DANFSe2Dictionary.TOMADOR_SERVICO, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSe2Dictionary.TOMADOR_SERVICO)) {
+                int numberOfLines = i + 15;
+                for (int line = i + 1; line <= numberOfLines; line++) {
+                    String normalizedString = normalizeString(content.get(line));
+
+                    String cnpj = getCnpj(content.get(line));
+                    if (cnpj != null) {
+                        cnpj = cnpj.replaceAll("[^0-9]", "");
+                        estabelecimento.setId(cnpj);
+                        nfse.setEstabelecimento(cnpj);
+                    }
+                    if (TextSimilarityComparator.findSimilarity(DANFSe2Dictionary.RAZAO_SOCIAL, normalizedString) > THRESHOLD_COMPARISON) {
+                        estabelecimento.setNome(content.get(line + 3));
+                    }
+
+                    indexVisited.add(line);
+                    if (StringUtils.hasLength(estabelecimento.getNome()) && StringUtils.hasLength(estabelecimento.getId())) {
+                        tomadorIdentificado = true;
+                        break;
+                    }
+                }
+                continue;
+            }
+
+            if (TextSimilarityComparator.findSimilarity(DANFSe2Dictionary.TOMADOR_SERVICO_2, normalizedContent) > THRESHOLD_COMPARISON && labelVisited.add(DANFSe2Dictionary.TOMADOR_SERVICO_2)) {
                 int numberOfLines = i + 15;
                 for (int line = i + 1; line <= numberOfLines; line++) {
                     String normalizedString = normalizeString(content.get(line));
