@@ -5,12 +5,13 @@ public class DANFSe2Dictionary {
     public static final String MUNICIPIO = "municipio:";
     public static final String CHAVE_DE_ACESSO = "chave de acesso da nfs-e";
     public static final String NUMERO_NOTA = "numero da nfs-e";
-    public static final String DATA_HORA_EMISSAO = "data e hora da emissao da nfs-e";
+    public static final String DATA_HORA_EMISSAO = "data e hora da emissao da nfs";
     public static final String DPS = "numero da dps";
     public static final String DPS_SERIE = "serie da dps";
     public static final String CODIGO_VERIFICACAO = "codigo verificacao";
     public static final String PRESTADOR_SERVICO = "prestador/fornecedor";
     public static final String TOMADOR_SERVICO = "tomador/adquirente";
+    public static final String TOMADOR_SERVICO_2 = "tomador do servico";
     public static final String INTERMEDIARIO_SERVICO = "intermediario";
     public static final String RAZAO_SOCIAL = "nome/nome empresarial";
     public static final String CODIGO_SERVICO_NACIONAL = "codigo de tributacao";
