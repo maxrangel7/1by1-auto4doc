@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface UsuarioEmpresaEstabelecimentoRepository extends JpaRepository<UsuarioEmpresaEstabelecimentoEntity, Integer> {
     Optional<UsuarioEmpresaEstabelecimentoEntity> findByEmpresaId(String empresaId);
     List<UsuarioEmpresaEstabelecimentoEntity> findByUsuarioId(Integer usuarioId);
+    boolean existsByUsuarioIdAndEmpresaId(Integer usuarioId, String empresaId);
 }

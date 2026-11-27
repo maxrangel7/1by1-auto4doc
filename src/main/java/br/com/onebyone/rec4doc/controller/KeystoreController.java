@@ -162,6 +162,7 @@ public class KeystoreController {
     public ResponseEntity<?> uploadJks(
             Authentication authentication,
             @RequestParam("file") MultipartFile file,
+            @RequestParam("empresaId") String empresaId,
             @RequestParam("fileName") String fileName,
             @RequestParam("password") String password,
             @RequestParam("diasAviso") Integer diasAviso,
@@ -174,17 +175,16 @@ public class KeystoreController {
             UsuarioEntity usuarioLogado = (UsuarioEntity) authentication.getPrincipal();
             Integer usuarioId = usuarioLogado.getId();
 
-            Optional<UsuarioEmpresaEstabelecimentoEntity> usuarioEmpresaOpt =
-                    usuarioService.findByUsuarioId(usuarioId);
+            boolean possuiVinculo = usuarioService.usuarioPossuiVinculoComEmpresa(
+                    usuarioId,
+                    empresaId
+            );
 
-            if (usuarioEmpresaOpt.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body("Usuário/empresa não encontrada para ID: " + usuarioId);
+            if (!possuiVinculo) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("Usuário não possui vínculo com a empresa informada.");
             }
 
-            UsuarioEmpresaEstabelecimentoEntity usuarioEmpresa = usuarioEmpresaOpt.get();
-
-            String empresaId = usuarioEmpresa.getEmpresaId();
             String bucketName = awsService.getBaseBucketName() + "/" + AwsS3Config.CERTIFICADOS_BUCKET + "/" + AwsS3Config.KEYSTORE_BUCKET + "/" + empresaId;
 
 

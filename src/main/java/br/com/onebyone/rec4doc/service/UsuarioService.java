@@ -359,4 +359,8 @@ public class UsuarioService {
         return documentService.getFileBytes(fullKey);
     }
 
+    public boolean usuarioPossuiVinculoComEmpresa(Integer usuarioId, String empresaId) {
+        return usuarioEmpresaEstabelecimentoRepository
+                .existsByUsuarioIdAndEmpresaId(usuarioId, empresaId);
+    }
 }
