@@ -64,30 +64,68 @@ public class UsuarioPorEmpresaRepositoryQueryImpl implements UsuarioPorEmpresaRe
         criteria.select(builder.count(root));
         return manager.createQuery(criteria).getSingleResult();
     }
-
-    private Predicate[] createConstraints(UsuarioPorEmpresaFilter usuarioPorEmpresaFilter, CriteriaBuilder builder, Root<UsuarioPorEmpresaEntity> root) {
+    
+    private Predicate[] createConstraints(
+            UsuarioPorEmpresaFilter usuarioPorEmpresaFilter,
+            CriteriaBuilder builder,
+            Root<UsuarioPorEmpresaEntity> root
+    ) {
         List<Predicate> predicates = new ArrayList<>();
 
+        // Exclui usuários com perfil ADMIN (100)
+        predicates.add(
+                builder.notEqual(
+                        root.get(UsuarioPorEmpresaEntity_.PERFIL),
+                        "100"
+                )
+        );
+
         if (usuarioPorEmpresaFilter.getId() != null) {
-            predicates.add(builder.equal(root.get(UsuarioPorEmpresaEntity_.ID_USUARIO),usuarioPorEmpresaFilter.getId()));
+            predicates.add(
+                    builder.equal(
+                            root.get(UsuarioPorEmpresaEntity_.ID_USUARIO),
+                            usuarioPorEmpresaFilter.getId()
+                    )
+            );
         } else {
             if (usuarioPorEmpresaFilter.getEmail() != null) {
-                predicates.add(builder.like(root.get(UsuarioPorEmpresaEntity_.EMAIL), "%" + usuarioPorEmpresaFilter.getEmail() + "%"));
+                predicates.add(
+                        builder.like(
+                                root.get(UsuarioPorEmpresaEntity_.EMAIL),
+                                "%" + usuarioPorEmpresaFilter.getEmail() + "%"
+                        )
+                );
             }
 
             if (usuarioPorEmpresaFilter.getNome() != null) {
-                predicates.add(builder.like(root.get(UsuarioPorEmpresaEntity_.NOME), "%" + usuarioPorEmpresaFilter.getNome() + "%"));
+                predicates.add(
+                        builder.like(
+                                root.get(UsuarioPorEmpresaEntity_.NOME),
+                                "%" + usuarioPorEmpresaFilter.getNome() + "%"
+                        )
+                );
             }
 
             if (usuarioPorEmpresaFilter.getEmpresa() != null) {
-                predicates.add(builder.equal(root.get(UsuarioPorEmpresaEntity_.EMPRESA), usuarioPorEmpresaFilter.getEmpresa()));
+                predicates.add(
+                        builder.equal(
+                                root.get(UsuarioPorEmpresaEntity_.EMPRESA),
+                                usuarioPorEmpresaFilter.getEmpresa()
+                        )
+                );
             }
 
             if (usuarioPorEmpresaFilter.getPerfil() != null) {
-                predicates.add(builder.equal(root.get(UsuarioPorEmpresaEntity_.PERFIL), usuarioPorEmpresaFilter.getPerfil()));
+                predicates.add(
+                        builder.equal(
+                                root.get(UsuarioPorEmpresaEntity_.PERFIL),
+                                usuarioPorEmpresaFilter.getPerfil()
+                        )
+                );
             }
         }
 
         return predicates.toArray(Predicate[]::new);
     }
+
 }
